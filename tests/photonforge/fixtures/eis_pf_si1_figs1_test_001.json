@@ -1,0 +1,36 @@
+{
+  "fixture_id": "EIS-PF-SI1-FIGS1-TEST-001",
+  "authority": "source-cited schematic test fixture; not canonical EIS IR",
+  "source": {
+    "paper": "Tian et al., Photonic transformer chip: interference is all you need",
+    "journal": "PhotoniX 6, 45 (2025)",
+    "doi": "10.1186/s43074-025-00182-7",
+    "supplement": "Supplementary Information, SI-1, Figure S1",
+    "figure_caption_scope": "one output-port computing unit"
+  },
+  "abstraction": "functional optical schematic; ports are logical labels, not foundry port numbers",
+  "nodes": [
+    {"id": "laser", "kind": "optical_source", "ports": ["out"], "controls": [], "origin": [0, 0]},
+    {"id": "input_mmi", "kind": "mmi_coupler", "ports": ["in", "out"], "controls": [], "origin": [20, 0]},
+    {"id": "split_tree", "kind": "split_tree", "ports": ["in", "out"], "controls": [], "origin": [40, 0]},
+    {"id": "mzi", "kind": "mzi_unit", "ports": ["in", "out"], "controls": ["theta_1", "theta_2", "theta_3", "theta_4", "theta_5", "theta_6"], "origin": [60, 0]},
+    {"id": "output_mmi", "kind": "mmi_combiner", "ports": ["in", "out"], "controls": [], "origin": [80, 0]},
+    {"id": "bpd", "kind": "balanced_photodetector", "ports": ["in"], "controls": [], "origin": [100, 0]}
+  ],
+  "edges": [
+    {"source": {"node": "laser", "port": "out"}, "target": {"node": "input_mmi", "port": "in"}, "kind": "virtual"},
+    {"source": {"node": "input_mmi", "port": "out"}, "target": {"node": "split_tree", "port": "in"}, "kind": "virtual"},
+    {"source": {"node": "split_tree", "port": "out"}, "target": {"node": "mzi", "port": "in"}, "kind": "virtual"},
+    {"source": {"node": "mzi", "port": "out"}, "target": {"node": "output_mmi", "port": "in"}, "kind": "virtual"},
+    {"source": {"node": "output_mmi", "port": "out"}, "target": {"node": "bpd", "port": "in"}, "kind": "virtual"}
+  ],
+  "external_ports": [],
+  "unknowns": [
+    "Foundry-specific MMI port numbering, orientation, dimensions, and scattering matrices",
+    "Detailed 1xN split-tree topology, N, and port mapping",
+    "Internal MZI coupler/arm topology and the exact association of theta_1 through theta_6 with physical phase shifters",
+    "Waveguide geometry, bend radii, crossings, routing, and layer assignments",
+    "BPD internal optical ports, electrical outputs, and readout model",
+    "Whether this functional block graph is sufficient to represent all SI-1 S2-S4 field relations"
+  ]
+}
