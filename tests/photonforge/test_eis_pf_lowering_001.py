@@ -39,6 +39,7 @@ IR: dict[str, Any] = {
 }
 
 EXPECTED_NODES = {"splitter_A", "splitter_B"}
+EXPECTED_IR_SHA256 = "f856bd092ef590ff2e67f68b88f6c36a5bc51cc4e55cfea30d3d985bb2944def"
 EXPECTED_PORTS = {
     "A_IN": ("EIS_SPLITTER_A", "in", 1),
     "A_OUT": ("EIS_SPLITTER_A", "out2", 1),
@@ -120,10 +121,9 @@ def lower_ir_to_photonforge(ir: dict[str, Any], pf: Any) -> tuple[Any, dict[str,
 
     parent = pf.Component(name="EIS_IR_LOWERED_PF_001")
     references: dict[str, Any] = {}
-    component_names: dict[str, str] = {}
 
     for node in ir["nodes"]:
-        suffix = "A" if node["id"] == "splitter_A" else "B"
+        suffix = node["id"].rsplit("_", 1)[-1].upper()
         child_name = f"EIS_SPLITTER_{suffix}"
         child = make_splitter(pf, child_name)
         reference = pf.Reference(
@@ -132,7 +132,6 @@ def lower_ir_to_photonforge(ir: dict[str, Any], pf: Any) -> tuple[Any, dict[str,
         )
         parent.add(reference)
         references[node["id"]] = reference
-        component_names[node["id"]] = child_name
 
     for edge in ir["edges"]:
         source, target = edge["source"], edge["target"]
@@ -206,7 +205,7 @@ def expected_normalized_graph() -> dict[str, Any]:
 
 def test_fixture_is_canonical_and_stable() -> None:
     validate_ir(IR)
-    assert sha256_json(IR) == sha256_json(json.loads(canonical_json(IR)))
+    assert sha256_json(IR) == EXPECTED_IR_SHA256
     assert {node["id"] for node in IR["nodes"]} == EXPECTED_NODES
 
 
