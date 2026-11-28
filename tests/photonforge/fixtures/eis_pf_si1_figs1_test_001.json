@@ -11,16 +11,18 @@
   "abstraction": "functional optical schematic; ports are logical labels, not foundry port numbers",
   "nodes": [
     {"id": "laser", "kind": "optical_source", "ports": ["out"], "controls": [], "origin": [0, 0]},
-    {"id": "input_mmi", "kind": "mmi_splitter", "ports": ["in", "arm_a", "arm_b"], "controls": [], "origin": [20, 0]},
-    {"id": "arm_a", "kind": "interferometer_arm", "ports": ["in", "out"], "controls": ["theta_1", "theta_2", "theta_3"], "origin": [40, 20]},
-    {"id": "arm_b", "kind": "interferometer_arm", "ports": ["in", "out"], "controls": ["theta_4", "theta_5", "theta_6"], "origin": [40, -20]},
-    {"id": "output_mmi", "kind": "mmi_combiner", "ports": ["arm_a", "arm_b", "out"], "controls": [], "origin": [60, 0]},
-    {"id": "bpd", "kind": "balanced_photodetector", "ports": ["in"], "controls": [], "origin": [80, 0]}
+    {"id": "input_mmi", "kind": "mmi_coupler", "ports": ["in", "out"], "controls": [], "origin": [20, 0]},
+    {"id": "split_tree", "kind": "split_tree", "ports": ["in", "arm_a", "arm_b"], "controls": [], "origin": [40, 0]},
+    {"id": "arm_a", "kind": "interferometer_arm", "ports": ["in", "out"], "controls": ["theta_1", "theta_2", "theta_3"], "origin": [60, 20]},
+    {"id": "arm_b", "kind": "interferometer_arm", "ports": ["in", "out"], "controls": ["theta_4", "theta_5", "theta_6"], "origin": [60, -20]},
+    {"id": "output_mmi", "kind": "mmi_combiner", "ports": ["arm_a", "arm_b", "out"], "controls": [], "origin": [80, 0]},
+    {"id": "bpd", "kind": "balanced_photodetector", "ports": ["in"], "controls": [], "origin": [100, 0]}
   ],
   "edges": [
     {"source": {"node": "laser", "port": "out"}, "target": {"node": "input_mmi", "port": "in"}, "kind": "virtual"},
-    {"source": {"node": "input_mmi", "port": "arm_a"}, "target": {"node": "arm_a", "port": "in"}, "kind": "virtual"},
-    {"source": {"node": "input_mmi", "port": "arm_b"}, "target": {"node": "arm_b", "port": "in"}, "kind": "virtual"},
+    {"source": {"node": "input_mmi", "port": "out"}, "target": {"node": "split_tree", "port": "in"}, "kind": "virtual"},
+    {"source": {"node": "split_tree", "port": "arm_a"}, "target": {"node": "arm_a", "port": "in"}, "kind": "virtual"},
+    {"source": {"node": "split_tree", "port": "arm_b"}, "target": {"node": "arm_b", "port": "in"}, "kind": "virtual"},
     {"source": {"node": "arm_a", "port": "out"}, "target": {"node": "output_mmi", "port": "arm_a"}, "kind": "virtual"},
     {"source": {"node": "arm_b", "port": "out"}, "target": {"node": "output_mmi", "port": "arm_b"}, "kind": "virtual"},
     {"source": {"node": "output_mmi", "port": "out"}, "target": {"node": "bpd", "port": "in"}, "kind": "virtual"}
