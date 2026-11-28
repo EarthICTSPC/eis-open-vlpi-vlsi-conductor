@@ -23,7 +23,7 @@ FIXTURE_PATH = (
     / "eis_pf_si1_figs1_test_001.json"
 )
 EXPECTED_FIXTURE_SHA256 = (
-    "121ecc571b7db4ba7646bd7667fc43a692dc18251509c0fafc95ab6c89085278"
+    "2a47615710ed59c3a293bbaa214e9a4ec630805de03db08f1a5853433c2d5c2c"
 )
 EXPECTED_GRAPH = {
     "instances": [
@@ -33,23 +33,26 @@ EXPECTED_GRAPH = {
         "EIS_SI1_INPUT_MMI",
         "EIS_SI1_LASER",
         "EIS_SI1_OUTPUT_MMI",
+        "EIS_SI1_SPLIT_TREE",
     ],
     "external_ports": [],
     "virtual_edges": [
-        [["EIS_SI1_ARM_A", "in", 1], ["EIS_SI1_INPUT_MMI", "arm_a", 1]],
+        [["EIS_SI1_ARM_A", "in", 1], ["EIS_SI1_SPLIT_TREE", "arm_a", 1]],
         [["EIS_SI1_ARM_A", "out", 1], ["EIS_SI1_OUTPUT_MMI", "arm_a", 1]],
-        [["EIS_SI1_ARM_B", "in", 1], ["EIS_SI1_INPUT_MMI", "arm_b", 1]],
+        [["EIS_SI1_ARM_B", "in", 1], ["EIS_SI1_SPLIT_TREE", "arm_b", 1]],
         [["EIS_SI1_ARM_B", "out", 1], ["EIS_SI1_OUTPUT_MMI", "arm_b", 1]],
         [["EIS_SI1_BPD", "in", 1], ["EIS_SI1_OUTPUT_MMI", "out", 1]],
         [["EIS_SI1_INPUT_MMI", "in", 1], ["EIS_SI1_LASER", "out", 1]],
+        [["EIS_SI1_INPUT_MMI", "out", 1], ["EIS_SI1_SPLIT_TREE", "in", 1]],
     ],
 }
 EXPECTED_GRAPH_SHA256 = (
-    "43ace9c3cb564dfea6b720c375224261e922ba6215ce8a32489e122bd37a09e9"
+    "6e4a1d044d532731ac974f21cf2dfc368a082171e87eb77633c86eaa7248381d"
 )
 KIND_TO_NAME = {
     "optical_source": "EIS_SI1_LASER",
-    "mmi_splitter": "EIS_SI1_INPUT_MMI",
+    "mmi_coupler": "EIS_SI1_INPUT_MMI",
+    "split_tree": "EIS_SI1_SPLIT_TREE",
     "interferometer_arm": None,
     "mmi_combiner": "EIS_SI1_OUTPUT_MMI",
     "balanced_photodetector": "EIS_SI1_BPD",
@@ -120,7 +123,12 @@ def port_geometry(kind: str, port_name: str) -> tuple[tuple[float, float], int]:
     """Assign schematic-only port coordinates; not a physical layout."""
     if kind == "optical_source":
         return (10, 0), 180
-    if kind == "mmi_splitter":
+    if kind == "mmi_coupler":
+        return {
+            "in": ((-10, 0), 0),
+            "out": ((10, 0), 180),
+        }[port_name]
+    if kind == "split_tree":
         return {
             "in": ((-10, 0), 0),
             "arm_a": ((10, 5), 180),
@@ -209,8 +217,8 @@ def test_si1_fixture_is_source_pinned_and_valid() -> None:
     ir = load_fixture()
     validate_fixture(ir)
     assert sha256_json(ir) == EXPECTED_FIXTURE_SHA256
-    assert len(ir["nodes"]) == 6
-    assert len(ir["edges"]) == 6
+    assert len(ir["nodes"]) == 7
+    assert len(ir["edges"]) == 7
     assert len(ir["external_ports"]) == 0
 
 
