@@ -23,37 +23,34 @@ FIXTURE_PATH = (
     / "eis_pf_si1_figs1_test_001.json"
 )
 EXPECTED_FIXTURE_SHA256 = (
-    "2a47615710ed59c3a293bbaa214e9a4ec630805de03db08f1a5853433c2d5c2c"
+    "97369c911bd19bd68cdf4f4c0aa8c4ac727ecdf643dcc735b9732ab2e8049e14"
 )
 EXPECTED_GRAPH = {
     "instances": [
-        "EIS_SI1_ARM_A",
-        "EIS_SI1_ARM_B",
         "EIS_SI1_BPD",
         "EIS_SI1_INPUT_MMI",
         "EIS_SI1_LASER",
+        "EIS_SI1_MZI",
         "EIS_SI1_OUTPUT_MMI",
         "EIS_SI1_SPLIT_TREE",
     ],
     "external_ports": [],
     "virtual_edges": [
-        [["EIS_SI1_ARM_A", "in", 1], ["EIS_SI1_SPLIT_TREE", "arm_a", 1]],
-        [["EIS_SI1_ARM_A", "out", 1], ["EIS_SI1_OUTPUT_MMI", "arm_a", 1]],
-        [["EIS_SI1_ARM_B", "in", 1], ["EIS_SI1_SPLIT_TREE", "arm_b", 1]],
-        [["EIS_SI1_ARM_B", "out", 1], ["EIS_SI1_OUTPUT_MMI", "arm_b", 1]],
         [["EIS_SI1_BPD", "in", 1], ["EIS_SI1_OUTPUT_MMI", "out", 1]],
         [["EIS_SI1_INPUT_MMI", "in", 1], ["EIS_SI1_LASER", "out", 1]],
         [["EIS_SI1_INPUT_MMI", "out", 1], ["EIS_SI1_SPLIT_TREE", "in", 1]],
+        [["EIS_SI1_MZI", "in", 1], ["EIS_SI1_SPLIT_TREE", "out", 1]],
+        [["EIS_SI1_MZI", "out", 1], ["EIS_SI1_OUTPUT_MMI", "in", 1]],
     ],
 }
 EXPECTED_GRAPH_SHA256 = (
-    "6e4a1d044d532731ac974f21cf2dfc368a082171e87eb77633c86eaa7248381d"
+    "7d2dde168aa22134e0c1707fcacd6b805b67942c7835259e578940c1d3953597"
 )
 KIND_TO_NAME = {
     "optical_source": "EIS_SI1_LASER",
     "mmi_coupler": "EIS_SI1_INPUT_MMI",
     "split_tree": "EIS_SI1_SPLIT_TREE",
-    "interferometer_arm": None,
+    "mzi_unit": "EIS_SI1_MZI",
     "mmi_combiner": "EIS_SI1_OUTPUT_MMI",
     "balanced_photodetector": "EIS_SI1_BPD",
 }
@@ -72,14 +69,13 @@ def load_fixture() -> dict[str, Any]:
 
 
 def component_name(node: dict[str, Any]) -> str:
-    if node["kind"] == "interferometer_arm":
-        return f"EIS_SI1_ARM_{node['id'][-1].upper()}"
-    return str(KIND_TO_NAME[node["kind"]])
+    return KIND_TO_NAME[node["kind"]]
 
 
 def validate_fixture(ir: dict[str, Any]) -> None:
     assert ir["fixture_id"] == "EIS-PF-SI1-FIGS1-TEST-001"
     nodes = ir["nodes"]
+    assert nodes
     node_ids = [node["id"] for node in nodes]
     assert len(node_ids) == len(set(node_ids)), "duplicate node IDs"
     by_id = {node["id"]: node for node in nodes}
@@ -123,26 +119,9 @@ def port_geometry(kind: str, port_name: str) -> tuple[tuple[float, float], int]:
     """Assign schematic-only port coordinates; not a physical layout."""
     if kind == "optical_source":
         return (10, 0), 180
-    if kind == "mmi_coupler":
+    if kind in {"mmi_coupler", "split_tree", "mzi_unit", "mmi_combiner"}:
         return {
             "in": ((-10, 0), 0),
-            "out": ((10, 0), 180),
-        }[port_name]
-    if kind == "split_tree":
-        return {
-            "in": ((-10, 0), 0),
-            "arm_a": ((10, 5), 180),
-            "arm_b": ((10, -5), 180),
-        }[port_name]
-    if kind == "interferometer_arm":
-        return {
-            "in": ((-10, 0), 0),
-            "out": ((10, 0), 180),
-        }[port_name]
-    if kind == "mmi_combiner":
-        return {
-            "arm_a": ((-10, 5), 0),
-            "arm_b": ((-10, -5), 0),
             "out": ((10, 0), 180),
         }[port_name]
     if kind == "balanced_photodetector":
@@ -151,8 +130,7 @@ def port_geometry(kind: str, port_name: str) -> tuple[tuple[float, float], int]:
 
 
 def make_schematic_component(pf: Any, node: dict[str, Any]) -> Any:
-    name = component_name(node)
-    component = pf.Component(name=name)
+    component = pf.Component(name=component_name(node))
     spec = pf.virtual_port_spec(num_modes=1, classification="optical")
     port_map = {}
     for port_name in node["ports"]:
@@ -217,8 +195,8 @@ def test_si1_fixture_is_source_pinned_and_valid() -> None:
     ir = load_fixture()
     validate_fixture(ir)
     assert sha256_json(ir) == EXPECTED_FIXTURE_SHA256
-    assert len(ir["nodes"]) == 7
-    assert len(ir["edges"]) == 7
+    assert len(ir["nodes"]) == 6
+    assert len(ir["edges"]) == 5
     assert len(ir["external_ports"]) == 0
 
 
