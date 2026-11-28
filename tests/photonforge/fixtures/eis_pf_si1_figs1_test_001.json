@@ -12,28 +12,25 @@
   "nodes": [
     {"id": "laser", "kind": "optical_source", "ports": ["out"], "controls": [], "origin": [0, 0]},
     {"id": "input_mmi", "kind": "mmi_coupler", "ports": ["in", "out"], "controls": [], "origin": [20, 0]},
-    {"id": "split_tree", "kind": "split_tree", "ports": ["in", "arm_a", "arm_b"], "controls": [], "origin": [40, 0]},
-    {"id": "arm_a", "kind": "interferometer_arm", "ports": ["in", "out"], "controls": ["theta_1", "theta_2", "theta_3"], "origin": [60, 20]},
-    {"id": "arm_b", "kind": "interferometer_arm", "ports": ["in", "out"], "controls": ["theta_4", "theta_5", "theta_6"], "origin": [60, -20]},
-    {"id": "output_mmi", "kind": "mmi_combiner", "ports": ["arm_a", "arm_b", "out"], "controls": [], "origin": [80, 0]},
+    {"id": "split_tree", "kind": "split_tree", "ports": ["in", "out"], "controls": [], "origin": [40, 0]},
+    {"id": "mzi", "kind": "mzi_unit", "ports": ["in", "out"], "controls": ["theta_1", "theta_2", "theta_3", "theta_4", "theta_5", "theta_6"], "origin": [60, 0]},
+    {"id": "output_mmi", "kind": "mmi_combiner", "ports": ["in", "out"], "controls": [], "origin": [80, 0]},
     {"id": "bpd", "kind": "balanced_photodetector", "ports": ["in"], "controls": [], "origin": [100, 0]}
   ],
   "edges": [
     {"source": {"node": "laser", "port": "out"}, "target": {"node": "input_mmi", "port": "in"}, "kind": "virtual"},
     {"source": {"node": "input_mmi", "port": "out"}, "target": {"node": "split_tree", "port": "in"}, "kind": "virtual"},
-    {"source": {"node": "split_tree", "port": "arm_a"}, "target": {"node": "arm_a", "port": "in"}, "kind": "virtual"},
-    {"source": {"node": "split_tree", "port": "arm_b"}, "target": {"node": "arm_b", "port": "in"}, "kind": "virtual"},
-    {"source": {"node": "arm_a", "port": "out"}, "target": {"node": "output_mmi", "port": "arm_a"}, "kind": "virtual"},
-    {"source": {"node": "arm_b", "port": "out"}, "target": {"node": "output_mmi", "port": "arm_b"}, "kind": "virtual"},
+    {"source": {"node": "split_tree", "port": "out"}, "target": {"node": "mzi", "port": "in"}, "kind": "virtual"},
+    {"source": {"node": "mzi", "port": "out"}, "target": {"node": "output_mmi", "port": "in"}, "kind": "virtual"},
     {"source": {"node": "output_mmi", "port": "out"}, "target": {"node": "bpd", "port": "in"}, "kind": "virtual"}
   ],
   "external_ports": [],
   "unknowns": [
     "Foundry-specific MMI port numbering, orientation, dimensions, and scattering matrices",
-    "Physical realization and detailed port map of the 1xN split-tree structure",
+    "Detailed 1xN split-tree topology, N, and port mapping",
+    "Internal MZI coupler/arm topology and the exact association of theta_1 through theta_6 with physical phase shifters",
     "Waveguide geometry, bend radii, crossings, routing, and layer assignments",
-    "Exact physical phase-shifter placement and foundry implementation",
     "BPD internal optical ports, electrical outputs, and readout model",
-    "Whether this abstract arm decomposition is sufficient for the full SI-1 S2-S4 transfer equations"
+    "Whether this functional block graph is sufficient to represent all SI-1 S2-S4 field relations"
   ]
 }
