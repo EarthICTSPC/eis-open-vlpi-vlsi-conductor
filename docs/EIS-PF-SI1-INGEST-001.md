@@ -6,29 +6,23 @@
 
 ## 1. Source interpretation
 
-Figure S1 is captioned as the structure corresponding to one output-port computing unit. SI-1 describes a photonic path comprising an MMI, a 1×N split-tree, an MZI, an output MMI, and a BPD. The figure depicts two optical arms with six phase-shifter controls (θ1–θ6) between the input splitting and output recombination stages.
+Figure S1 is captioned as the structure corresponding to one output-port computing unit. SI-1 describes the optical computing unit using an MMI, a 1×N split-tree, an MZI, an output MMI, and a BPD. The fixture preserves these as distinct functional blocks: source, input MMI, split-tree, two interferometer arms, output MMI, and BPD.
 
-This fixture captures that at a **functional schematic level**:
+The figure depicts six phase-shifter controls (θ1–θ6) associated with the two interferometer arms. This fixture labels three controls on each abstract arm. The exact physical device-to-control mapping remains subject to a detailed figure/equation review.
 
-- laser/source;
-- input MMI / two-arm split abstraction;
-- two interferometer arms, carrying θ1–θ3 and θ4–θ6 control labels;
-- output MMI / recombination abstraction;
-- BPD endpoint.
-
-The fixture is deliberately limited to one output-port computing unit. It does not represent the full chip inventory (11 MZIs and 33 phase shifters reported in SI-1).
+This fixture is deliberately limited to one output-port computing unit. It does not represent the full chip inventory (11 MZIs and 33 phase shifters reported in SI-1).
 
 ## 2. Explicit abstraction boundary
 
 The port labels `in`, `out`, `arm_a`, and `arm_b` are EIS logical graph labels. They are **not** foundry port numbers, physical MMI port ordering, or a claim about a fabricated PDK component. PhotonForge port centers/orientations in the test are schematic coordinates used only to instantiate graph ports.
 
-The two arm nodes are functional abstractions. This test does not yet expand each arm into the individual MZI couplers, phase-shifter devices, waveguide sections, or crossings. It does not assign a scattering matrix or transfer model to either MMI, either arm, or the BPD.
+The split-tree is represented as one abstract functional block with one input and two logical arm outputs. It is not expanded into the source's detailed 1×N tree topology. The two interferometer-arm nodes are functional abstractions. This test does not expand the MZI into individual couplers, phase-shifter devices, waveguide sections, or crossings. It assigns no scattering matrix or transfer model to any component.
 
-Six virtual edges describe the source-to-detector optical signal path. A virtual edge is a schematic relationship, not a routed waveguide.
+Seven virtual edges describe the source-to-detector optical signal path. A virtual edge is a schematic relationship, not a routed waveguide.
 
 ## 3. Controls
 
-The fixture records θ1–θ6 as control metadata on the two arms. They are not exposed as PhotonForge optical ports and are not represented as electrical nets. The exact device-level phase-shifter placement, control wiring, and voltage-to-phase functions remain outside this topology-only gate.
+The fixture records θ1–θ6 as control metadata on the two arms. They are not exposed as PhotonForge optical ports and are not represented as electrical nets. Exact device-level phase-shifter placement, control wiring, and voltage-to-phase functions remain outside this topology-only gate.
 
 ## 4. Deliberately unresolved details
 
@@ -50,14 +44,14 @@ python -m pytest -q tests/photonforge/test_eis_pf_si1_figs1_001.py
 ```
 
 Expected semantic graph:
-- 6 component instances;
-- 6 virtual optical edges;
+- 7 component instances;
+- 7 virtual optical edges;
 - 0 exposed external optical ports;
 - six θ-control labels retained in the fixture.
 
 Pinned hashes:
-- Fixture SHA-256: `121ecc571b7db4ba7646bd7667fc43a692dc18251509c0fafc95ab6c89085278`
-- Expected normalized graph SHA-256: `43ace9c3cb564dfea6b720c375224261e922ba6215ce8a32489e122bd37a09e9`
+- Fixture SHA-256: `2a47615710ed59c3a293bbaa214e9a4ec630805de03db08f1a5853433c2d5c2c`
+- Expected normalized graph SHA-256: `6e4a1d044d532731ac974f21cf2dfc368a082171e87eb77633c86eaa7248381d`
 
 The test uses the already accepted direct PhotonForge graph API: `Component`, `Reference`, `add_virtual_connection()`, `add_port()`, and `get_netlist()`. It does not use `component_from_netlist()`.
 
