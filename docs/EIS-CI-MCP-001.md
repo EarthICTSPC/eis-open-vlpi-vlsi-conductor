@@ -40,7 +40,7 @@ A pass at one boundary is not evidence of a pass at a later boundary.
 
 ## 2. Repository reconnaissance — baseline facts
 
-The following facts were checked against the repository default branch before this work package was drafted:
+The following facts were checked against repository branches and pull-request metadata while establishing this work package:
 
 - The repository is public and its default branch is `main`.
 - Existing GitHub Actions workflows already exercise schema, RU-001, PVR, and harness checks.
@@ -135,6 +135,20 @@ A public GitHub-hosted runner must not be assumed to have PhotonForge access or 
 ### Gate D — physical and simulation verification
 
 Separate from the initial CI baseline. Tidy3D/FDTD or other cloud/physics jobs must be explicitly selected, budgeted, and evidence-tagged. No simulation should be launched merely because a pull request was opened.
+
+
+### Current Lean CI diagnostic (observed 2026-11-16 PR #84 run)
+
+The latest workflow run inspected for PR #84 head `34878217cab7e7c4404c7af1f8874d059f68e8c0` completed with failure. Lean 4.35.0 installed and both Physlib and Mathlib were fetched at the declared immutable commits. The failure occurred during compilation, not dependency resolution.
+
+Observed compiler failures include:
+- `EISKKA.PhysLeanBridge`: noncomputable definition and unresolved matrix conjugate-transpose / multiplication goals.
+- `EISKKA.Detector`: invalid field notation and resulting unsolved goals.
+- `EISKKA.Conventions` and `EISKKA.Provenance`: also reported as failed targets in the build summary.
+
+The workflow step `leanprover/lean-action@v1` failed; subsequent `lake build --wfail`, placeholder scan, and audit steps were skipped. Do not infer a successful formal build from the earlier PR #65 scalar baseline: PR #84 adds new modules and its current integrated build fails.
+
+Required response: preserve the failing compiler output, fix source-level elaboration/definition issues on the PR #84 branch, and rerun the exact pinned build. Do not weaken warnings-as-errors, delete proof obligations, replace proofs with `sorry`, or modify mathematical statements merely to obtain a green run.
 
 ## 6. Semantic-drift and agent guardrails
 
