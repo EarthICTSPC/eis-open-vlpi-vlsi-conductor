@@ -1,0 +1,82 @@
+evidence:
+  identity:
+    id: EIS-TIAN-MZI-COUPLER-CALIBRATION-001
+    version: 0.1.0
+    title: EIS Tian-derived MZI coupler calibration study
+    description: >-
+      Analytical study of affine calibration for static power-split
+      imbalance in an ideal lossless two-coupler MZI.
+  status: computationally-demonstrated
+  subject:
+    artifactType: analytical-model-study
+    artifactRef: docs/photonic/eis-tian-mzi-coupler-calibration-001.md
+    contractRef: docs/photonic/eis-tian-mmi12-functional-contract-001.md
+  provenance:
+    source: EIS notebook experiment and independently documented analytical equations
+    toolchain:
+      - name: Python
+        version: "3.x (hosted notebook runtime; exact patch version not captured)"
+        invocation: EIS-TIAN-MZI-COUPLER-CALIBRATION-001
+      - name: NumPy
+        version: "not captured in notebook output"
+        invocation: phase sweep and least-squares affine fit
+      - name: pandas
+        version: "not captured in notebook output"
+        invocation: tabulation of parameter sweep
+      - name: Matplotlib
+        version: "not captured in notebook output"
+        invocation: contour plots
+    pdkIdentity: not applicable; analytical model only
+    generatedAt: "2026-11-29"
+    operator: EIS engineering workflow
+  assumptions:
+    - Lossless reciprocal ideal quadrature couplers.
+    - Static wavelength-independent input and output power split fractions.
+    - No differential arm loss, excess loss, reflections, or parasitic modes.
+    - No phase actuator error, detector noise, calibration drift, or fabrication variation.
+    - Affine calibration is applied to one monitored output power.
+  inputs:
+    - name: input_split_fraction
+      ref: exploratory sweep 0.30 to 0.70, 41 samples
+      role: input coupler cross-port power fraction
+    - name: output_split_fraction
+      ref: exploratory sweep 0.30 to 0.70, 41 samples
+      role: output coupler cross-port power fraction
+    - name: relative_phase
+      ref: 0 to 2*pi, 721 samples
+      role: MZI differential phase
+  result:
+    outcome: pass
+    summary: >-
+      Affine calibration recovered the ideal cosine transfer to
+      floating-point precision across the sampled idealized model domain.
+      This does not establish physical-device calibration performance.
+    metrics:
+      - name: worst_raw_transfer_error
+        value: 0.15999695384513368
+        unit: normalized output power
+      - name: worst_calibrated_transfer_error
+        value: 8.881784197001252e-16
+        unit: normalized output power
+      - name: maximum_calibration_gain
+        value: 1.1904761904761916
+        unit: dimensionless
+      - name: minimum_physical_output_swing
+        value: 0.8400000000000001
+        unit: normalized output power
+    limitations:
+      - Exact residual is a consequence of the affine-cosine model structure.
+      - Calibration does not restore optical power or signal-to-noise ratio.
+      - Noise amplification is not fully modeled; gain is only a proxy.
+      - No physical Tian reconstruction or experimental validation.
+      - No MMI numerical acceptance threshold is established.
+  artifacts:
+    - path: docs/photonic/eis-tian-mzi-coupler-calibration-001.md
+      type: report
+      description: Model, equations, results, interpretation, and limitations.
+    - path: examples/photonic/EIS-TIAN-MZI-COUPLER-CALIBRATION-001.py
+      type: source
+      description: Reproducible analytical sweep and plots.
+  verification:
+    method: Independent algebraic derivation and held-out interleaved phase samples.
+    humanReviewRequired: true
