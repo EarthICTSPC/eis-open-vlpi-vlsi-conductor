@@ -1,0 +1,91 @@
+evidence:
+  identity:
+    id: EIS-MZI-PHYSICAL-INPUT-GATE-002
+    version: 0.1.0
+    title: EIS MZI Physical Input Gate
+    description: >-
+      Frozen input-gate package defining provenance-aware Gate A and Gate B
+      readiness checks and preserving Gate C as a separate physical-evidence
+      and independent-review qualification gate.
+  status: computationally-demonstrated
+  subject:
+    artifactType: physical-input-gate-package
+    artifactRef: >-
+      Local Tidy3D workspace archive:
+      /home/tidy3d/EIS-MZI-PHYSICAL-INPUT-GATE-002-v0.1.0.zip
+  provenance:
+    source: Tidy3D Jupyter package-generation notebook session
+    sourceHash: 0e9074ac27bbefa20bb26e8af5bebff45cc3368627849e972d3d2f7490ad024d
+    toolchain:
+      - name: Python
+        version: "3.13.13"
+        invocation: Package generation, validator tests, ZIP creation and verification
+      - name: Python zipfile
+        version: standard-library
+        invocation: ZIP archive integrity check; testzip() returned None
+      - name: SHA-256
+        version: standard-library hashlib
+        invocation: Digest computed over the exported ZIP archive
+    generatedAt: "2026-12-01"
+    operator: EIS package-generation session
+  assumptions: []
+  result:
+    outcome: pass
+    summary: >-
+      Package archive created and verified. Six validator tests passed.
+      Archive contains eight files and is 11505 bytes. This record identifies
+      the local archive by SHA-256; the archive itself has not been uploaded
+      to this repository.
+    metrics:
+      - name: validator_tests_passed
+        value: 6
+        unit: tests
+      - name: validator_tests_total
+        value: 6
+        unit: tests
+      - name: archive_file_count
+        value: 8
+        unit: files
+      - name: archive_size
+        value: 11505
+        unit: bytes
+      - name: zip_integrity
+        value: pass
+      - name: gate_A_initial_status
+        value: BLOCKED
+      - name: gate_B_initial_status
+        value: BLOCKED
+      - name: gate_C_initial_status
+        value: NOT_QUALIFIED
+    limitations:
+      - >-
+        The six tests validate the input-gate implementation and its initial
+        blank-template behavior; they are not physical qualification tests.
+      - >-
+        Gate A and Gate B remain blocked until authorized process and geometry
+        inputs are supplied.
+      - >-
+        Gate C has not been performed and cannot auto-pass from input
+        completeness or solver success.
+      - No Tidy3D physical simulation was run.
+      - No cloud simulation job was launched.
+      - Tapeout readiness is not established.
+      - >-
+        The archive is retained in the user's local Tidy3D workspace and is
+        not included in this GitHub commit.
+  artifacts:
+    - path: /home/tidy3d/EIS-MZI-PHYSICAL-INPUT-GATE-002-v0.1.0.zip
+      sha256: 0e9074ac27bbefa20bb26e8af5bebff45cc3368627849e972d3d2f7490ad024d
+      type: application/zip
+      description: Frozen local package archive, eight files, 11505 bytes
+    - path: reports/validator-test-report.json
+      type: application/json
+      description: Six validator test outcomes, included inside the local ZIP
+  verification:
+    method: >-
+      Six notebook validator checks passed; ZIP was reopened and Python
+      zipfile.testzip() returned None; SHA-256 computed over the archive.
+    verifier: Package-generation notebook execution
+    verifierVersion: Python 3.13.13
+    independentRoundTrip: false
+    humanReviewRequired: true
