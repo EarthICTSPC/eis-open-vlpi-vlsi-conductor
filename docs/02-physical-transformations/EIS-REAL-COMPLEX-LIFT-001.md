@@ -47,6 +47,8 @@ Then:
 
 The scale α is part of the contract and must not be silently dropped.
 
+**Construction note:** This document specifies one explicit sufficient completion: the imaginary component is chosen as the nonnegative square root needed to make every diagonal entry have unit modulus. It is an EIS mathematical contract derived from the unitary-lift concept, not a claim that this exact parameterization reproduces every embodiment or every implementation detail in the patent.
+
 ## 3. Domains and types
 
 | Symbol | Type | Contract meaning |
