@@ -33,10 +33,18 @@ jobs:
           set -o pipefail
           python3 test_conductor.py 2>&1 | tee test-report.txt
 
-      - name: Upload baseline test report
+      - name: Run reconstructed v0.2.0 suite with documented v0.3.0 corrections
+        working-directory: ir-validator-v030
+        run: |
+          set -o pipefail
+          python3 test_conductor_v020_reconstruction.py 2>&1 | tee test-report-v020-reconstruction.txt
+
+      - name: Upload baseline test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: eis-ir-validator-001-v030-baseline-report
-          path: ir-validator-v030/test-report.txt
+          name: eis-ir-validator-001-baseline-test-reports
+          path: |
+            ir-validator-v030/test-report.txt
+            ir-validator-v030/test-report-v020-reconstruction.txt
           if-no-files-found: warn
