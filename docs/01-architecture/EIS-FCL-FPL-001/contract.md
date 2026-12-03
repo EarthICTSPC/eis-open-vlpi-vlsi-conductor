@@ -151,6 +151,7 @@ The regression suite shall include:
 - quadrature-phase fields;
 - unequal magnitudes;
 - deterministic randomized complex inputs;
+- The pseudorandom generator, algorithm, seed, and sample count must be fixed before execution and recorded in the evidence manifest.
 - values near the declared numerical-domain bounds.
 
 For each test, record the inputs, both outputs, absolute error, relative error, and pass/fail result. Define absolute error as `abs(Y_direct - Y_decomp)`. A test passes when `absolute_error <= atol + rtol * abs(Y_direct)`. When `Y_direct = 0`, record relative error as null and apply the absolute-tolerance term; otherwise record `absolute_error / abs(Y_direct)`.
