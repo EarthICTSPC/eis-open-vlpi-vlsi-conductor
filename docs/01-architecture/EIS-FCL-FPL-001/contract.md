@@ -51,7 +51,7 @@ The required identity is:
 \boxed{Y(a,b)=|a|^2+|b|^2+C(a,b).}
 \]
 
-For the Lean representation, squared magnitudes are represented by \(\operatorname{Complex.normSq}\), and the unscaled cross-term is:
+For the Lean representation, squared magnitudes are represented by \(\operatorname{Complex.normSq}\), with \(\operatorname{Complex.normSq}(z)=|z|^2\). The unscaled cross-term is:
 
 \[
 c(a,b)=\operatorname{Re}(a\overline b),\qquad C(a,b)=2c(a,b).
