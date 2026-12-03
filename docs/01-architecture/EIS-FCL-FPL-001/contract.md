@@ -152,7 +152,7 @@ The regression suite shall include:
 - deterministic randomized complex inputs;
 - values near the declared numerical-domain bounds.
 
-For each test, record the inputs, both outputs, absolute error, relative error (with a defined zero-reference handling rule), and pass/fail result.
+For each test, record the inputs, both outputs, absolute error, relative error, and pass/fail result. Define absolute error as \`abs(Y_direct - Y_decomp)\`. A test passes when \`absolute_error <= atol + rtol * abs(Y_direct)\`. When \`Y_direct = 0\`, record relative error as null and apply the absolute-tolerance term; otherwise record \`absolute_error / abs(Y_direct)\`.
 
 The test suite is independent computational evidence. It is not a proof that all real-valued or complex-valued inputs satisfy the identity, and it is not evidence of a fabricated device.
 
