@@ -121,7 +121,7 @@ The principal FPL obligation is the Lean identity corresponding to REQ-INT-001. 
 
 **Source candidate:** [EarthICTSPC/physlib PR #2](https://github.com/EarthICTSPC/physlib/pull/2)  
 **Source branch:** `ci/lean4-optics-verification`  
-**Source commit:** `7e4745113db191c688200864dfb8a13695aca89a)  
+**Source commit:** `7e4745113db191c688200864dfb8a13695aca89a`  
 **Source file blob:** `PhyslibAlpha/Optics/Interference.lean`, blob `4d322a2e1f6c25e10e9796db9712c83986d170dd`
 
 PR #2 is open and unmerged. Its source is a candidate dependency, not an upstream-accepted Physlib result. The exact source revision and CI evidence must be refreshed before this contract is marked formally verified.
