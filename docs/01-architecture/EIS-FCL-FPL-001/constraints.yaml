@@ -1,0 +1,223 @@
+schema_version: "1.0"
+artifact_id: "EIS-FCL-FPL-001-CONSTRAINTS"
+artifact_version: "0.1.0"
+document_status: "draft_for_review"
+contract:
+  id: "EIS-FCL-FPL-001"
+  version: "1.0.0"
+  status: "frozen_specification_baseline"
+  path: "docs/01-architecture/EIS-FCL-FPL-001/contract.md"
+  sha256_blob: "d67a23653433553832b934e8c40bfa934ec86e33"
+mapping:
+  path: "docs/01-architecture/EIS-FCL-FPL-001/physlib-map.md"
+  sha256_blob: "0e4cb35715f80ad137a87fe5f21a9019451a63a9"
+  status: "review_required"
+  note: "The mapping document itself records an exact-declaration-mapping correction as required before acceptance. Treat declaration links below as source candidates until that review item is closed."
+source:
+  repository: "EarthICTSPC/physlib"
+  pull_request: 2
+  pull_request_url: "https://github.com/EarthICTSPC/physlib/pull/2"
+  state: "open_unmerged"
+  branch: "ci/lean4-optics-verification"
+  commit: "7e4745113db191c688200864dfb8a13695aca89a"
+  file: "PhyslibAlpha/Optics/Interference.lean"
+  file_blob: "4d322a2e1f6c25e10e9796db9712c83986d170dd"
+  workflow_run:
+    id: 46899584758
+    url: "https://github.com/EarthICTSPC/physlib/actions/runs/46899584758"
+    status: "completed"
+    conclusion: "success"
+    evidence_artifact_sha256: "21a16bfc37bfa944d1da447f2be13f903c50694442655db84217bf3526a611f8"
+  toolchain_reported:
+    lean: "4.36.0"
+    mathlib: "v4.36.0"
+  axiom_audit_reported:
+    allowed:
+      - "propext"
+      - "Classical.choice"
+      - "Quot.sound"
+    sorryAx_reported: false
+    provenance_note: "The CI conclusion and named job steps were inspected; the approved axiom set and artifact digest are reported in the PR evidence."
+scope:
+  requirement_id: "REQ-INT-001"
+  purpose: "Verify the algebraic interference decomposition and independently test its binary64 reference implementation."
+  included:
+    - "Two finite complex field-amplitude inputs."
+    - "Direct squared-magnitude calculation."
+    - "Decomposed squared-magnitude calculation."
+    - "Absolute/relative numerical acceptance."
+    - "Separate formal and computational evidence records."
+  excluded:
+    - "Detector responsivity, calibrated electrical output, and detector noise."
+    - "MZI transfer matrices, port conventions, and wavelength response."
+    - "Simulation and experimental qualification."
+    - "Foundry/process qualification, RU-001/RU-002, 64x64 KKA, and performance claims."
+numeric_policy:
+  representation: "IEEE-754 binary64"
+  component_domain:
+    max_abs_real: 1.0e6
+    max_abs_imag: 1.0e6
+    applies_to: ["a", "b"]
+    require_finite_inputs: true
+    require_finite_intermediate_and_outputs: true
+  tolerance:
+    absolute: 1.0e-12
+    relative: 1.0e-12
+    acceptance_expression: "absolute_error <= atol + rtol * abs(Y_direct)"
+    zero_reference:
+      condition: "Y_direct == 0"
+      relative_error_record: null
+      acceptance: "Apply the absolute-tolerance term; do not divide by zero."
+  reproducibility:
+    prng_algorithm: "must_be_fixed_before_execution"
+    seed: "must_be_fixed_before_execution"
+    sample_count: "must_be_fixed_before_execution"
+    runtime_and_dependency_versions: "must_be_recorded"
+    rule: "Do not execute randomized acceptance tests until all fields above are fixed and recorded."
+constraints:
+  - id: "FCL-INT-001"
+    title: "Input domain"
+    normative: "Inputs are two complex field amplitudes a and b; each real and imaginary component is finite and has absolute value <= 1e6."
+    formal_mapping:
+      declaration: "Optics.normSq_add_eq_normSq_add_normSq_add_two_mul_crossTerm"
+      source_scope: "Universally quantified over a b : ℂ; theorem has no binary64 or finite-domain premise."
+      evidence_type: "formal"
+      status: "source_candidate_ci_passed"
+    implementation_obligation: "Validate both complex inputs and their components before calculation."
+    verification:
+      method: "Input-domain and finiteness tests."
+      acceptance: "Reject non-finite components and any component outside the declared bound."
+    evidence_status: "not_started"
+
+  - id: "FCL-INT-002"
+    title: "Combined field"
+    normative: "E(a,b) = a + b."
+    formal_mapping:
+      declaration: "Optics.normSq_add_eq_normSq_add_normSq_add_two_mul_crossTerm"
+      source_expression: "Complex.normSq (a + b)"
+      evidence_type: "formal"
+      status: "source_candidate_ci_passed"
+    implementation_obligation: "Compute the direct combined field as a + b."
+    verification:
+      method: "Code review and tests with zero, equal, opposite, and unequal inputs."
+      acceptance: "The implementation's direct path uses the declared complex sum."
+    evidence_status: "not_started"
+
+  - id: "FCL-INT-003"
+    title: "Direct intensity"
+    normative: "Y_direct(a,b) = |a + b|^2."
+    formal_mapping:
+      declaration: "Optics.normSq_add_eq_normSq_add_normSq_add_two_mul_crossTerm"
+      source_expression: "Complex.normSq (a + b)"
+      evidence_type: "formal"
+      status: "source_candidate_ci_passed"
+    implementation_obligation: "Calculate squared magnitude of the combined field on the direct path."
+    verification:
+      method: "Independent direct calculation."
+      acceptance: "Return the squared magnitude from the direct path and check finiteness."
+    evidence_status: "not_started"
+
+  - id: "FCL-INT-004"
+    title: "Interference decomposition"
+    normative: "Y_decomp(a,b) = |a|^2 + |b|^2 + 2 * Re(a * conjugate(b))."
+    formal_mapping:
+      definition: "Optics.opticalCrossTerm"
+      definition_expression: "(a * star b).re"
+      principal_lemma: "Optics.normSq_add_eq_normSq_add_normSq_add_two_mul_crossTerm"
+      supporting_lemmas:
+        - "Optics.opticalCrossTerm_comm"
+        - "Optics.abs_opticalCrossTerm_le_norm_mul_norm"
+      evidence_type: "formal"
+      status: "source_candidate_ci_passed"
+      proof_scope: "Exact algebraic identity for arbitrary complex a and b, conditional on the cited source revision and its Lean build."
+    implementation_obligation: "Implement the decomposed path separately from the direct path."
+    verification:
+      method: "Independent calculation and comparison with the direct path."
+      acceptance: "Compute both individual squared magnitudes and twice the real conjugate cross-term."
+    evidence_status: "not_started"
+
+  - id: "FCL-INT-005"
+    title: "Conjugation and cross-term ordering"
+    normative: "The cross-term uses a * conjugate(b); its real part is symmetric under exchanging a and b."
+    formal_mapping:
+      definition: "Optics.opticalCrossTerm"
+      expression: "(a * star b).re"
+      supporting_lemma: "Optics.opticalCrossTerm_comm"
+      evidence_type: "formal"
+      status: "source_candidate_ci_passed"
+    implementation_obligation: "Use the same conjugation convention in the reference implementation and tests."
+    verification:
+      method: "Quadrature, phase-reversal, and argument-exchange tests."
+      acceptance: "No conjugation reversal or missing factor of two; symmetry tests agree within numerical tolerance."
+    evidence_status: "not_started"
+
+  - id: "FCL-INT-006"
+    title: "Numerical agreement"
+    normative: "Direct and decomposed binary64 calculations agree within the frozen absolute and relative tolerances over the declared input domain."
+    formal_mapping:
+      declaration: null
+      evidence_type: "computational"
+      status: "not_a_lean_proof_obligation"
+      rationale: "The Lean identity proves exact algebra and does not establish floating-point execution behavior."
+    implementation_obligation: "Run deterministic edge cases and randomized tests after fixing and recording the PRNG algorithm, seed, and sample count."
+    verification:
+      method: "Python regression suite."
+      acceptance: "For every case, absolute_error <= atol + rtol * abs(Y_direct); when Y_direct is zero, record relative_error as null and apply the absolute term."
+    evidence_status: "not_started"
+
+  - id: "FCL-INT-007"
+    title: "Provenance and result recording"
+    normative: "Record source revision, toolchain, test inputs, numeric policy, runtime/dependency versions, and results."
+    formal_mapping:
+      declaration: null
+      evidence_type: "provenance"
+      status: "partially_satisfied_for_lean_only"
+      available_evidence:
+        - "Physlib source commit and file blob."
+        - "Lean 4.36.0 / Mathlib v4.36.0 as reported."
+        - "Hosted workflow Run #11 completed successfully."
+        - "Axiom audit and evidence artifact digest reported in PR evidence."
+    implementation_obligation: "Record Python source revision, runtime, dependency versions, PRNG details, sample count, per-case outputs/errors, and test result."
+    verification:
+      method: "Evidence manifest completeness check."
+      acceptance: "No required provenance field is missing; Lean and Python evidence remain separate."
+    evidence_status: "lean_provenance_recorded_python_provenance_not_started"
+
+  - id: "FCL-INT-008"
+    title: "Evidence-class separation"
+    normative: "Do not represent numerical tests as mathematical proof or physical measurement."
+    formal_mapping:
+      declaration: null
+      evidence_type: "governance"
+      status: "contractual"
+    implementation_obligation: "Label each evidence record as specification, formal, computational, simulation, or experimental/measured."
+    verification:
+      method: "Evidence manifest review."
+      acceptance: "Every evidence item has a type and scope; no inference from solver/build success to device qualification."
+    evidence_status: "not_started"
+
+acceptance:
+  overall_requirement: "REQ-INT-001"
+  required_constraint_ids:
+    - "FCL-INT-001"
+    - "FCL-INT-002"
+    - "FCL-INT-003"
+    - "FCL-INT-004"
+    - "FCL-INT-005"
+    - "FCL-INT-006"
+    - "FCL-INT-007"
+    - "FCL-INT-008"
+  dispositions:
+    pass: "All applicable obligations have acceptable evidence."
+    fail: "An obligation is demonstrably violated."
+    insufficient_evidence: "Required evidence is missing or inconclusive."
+    experiment_required: "A specific follow-up experiment is required."
+  current_disposition: "INSUFFICIENT_EVIDENCE"
+  completion_rule: "Do not mark the demonstrator complete until all applicable obligations have evidence."
+
+governance:
+  physlib_prs_must_remain_unchanged: [2, 3]
+  do_not_merge_physlib_prs_as_part_of_this_work: true
+  human_review_required: true
+  contract_changes: "Any change to normative requirements, domain, tolerances, source dependency, or acceptance criteria requires a versioned contract update."
+  next_gate: "Review and reconcile the declaration map's exact-mapping correction before implementing Python."
