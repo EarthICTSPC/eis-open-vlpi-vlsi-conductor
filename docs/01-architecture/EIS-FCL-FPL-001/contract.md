@@ -1,7 +1,8 @@
 # EIS-FCL-FPL-001 — Optical Interference Assurance Contract
 
-**Document status:** Draft for human review  
-**Contract version:** 0.1.0  
+**Document status:** Frozen specification baseline (`specified`)  
+**Contract version:** 1.0.0  
+**Freeze approval:** Human EIS owner authorized the Stage 1 specification freeze on 2026-12-03  
 **Workstream:** Bidirectional Formal Assurance and Constraint Lowering  
 **Owner:** Earth ICT, SPC  
 **Repository boundary:** EIS Conductor architecture and engineering contract  
@@ -175,7 +176,7 @@ A successful Lean build does not establish Python numerical agreement. Python ag
 This contract may advance through these states:
 
 - `draft`: content is under development or review.
-- `specified`: human-reviewed definitions, domain, constraints, and acceptance criteria are frozen.
+- `specified`: human-reviewed definitions, domain, constraints, and acceptance criteria are frozen. This is the frozen state of this version.
 - `formally-verified`: the required Lean declarations build and their proof dependencies have been audited.
 - `computationally-demonstrated`: the independent reference suite passes and its complete provenance is recorded.
 
@@ -209,7 +210,7 @@ These require separate contracts, assumptions, and evidence.
 
 Changes to the mathematical definitions, numerical domain, tolerances, Lean source dependency, or acceptance rules require a versioned contract update.
 
-The human EIS owner must review and approve this contract before it is treated as frozen. The Physlib mathematical source remains independently governed by Physlib's contribution and review policies.
+This version was reviewed and frozen by authorization of the human EIS owner on 2026-12-03. Any change to its normative content requires a versioned contract update. The Physlib mathematical source remains independently governed by Physlib's contribution and review policies.
 
 ---
 
