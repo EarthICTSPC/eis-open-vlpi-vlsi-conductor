@@ -2,7 +2,7 @@
 
 **Earth ICT, SPC (EIS)**  
 **Artifact:** Formal contract specification — real matrix to complex unitary lift  
-**Status:** specified — mathematical statement ready for independent review; Lean implementation pending  
+**Status:** specified — Lean source drafted in PhyslibAlpha; machine build and independent review pending  
 **Version:** 0.1.0  
 **Date:** 2026-12-02  
 **Lineage:** [EIS-PHOTONIC-LINEAGE-001](../00-overview/EIS-PHOTONIC-LINEAGE-001.md)
@@ -161,7 +161,16 @@ A later physical-realization contract must identify and verify:
 
 These are separate physical and measurement obligations. They must not be assumed from L1–L6.
 
-## 10. Evidence plan
+## 10. Lean reference implementation
+
+An initial Lean4 implementation is being developed in the EIS PhyslibAlpha branch:
+
+- [PhyslibAlpha/Optics/RealComplexLift.lean](https://github.com/EarthICTSPC/physlib/blob/eis/real-complex-lift-001/PhyslibAlpha/Optics/RealComplexLift.lean)
+- [PhyslibAlpha umbrella import](https://github.com/EarthICTSPC/physlib/blob/eis/real-complex-lift-001/PhyslibAlpha.lean)
+
+The current module formalizes the scalar unit-circle completion, diagonal unitarity, and componentwise real-part recovery. It records an explicit SVD witness structure without proving SVD existence. The branch has not yet been built by Lean CI; these declarations remain an implementation draft until a clean build and review succeed.
+
+## 11. Evidence plan
 
 | Stage | Evidence | Status at this revision |
 |---|---|---|
@@ -175,7 +184,7 @@ These are separate physical and measurement obligations. They must not be assume
 
 No evidence state may be promoted merely because a Lean build or numerical test passes.
 
-## 11. Recommended Lean decomposition
+## 12. Recommended Lean decomposition
 
 Implement in small proof units, with definitions separated from physical interpretation:
 
@@ -189,14 +198,14 @@ Implement in small proof units, with definitions separated from physical interpr
 
 Keep the SVD as an explicit witness or assumption in the first formal layer. Do not bury SVD existence, normalization, or input-realness inside an opaque helper definition.
 
-## 12. Relationship to later contracts
+## 13. Relationship to later contracts
 
 - **EIS-UNITARY-REALPART-001** will isolate real-part extraction and its physical measurement interface.
 - **EIS-PSEUDOREAL-MZI-001** will specify when and how a physical MZI architecture realizes the lifted unitary.
 - **EIS-KKR-CAUSAL-001** and **EIS-KKA-ACTIVATION-001** will formalize a different physical mechanism.
 - **EIS-PTC-COMPOSITION-001** will specify composition into attention.
 
-## 13. Primary references
+## 14. Primary references
 
 1. [US Patent 12,530,425 B2, “Computing with optical signal” (issued 20 January 2026)](https://patentsgazette.uspto.gov/week03/OG/html/1542-3/US12530425-20260120.html).
 2. [US20220405350A1, “Computing with optical signal”](https://patents.google.com/patent/US20220405350A1/en).
