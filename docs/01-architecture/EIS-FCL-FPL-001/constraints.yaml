@@ -1,6 +1,6 @@
 schema_version: "1.0"
 artifact_id: "EIS-FCL-FPL-001-CONSTRAINTS"
-artifact_version: "0.1.0"
+artifact_version: "0.2.0"
 document_status: "draft_for_review"
 validation:
   yaml_syntax: "passed"
@@ -74,11 +74,12 @@ numeric_policy:
       relative_error_record: null
       acceptance: "Apply the absolute-tolerance term; do not divide by zero."
   reproducibility:
-    prng_algorithm: "must_be_fixed_before_execution"
-    seed: "must_be_fixed_before_execution"
-    sample_count: "must_be_fixed_before_execution"
-    runtime_and_dependency_versions: "must_be_recorded"
-    rule: "Do not execute randomized acceptance tests until all fields above are fixed and recorded."
+    prng_algorithm: "SplitMix64; explicit 64-bit state transition and standard mix constants; top 53 output bits mapped to a binary64 uniform component"
+    seed: "0xE15FC1F1001"
+    sample_count: 10000
+    runtime_and_dependency_versions: "Python 3.14.4; Python standard library only; pinned in GitHub Actions workflow"
+    rule: "These values are frozen for this implementation run. Any change requires a versioned reproducibility-policy update and a new evidence record."
+    numerical_evaluation: "Dekker two-product residuals plus math.fsum on both routes; acceptance tolerances remain unchanged."
 constraints:
   - id: "FCL-INT-001"
     title: "Input domain"
@@ -186,7 +187,7 @@ constraints:
     verification:
       method: "Evidence manifest completeness check."
       acceptance: "No required provenance field is missing; Lean and Python evidence remain separate."
-    evidence_status: "lean_provenance_recorded_python_provenance_not_started"
+    evidence_status: "lean_provenance_recorded; python_runner_and_fixed_prng_record_created; corrected_run_pending"
 
   - id: "FCL-INT-008"
     title: "Evidence-class separation"
@@ -225,4 +226,4 @@ governance:
   do_not_merge_physlib_prs_as_part_of_this_work: true
   human_review_required: true
   contract_changes: "Any change to normative requirements, domain, tolerances, source dependency, or acceptance criteria requires a versioned contract update."
-  next_gate: "Human review of this constraints artifact and its declaration mapping; then implement the independent Python reference under the frozen contract."
+  next_gate: "Rerun the compensated independent Python reference with the fixed PRNG policy; review the resulting computational evidence and constraints artifact."
