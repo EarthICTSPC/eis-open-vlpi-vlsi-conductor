@@ -1,0 +1,11 @@
+name = "EisTianPicInterface"
+version = "0.1.0"
+defaultTargets = ["EisTianPicInterface"]
+
+[[require]]
+name = "Physlib"
+git = "https://github.com/EarthICTSPC/physlib.git"
+rev = "7e4745113db191c688200864dfb8a13695aca89a"
+
+[[lean_lib]]
+name = "EisTianPicInterface"
