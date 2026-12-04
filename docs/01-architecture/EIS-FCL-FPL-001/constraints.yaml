@@ -77,7 +77,7 @@ numeric_policy:
     prng_algorithm: "SplitMix64; explicit 64-bit state transition and standard mix constants; top 53 output bits mapped to a binary64 uniform component"
     seed: "0xE15FC1F1001"
     sample_count: 10000
-    runtime_and_dependency_versions: "Python 3.14.4; Python standard library only; pinned in GitHub Actions workflow"
+    runtime_and_dependency_versions: "Python 3.14.4 observed on the pinned ubuntu-26.04 GitHub-hosted runner; Python standard library only; exact runtime recorded in each evidence record"
     rule: "These values are frozen for this implementation run. Any change requires a versioned reproducibility-policy update and a new evidence record."
     numerical_evaluation: "Dekker two-product residuals plus math.fsum on both routes; acceptance tolerances remain unchanged."
 constraints:
