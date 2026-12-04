@@ -207,7 +207,7 @@ Therefore S is the positive input and M the negative input of the logical differ
 ### 12.3 Known gaps and required milestones
 
 - **Schema gap:** no separate formal JSON Schema exists yet; current YAML was parsed and checked directly. Record resolution milestone as **v0.5.0**. Until then, validation must retain the explicit local structural checks and must not be described as JSON-Schema validation.
-- **CI gap:** the current structural validation is local-only. Record status as `local_pass_pending_ci`; repository CI must independently rerun YAML parsing, endpoint/edge resolution, and requirement traceability **before G3 formal work begins**.
+- **CI gap:** the current structural validation is local-only. Record status as `local_pass_pending_ci`; local PyYAML parsing and explicit graph endpoint checks have now been rerun on the review revision and passed; repository CI must independently rerun YAML parsing, endpoint/edge resolution, and requirement traceability **before G3 formal work begins**.
 - **Reviewed baseline:** the pre-revision netlist and validation record are anchored to commit `03c133f713d078ad488bd345a61af38536d38ea2`. The review-control revision is commit `c0c7bca2be92963ff9de3e7f76d17161acdaf774`; do not conflate it with the reviewed baseline SHA.
 
 ### 12.4 Freeze prerequisites
@@ -216,7 +216,7 @@ Before human freeze approval, confirm that the revision commit:
 1. retains the four approved interface decisions and the four requirement IDs;
 2. records the source citation, netlist polarity mapping, schema milestone, and CI prerequisite above;
 3. preserves the logical-reference-only and no-physical-qualification boundaries;
-4. has local YAML/graph revalidation recorded for the revision commit (the prior local pass applies only to the baseline); and
+4. has local YAML/graph revalidation recorded for the revision commit; and
 5. leaves repository CI revalidation as a mandatory prerequisite before G3.
 
 No Lean or Python interface tests are authorized by this draft review record. Those begin only after human freeze approval.
