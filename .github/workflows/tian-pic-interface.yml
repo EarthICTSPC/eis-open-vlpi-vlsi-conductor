@@ -1,0 +1,64 @@
+name: EIS Tian PIC Interface — G2 and G4
+
+on:
+  push:
+    branches:
+      - eis-tian-pic-g2-g4
+  pull_request:
+    branches:
+      - eis-tian-pic-interface-001
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tian-pic-interface-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  g2-structural-validation:
+    name: G2 YAML and virtual-netlist graph
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install YAML parser
+        run: python -m pip install "PyYAML>=6.0"
+      - name: Validate frozen contract graph
+        run: |
+          set -o pipefail
+          python tools/validate_tian_pic_interface.py 2>&1 | tee g2-validation.log
+      - name: Preserve G2 validation log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tian-pic-interface-g2-validation
+          path: g2-validation.log
+          if-no-files-found: warn
+
+  g4-python-regression:
+    name: G4 independent Python interface regression
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run known-answer, edge, unitary, and deterministic regression tests
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests/tian-pic-interface -p "test_*.py" -v 2>&1 | tee g4-python-tests.log
+      - name: Preserve G4 test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tian-pic-interface-g4-python-tests
+          path: g4-python-tests.log
+          if-no-files-found: warn
