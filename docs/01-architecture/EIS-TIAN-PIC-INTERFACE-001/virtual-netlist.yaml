@@ -116,8 +116,21 @@ checks:
   physical_mmi_mapping_status: unresolved
   fabricated_device_qualification: false
   required_contracts: [REQ-TPI-001, REQ-TPI-002, REQ-TPI-003, REQ-TPI-004]
+  validation:
+    status: locally_validated
+    yaml_parse: pass
+    external_port_resolution: pass
+    component_endpoint_resolution: pass
+    net_edge_resolution: pass
+    requirement_traceability: pass
+    checks:
+      external_ports: 7
+      components: 4
+      nets: 7
+    method: "Python PyYAML parse plus explicit structural and graph checks"
+    ci_status: not_run
 
 acceptance:
   gate: G2
-  status: pending_schema_and_graph_validation
-  note: "File creation is not acceptance. Validate schema, port resolution, graph connectivity, and traceability before proceeding."
+  status: locally_validated_pending_human_review
+  note: "Local structural validation passed. No repository CI validation or physical qualification is claimed."
