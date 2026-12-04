@@ -1,0 +1,46 @@
+name: EIS-FCL-FPL-001 Python Reference
+
+on:
+  push:
+    branches:
+      - eis-fcl-fpl-001-python-reference
+    paths:
+      - "verification/eis_fcl_fpl_001/**"
+      - "tests/eis_fcl_fpl_001/**"
+      - ".github/workflows/eis-fcl-fpl-001-python.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "verification/eis_fcl_fpl_001/**"
+      - "tests/eis_fcl_fpl_001/**"
+      - ".github/workflows/eis-fcl-fpl-001-python.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  reference:
+    name: Test independent binary64 interference reference
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Record Python runtime
+        run: python --version
+
+      - name: Run contract-directed unit tests
+        run: python -m unittest discover -s tests/eis_fcl_fpl_001 -v
+
+      - name: Generate computational evidence record
+        if: always()
+        run: python verification/eis_fcl_fpl_001/run_reference.py
+
+      - name: Upload computational evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: EIS-FCL-FPL-001-python-reference-evidence
+          path: evidence/EIS-FCL-FPL-001/python-reference-run.json
+          if-no-files-found: warn
+          retention-days: 90
