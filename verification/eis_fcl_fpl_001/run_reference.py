@@ -63,6 +63,18 @@ EDGE_CASES = (
     ("unequal_magnitudes", 0.25 - 0.5j, 7.0 + 3.0j),
     ("near_domain_positive", 1.0e6 + 1.0e6j, 1.0e6 - 1.0e6j),
     ("near_domain_negative", -1.0e6 - 1.0e6j, -1.0e6 + 1.0e6j),
+    # Regressions captured from the first hosted binary64 run. These inputs
+    # expose cancellation sensitivity without changing the frozen tolerance.
+    (
+        "cancellation_regression_04171",
+        complex(887658.9453450057, -436685.54799366824),
+        complex(-892413.5405573774, 439983.66367990547),
+    ),
+    (
+        "cancellation_regression_05583",
+        complex(919976.4507650834, -511711.92798952525),
+        complex(-926002.0672695937, 521327.82625386585),
+    ),
 )
 
 
