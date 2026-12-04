@@ -2,6 +2,11 @@ schema_version: "1.0"
 artifact_id: "EIS-FCL-FPL-001-CONSTRAINTS"
 artifact_version: "0.1.0"
 document_status: "draft_for_review"
+validation:
+  yaml_syntax: "passed"
+  parser: "PyYAML 6.0.3"
+  structural_checks: "passed: eight unique constraint IDs; required IDs match FCL-INT-001 through FCL-INT-008; contract version and source-map status present"
+  schema_validation: "not_performed: no project JSON Schema has been defined yet"
 contract:
   id: "EIS-FCL-FPL-001"
   version: "1.0.0"
@@ -220,4 +225,4 @@ governance:
   do_not_merge_physlib_prs_as_part_of_this_work: true
   human_review_required: true
   contract_changes: "Any change to normative requirements, domain, tolerances, source dependency, or acceptance criteria requires a versioned contract update."
-  next_gate: "Validate this YAML artifact with a YAML parser and schema checks; then implement the independent Python reference under the frozen contract."
+  next_gate: "Human review of this constraints artifact and its declaration mapping; then implement the independent Python reference under the frozen contract."
