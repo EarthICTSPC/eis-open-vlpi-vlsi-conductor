@@ -28,14 +28,19 @@ theorem q_sq : q ^ 2 = (1 / 2 : ℝ) := by
 noncomputable def referenceMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(q : ℂ), (q : ℂ); (q : ℂ), (-(q : ℂ))]
 
+/-- The real normalization identity, stated after coercion to the complex field. -/
+theorem q_mul_q_complex : (q : ℂ) * (q : ℂ) = (1 / 2 : ℂ) := by
+  have hq : q * q = (1 / 2 : ℝ) := by
+    nlinarith [q_sq]
+  exact_mod_cast hq
+
 /-- The ideal reference matrix is unitary (star-transpose times matrix is identity). -/
 theorem referenceMatrix_isUnitary :
     referenceMatrix ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
   rw [Matrix.mem_unitaryGroup_iff']
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [referenceMatrix, Matrix.mul_apply] <;>
-    nlinarith [q_sq]
+    simp [referenceMatrix, Matrix.mul_apply, q_mul_q_complex] <;> norm_num
 
 /-- The signal field S=(A+B)/sqrt(2), represented by the real coefficient q. -/
 noncomputable def signalField (a b : ℂ) : ℂ := (q : ℂ) * (a + b)
@@ -46,13 +51,15 @@ noncomputable def monitorField (a b : ℂ) : ℂ := (q : ℂ) * (a - b)
 theorem signal_power_eq (a b : ℂ) :
     Complex.normSq (signalField a b) = Complex.normSq (a + b) / 2 := by
   change Complex.normSq ((q : ℂ) * (a + b)) = _
-  rw [Complex.normSq_mul, Complex.normSq_ofReal, q_sq]
+  rw [Complex.normSq_mul, Complex.normSq_ofReal]
+  rw [← pow_two, q_sq]
   ring
 
 theorem monitor_power_eq (a b : ℂ) :
     Complex.normSq (monitorField a b) = Complex.normSq (a - b) / 2 := by
   change Complex.normSq ((q : ℂ) * (a - b)) = _
-  rw [Complex.normSq_mul, Complex.normSq_ofReal, q_sq]
+  rw [Complex.normSq_mul, Complex.normSq_ofReal]
+  rw [← pow_two, q_sq]
   ring
 
 /-- The monitor-port norm-square identity, derived from the Physlib addition theorem. -/
