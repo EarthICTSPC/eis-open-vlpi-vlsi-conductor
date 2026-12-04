@@ -1,0 +1,127 @@
+contract:
+  id: EIS-TIAN-PIC-INTERFACE-001
+  version: 0.1.0-draft
+  status: draft
+  owner: Earth ICT, SPC
+  source:
+    title: "Photonic transformer chip: interference is all you need"
+    authors: "Tian et al."
+    journal: "PhotoniX 6, 45 (2025)"
+    doi: "10.1186/s43074-025-00182-7"
+    equation: 1
+    convention: "Re(A * conjugate(B))"
+  physlib:
+    repository: EarthICTSPC/physlib
+    pull_request: 2
+    file: PhyslibAlpha/Optics/Interference.lean
+    branch: ci/lean4-optics-verification
+    merge_state: open_unmerged
+
+interface:
+  inputs:
+    - id: A_IN
+      type: complex_field
+      semantic: channel_field_A
+    - id: B_IN
+      type: complex_field
+      semantic: shared_field_B
+  outputs:
+    - id: S_OUT
+      type: complex_field
+      equation: "(A + B) / sqrt(2)"
+    - id: M_OUT
+      type: complex_field
+      equation: "(A - B) / sqrt(2)"
+  reference_transform:
+    convention: logical_reference_only_not_physical_Tian_S_matrix
+    input_order: [A_IN, B_IN]
+    output_order: [S_OUT, M_OUT]
+    matrix:
+      - ["1/sqrt(2)", "1/sqrt(2)"]
+      - ["1/sqrt(2)", "-1/sqrt(2)"]
+    unitary: true
+  detection:
+    P_S: "abs(S_OUT)^2"
+    P_M: "abs(M_OUT)^2"
+    differential: "P_S - P_M = 2 * Re(A * conjugate(B))"
+    total: "P_S + P_M = abs(A)^2 + abs(B)^2"
+
+conventions:
+  conjugate_operand: B
+  cross_term: "2 * Re(A * conjugate(B))"
+  differential_sign: "S minus M"
+  time_harmonic_convention: not_applicable_to_static_identity
+  imaginary_cross_term:
+    allowed: false
+    exception: "Only with explicit phase-reference/coupler transform and separately proved conversion"
+  physical_port_mapping:
+    status: unresolved
+    note: "The paper identifies S and M outputs but does not establish this logical matrix as the fabricated MMI S-matrix."
+
+numeric_domain:
+  representation: IEEE754_binary64
+  finite_components_required: true
+  max_abs_real_component: 1000000
+  max_abs_imag_component: 1000000
+  atol: 1.0e-12
+  rtol: 1.0e-12
+  comparison: "abs(actual - expected) <= atol + rtol * abs(expected)"
+
+known_answer_vectors:
+  - phase: "0"
+    A: [1.0, 0.0]
+    B: [1.0, 0.0]
+    P_S: 2.0
+    P_M: 0.0
+    DELTA_P: 2.0
+  - phase: "pi/2"
+    A: [1.0, 0.0]
+    B: [0.0, 1.0]
+    P_S: 1.0
+    P_M: 1.0
+    DELTA_P: 0.0
+  - phase: "pi"
+    A: [1.0, 0.0]
+    B: [-1.0, 0.0]
+    P_S: 0.0
+    P_M: 2.0
+    DELTA_P: -2.0
+
+requirements:
+  - id: REQ-TPI-001
+    statement: "P_S - P_M = 2 * Re(A * conjugate(B))"
+    evidence: [lean, python]
+  - id: REQ-TPI-002
+    statement: "P_S + P_M = abs(A)^2 + abs(B)^2"
+    evidence: [lean, python]
+  - id: REQ-TPI-003
+    statement: "U_ref is unitary"
+    evidence: [lean, python]
+  - id: REQ-TPI-004
+    statement: "Preserve Tian's real cross-term convention"
+    evidence: [source_review, lean_mapping]
+
+acceptance_gates:
+  - id: G0
+    name: source_and_convention
+    requires: [Tian_Eq1_pinned, Physlib_definition_pinned, Re_Im_reviewed, port_order_frozen]
+  - id: G1
+    name: contract_freeze
+    requires: [human_owner_approval]
+  - id: G2
+    name: virtual_netlist
+    requires: [schema_parse, port_resolution, edge_resolution, contract_traceability]
+  - id: G3
+    name: formal
+    requires: [Lean_build, theorem_checks, dependency_and_axiom_record]
+  - id: G4
+    name: computational
+    requires: [known_answer_tests, edge_tests, deterministic_random_tests, evidence_manifest]
+  - id: G5
+    name: simulation
+    requires: [G0, G1, G2, G3, G4, explicit_simulation_authorization]
+  - id: G6
+    name: physical
+    requires: [physical_contract, measured_complex_transfer, port_mapping, calibration_record]
+
+current_disposition: INSUFFICIENT_EVIDENCE
