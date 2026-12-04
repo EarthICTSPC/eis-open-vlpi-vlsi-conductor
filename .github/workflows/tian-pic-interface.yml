@@ -41,6 +41,37 @@ jobs:
           path: g2-validation.log
           if-no-files-found: warn
 
+
+  g3-lean-formal:
+    name: G3 Lean interface proofs
+    needs: g2-structural-validation
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: formal/tian-pic-interface
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install Lean 4.36.0 and restore Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          auto-config: "false"
+          build: "false"
+          use-mathlib-cache: "true"
+          use-github-cache: "true"
+          lake-package-directory: formal/tian-pic-interface
+      - name: Build formal interface library
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee g3-lean-build.log
+      - name: Preserve G3 proof log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tian-pic-interface-g3-lean
+          path: formal/tian-pic-interface/g3-lean-build.log
+          if-no-files-found: warn
+
   g4-python-regression:
     name: G4 independent Python interface regression
     runs-on: ubuntu-latest
