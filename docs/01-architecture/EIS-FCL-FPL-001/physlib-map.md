@@ -1,7 +1,7 @@
 # EIS-FCL-FPL-001 — Physlib Declaration and Evidence Map
 
 **Document status:** Source/evidence mapping for frozen contract v1.0.0  
-**Map version:** 0.2.0  
+**Map version:** 0.3.0  
 **Contract:** [EIS-FCL-FPL-001 contract](../contract.md)  
 **Scope:** Map the frozen interference demonstrator to existing Physlib source and hosted CI evidence. This document does not modify Physlib. Exact declaration names and source expressions below were rechecked against the immutable source commit and blob recorded in Section 1.
 
@@ -140,7 +140,7 @@ It also states that no `sorryAx` was reported and provides the evidence artifact
 | Physlib review | Human review of PR #2 and its source/workflow diff under Physlib policy. | Open; not merged |
 | Numerical implementation | Independent direct and decomposed Python paths, domain validation, compensated binary64 products, and 13 deterministic edge/regression cases are implemented in `verification/eis_fcl_fpl_001/`. | Hosted Python reference Run #47348824518 passed 10,013 / 10,013 cases. |
 | Numerical reproducibility | SplitMix64, seed `0xE15FC1F1001`, 10,000 samples, CPython 3.14.4, standard-library-only dependencies, and source hashes are recorded in the JSON evidence artifact. | Recorded in Run #47348824518 artifact. |
-| Refinement trace | Link Python function/test identifiers to REQ-INT-001 and FCL-INT-001…008. | Not started |
+| Refinement trace | Function and test identifiers are mapped to every FCL obligation in Section 9. | Mapped; human review pending. |
 | Evidence manifest | Lean provenance remains in the Physlib map; Python per-case computational evidence is a separate uploaded JSON artifact. | Python artifact uploaded; human review pending. |
 
 ## 7. Governance
@@ -153,7 +153,7 @@ It also states that no `sorryAx` was reported and provides the evidence artifact
 - Any change to the frozen contract's normative requirements requires a versioned contract update.
 - Human review remains required for EIS acceptance and for all Physlib contribution decisions.
 
-**Current disposition:** `INSUFFICIENT_EVIDENCE` for the complete EIS demonstrator. Exact source declaration mapping is verified at the pinned source revision, and the hosted Lean workflow is successful. The independent computational implementation and complete evidence record have not yet been produced.
+**Current disposition:** `INSUFFICIENT_EVIDENCE` for the complete EIS demonstrator. Exact source declaration mapping is verified at the pinned source revision, and the hosted Lean workflow is successful. The independent computational reference has passed its recorded finite test suite. Human review and acceptance of the mapped source and evidence remain outstanding.
 
 
 ## 8. Independent Python reference evidence
@@ -184,3 +184,19 @@ The first ordinary-product run exposed two near-cancellation failures among 10,0
 The JSON artifact records all 10,013 input pairs, direct/decomposed outputs, absolute and relative errors, tolerance limits, per-case results, source SHA-256 values, runtime, PRNG parameters, and the evidence boundary.
 
 **Evidence boundary:** This is computational evidence for the recorded finite test set. It is separate from the Lean proof evidence. No physical simulation, experimental measurement, detector/MZI qualification, or foundry qualification was performed. The overall EIS disposition remains `INSUFFICIENT_EVIDENCE` pending human review and acceptance of the mapped source and evidence.
+
+
+## 9. Python function/test refinement trace
+
+| Contract obligation | Implementation / test identifiers | Evidence produced |
+|---|---|---|
+| FCL-INT-001 — input domain | `_validate_field`; `test_rejects_non_finite_components`; `test_rejects_components_outside_domain`; `test_generator_values_stay_in_domain` | Finite-component and ±10^6 component-bound enforcement across edge and randomized inputs. |
+| FCL-INT-002 — combined field | `direct_intensity` (combined real/imaginary components); `test_direct_and_decomposed_routes_are_separately_callable` | Direct path forms the complex sum componentwise. |
+| FCL-INT-003 — direct intensity | `direct_intensity`; `compare`; `test_contract_edge_cases` | Direct squared-magnitude output and finiteness checks. |
+| FCL-INT-004 — decomposition | `decomposed_intensity`; `test_contract_edge_cases`; `test_fixed_randomized_domain` | Separate squared magnitudes plus twice the real conjugate cross-term. |
+| FCL-INT-005 — conjugation/order | `decomposed_intensity`; `test_cross_term_argument_exchange_symmetry`; `test_contract_edge_cases` | Explicit real cross-term formula and argument-exchange symmetry regression. |
+| FCL-INT-006 — numerical agreement | `compare`; `test_contract_edge_cases`; `test_fixed_randomized_domain`; cancellation regression vectors | Absolute/relative tolerance checked per input pair; zero-reference relative error is null. |
+| FCL-INT-007 — provenance | `case_record`; `build_evidence`; `sha256_file`; CI evidence artifact | Inputs, outputs, errors, tolerances, runtime, PRNG, source hashes, and workflow revision are recorded. |
+| FCL-INT-008 — evidence-class separation | `build_evidence` → `evidence_class` and `evidence_boundary` fields | Report is labeled computational and explicitly disclaims proof, simulation, measurement, and qualification. |
+
+The trace connects the frozen engineering constraints to executable implementation and tests. It does not convert Python tests into Lean proof obligations or establish physical behavior.
