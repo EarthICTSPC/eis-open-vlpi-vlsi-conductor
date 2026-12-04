@@ -16,7 +16,7 @@ contract:
 mapping:
   path: "docs/01-architecture/EIS-FCL-FPL-001/physlib-map.md"
   sha256_blob: "c8b29a21b5867216c87acef838545aae03ecf866"
-  status: "source_mapping_verified_and_python_reference_implemented"
+  status: "source_mapping_verified"
   note: "Exact fully qualified declaration names and source expressions were rechecked against the pinned Physlib source commit and blob. PR #2 remains open and unmerged; the source is still a candidate dependency, not upstream-accepted."
 source:
   repository: "EarthICTSPC/physlib"
@@ -195,7 +195,7 @@ constraints:
     verification:
       method: "Python regression suite."
       acceptance: "For every case, absolute_error <= atol + rtol * abs(Y_direct); when Y_direct is zero, record relative_error as null and apply the absolute term."
-    evidence_status: "initial_ordinary_binary64_run_failed_two_cancellation_vectors; compensated_revision_pending_retest"
+    evidence_status: "passed: 10,013/10,013 cases in hosted Run #47348824518"
 
   - id: "FCL-INT-007"
     title: "Provenance and result recording"
