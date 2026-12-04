@@ -16,6 +16,8 @@ This is a logical reference model. It is not a claim that the fabricated Tian MM
 
 ## 2. Source verification and convention
 
+**Primary-source verification:** the version-of-record article was checked at the publisher page, DOI 10.1186/s43074-025-00182-7. Equation 1 is printed as `a □ b = |a|² + |b|² + 2 Re(ab*)`, and the accompanying text says balanced photon detection removes the intensity-superposition term, leaving the real cross-term. This supports the real-quadrature provenance and the factor of 2 used by the balanced-difference identity. It does not specify the ideal logical 2×2 matrix or the physical MMI's complete complex S-matrix. Source: Tian et al., *PhotoniX* 6, 45 (2025), Eq. 1, https://doi.org/10.1186/s43074-025-00182-7.
+
 Tian et al. state the interference operation as
 
 \[
@@ -180,3 +182,41 @@ This contract does not model MZI field generators, heater transfer functions, am
 Any change to field convention, matrix, port order, differential sign, numeric domain, tolerance, or acceptance gates requires a versioned contract update and regenerated netlist. Human EIS review is required before freeze.
 
 **Governing sequence:** Lower the requirement. Prove the mathematics. Test the implementation. Record the evidence.
+
+
+## 12. Review disposition and pre-freeze controls
+
+**Disposition:** revision recorded; contract remains draft and is not frozen. Human owner approval is still required.
+
+### 12.1 Convention provenance
+
+The real cross-term convention is source-backed by Tian et al., Eq. 1: the article writes the interference term as (2\\operatorname{Re}(ab^*)), with balanced photon detection removing the intensity-superposition terms. For this interface, (a=A) and (b=B), so the adopted form is (2\\operatorname{Re}(A\\overline B)). This is a functional convention citation, not evidence for a particular fabricated MMI scattering matrix.
+
+### 12.2 Netlist polarity cross-check
+
+Reviewed netlist baseline: `03c133f713d078ad488bd345a61af38536d38ea2`.
+
+The reviewed connections are:
+- `X1.S_OUT → S_OUT` and `X1.S_OUT → D_S.S_OUT`;
+- `X1.M_OUT → M_OUT` and `X1.M_OUT → D_M.M_OUT`;
+- `D_S.P_S → BPD1.P_S` and `D_M.P_M → BPD1.P_M`;
+- `BPD1` computes `P_S - P_M`.
+
+Therefore S is the positive input and M the negative input of the logical differential, matching the contract's (P_S-P_M) sign. This is a logical netlist cross-check only; it does not establish physical detector wiring or fabricated-device polarity.
+
+### 12.3 Known gaps and required milestones
+
+- **Schema gap:** no separate formal JSON Schema exists yet; current YAML was parsed and checked directly. Record resolution milestone as **v0.5.0**. Until then, validation must retain the explicit local structural checks and must not be described as JSON-Schema validation.
+- **CI gap:** the current structural validation is local-only. Record status as `local_pass_pending_ci`; repository CI must independently rerun YAML parsing, endpoint/edge resolution, and requirement traceability **before G3 formal work begins**.
+- **Reviewed baseline:** the pre-revision netlist and validation record are anchored to commit `03c133f713d078ad488bd345a61af38536d38ea2`. The revision commit that adds these review controls must also be recorded separately; do not conflate the two SHAs.
+
+### 12.4 Freeze prerequisites
+
+Before human freeze approval, confirm that the revision commit:
+1. retains the four approved interface decisions and the four requirement IDs;
+2. records the source citation, netlist polarity mapping, schema milestone, and CI prerequisite above;
+3. preserves the logical-reference-only and no-physical-qualification boundaries;
+4. has local YAML/graph revalidation recorded; and
+5. leaves repository CI revalidation as a mandatory prerequisite before G3.
+
+No Lean or Python interface tests are authorized by this draft review record. Those begin only after human freeze approval.
