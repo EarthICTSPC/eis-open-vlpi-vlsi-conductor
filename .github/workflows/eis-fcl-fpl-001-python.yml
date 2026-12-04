@@ -21,15 +21,10 @@ permissions:
 jobs:
   reference:
     name: Test independent binary64 interference reference
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
-      - name: Set pinned Python runtime
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.14.4"
 
       - name: Record Python runtime
         run: python --version
