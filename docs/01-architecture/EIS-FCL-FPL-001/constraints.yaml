@@ -10,9 +10,9 @@ contract:
   sha256_blob: "d67a23653433553832b934e8c40bfa934ec86e33"
 mapping:
   path: "docs/01-architecture/EIS-FCL-FPL-001/physlib-map.md"
-  sha256_blob: "0e4cb35715f80ad137a87fe5f21a9019451a63a9"
-  status: "review_required"
-  note: "The mapping document itself records an exact-declaration-mapping correction as required before acceptance. Treat declaration links below as source candidates until that review item is closed."
+  sha256_blob: "4a3da7fc2e5319d310099eda84f6ae3fc0329533"
+  status: "source_mapping_verified"
+  note: "Exact fully qualified declaration names and source expressions were rechecked against the pinned Physlib source commit and blob. PR #2 remains open and unmerged; the source is still a candidate dependency, not upstream-accepted."
 source:
   repository: "EarthICTSPC/physlib"
   pull_request: 2
@@ -220,4 +220,4 @@ governance:
   do_not_merge_physlib_prs_as_part_of_this_work: true
   human_review_required: true
   contract_changes: "Any change to normative requirements, domain, tolerances, source dependency, or acceptance criteria requires a versioned contract update."
-  next_gate: "Review and reconcile the declaration map's exact-mapping correction before implementing Python."
+  next_gate: "Validate this YAML artifact with a YAML parser and schema checks; then implement the independent Python reference under the frozen contract."
