@@ -78,8 +78,12 @@ components:
     type: balanced_difference
     role: logical_balanced_photodetection
     inputs: [P_S, P_M]
+    input_polarity:
+      positive: P_S
+      negative: P_M
     outputs: [DELTA_P]
     equation: "P_S - P_M"
+    polarity_check: "positive=P_S; negative=P_M; matches contract differential sign"
     expected_identity: "2 * Re(A_IN * conjugate(B_IN))"
     contract_requirements: [REQ-TPI-001, REQ-TPI-004]
 
@@ -134,3 +138,22 @@ acceptance:
   gate: G2
   status: locally_validated_pending_human_review
   note: "Local structural validation passed. No repository CI validation or physical qualification is claimed."
+
+# Review control: this is a logical polarity check, not physical detector wiring evidence.
+review_controls:
+  reviewed_baseline_commit: "03c133f713d078ad488bd345a61af38536d38ea2"
+  source_convention:
+    status: publisher_source_verified
+    citation: "Tian et al., PhotoniX 6, 45 (2025), Eq. 1"
+    doi: "10.1186/s43074-025-00182-7"
+  differential_polarity:
+    status: checked
+    positive: P_S
+    negative: P_M
+    expression: "P_S - P_M"
+  schema_gap:
+    status: open
+    resolution_milestone: v0.5.0
+  ci_validation:
+    status: local_pass_pending_ci
+    required_before: G3
