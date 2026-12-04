@@ -121,7 +121,7 @@ checks:
   fabricated_device_qualification: false
   required_contracts: [REQ-TPI-001, REQ-TPI-002, REQ-TPI-003, REQ-TPI-004]
   validation:
-    status: baseline_locally_validated_revision_revalidation_required
+    status: revision_locally_validated_pending_ci
     yaml_parse: pass
     external_port_resolution: pass
     component_endpoint_resolution: pass
@@ -133,12 +133,12 @@ checks:
       nets: 7
     method: "Python PyYAML parse plus explicit structural and graph checks"
     ci_status: not_run
-    revision_local_revalidation: pending
+    revision_local_revalidation: pass
 
 acceptance:
   gate: G2
-  status: baseline_validated_revision_revalidation_and_human_review_pending
-  note: "The recorded local structural pass applies to the reviewed baseline commit only. Re-run local validation on the review revision and repository CI before G3. No physical qualification is claimed."
+  status: revision_locally_validated_pending_human_review
+  note: "Local PyYAML parsing and explicit graph endpoint checks were rerun on the review revision and passed. Repository CI revalidation remains required before G3. No physical qualification is claimed."
 
 # Review control: this is a logical polarity check, not physical detector wiring evidence.
 review_controls:
