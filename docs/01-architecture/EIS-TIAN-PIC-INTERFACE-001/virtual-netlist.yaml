@@ -97,10 +97,10 @@ nets:
     source: X1.M_OUT
     sinks: [D_M.M_OUT]
   - id: p_S
-    source: D_S.OUT
+    source: D_S.P_S
     sinks: [BPD1.P_S]
   - id: p_M
-    source: D_M.OUT
+    source: D_M.P_M
     sinks: [BPD1.P_M]
   - id: delta_p
     source: BPD1.DELTA_P
