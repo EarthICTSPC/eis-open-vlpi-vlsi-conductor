@@ -145,8 +145,8 @@ review_controls:
     description: "No separate formal JSON Schema; YAML was parsed and checked directly."
     resolution_milestone: v0.5.0
   ci_validation:
-    status: revision_pending_local_revalidation
-    prior_baseline_status: local_pass_pending_ci
+    status: local_pass_pending_ci
+    local_revision_validation: pass
     required_before: G3
     required_checks: [yaml_parse, external_port_resolution, component_endpoint_resolution, net_edge_resolution, requirement_traceability]
   freeze:
