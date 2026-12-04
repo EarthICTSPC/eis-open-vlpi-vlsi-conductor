@@ -1,7 +1,7 @@
 # EIS-TIAN-PIC-INTERFACE-001 — Single-Channel Interference Contract
 
-**Version:** 0.1.0-draft  
-**Status:** Draft for human review; not frozen  
+**Version:** 1.0.0  
+**Status:** FROZEN — human-approved v1.0.0 baseline  
 **Owner:** Earth ICT, SPC  
 **Reference:** Tian et al., “Photonic transformer chip: interference is all you need,” PhotoniX 6, 45 (2025), DOI: 10.1186/s43074-025-00182-7  
 **Mathematical source candidate:** EarthICTSPC/physlib, PR #2, Optics.Interference
@@ -184,9 +184,19 @@ Any change to field convention, matrix, port order, differential sign, numeric d
 **Governing sequence:** Lower the requirement. Prove the mathematics. Test the implementation. Record the evidence.
 
 
-## 12. Review disposition and pre-freeze controls
+## 12. Freeze record
 
-**Disposition:** revision recorded; contract remains draft and is not frozen. Human owner approval is still required.
+**Disposition:** FROZEN as v1.0.0 following explicit human approval.
+
+- **Human approver:** Art Scott (human author / EIS owner)
+- **Approval:** explicit approval in the ChatGPT conversation on 2026-12-04
+- **Approved review revision:** `9dfcc0d85cdcfda62ed95306a733632601ecb146`
+- **Frozen contract version:** `1.0.0`
+- **Freeze-record commit:** recorded by the Git commit that updates this document and its companion YAML artifacts.
+- **Scope:** the four interface decisions and REQ-TPI-001 through REQ-TPI-004 as stated in this contract.
+- **No physical qualification:** the logical reference matrix remains an EIS mathematical fixture, not a recovered physical Tian MMI S-matrix.
+
+The approval freezes the contract baseline (G1). It does not waive G2 repository CI revalidation, nor does it claim that G3 formal proof or G4 computational testing has been performed.
 
 ### 12.1 Convention provenance
 
@@ -208,15 +218,15 @@ Therefore S is the positive input and M the negative input of the logical differ
 
 - **Schema gap:** no separate formal JSON Schema exists yet; current YAML was parsed and checked directly. Record resolution milestone as **v0.5.0**. Until then, validation must retain the explicit local structural checks and must not be described as JSON-Schema validation.
 - **CI gap:** the current structural validation is local-only. Record status as `local_pass_pending_ci`; local PyYAML parsing and explicit graph endpoint checks have now been rerun on the review revision and passed; repository CI must independently rerun YAML parsing, endpoint/edge resolution, and requirement traceability **before G3 formal work begins**.
-- **Reviewed baseline:** the pre-revision netlist and validation record are anchored to commit `03c133f713d078ad488bd345a61af38536d38ea2`. The review-control revision is commit `c0c7bca2be92963ff9de3e7f76d17161acdaf774`; do not conflate it with the reviewed baseline SHA.
+- **Reviewed baseline:** the pre-revision netlist and validation record are anchored to commit `03c133f713d078ad488bd345a61af38536d38ea2`. The review-control revision was commit `c0c7bca2be92963ff9de3e7f76d17161acdaf774`; the human-approved review head was `9dfcc0d85cdcfda62ed95306a733632601ecb146`.
 
-### 12.4 Freeze prerequisites
+### 12.4 Post-freeze gates
 
-Before human freeze approval, confirm that the revision commit:
+The following controls remain in force after freeze:
 1. retains the four approved interface decisions and the four requirement IDs;
 2. records the source citation, netlist polarity mapping, schema milestone, and CI prerequisite above;
 3. preserves the logical-reference-only and no-physical-qualification boundaries;
 4. has local YAML/graph revalidation recorded for the revision commit; and
 5. leaves repository CI revalidation as a mandatory prerequisite before G3.
 
-No Lean or Python interface tests are authorized by this draft review record. Those begin only after human freeze approval.
+Human freeze approval has now been granted. G3 Lean work and G4 Python interface tests may begin as separate workstreams, but G3 is blocked until repository CI independently revalidates the YAML and graph checks. No simulation is authorized by this freeze.
