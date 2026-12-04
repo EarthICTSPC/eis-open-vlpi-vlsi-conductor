@@ -1,5 +1,5 @@
 # EIS-TIAN-PIC-INTERFACE-001 — Virtual Netlist
-# Logical reference topology generated from contract v0.1.0-draft.
+# Logical reference topology generated from contract v1.0.0.
 # Not a foundry netlist, layout, or recovered physical Tian MMI S-matrix.
 
 netlist:
@@ -7,7 +7,7 @@ netlist:
   version: 0.1.0
   contract:
     id: EIS-TIAN-PIC-INTERFACE-001
-    version: 0.1.0-draft
+    version: 1.0.0
     path: docs/01-architecture/EIS-TIAN-PIC-INTERFACE-001/contract.md
   status: logical_reference_only
   topology_kind: single_channel_balanced_interference
@@ -121,7 +121,7 @@ checks:
   fabricated_device_qualification: false
   required_contracts: [REQ-TPI-001, REQ-TPI-002, REQ-TPI-003, REQ-TPI-004]
   validation:
-    status: revision_locally_validated_pending_ci
+    status: local_pass_pending_ci
     yaml_parse: pass
     external_port_resolution: pass
     component_endpoint_resolution: pass
@@ -137,13 +137,17 @@ checks:
 
 acceptance:
   gate: G2
-  status: revision_locally_validated_pending_human_review
-  note: "Local PyYAML parsing and explicit graph endpoint checks were rerun on the review revision and passed. Repository CI revalidation remains required before G3. No physical qualification is claimed."
+  status: local_pass_pending_ci
+  note: "Local PyYAML parsing and explicit graph endpoint checks passed on the approved review revision. Repository CI revalidation remains required before G3. G1 contract freeze is human-approved; no physical qualification is claimed."
 
 # Review control: this is a logical polarity check, not physical detector wiring evidence.
 review_controls:
   reviewed_baseline_commit: "03c133f713d078ad488bd345a61af38536d38ea2"
   review_revision_commit: "c0c7bca2be92963ff9de3e7f76d17161acdaf774"
+  approved_review_head: "9dfcc0d85cdcfda62ed95306a733632601ecb146"
+  contract_freeze:
+    version: 1.0.0
+    status: human_approved
   source_convention:
     status: publisher_source_verified
     citation: "Tian et al., PhotoniX 6, 45 (2025), Eq. 1"
@@ -157,6 +161,6 @@ review_controls:
     status: open
     resolution_milestone: v0.5.0
   ci_validation:
-    status: revision_pending_local_revalidation
-    prior_baseline_status: local_pass_pending_ci
+    status: local_pass_pending_ci
+    local_revision_validation: pass
     required_before: G3
