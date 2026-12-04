@@ -86,24 +86,24 @@ components:
 nets:
   - id: n_A
     source: A_IN
-    sinks: [X1.A]
+    sinks: [X1.A_IN]
   - id: n_B
     source: B_IN
-    sinks: [X1.B]
+    sinks: [X1.B_IN]
   - id: n_S
-    source: X1.S
-    sinks: [D_S.IN]
+    source: X1.S_OUT
+    sinks: [D_S.S_OUT]
   - id: n_M
-    source: X1.M
-    sinks: [D_M.IN]
+    source: X1.M_OUT
+    sinks: [D_M.M_OUT]
   - id: p_S
     source: D_S.OUT
-    sinks: [BPD1.S]
+    sinks: [BPD1.P_S]
   - id: p_M
     source: D_M.OUT
-    sinks: [BPD1.M]
+    sinks: [BPD1.P_M]
   - id: delta_p
-    source: BPD1.OUT
+    source: BPD1.DELTA_P
     sinks: [DELTA_P]
 
 checks:
