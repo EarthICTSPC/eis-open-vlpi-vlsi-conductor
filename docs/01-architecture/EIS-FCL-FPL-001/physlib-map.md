@@ -138,10 +138,10 @@ It also states that no `sorryAx` was reported and provides the evidence artifact
 |---|---|---|
 | Exact declaration mapping | Recheck every fully qualified declaration against the fetched source at the pinned commit and blob. | Verified: all four names and source expressions match |
 | Physlib review | Human review of PR #2 and its source/workflow diff under Physlib policy. | Open; not merged |
-| Numerical implementation | Implement the independent direct and decomposed paths only after the frozen contract/map review. | Not started |
-| Numerical reproducibility | Fix and record PRNG algorithm, seed, sample count, runtime, and dependency versions. | Not started |
+| Numerical implementation | Independent direct and decomposed Python paths, domain validation, compensated binary64 products, and 13 deterministic edge/regression cases are implemented in `verification/eis_fcl_fpl_001/`. | Hosted Python reference Run #47348824518 passed 10,013 / 10,013 cases. |
+| Numerical reproducibility | SplitMix64, seed `0xE15FC1F1001`, 10,000 samples, CPython 3.14.4, standard-library-only dependencies, and source hashes are recorded in the JSON evidence artifact. | Recorded in Run #47348824518 artifact. |
 | Refinement trace | Link Python function/test identifiers to REQ-INT-001 and FCL-INT-001…008. | Not started |
-| Evidence manifest | Store Lean provenance and Python test evidence as separate records. | Not started |
+| Evidence manifest | Lean provenance remains in the Physlib map; Python per-case computational evidence is a separate uploaded JSON artifact. | Python artifact uploaded; human review pending. |
 
 ## 7. Governance
 
@@ -154,3 +154,33 @@ It also states that no `sorryAx` was reported and provides the evidence artifact
 - Human review remains required for EIS acceptance and for all Physlib contribution decisions.
 
 **Current disposition:** `INSUFFICIENT_EVIDENCE` for the complete EIS demonstrator. Exact source declaration mapping is verified at the pinned source revision, and the hosted Lean workflow is successful. The independent computational implementation and complete evidence record have not yet been produced.
+
+
+## 8. Independent Python reference evidence
+
+The independent reference is implemented in:
+
+- `verification/eis_fcl_fpl_001/interference_reference.py`
+- `verification/eis_fcl_fpl_001/run_reference.py`
+- `tests/eis_fcl_fpl_001/test_interference_reference.py`
+
+The direct path evaluates the combined field and its squared magnitude. The decomposed path separately evaluates both squared magnitudes and the real conjugate cross-term. Both use Dekker two-product residuals and `math.fsum` to reduce cancellation-related rounding loss. The frozen absolute and relative tolerances were not changed.
+
+The first ordinary-product run exposed two near-cancellation failures among 10,000 randomized samples. Both input pairs were retained as explicit regression vectors. The compensated revision then passed all 10,013 cases (13 deterministic edge/regression cases plus 10,000 SplitMix64 cases).
+
+| Evidence field | Value |
+|---|---|
+| Workflow | [EIS-FCL-FPL-001 Python Reference — Run #47348824518](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/47348824518) |
+| Workflow head commit | `37e6465530d0d21404a864026b5b340157183dcd` |
+| Workflow result | Completed; success |
+| Test result | 10,013 passed; 0 failed |
+| Runtime | CPython 3.14.4 |
+| PRNG | SplitMix64; seed `0xE15FC1F1001`; 10,000 pairs |
+| Dependencies | Python standard library only |
+| Evidence class | Computational |
+| Artifact | [Downloadable workflow artifact](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/47348824518/artifacts/15849760980) |
+| Artifact SHA-256 digest | `5352f2d0b06c460d1c9781f7e2b85fa7c864f51eed160c23f457b98a629337ac` |
+
+The JSON artifact records all 10,013 input pairs, direct/decomposed outputs, absolute and relative errors, tolerance limits, per-case results, source SHA-256 values, runtime, PRNG parameters, and the evidence boundary.
+
+**Evidence boundary:** This is computational evidence for the recorded finite test set. It is separate from the Lean proof evidence. No physical simulation, experimental measurement, detector/MZI qualification, or foundry qualification was performed. The overall EIS disposition remains `INSUFFICIENT_EVIDENCE` pending human review and acceptance of the mapped source and evidence.
