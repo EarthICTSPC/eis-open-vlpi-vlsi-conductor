@@ -1,5 +1,6 @@
-import PhyslibAlpha.Optics.Interference
-import Mathlib.LinearAlgebra.UnitaryGroup
+module
+public import PhyslibAlpha.Optics.Interference
+public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
 # EIS Tian PIC single-channel interface — formal obligations
@@ -7,6 +8,8 @@ import Mathlib.LinearAlgebra.UnitaryGroup
 This project imports the exact Physlib PR #2 head commit. It proves only the
 frozen logical reference interface; it makes no claim about a fabricated MMI.
 -/
+
+@[expose] public section
 
 namespace EIS.TianPIC
 
@@ -31,7 +34,8 @@ theorem referenceMatrix_isUnitary :
   rw [Matrix.mem_unitaryGroup_iff']
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [referenceMatrix, Matrix.mul_apply, q_sq, q]
+    simp [referenceMatrix, Matrix.mul_apply] <;>
+    nlinarith [q_sq]
 
 /-- The signal field S=(A+B)/sqrt(2), represented by the real coefficient q. -/
 noncomputable def signalField (a b : ℂ) : ℂ := (q : ℂ) * (a + b)
@@ -41,11 +45,15 @@ noncomputable def monitorField (a b : ℂ) : ℂ := (q : ℂ) * (a - b)
 
 theorem signal_power_eq (a b : ℂ) :
     Complex.normSq (signalField a b) = Complex.normSq (a + b) / 2 := by
-  simp [signalField, Complex.normSq_mul, Complex.normSq_ofReal, q_sq]
+  change Complex.normSq ((q : ℂ) * (a + b)) = _
+  rw [Complex.normSq_mul, Complex.normSq_ofReal, q_sq]
+  ring
 
 theorem monitor_power_eq (a b : ℂ) :
     Complex.normSq (monitorField a b) = Complex.normSq (a - b) / 2 := by
-  simp [monitorField, Complex.normSq_mul, Complex.normSq_ofReal, q_sq]
+  change Complex.normSq ((q : ℂ) * (a - b)) = _
+  rw [Complex.normSq_mul, Complex.normSq_ofReal, q_sq]
+  ring
 
 /-- The monitor-port norm-square identity, derived from the Physlib addition theorem. -/
 theorem normSq_sub_eq_normSq_add_normSq_sub_two_mul_crossTerm (a b : ℂ) :
