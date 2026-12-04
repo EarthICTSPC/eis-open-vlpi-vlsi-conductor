@@ -3,10 +3,14 @@ artifact_id: "EIS-FCL-FPL-001-CONSTRAINTS"
 artifact_version: "0.2.0"
 document_status: "draft_for_review"
 validation:
-  yaml_syntax: "pending_revalidation_in_current_Python_reference_CI"
+  yaml_syntax: "passed in hosted Run #47349169478"
   parser: "PyYAML 6.0.3 (pinned in Python reference CI)"
-  structural_checks: "pending_revalidation_in_current_Python_reference_CI"
+  structural_checks: "passed in Run #47349169478: eight ordered unique FCL IDs; contract version, tolerances, evidence summary, and source-map status verified"
   schema_validation: "not_performed: no project JSON Schema has been defined yet"
+  validation_workflow_run:
+    id: 47349169478
+    url: "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/47349169478"
+    status: "completed_success"
 contract:
   id: "EIS-FCL-FPL-001"
   version: "1.0.0"
@@ -195,7 +199,7 @@ constraints:
     verification:
       method: "Python regression suite."
       acceptance: "For every case, absolute_error <= atol + rtol * abs(Y_direct); when Y_direct is zero, record relative_error as null and apply the absolute term."
-    evidence_status: "passed: 10,013/10,013 cases in hosted Run #47349007656"
+    evidence_status: "passed: 10,013/10,013 cases in hosted Run #47349007656; 10 unit tests passed"
 
   - id: "FCL-INT-007"
     title: "Provenance and result recording"
