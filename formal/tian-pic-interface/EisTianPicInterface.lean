@@ -18,7 +18,7 @@ theorem q_sq : q ^ 2 = (1 / 2 : ℝ) := by
   have hsqrt : Real.sqrt 2 * Real.sqrt 2 = 2 := by
     nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
   have hsqrt_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.2 (by norm_num)
-  field_simp
+  field_simp [ne_of_gt hsqrt_pos]
   nlinarith [hsqrt]
 
 /-- The frozen ideal logical reference matrix, with input order [A,B] and output order [S,M]. -/
@@ -71,7 +71,7 @@ theorem balanced_difference (a b : ℂ) :
       Complex.normSq (monitorField a b) =
         2 * Optics.opticalCrossTerm a b := by
   rw [signal_power_eq, monitor_power_eq,
-    Optics.normSq_add_eq_normSq_addNormSq_add_two_mul_crossTerm a b,
+    Optics.normSq_add_eq_normSq_add_normSq_add_two_mul_crossTerm a b,
     normSq_sub_eq_normSq_add_normSq_sub_two_mul_crossTerm a b]
   ring
 
@@ -81,7 +81,7 @@ theorem total_power_conservation (a b : ℂ) :
       Complex.normSq (monitorField a b) =
         Complex.normSq a + Complex.normSq b := by
   rw [signal_power_eq, monitor_power_eq,
-    Optics.normSq_add_eq_normSq_addNormSq_add_two_mul_crossTerm a b,
+    Optics.normSq_add_eq_normSq_add_normSq_add_two_mul_crossTerm a b,
     normSq_sub_eq_normSq_add_normSq_sub_two_mul_crossTerm a b]
   ring
 
