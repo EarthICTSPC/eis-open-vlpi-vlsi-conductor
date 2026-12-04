@@ -157,5 +157,6 @@ review_controls:
     status: open
     resolution_milestone: v0.5.0
   ci_validation:
-    status: local_pass_pending_ci
+    status: revision_pending_local_revalidation
+    prior_baseline_status: local_pass_pending_ci
     required_before: G3
