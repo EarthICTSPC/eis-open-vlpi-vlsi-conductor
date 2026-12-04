@@ -77,6 +77,21 @@ class InterferenceReferenceTests(unittest.TestCase):
         self.assertEqual(direct_intensity(a, b), compare(a, b).y_direct)
         self.assertEqual(decomposed_intensity(a, b), compare(a, b).y_decomposed)
 
+    def test_cross_term_argument_exchange_symmetry(self) -> None:
+        # Reversal of the two field arguments preserves Re(a * conjugate(b)).
+        vectors = (
+            (1.25 - 0.5j, -0.75 + 2.0j),
+            (1.0 + 0.0j, 0.0 + 1.0j),
+            (887658.9453450057 - 436685.54799366824j,
+             -892413.5405573774 + 439983.66367990547j),
+        )
+        for a, b in vectors:
+            with self.subTest(a=a, b=b):
+                self.assertEqual(
+                    decomposed_intensity(a, b),
+                    decomposed_intensity(b, a),
+                )
+
     def test_rejects_non_complex_inputs(self) -> None:
         with self.assertRaises(TypeError):
             direct_intensity(1.0, 0j)  # type: ignore[arg-type]
