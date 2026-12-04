@@ -133,6 +133,7 @@ current_disposition: INSUFFICIENT_EVIDENCE
 review_controls:
   disposition: revision_recorded_pending_human_freeze_approval
   reviewed_baseline_commit: "03c133f713d078ad488bd345a61af38536d38ea2"
+  review_revision_commit: "c0c7bca2be92963ff9de3e7f76d17161acdaf774"
   netlist_polarity_cross_check:
     result: pass
     positive_terminal: P_S
@@ -144,9 +145,10 @@ review_controls:
     description: "No separate formal JSON Schema; YAML was parsed and checked directly."
     resolution_milestone: v0.5.0
   ci_validation:
-    status: local_pass_pending_ci
+    status: revision_pending_local_revalidation
+    prior_baseline_status: local_pass_pending_ci
     required_before: G3
     required_checks: [yaml_parse, external_port_resolution, component_endpoint_resolution, net_edge_resolution, requirement_traceability]
   freeze:
-    status: pending_human_owner_approval
+    status: pending_revision_revalidation_and_human_owner_approval
     no_lean_or_python_interface_tests_before_freeze: true
