@@ -15,7 +15,7 @@ contract:
   sha256_blob: "d67a23653433553832b934e8c40bfa934ec86e33"
 mapping:
   path: "docs/01-architecture/EIS-FCL-FPL-001/physlib-map.md"
-  sha256_blob: "c8b29a21b5867216c87acef838545aae03ecf866"
+  sha256_blob: "1943f3affd249c582c605be585b57d92ba4ff58c"
   status: "source_mapping_verified"
   note: "Exact fully qualified declaration names and source expressions were rechecked against the pinned Physlib source commit and blob. PR #2 remains open and unmerged; the source is still a candidate dependency, not upstream-accepted."
 source:
@@ -45,15 +45,15 @@ source:
     provenance_note: "The CI conclusion and named job steps were inspected; the approved axiom set and artifact digest are reported in the PR evidence."
 python_evidence:
   workflow_run:
-    id: 47348824518
-    url: "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/47348824518"
-    source_revision: "37e6465530d0d21404a864026b5b340157183dcd"
+    id: 47349007656
+    url: "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/47349007656"
+    source_revision: "5c01c9c2da1816d0d91e7eedbc63cb2b68227af2"
     status: "completed"
     conclusion: "success"
   artifact:
-    id: 15849760980
-    url: "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/47348824518/artifacts/15849760980"
-    sha256_zip_digest: "5352f2d0b06c460d1c9781f7e2b85fa7c864f51eed160c23f457b98a629337ac"
+    id: 15848187164
+    url: "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/47349007656/artifacts/15848187164"
+    sha256_zip_digest: "d493e9f27319a51e74497b2c9a8d323a87f2fbcabf046cf36305eb9443df671e"
   result:
     evidence_class: "computational"
     disposition: "PASS"
@@ -67,7 +67,7 @@ python_evidence:
     source_sha256:
       reference_module: "ccabeeda9e546f156fb437c4c20d1c6bbff00122ab31787259872f13daea18eb"
       runner: "62d03c2f1f52d5d422a5ee981641dd925a4133bf92cfacf277fae4d30c07305f"
-      test_module: "83e6e512412b1fc76bc2edd676e0a536af1d0c42978591f1bfe09d8e399f457b"
+      test_module: "2ec8ff22c864342e62723b280f0627d3bebb0231bf84520bc35bb7dcad15cf9b"
 
 scope:
   requirement_id: "REQ-INT-001"
@@ -195,7 +195,7 @@ constraints:
     verification:
       method: "Python regression suite."
       acceptance: "For every case, absolute_error <= atol + rtol * abs(Y_direct); when Y_direct is zero, record relative_error as null and apply the absolute term."
-    evidence_status: "passed: 10,013/10,013 cases in hosted Run #47348824518"
+    evidence_status: "passed: 10,013/10,013 cases in hosted Run #47349007656"
 
   - id: "FCL-INT-007"
     title: "Provenance and result recording"
@@ -213,7 +213,7 @@ constraints:
     verification:
       method: "Evidence manifest completeness check."
       acceptance: "No required provenance field is missing; Lean and Python evidence remain separate."
-    evidence_status: "lean_and_python_provenance_recorded; Python artifact 15849760980"
+    evidence_status: "lean_and_python_provenance_recorded; Python artifact 15848187164"
 
   - id: "FCL-INT-008"
     title: "Evidence-class separation"
