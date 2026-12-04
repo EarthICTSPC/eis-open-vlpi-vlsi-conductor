@@ -1,4 +1,4 @@
-name: EIS Tian PIC Interface — G2 and G4
+name: EIS Tian PIC Interface — G2, G3, and G4
 
 on:
   push:
@@ -52,6 +52,12 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+      - name: Bootstrap Lean and generate pinned Lake manifest
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lake update
       - name: Install Lean 4.36.0 and restore Mathlib cache
         uses: leanprover/lean-action@v1
         with:
