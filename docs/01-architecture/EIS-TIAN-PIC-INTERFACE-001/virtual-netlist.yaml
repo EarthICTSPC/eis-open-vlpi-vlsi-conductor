@@ -1,0 +1,123 @@
+# EIS-TIAN-PIC-INTERFACE-001 — Virtual Netlist
+# Logical reference topology generated from contract v0.1.0-draft.
+# Not a foundry netlist, layout, or recovered physical Tian MMI S-matrix.
+
+netlist:
+  id: EIS-TIAN-PIC-INTERFACE-001-VNL-001
+  version: 0.1.0
+  contract:
+    id: EIS-TIAN-PIC-INTERFACE-001
+    version: 0.1.0-draft
+    path: docs/01-architecture/EIS-TIAN-PIC-INTERFACE-001/contract.md
+  status: logical_reference_only
+  topology_kind: single_channel_balanced_interference
+  source_convention: "Tian Eq. 1: Re(A * conjugate(B))"
+
+ports:
+  - id: A_IN
+    direction: input
+    domain: complex_field
+    net: n_A
+  - id: B_IN
+    direction: input
+    domain: complex_field
+    net: n_B
+  - id: S_OUT
+    direction: output
+    domain: complex_field
+    net: n_S
+  - id: M_OUT
+    direction: output
+    domain: complex_field
+    net: n_M
+  - id: P_S
+    direction: output
+    domain: normalized_intensity
+    net: p_S
+  - id: P_M
+    direction: output
+    domain: normalized_intensity
+    net: p_M
+  - id: DELTA_P
+    direction: output
+    domain: normalized_intensity_difference
+    net: delta_p
+
+components:
+  - id: X1
+    type: ideal_2x2_unitary_field_transform
+    role: logical_reference_coupler
+    implementation_status: abstract_not_physical_MMI
+    inputs: [A_IN, B_IN]
+    outputs: [S_OUT, M_OUT]
+    matrix:
+      - ["1/sqrt(2)", "1/sqrt(2)"]
+      - ["1/sqrt(2)", "-1/sqrt(2)"]
+    equations:
+      S_OUT: "(A_IN + B_IN) / sqrt(2)"
+      M_OUT: "(A_IN - B_IN) / sqrt(2)"
+    contract_requirements: [REQ-TPI-001, REQ-TPI-002, REQ-TPI-003]
+
+  - id: D_S
+    type: ideal_intensity_observer
+    role: signal_output_power_measurement
+    inputs: [S_OUT]
+    outputs: [P_S]
+    equation: "abs(S_OUT)^2"
+    contract_requirements: [REQ-TPI-001, REQ-TPI-002]
+
+  - id: D_M
+    type: ideal_intensity_observer
+    role: monitor_output_power_measurement
+    inputs: [M_OUT]
+    outputs: [P_M]
+    equation: "abs(M_OUT)^2"
+    contract_requirements: [REQ-TPI-001, REQ-TPI-002]
+
+  - id: BPD1
+    type: balanced_difference
+    role: logical_balanced_photodetection
+    inputs: [P_S, P_M]
+    outputs: [DELTA_P]
+    equation: "P_S - P_M"
+    expected_identity: "2 * Re(A_IN * conjugate(B_IN))"
+    contract_requirements: [REQ-TPI-001, REQ-TPI-004]
+
+nets:
+  - id: n_A
+    source: A_IN
+    sinks: [X1.A]
+  - id: n_B
+    source: B_IN
+    sinks: [X1.B]
+  - id: n_S
+    source: X1.S
+    sinks: [D_S.IN]
+  - id: n_M
+    source: X1.M
+    sinks: [D_M.IN]
+  - id: p_S
+    source: D_S.OUT
+    sinks: [BPD1.S]
+  - id: p_M
+    source: D_M.OUT
+    sinks: [BPD1.M]
+  - id: delta_p
+    source: BPD1.OUT
+    sinks: [DELTA_P]
+
+checks:
+  expected_input_ports: 2
+  expected_field_output_ports: 2
+  expected_intensity_observers: 2
+  expected_balanced_difference_blocks: 1
+  dangling_ports_allowed: false
+  unresolved_nets_allowed: false
+  physical_mmi_mapping_status: unresolved
+  fabricated_device_qualification: false
+  required_contracts: [REQ-TPI-001, REQ-TPI-002, REQ-TPI-003, REQ-TPI-004]
+
+acceptance:
+  gate: G2
+  status: pending_schema_and_graph_validation
+  note: "File creation is not acceptance. Validate schema, port resolution, graph connectivity, and traceability before proceeding."
