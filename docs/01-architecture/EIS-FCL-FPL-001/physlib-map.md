@@ -1,9 +1,9 @@
 # EIS-FCL-FPL-001 — Physlib Declaration and Evidence Map
 
 **Document status:** Source/evidence mapping for frozen contract v1.0.0  
-**Map version:** 0.1.0  
+**Map version:** 0.2.0  
 **Contract:** [EIS-FCL-FPL-001 contract](../contract.md)  
-**Scope:** Map the frozen interference demonstrator to existing Physlib source and hosted CI evidence. This document does not modify Physlib.
+**Scope:** Map the frozen interference demonstrator to existing Physlib source and hosted CI evidence. This document does not modify Physlib. Exact declaration names and source expressions below were rechecked against the immutable source commit and blob recorded in Section 1.
 
 ## 1. Source identity and review status
 
@@ -136,7 +136,7 @@ It also states that no `sorryAx` was reported and provides the evidence artifact
 
 | Gate | Required action | Current disposition |
 |---|---|---|
-| Exact declaration mapping | Use exact source spelling for the main theorem and supporting lemmas; remove any ambiguous/incorrect identifiers in this map. | Map correction required before acceptance |
+| Exact declaration mapping | Recheck every fully qualified declaration against the fetched source at the pinned commit and blob. | Verified: all four names and source expressions match |
 | Physlib review | Human review of PR #2 and its source/workflow diff under Physlib policy. | Open; not merged |
 | Numerical implementation | Implement the independent direct and decomposed paths only after the frozen contract/map review. | Not started |
 | Numerical reproducibility | Fix and record PRNG algorithm, seed, sample count, runtime, and dependency versions. | Not started |
@@ -153,4 +153,4 @@ It also states that no `sorryAx` was reported and provides the evidence artifact
 - Any change to the frozen contract's normative requirements requires a versioned contract update.
 - Human review remains required for EIS acceptance and for all Physlib contribution decisions.
 
-**Current disposition:** `INSUFFICIENT_EVIDENCE` for the complete EIS demonstrator. The mathematical source candidate has successful hosted Lean evidence, but the independent computational implementation and complete evidence record have not yet been produced.
+**Current disposition:** `INSUFFICIENT_EVIDENCE` for the complete EIS demonstrator. Exact source declaration mapping is verified at the pinned source revision, and the hosted Lean workflow is successful. The independent computational implementation and complete evidence record have not yet been produced.
