@@ -10,6 +10,9 @@ contract:
     doi: "10.1186/s43074-025-00182-7"
     equation: 1
     convention: "Re(A * conjugate(B))"
+    source_url: "https://doi.org/10.1186/s43074-025-00182-7"
+    source_location: "Eq. 1; Principle and hardware architecture"
+    source_verification: "Publisher version of record checked: Eq. 1 gives 2 Re(a b*) and text identifies Re(a b*) as the BPD interference contribution."
   physlib:
     repository: EarthICTSPC/physlib
     pull_request: 2
@@ -54,6 +57,7 @@ conventions:
   imaginary_cross_term:
     allowed: false
     exception: "Only with explicit phase-reference/coupler transform and separately proved conversion"
+  provenance: "Tian Eq. 1 supports the real cross-term convention; the ideal logical 2x2 matrix remains EIS-chosen and is not attributed to the physical Tian MMI."
   physical_port_mapping:
     status: unresolved
     note: "The paper identifies S and M outputs but does not establish this logical matrix as the fabricated MMI S-matrix."
@@ -125,3 +129,24 @@ acceptance_gates:
     requires: [physical_contract, measured_complex_transfer, port_mapping, calibration_record]
 
 current_disposition: INSUFFICIENT_EVIDENCE
+
+review_controls:
+  disposition: revision_recorded_pending_human_freeze_approval
+  reviewed_baseline_commit: "03c133f713d078ad488bd345a61af38536d38ea2"
+  netlist_polarity_cross_check:
+    result: pass
+    positive_terminal: P_S
+    negative_terminal: P_M
+    equation: "P_S - P_M"
+    note: "X1.S_OUT feeds S_OUT and D_S; X1.M_OUT feeds M_OUT and D_M; D_S.P_S and D_M.P_M feed BPD1 in positive/negative order."
+  schema_gap:
+    status: open
+    description: "No separate formal JSON Schema; YAML was parsed and checked directly."
+    resolution_milestone: v0.5.0
+  ci_validation:
+    status: local_pass_pending_ci
+    required_before: G3
+    required_checks: [yaml_parse, external_port_resolution, component_endpoint_resolution, net_edge_resolution, requirement_traceability]
+  freeze:
+    status: pending_human_owner_approval
+    no_lean_or_python_interface_tests_before_freeze: true
