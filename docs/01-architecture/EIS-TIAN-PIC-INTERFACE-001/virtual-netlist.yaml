@@ -4,7 +4,7 @@
 
 netlist:
   id: EIS-TIAN-PIC-INTERFACE-001-VNL-001
-  version: 0.1.0
+  version: 1.0.0
   contract:
     id: EIS-TIAN-PIC-INTERFACE-001
     version: 1.0.0
