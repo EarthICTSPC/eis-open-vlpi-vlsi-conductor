@@ -16,13 +16,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterator
 
-from verification.eis_fcl_fpl_001.interference_reference import (
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from verification.eis_fcl_fpl_001.interference_reference import (  # noqa: E402
     ATOL,
     RTOL,
     compare,
 )
-
-ROOT = Path(__file__).resolve().parents[2]
 SEED = 0xE15FC1F1001
 SAMPLE_COUNT = 10_000
 MASK64 = (1 << 64) - 1
