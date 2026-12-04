@@ -3,9 +3,9 @@ artifact_id: "EIS-FCL-FPL-001-CONSTRAINTS"
 artifact_version: "0.2.0"
 document_status: "draft_for_review"
 validation:
-  yaml_syntax: "passed"
-  parser: "PyYAML 6.0.3"
-  structural_checks: "passed: eight unique constraint IDs; required IDs match FCL-INT-001 through FCL-INT-008; contract version and source-map status present"
+  yaml_syntax: "pending_revalidation_in_current_Python_reference_CI"
+  parser: "PyYAML 6.0.3 (pinned in Python reference CI)"
+  structural_checks: "pending_revalidation_in_current_Python_reference_CI"
   schema_validation: "not_performed: no project JSON Schema has been defined yet"
 contract:
   id: "EIS-FCL-FPL-001"
