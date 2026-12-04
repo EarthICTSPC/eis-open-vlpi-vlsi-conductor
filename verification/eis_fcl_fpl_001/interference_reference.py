@@ -1,7 +1,8 @@
 """Independent binary64 reference for EIS-FCL-FPL-001.
 
-This module deliberately contains no Lean bindings and no third-party runtime
-dependencies. The direct and decomposed paths are separately expressed.
+The direct and decomposed routes are separate evaluations of the frozen
+identity. Dekker two-product residuals and math.fsum compensate for avoidable
+rounding loss in the finite, bounded input domain; no tolerance is relaxed.
 """
 from __future__ import annotations
 
@@ -11,6 +12,7 @@ from dataclasses import dataclass
 MAX_COMPONENT = 1.0e6
 ATOL = 1.0e-12
 RTOL = 1.0e-12
+_DEKKER_SPLITTER = 134217729.0  # 2**27 + 1, for IEEE-754 binary64.
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,24 @@ def _require_finite(value: float, name: str) -> float:
     return value
 
 
+def _two_product(left: float, right: float, name: str) -> tuple[float, float]:
+    """Return rounded product and Dekker residual for finite bounded operands."""
+    product = _require_finite(left * right, f"{name} product")
+    left_split = _DEKKER_SPLITTER * left
+    left_high = left_split - (left_split - left)
+    left_low = left - left_high
+    right_split = _DEKKER_SPLITTER * right
+    right_high = right_split - (right_split - right)
+    right_low = right - right_high
+    residual = (
+        ((left_high * right_high - product)
+         + left_high * right_low
+         + left_low * right_high)
+        + left_low * right_low
+    )
+    return product, _require_finite(residual, f"{name} product residual")
+
+
 def direct_intensity(a: complex, b: complex) -> float:
     """Compute |a+b|^2 from the combined field (direct route)."""
     _validate_field(a, "a")
@@ -50,9 +70,16 @@ def direct_intensity(a: complex, b: complex) -> float:
 
     sum_real = _require_finite(a.real + b.real, "combined real component")
     sum_imag = _require_finite(a.imag + b.imag, "combined imaginary component")
-    real_square = _require_finite(sum_real * sum_real, "combined real square")
-    imag_square = _require_finite(sum_imag * sum_imag, "combined imaginary square")
-    return _require_finite(real_square + imag_square, "direct intensity")
+    real_product, real_residual = _two_product(
+        sum_real, sum_real, "combined real square"
+    )
+    imag_product, imag_residual = _two_product(
+        sum_imag, sum_imag, "combined imaginary square"
+    )
+    return _require_finite(
+        math.fsum((real_product, real_residual, imag_product, imag_residual)),
+        "direct intensity",
+    )
 
 
 def decomposed_intensity(a: complex, b: complex) -> float:
@@ -60,28 +87,22 @@ def decomposed_intensity(a: complex, b: complex) -> float:
     _validate_field(a, "a")
     _validate_field(b, "b")
 
-    a_real_square = _require_finite(a.real * a.real, "a real square")
-    a_imag_square = _require_finite(a.imag * a.imag, "a imaginary square")
-    b_real_square = _require_finite(b.real * b.real, "b real square")
-    b_imag_square = _require_finite(b.imag * b.imag, "b imaginary square")
-
-    a_intensity = _require_finite(
-        a_real_square + a_imag_square, "a squared magnitude"
+    # The six products are evaluated from the decomposition, not from a+b.
+    products = (
+        _two_product(a.real, a.real, "a real square"),
+        _two_product(a.imag, a.imag, "a imaginary square"),
+        _two_product(b.real, b.real, "b real square"),
+        _two_product(b.imag, b.imag, "b imaginary square"),
+        _two_product(a.real, b.real, "cross-term real product"),
+        _two_product(a.imag, b.imag, "cross-term imaginary product"),
     )
-    b_intensity = _require_finite(
-        b_real_square + b_imag_square, "b squared magnitude"
-    )
-
     # Re(a * conjugate(b)) = a.real*b.real + a.imag*b.imag.
-    cross_real = _require_finite(a.real * b.real, "cross-term real product")
-    cross_imag = _require_finite(a.imag * b.imag, "cross-term imaginary product")
-    cross_term = _require_finite(cross_real + cross_imag, "cross-term")
-    doubled_cross_term = _require_finite(2.0 * cross_term, "doubled cross-term")
-
-    partial = _require_finite(a_intensity + b_intensity, "intensity partial sum")
-    return _require_finite(
-        partial + doubled_cross_term, "decomposed intensity"
-    )
+    # Apply the factor two to both each rounded product and its residual.
+    terms = []
+    for index, (product, residual) in enumerate(products):
+        factor = 2.0 if index >= 4 else 1.0
+        terms.extend((factor * product, factor * residual))
+    return _require_finite(math.fsum(terms), "decomposed intensity")
 
 
 def compare(a: complex, b: complex) -> Comparison:
