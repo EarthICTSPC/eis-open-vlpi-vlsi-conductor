@@ -32,7 +32,8 @@ noncomputable def referenceMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
 theorem q_mul_q_complex : (q : ℂ) * (q : ℂ) = (1 / 2 : ℂ) := by
   have hq : q * q = (1 / 2 : ℝ) := by
     nlinarith [q_sq]
-  exact_mod_cast hq
+  norm_cast
+  exact hq
 
 /-- The ideal reference matrix is unitary (star-transpose times matrix is identity). -/
 theorem referenceMatrix_isUnitary :
@@ -72,7 +73,7 @@ theorem normSq_sub_eq_normSq_add_normSq_sub_two_mul_crossTerm (a b : ℂ) :
       - Optics.opticalCrossTerm a b := by
     simp [Optics.opticalCrossTerm]
   calc
-    Complex.normSq (a - b) = Complex.normSq (a + -b) := by congr 1 <;> ring
+    Complex.normSq (a - b) = Complex.normSq (a + -b) := by congr 1
     _ = Complex.normSq a + Complex.normSq (-b) +
         2 * Optics.opticalCrossTerm a (-b) := h
     _ = Complex.normSq a + Complex.normSq b -
