@@ -169,7 +169,7 @@ constraints:
     verification:
       method: "Python regression suite."
       acceptance: "For every case, absolute_error <= atol + rtol * abs(Y_direct); when Y_direct is zero, record relative_error as null and apply the absolute term."
-    evidence_status: "not_started"
+    evidence_status: "initial_ordinary_binary64_run_failed_two_cancellation_vectors; compensated_revision_pending_retest"
 
   - id: "FCL-INT-007"
     title: "Provenance and result recording"
@@ -200,7 +200,7 @@ constraints:
     verification:
       method: "Evidence manifest review."
       acceptance: "Every evidence item has a type and scope; no inference from solver/build success to device qualification."
-    evidence_status: "not_started"
+    evidence_status: "computational_class_separation_implemented; corrected_run_and_human_review_pending"
 
 acceptance:
   overall_requirement: "REQ-INT-001"
