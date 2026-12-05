@@ -75,6 +75,22 @@ def main() -> None:
             f"Emissions calculation mismatch: expected {expected}, got {calculation['calculated_kgco2e']}",
         )
 
+    # Direct Scope 1 activity records (e.g. fuel combustion or refrigerant leakage).
+    for item in record.get("direct_emissions_records", []):
+        require(item["facility_id"] in facilities, f"Unknown direct-emissions facility: {item['facility_id']}")
+        require(
+            math.isclose(
+                item["activity_value"] * item["emission_factor_kgco2e_per_unit"],
+                item["calculated_kgco2e"],
+                rel_tol=1e-9,
+                abs_tol=1e-9,
+            ),
+            f"Direct-emissions calculation mismatch: {item['direct_emissions_record_id']}",
+        )
+        require(item["factor_source_evidence_ref"] in evidence, "Unknown direct-emissions factor evidence")
+        for ref in item["evidence_refs"]:
+            require(ref in evidence, f"Unknown direct-emissions evidence reference: {ref}")
+
     # Test fixtures and assumptions must never masquerade as real inventory evidence.
     if any(factor["basis"] == "ILLUSTRATIVE_TEST_ONLY" for factor in record["emission_factors"]):
         require(
