@@ -17,6 +17,7 @@ ROOT = HERE.parent
 FIXTURE = ROOT / "interface-transaction-known-answer.json"
 SCHEMA = ROOT / "interface-transaction.schema.json"
 PARAMETER_SCHEMA = ROOT / "parameter-state.schema.json"
+RESULT_SCHEMA = ROOT / "interface-transaction-result.schema.json"
 
 
 class TransactionError(ValueError):
@@ -71,7 +72,12 @@ def execute_transaction(transaction):
         "P_M": p_m,
         "differential": p_s - p_m,
         "parameter_version_id": state["parameter_version_id"],
-        "status": "REFERENCE_PASS"
+        "status": "REFERENCE_PASS",
+        "transaction_id": transaction["transaction_id"],
+        "latency_ns": None,
+        "energy_j": None,
+        "energy_status": "UNKNOWN",
+        "provenance": ["SOURCE_DERIVED", "NUMERICALLY_TESTED", "ASSUMED"]
     }
 
 
@@ -84,11 +90,13 @@ class ReferenceTransactionTests(unittest.TestCase):
         tx = load_fixture()
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
         parameter_schema = json.loads(PARAMETER_SCHEMA.read_text(encoding="utf-8"))
+        result_schema = json.loads(RESULT_SCHEMA.read_text(encoding="utf-8"))
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
         self.assertEqual(parameter_schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
         self.assertEqual(tx["operation"], "logical_two_input_interference_v1")
         Draft202012Validator.check_schema(schema)
         Draft202012Validator.check_schema(parameter_schema)
+        Draft202012Validator.check_schema(result_schema)
         Draft202012Validator(schema).validate(tx)
         Draft202012Validator(parameter_schema).validate(tx["parameter_state"])
 
@@ -98,6 +106,11 @@ class ReferenceTransactionTests(unittest.TestCase):
         self.assertAlmostEqual(result["P_M"], 1.0, places=14)
         self.assertAlmostEqual(result["differential"], 0.0, places=14)
         self.assertEqual(result["status"], "REFERENCE_PASS")
+        result_schema = json.loads(RESULT_SCHEMA.read_text(encoding="utf-8"))
+        Draft202012Validator(result_schema).validate(result)
+        self.assertIsNone(result["latency_ns"])
+        self.assertIsNone(result["energy_j"])
+        self.assertEqual(result["energy_status"], "UNKNOWN")
 
     def test_reject_before_commit(self):
         tx = load_fixture()
