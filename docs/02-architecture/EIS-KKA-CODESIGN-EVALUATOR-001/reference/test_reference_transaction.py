@@ -28,6 +28,14 @@ def _complex(value):
 
 
 def validate_parameter_read(state, compute_time_ns):
+    if state["programming_status"] == "invalid":
+        raise TransactionError("parameter version is invalid")
+    if state["settling_complete_time_ns"] < state["commit_time_ns"]:
+        raise TransactionError("settling completion precedes commit")
+    if state["valid_from_ns"] < state["settling_complete_time_ns"]:
+        raise TransactionError("validity begins before settling completes")
+    if state["valid_until_ns"] < state["valid_from_ns"]:
+        raise TransactionError("validity interval is reversed")
     if state["programming_status"] != "committed":
         raise TransactionError("parameter version is not committed")
     if compute_time_ns < state["commit_time_ns"]:
@@ -40,8 +48,6 @@ def validate_parameter_read(state, compute_time_ns):
         raise TransactionError("required calibration has not passed")
     if not state["calibration_required"] and state["calibration_status"] not in ("not_required", "passed"):
         raise TransactionError("inconsistent calibration status")
-    if state["programming_status"] == "invalid":
-        raise TransactionError("parameter version is invalid")
 
 
 def execute_transaction(transaction):
@@ -115,6 +121,12 @@ class ReferenceTransactionTests(unittest.TestCase):
         tx = load_fixture()
         tx["parameter_state"]["calibration_status"] = "pending"
         with self.assertRaisesRegex(TransactionError, "calibration"):
+            execute_transaction(tx)
+
+    def test_reject_inconsistent_lifecycle_timestamps(self):
+        tx = load_fixture()
+        tx["parameter_state"]["settling_complete_time_ns"] = 9
+        with self.assertRaisesRegex(TransactionError, "precedes commit"):
             execute_transaction(tx)
 
     def test_reject_uncommitted_parameter_version(self):
