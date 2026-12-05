@@ -47,6 +47,7 @@ jobs:
         uses: leanprover/lean-action@v1
         with:
           lake-package-directory: docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/lean
+          use-mathlib-cache: false
       - name: Build KKA formal model
         working-directory: docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/lean
         run: lake build
