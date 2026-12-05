@@ -50,10 +50,11 @@ randomness, or environment-dependent behavior.
 - ERF: `E_REUSE_kWh / E_DC_kWh`
 - REF: `E_RES_TOT_kWh / E_DC_kWh`
 
-The EU indicators are calculated only when all five explicit source quantities are
-present. The current function treats a missing input as making the indicator set
-unavailable; a later revision may refine per-indicator dependencies. The current
-model also applies simple upper-bound checks to recovered heat and renewable energy.
+The EU indicators have independent input dependencies: PUE needs facility and IT energy;
+WUE needs water input and IT energy; ERF needs reused heat and facility energy; REF needs
+renewable energy and facility energy. A missing input makes only its dependent indicator
+unavailable. The current model also applies simple upper-bound checks to recovered heat
+and renewable energy.
 Those checks are conservative prototype guards, not a substitute for the regulation's
 full Annex I/II definitions and national reporting instructions.
 
