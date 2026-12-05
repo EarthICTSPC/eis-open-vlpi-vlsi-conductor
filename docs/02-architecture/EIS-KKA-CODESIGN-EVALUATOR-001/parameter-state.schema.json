@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.com/schemas/eis-kka-parameter-state-v0.2.schema.json",
+  "title": "EIS KKA Parameter State",
+  "description": "Versioned controller/PIC parameter state. Timestamp checks are also enforced by the reference transaction validator.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "parameter_version_id",
+    "parameter_mode",
+    "parameter_payload_ref",
+    "programming_status",
+    "commit_time_ns",
+    "settling_complete_time_ns",
+    "calibration_required",
+    "calibration_status",
+    "valid_from_ns",
+    "valid_until_ns",
+    "provenance"
+  ],
+  "properties": {
+    "parameter_version_id": { "type": "string", "minLength": 1 },
+    "parameter_mode": {
+      "type": "string",
+      "enum": ["static", "reloadable", "runtime_dynamic", "dynamic_optical_state", "trainable_updateable"]
+    },
+    "parameter_payload_ref": { "type": "string", "minLength": 1 },
+    "programming_status": { "type": "string", "enum": ["requested", "programmed", "committed", "invalid"] },
+    "commit_time_ns": { "type": "integer", "minimum": 0 },
+    "settling_complete_time_ns": { "type": "integer", "minimum": 0 },
+    "calibration_required": { "type": "boolean" },
+    "calibration_status": { "type": "string", "enum": ["not_required", "pending", "passed", "failed"] },
+    "calibration_evidence_ref": { "type": ["string", "null"] },
+    "valid_from_ns": { "type": "integer", "minimum": 0 },
+    "valid_until_ns": { "type": "integer", "minimum": 0 },
+    "provenance": {
+      "type": "string",
+      "enum": ["SOURCE_REPORTED", "SOURCE_DERIVED", "MEASURED", "SIMULATED", "ASSUMED", "UNRESOLVED"]
+    },
+    "evidence_ref": { "type": ["string", "null"] }
+  }
+}
