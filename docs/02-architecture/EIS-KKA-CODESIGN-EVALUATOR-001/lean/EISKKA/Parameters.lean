@@ -70,6 +70,6 @@ def referenceFixtureState : ParameterState :=
 /-- The fixture's parameter version is readable at its declared compute time. -/
 theorem reference_fixture_state_readable :
     referenceFixtureState.ReadableAt 25 := by
-  decide
+  simp [ParameterState.ReadableAt, ParameterState.WellFormed, referenceFixtureState]
 
 end EISKKA
