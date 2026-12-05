@@ -121,6 +121,12 @@
         "string",
         "null"
       ]
+    },
+    "direct_emissions_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/directEmission"
+      }
     }
   },
   "$defs": {
@@ -296,6 +302,162 @@
             "null"
           ],
           "minimum": 0
+        },
+        "local_administrative_unit_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "data_center_type": {
+          "enum": [
+            "ENTERPRISE",
+            "COLOCATION",
+            "CO_HOSTING",
+            null
+          ]
+        },
+        "structure_configuration": {
+          "enum": [
+            "SINGLE_STRUCTURE",
+            "GROUP_OF_STRUCTURES",
+            null
+          ]
+        },
+        "entry_into_operation_year": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1900,
+          "maximum": 2200
+        },
+        "entry_into_operation_month": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 12
+        },
+        "computer_room_floor_area_m2": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "rated_it_power_kw": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "backup_generator_energy_kwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "electrical_redundancy_high_voltage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "electrical_redundancy_low_voltage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "electrical_redundancy_rack": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cooling_redundancy_room": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cooling_redundancy_rack": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "potable_water_input_m3": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "waste_heat_temperature_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "intake_air_setpoint_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "server_capacity_petaflops": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "storage_capacity_pb": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "incoming_traffic_bandwidth_gbps": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "outgoing_traffic_bandwidth_gbps": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "incoming_data_traffic_eb": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "outgoing_data_traffic_eb": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "measurement_point_record_retention_years": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
         }
       }
     },
@@ -442,7 +604,8 @@
             "CALIBRATION",
             "COOLING",
             "POWER_CONVERSION",
-            "OTHER"
+            "OTHER",
+            "BACKUP_GENERATOR"
           ]
         },
         "energy_kwh": {
@@ -887,6 +1050,94 @@
             "string",
             "null"
           ]
+        }
+      }
+    },
+    "directEmission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direct_emissions_record_id",
+        "facility_id",
+        "period",
+        "source_category",
+        "activity_value",
+        "activity_unit",
+        "emission_factor_kgco2e_per_unit",
+        "factor_unit",
+        "calculated_kgco2e",
+        "factor_source_evidence_ref",
+        "evidence_refs"
+      ],
+      "properties": {
+        "direct_emissions_record_id": {
+          "$ref": "#/$defs/id"
+        },
+        "facility_id": {
+          "$ref": "#/$defs/id"
+        },
+        "period": {
+          "$ref": "#/$defs/period"
+        },
+        "source_category": {
+          "enum": [
+            "STATIONARY_COMBUSTION",
+            "MOBILE_COMBUSTION",
+            "REFRIGERANT_LEAKAGE",
+            "PROCESS_EMISSIONS",
+            "OTHER_DIRECT"
+          ]
+        },
+        "source_description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gas_or_fuel": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "activity_value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "activity_unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "emission_factor_kgco2e_per_unit": {
+          "type": "number",
+          "minimum": 0
+        },
+        "factor_unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "calculated_kgco2e": {
+          "type": "number",
+          "minimum": 0
+        },
+        "factor_source_evidence_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "evidence_class": {
+          "$ref": "#/$defs/evidenceClass"
+        },
+        "uncertainty_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
         }
       }
     }
