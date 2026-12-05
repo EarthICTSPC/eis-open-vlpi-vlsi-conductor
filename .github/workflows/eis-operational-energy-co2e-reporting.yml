@@ -33,3 +33,7 @@ jobs:
 
       - name: Validate schema and illustrative fixture
         run: python docs/02-architecture/EIS-OPERATIONAL-ENERGY-CO2E-REPORTING-001/validate_reporting_record.py
+
+      - name: Run deterministic G3 known-answer tests
+        working-directory: docs/02-architecture/EIS-OPERATIONAL-ENERGY-CO2E-REPORTING-001
+        run: python -m unittest -v test_calculate_reporting_metrics.py
