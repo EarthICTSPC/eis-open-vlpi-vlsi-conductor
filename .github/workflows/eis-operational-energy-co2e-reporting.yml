@@ -1,0 +1,35 @@
+name: EIS Operational Energy and CO2e Contract
+
+on:
+  push:
+    branches:
+      - eis-operational-energy-co2e-reporting-001
+    paths:
+      - "docs/02-architecture/EIS-OPERATIONAL-ENERGY-CO2E-REPORTING-001/**"
+      - ".github/workflows/eis-operational-energy-co2e-reporting.yml"
+  pull_request:
+    paths:
+      - "docs/02-architecture/EIS-OPERATIONAL-ENERGY-CO2E-REPORTING-001/**"
+      - ".github/workflows/eis-operational-energy-co2e-reporting.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-reporting-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned validator
+        run: python -m pip install jsonschema==4.23.0
+
+      - name: Validate schema and illustrative fixture
+        run: python docs/02-architecture/EIS-OPERATIONAL-ENERGY-CO2E-REPORTING-001/validate_reporting_record.py
