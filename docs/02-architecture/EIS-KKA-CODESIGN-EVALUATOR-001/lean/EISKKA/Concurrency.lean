@@ -102,7 +102,7 @@ theorem fixture_read_v1_has_prior_commit :
   · simp [concurrentFixtureEvents]
   · rfl
   · rfl
-  · exact ⟨[], [fixtureReadV1, fixtureCommitV2, fixtureReadV2], [], rfl⟩
+  · exact ⟨[], [], [fixtureCommitV2, fixtureReadV2], rfl⟩
 
 /-- The fixture's second read follows the commit of version 0002. -/
 theorem fixture_read_v2_has_prior_commit :
@@ -124,14 +124,14 @@ theorem concurrent_fixture_schedule_legal :
     | commit id version time =>
         simp [LifecycleEvent.isRead] at hisRead
     | read id version time =>
-        simp only [concurrentFixtureEvents, List.mem_cons, List.mem_nil_iff,
+        simp only [concurrentFixtureEvents, List.mem_cons, List.not_mem_nil,
           or_false] at hmem
-        rcases hmem with h | h
-        · cases h
+        rcases hmem with h1 | h2 | h3 | h4
+        · cases h1
+        · cases h2
           exact fixture_read_v1_has_prior_commit
-        · rcases h with h | h
-          · cases h
-            exact fixture_read_v2_has_prior_commit
-          · cases h
+        · cases h3
+        · cases h4
+          exact fixture_read_v2_has_prior_commit
 
 end EISKKA
