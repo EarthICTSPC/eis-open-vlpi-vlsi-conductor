@@ -390,6 +390,10 @@
             "string",
             "null"
           ]
+        },
+        "configuration_id": {
+          "type": "string",
+          "minLength": 1
         }
       }
     },
