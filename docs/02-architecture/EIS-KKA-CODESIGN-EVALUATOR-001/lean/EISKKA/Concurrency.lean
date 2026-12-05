@@ -41,8 +41,8 @@ def EventIdsUnique (events : List LifecycleEvent) : Prop :=
 def OccursBefore
     (events : List LifecycleEvent)
     (first second : LifecycleEvent) : Prop :=
-  ∃ prefix middle suffix,
-    events = prefix ++ [first] ++ middle ++ [second] ++ suffix
+  ∃ pre middle suffix,
+    events = pre ++ [first] ++ middle ++ [second] ++ suffix
 
 /-- A read has a prior commit for the same immutable parameter version. -/
 def HasPriorCommit
@@ -92,7 +92,8 @@ def concurrentFixtureEvents : List LifecycleEvent :=
 /-- The fixture uses distinct operation/event identifiers. -/
 theorem concurrent_fixture_event_ids_unique :
     EventIdsUnique concurrentFixtureEvents := by
-  decide
+  simp [EventIdsUnique, concurrentFixtureEvents, fixtureCommitV1,
+    fixtureReadV1, fixtureCommitV2, fixtureReadV2, LifecycleEvent.eventId]
 
 /-- The fixture's first read follows the commit of version 0001. -/
 theorem fixture_read_v1_has_prior_commit :
@@ -101,8 +102,7 @@ theorem fixture_read_v1_has_prior_commit :
   · simp [concurrentFixtureEvents]
   · rfl
   · rfl
-  · refine ⟨[], [fixtureReadV1, fixtureCommitV2, fixtureReadV2], [], ?_⟩
-    rfl
+  · exact ⟨[], [fixtureReadV1, fixtureCommitV2, fixtureReadV2], [], rfl⟩
 
 /-- The fixture's second read follows the commit of version 0002. -/
 theorem fixture_read_v2_has_prior_commit :
@@ -111,8 +111,7 @@ theorem fixture_read_v2_has_prior_commit :
   · simp [concurrentFixtureEvents]
   · rfl
   · rfl
-  · refine ⟨[fixtureCommitV1, fixtureReadV1], [], [], ?_⟩
-    rfl
+  · exact ⟨[fixtureCommitV1, fixtureReadV1], [], [], rfl⟩
 
 /-- Lean test: the two-version event fixture satisfies the concurrency
     ordering invariant. -/
@@ -121,16 +120,18 @@ theorem concurrent_fixture_schedule_legal :
   constructor
   · exact concurrent_fixture_event_ids_unique
   · intro event hmem hisRead
-    simp only [concurrentFixtureEvents, List.mem_cons, List.mem_singleton,
-      List.not_mem_nil, or_false] at hmem
-    rcases hmem with h1 | h2 | h3 | h4
-    · subst event
-      simp [LifecycleEvent.isRead] at hisRead
-    · subst event
-      exact fixture_read_v1_has_prior_commit
-    · subst event
-      simp [LifecycleEvent.isRead] at hisRead
-    · subst event
-      exact fixture_read_v2_has_prior_commit
+    cases event with
+    | commit id version time =>
+        simp [LifecycleEvent.isRead] at hisRead
+    | read id version time =>
+        simp only [concurrentFixtureEvents, List.mem_cons, List.mem_nil_iff,
+          or_false] at hmem
+        rcases hmem with h | h
+        · cases h
+          exact fixture_read_v1_has_prior_commit
+        · rcases h with h | h
+          · cases h
+            exact fixture_read_v2_has_prior_commit
+          · cases h
 
 end EISKKA
