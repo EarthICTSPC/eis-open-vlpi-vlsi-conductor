@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EIS KKA Reference Transaction Result",
+  "description": "Result from the software/reference transaction. Null latency and energy mean not measured by this reference fixture.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["transaction_id", "status", "parameter_version_id", "P_S", "P_M", "differential", "latency_ns", "energy_j", "energy_status", "provenance"],
+  "properties": {
+    "transaction_id": { "type": "string", "minLength": 1 },
+    "status": { "type": "string", "const": "REFERENCE_PASS" },
+    "parameter_version_id": { "type": "string", "minLength": 1 },
+    "P_S": { "type": "number" },
+    "P_M": { "type": "number" },
+    "differential": { "type": "number" },
+    "latency_ns": { "type": ["integer", "null"], "minimum": 0 },
+    "energy_j": { "type": ["number", "null"], "minimum": 0 },
+    "energy_status": { "type": "string", "enum": ["MEASURED", "SIMULATED", "ASSUMED", "UNKNOWN"] },
+    "provenance": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "enum": ["SOURCE_REPORTED", "SOURCE_DERIVED", "MEASURED", "SIMULATED", "FORMALLY_PROVED", "NUMERICALLY_TESTED", "ASSUMED", "UNRESOLVED"] }
+    }
+  }
+}
