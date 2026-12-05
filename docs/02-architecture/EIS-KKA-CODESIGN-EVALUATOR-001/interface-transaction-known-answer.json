@@ -1,0 +1,30 @@
+{
+  "transaction_id": "EIS-KKA-IF-TXN-001",
+  "compute_time_ns": 25,
+  "inputs": {
+    "A": { "re": 1.0, "im": 0.0 },
+    "B": { "re": 0.0, "im": 1.0 }
+  },
+  "parameter_state": {
+    "parameter_version_id": "KKA-REF-STATE-0001",
+    "parameter_mode": "runtime_dynamic",
+    "parameter_payload_ref": "fixture://logical-reference-state-0001",
+    "programming_status": "committed",
+    "commit_time_ns": 10,
+    "settling_complete_time_ns": 20,
+    "calibration_required": true,
+    "calibration_status": "passed",
+    "calibration_evidence_ref": "fixture://calibration-pass-0001",
+    "valid_from_ns": 20,
+    "valid_until_ns": 100,
+    "provenance": "ASSUMED",
+    "evidence_ref": "fixture://mathematical-reference-fixture"
+  },
+  "operation": "logical_two_input_interference_v1",
+  "detector_convention": "differential_power_ps_minus_pm",
+  "expected": {
+    "P_S": 1.0,
+    "P_M": 1.0,
+    "differential": 0.0
+  }
+}
