@@ -1,0 +1,890 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.com/schemas/eis-operational-energy-co2e-reporting-001/report.schema.json",
+  "title": "EIS Operational Energy and CO2e Reporting Record",
+  "description": "Versioned facility, workload, electricity, emissions-factor, accepted-work, and evidence record. Schema validity is not measurement verification or regulatory compliance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_id",
+    "schema_version",
+    "record_id",
+    "record_status",
+    "reporting_period",
+    "organization",
+    "facilities",
+    "workloads",
+    "energy_records",
+    "emission_factors",
+    "accepted_work_records",
+    "evidence"
+  ],
+  "properties": {
+    "schema_id": {
+      "const": "EIS-OPERATIONAL-ENERGY-CO2E-REPORTING-001"
+    },
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "record_id": {
+      "$ref": "#/$defs/id"
+    },
+    "record_status": {
+      "enum": [
+        "ILLUSTRATIVE_TEST_ONLY",
+        "DRAFT",
+        "REVIEWED",
+        "APPROVED_FOR_REPORTING"
+      ]
+    },
+    "reporting_period": {
+      "$ref": "#/$defs/period"
+    },
+    "organization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "legal_name",
+        "jurisdiction"
+      ],
+      "properties": {
+        "legal_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jurisdiction": {
+          "type": "string",
+          "minLength": 2
+        },
+        "company_identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reporting_currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "facilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/facility"
+      }
+    },
+    "workloads": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/workload"
+      }
+    },
+    "energy_records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/energy"
+      }
+    },
+    "emission_factors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/emissionFactor"
+      }
+    },
+    "accepted_work_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/acceptedWork"
+      }
+    },
+    "emissions_calculations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/emissionsCalculation"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "timezone"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "evidenceClass": {
+      "enum": [
+        "MEASURED",
+        "SOURCE_REPORTED",
+        "SOURCE_DERIVED",
+        "CALCULATED",
+        "ALLOCATED",
+        "SIMULATED",
+        "ASSUMED",
+        "UNKNOWN"
+      ]
+    },
+    "facility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facility_id",
+        "name",
+        "country",
+        "facility_type"
+      ],
+      "properties": {
+        "facility_id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 2
+        },
+        "region": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "facility_type": {
+          "enum": [
+            "DATA_CENTER",
+            "COLOCATION",
+            "OFFICE",
+            "LABORATORY",
+            "OTHER"
+          ]
+        },
+        "owner": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "floor_area_m2": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "installed_it_power_kw": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "eu_data_center_reporting_candidate": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "power_utilization_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "temperature_setpoint_c": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "waste_heat_recovered_kwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "water_consumption_m3": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "renewable_electricity_kwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "network_traffic_in_gb": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "network_traffic_out_gb": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "data_processed_tb": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "data_stored_tb": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "workload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workload_id",
+        "name",
+        "modality",
+        "task_type",
+        "implementation_class",
+        "configuration_id"
+      ],
+      "properties": {
+        "workload_id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modality": {
+          "enum": [
+            "VISION",
+            "TEXT",
+            "IMAGE_GENERATION",
+            "SPEECH_AUDIO",
+            "VIDEO",
+            "SEARCH_RECOMMENDATION",
+            "GENERAL_CLOUD",
+            "OTHER"
+          ]
+        },
+        "task_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "implementation_class": {
+          "enum": [
+            "ELECTRONIC",
+            "PHOTONIC",
+            "HYBRID",
+            "REFERENCE_BASELINE",
+            "UNKNOWN"
+          ]
+        },
+        "model_or_algorithm": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hardware_configuration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "software_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workload_definition_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "precision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "quality_criteria_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "baseline_workload_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "energy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "energy_record_id",
+        "facility_id",
+        "period",
+        "category",
+        "energy_kwh",
+        "measurement_class",
+        "boundary",
+        "evidence_refs"
+      ],
+      "properties": {
+        "energy_record_id": {
+          "$ref": "#/$defs/id"
+        },
+        "facility_id": {
+          "$ref": "#/$defs/id"
+        },
+        "workload_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "period": {
+          "$ref": "#/$defs/period"
+        },
+        "category": {
+          "enum": [
+            "FACILITY_TOTAL",
+            "IT_TOTAL",
+            "ACCELERATOR",
+            "HOST_CPU",
+            "MEMORY",
+            "STORAGE",
+            "NETWORK",
+            "OPTICAL_SOURCE",
+            "MODULATOR_DRIVER",
+            "DETECTOR_ADC_DAC",
+            "CONTROL",
+            "CALIBRATION",
+            "COOLING",
+            "POWER_CONVERSION",
+            "OTHER"
+          ]
+        },
+        "energy_kwh": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "measurement_class": {
+          "$ref": "#/$defs/evidenceClass"
+        },
+        "boundary": {
+          "enum": [
+            "COMPONENT",
+            "IT_EQUIPMENT",
+            "FACILITY",
+            "ALLOCATED_SYSTEM"
+          ]
+        },
+        "allocation_method": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "allocation_denominator": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "meter_or_instrument_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "uncertainty_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "emissionFactor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "factor_id",
+        "value_kgco2e_per_kwh",
+        "basis",
+        "geography",
+        "valid_period",
+        "source_evidence_ref",
+        "evidence_class"
+      ],
+      "properties": {
+        "factor_id": {
+          "$ref": "#/$defs/id"
+        },
+        "value_kgco2e_per_kwh": {
+          "type": "number",
+          "minimum": 0
+        },
+        "basis": {
+          "enum": [
+            "LOCATION_BASED",
+            "MARKET_BASED",
+            "GRID_AVERAGE",
+            "SUPPLIER_SPECIFIC",
+            "CONTRACTUAL_INSTRUMENT",
+            "ILLUSTRATIVE_TEST_ONLY"
+          ]
+        },
+        "geography": {
+          "type": "string",
+          "minLength": 1
+        },
+        "grid_region": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid_period": {
+          "$ref": "#/$defs/period"
+        },
+        "gas_coverage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gwp_basis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_url": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "source_version_or_publication_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contractual_instrument_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_evidence_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "evidence_class": {
+          "$ref": "#/$defs/evidenceClass"
+        }
+      }
+    },
+    "acceptedWork": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "accepted_work_record_id",
+        "workload_id",
+        "period",
+        "attempted_count",
+        "accepted_count",
+        "acceptance_predicate",
+        "quality_metrics",
+        "evidence_refs"
+      ],
+      "properties": {
+        "accepted_work_record_id": {
+          "$ref": "#/$defs/id"
+        },
+        "workload_id": {
+          "$ref": "#/$defs/id"
+        },
+        "period": {
+          "$ref": "#/$defs/period"
+        },
+        "offered_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "attempted_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "rejected_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "accepted_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accepted_unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "acceptance_predicate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quality_metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "metric",
+              "value",
+              "unit",
+              "threshold",
+              "comparison"
+            ],
+            "properties": {
+              "metric": {
+                "type": "string"
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "string",
+                  "boolean"
+                ]
+              },
+              "unit": {
+                "type": "string"
+              },
+              "threshold": {
+                "type": [
+                  "number",
+                  "string",
+                  "boolean"
+                ]
+              },
+              "comparison": {
+                "enum": [
+                  "GTE",
+                  "LTE",
+                  "GT",
+                  "LT",
+                  "EQ",
+                  "IN_SET",
+                  "PASS"
+                ]
+              }
+            }
+          }
+        },
+        "service_constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "latency_p95_ms": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "throughput_per_s": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "availability_pct": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "precision": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "failed_work_energy_included": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "calibration_energy_included": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "evidence_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      }
+    },
+    "emissionsCalculation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "calculation_id",
+        "energy_record_refs",
+        "emission_factor_id",
+        "calculated_kgco2e",
+        "formula",
+        "calculation_version",
+        "evidence_class"
+      ],
+      "properties": {
+        "calculation_id": {
+          "$ref": "#/$defs/id"
+        },
+        "energy_record_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "emission_factor_id": {
+          "$ref": "#/$defs/id"
+        },
+        "calculated_kgco2e": {
+          "type": "number",
+          "minimum": 0
+        },
+        "formula": {
+          "const": "sum(energy_kwh) * emission_factor_kgco2e_per_kwh"
+        },
+        "calculation_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope_category": {
+          "enum": [
+            "SCOPE_1",
+            "SCOPE_2",
+            "SCOPE_3",
+            "NOT_CLASSIFIED"
+          ]
+        },
+        "evidence_class": {
+          "enum": [
+            "CALCULATED",
+            "ALLOCATED"
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "evidence_class",
+        "description",
+        "source_type",
+        "collected_at"
+      ],
+      "properties": {
+        "evidence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "evidence_class": {
+          "$ref": "#/$defs/evidenceClass"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_type": {
+          "enum": [
+            "METER_EXPORT",
+            "INSTRUMENT_LOG",
+            "UTILITY_BILL",
+            "EMISSION_FACTOR_PUBLICATION",
+            "CONTRACTUAL_INSTRUMENT",
+            "WORKLOAD_LOG",
+            "QUALITY_EVALUATION",
+            "SIMULATION_OUTPUT",
+            "CALCULATION",
+            "OTHER"
+          ]
+        },
+        "uri": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uri"
+        },
+        "content_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "collected_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "collected_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instrument_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "calibration_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_publication_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "limitations": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
