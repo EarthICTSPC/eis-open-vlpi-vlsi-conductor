@@ -1,0 +1,223 @@
+{
+  "schema_id": "EIS-OPERATIONAL-ENERGY-CO2E-REPORTING-001",
+  "schema_version": "0.1.0",
+  "record_id": "TEST-REPORT-2026-001",
+  "record_status": "ILLUSTRATIVE_TEST_ONLY",
+  "reporting_period": {
+    "start": "2026-01-01T00:00:00-08:00",
+    "end": "2027-01-01T00:00:00-08:00",
+    "timezone": "America/Los_Angeles"
+  },
+  "organization": {
+    "legal_name": "Earth ICT, SPC",
+    "jurisdiction": "US-CA",
+    "company_identifier": null,
+    "reporting_currency": "USD"
+  },
+  "facilities": [
+    {
+      "facility_id": "FACILITY-TEST-001",
+      "name": "Illustrative test facility",
+      "country": "US",
+      "region": "California",
+      "facility_type": "DATA_CENTER",
+      "owner": "Illustrative test owner",
+      "operator": "Illustrative test operator",
+      "floor_area_m2": null,
+      "installed_it_power_kw": null,
+      "eu_data_center_reporting_candidate": null,
+      "power_utilization_pct": null,
+      "temperature_setpoint_c": null,
+      "waste_heat_recovered_kwh": null,
+      "water_consumption_m3": null,
+      "renewable_electricity_kwh": null,
+      "network_traffic_in_gb": null,
+      "network_traffic_out_gb": null,
+      "data_processed_tb": null,
+      "data_stored_tb": null
+    }
+  ],
+  "workloads": [
+    {
+      "workload_id": "VISION-TEST-001",
+      "name": "Vision inference test workload",
+      "modality": "VISION",
+      "task_type": "image classification",
+      "implementation_class": "REFERENCE_BASELINE",
+      "model_or_algorithm": "Illustrative vision model",
+      "model_version": "test-1",
+      "hardware_configuration": "Illustrative electronic host",
+      "software_revision": "test-fixture",
+      "workload_definition_ref": "fixture://vision-test",
+      "precision": "test precision",
+      "quality_criteria_ref": "fixture://vision-quality",
+      "baseline_workload_id": null
+    },
+    {
+      "workload_id": "TEXT-LLM-TEST-001",
+      "name": "Text LLM inference test workload",
+      "modality": "TEXT",
+      "task_type": "text generation",
+      "implementation_class": "REFERENCE_BASELINE",
+      "model_or_algorithm": "Illustrative language model",
+      "model_version": "test-1",
+      "hardware_configuration": "Illustrative electronic host",
+      "software_revision": "test-fixture",
+      "workload_definition_ref": "fixture://text-test",
+      "precision": "test precision",
+      "quality_criteria_ref": "fixture://text-quality",
+      "baseline_workload_id": null
+    }
+  ],
+  "energy_records": [
+    {
+      "energy_record_id": "ENERGY-TEST-001",
+      "facility_id": "FACILITY-TEST-001",
+      "workload_id": null,
+      "period": {
+        "start": "2026-01-01T00:00:00-08:00",
+        "end": "2027-01-01T00:00:00-08:00",
+        "timezone": "America/Los_Angeles"
+      },
+      "category": "FACILITY_TOTAL",
+      "energy_kwh": 1000,
+      "measurement_class": "ASSUMED",
+      "boundary": "FACILITY",
+      "allocation_method": null,
+      "allocation_denominator": null,
+      "meter_or_instrument_id": null,
+      "uncertainty_pct": null,
+      "evidence_refs": [
+        "EVIDENCE-TEST-001"
+      ],
+      "notes": "Synthetic value solely to exercise schema and calculation pipeline."
+    }
+  ],
+  "emission_factors": [
+    {
+      "factor_id": "FACTOR-TEST-001",
+      "value_kgco2e_per_kwh": 0.2,
+      "basis": "ILLUSTRATIVE_TEST_ONLY",
+      "geography": "Test geography only",
+      "grid_region": null,
+      "valid_period": {
+        "start": "2026-01-01T00:00:00-08:00",
+        "end": "2027-01-01T00:00:00-08:00",
+        "timezone": "America/Los_Angeles"
+      },
+      "gas_coverage": "Synthetic test factor; not a real grid factor",
+      "gwp_basis": null,
+      "source_name": "Synthetic test fixture",
+      "source_url": null,
+      "source_version_or_publication_date": "2026-12-05",
+      "contractual_instrument_ref": null,
+      "source_evidence_ref": "EVIDENCE-TEST-001",
+      "evidence_class": "ASSUMED"
+    }
+  ],
+  "accepted_work_records": [
+    {
+      "accepted_work_record_id": "ACCEPTED-VISION-001",
+      "workload_id": "VISION-TEST-001",
+      "period": {
+        "start": "2026-01-01T00:00:00-08:00",
+        "end": "2027-01-01T00:00:00-08:00",
+        "timezone": "America/Los_Angeles"
+      },
+      "offered_count": 1000,
+      "attempted_count": 1000,
+      "completed_count": 990,
+      "rejected_count": 10,
+      "accepted_count": 980,
+      "accepted_unit": "accepted inference",
+      "acceptance_predicate": "Synthetic test quality predicate passes",
+      "quality_metrics": [
+        {
+          "metric": "test_score",
+          "value": 0.95,
+          "unit": "fraction",
+          "threshold": 0.9,
+          "comparison": "GTE"
+        }
+      ],
+      "service_constraints": {
+        "latency_p95_ms": null,
+        "throughput_per_s": null,
+        "availability_pct": null,
+        "precision": "test precision"
+      },
+      "failed_work_energy_included": null,
+      "calibration_energy_included": null,
+      "evidence_refs": [
+        "EVIDENCE-TEST-001"
+      ]
+    },
+    {
+      "accepted_work_record_id": "ACCEPTED-TEXT-001",
+      "workload_id": "TEXT-LLM-TEST-001",
+      "period": {
+        "start": "2026-01-01T00:00:00-08:00",
+        "end": "2027-01-01T00:00:00-08:00",
+        "timezone": "America/Los_Angeles"
+      },
+      "offered_count": 1000,
+      "attempted_count": 1000,
+      "completed_count": 995,
+      "rejected_count": 5,
+      "accepted_count": 990,
+      "accepted_unit": "accepted response",
+      "acceptance_predicate": "Synthetic test response quality predicate passes",
+      "quality_metrics": [
+        {
+          "metric": "test_score",
+          "value": 0.93,
+          "unit": "fraction",
+          "threshold": 0.9,
+          "comparison": "GTE"
+        }
+      ],
+      "service_constraints": {
+        "latency_p95_ms": null,
+        "throughput_per_s": null,
+        "availability_pct": null,
+        "precision": "test precision"
+      },
+      "failed_work_energy_included": null,
+      "calibration_energy_included": null,
+      "evidence_refs": [
+        "EVIDENCE-TEST-001"
+      ]
+    }
+  ],
+  "emissions_calculations": [
+    {
+      "calculation_id": "CALC-TEST-001",
+      "energy_record_refs": [
+        "ENERGY-TEST-001"
+      ],
+      "emission_factor_id": "FACTOR-TEST-001",
+      "calculated_kgco2e": 200,
+      "formula": "sum(energy_kwh) * emission_factor_kgco2e_per_kwh",
+      "calculation_version": "test-0.1",
+      "scope_category": "SCOPE_2",
+      "evidence_class": "CALCULATED"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "EVIDENCE-TEST-001",
+      "evidence_class": "ASSUMED",
+      "description": "Synthetic fixture evidence marker; no real meter, utility, workload, or emission-factor source.",
+      "source_type": "OTHER",
+      "uri": null,
+      "content_sha256": null,
+      "collected_at": "2026-12-05T00:00:00-08:00",
+      "collected_by": "test-fixture",
+      "instrument_id": null,
+      "calibration_reference": null,
+      "source_publication_date": null,
+      "limitations": "All numerical values are illustrative and must never be used as actual EIS or regulatory emissions data."
+    }
+  ],
+  "notes": "TEST ONLY. All values are synthetic. This fixture is not an emissions inventory, measurement, legal filing, or performance claim."
+}
