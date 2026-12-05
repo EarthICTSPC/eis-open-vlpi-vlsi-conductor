@@ -37,3 +37,16 @@ jobs:
       - name: Run deterministic reference transaction tests
         working-directory: docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/reference
         run: python -m unittest -v
+
+  lean-formal-model:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/lean
+      - name: Build KKA formal model
+        working-directory: docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/lean
+        run: lake build
