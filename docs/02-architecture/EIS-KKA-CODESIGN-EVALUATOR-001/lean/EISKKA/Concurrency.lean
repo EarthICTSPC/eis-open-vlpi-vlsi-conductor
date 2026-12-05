@@ -44,7 +44,8 @@ def OccursBefore
   ∃ pre middle suffix,
     events = pre ++ [first] ++ middle ++ [second] ++ suffix
 
-/-- A read has a prior commit for the same immutable parameter version. -/
+/-- A read has a prior commit for the same immutable parameter version,
+    both earlier in the observed event order and no later in logical time. -/
 def HasPriorCommit
     (events : List LifecycleEvent)
     (readEvent : LifecycleEvent) : Prop :=
@@ -52,6 +53,7 @@ def HasPriorCommit
     commitEvent ∈ events ∧
     commitEvent.isCommit = true ∧
     commitEvent.versionId = readEvent.versionId ∧
+    commitEvent.timeNs ≤ readEvent.timeNs ∧
     OccursBefore events commitEvent readEvent
 
 /-- A legal concurrent interleaving has unique event IDs and every read
@@ -98,19 +100,17 @@ theorem concurrent_fixture_event_ids_unique :
 /-- The fixture's first read follows the commit of version 0001. -/
 theorem fixture_read_v1_has_prior_commit :
     HasPriorCommit concurrentFixtureEvents fixtureReadV1 := by
-  refine ⟨fixtureCommitV1, ?_, ?_, ?_, ?_⟩
+  refine ⟨fixtureCommitV1, ?_, rfl, rfl, ?_, ?_⟩
   · simp [concurrentFixtureEvents]
-  · rfl
-  · rfl
+  · decide
   · exact ⟨[], [], [fixtureCommitV2, fixtureReadV2], rfl⟩
 
 /-- The fixture's second read follows the commit of version 0002. -/
 theorem fixture_read_v2_has_prior_commit :
     HasPriorCommit concurrentFixtureEvents fixtureReadV2 := by
-  refine ⟨fixtureCommitV2, ?_, ?_, ?_, ?_⟩
+  refine ⟨fixtureCommitV2, ?_, rfl, rfl, ?_, ?_⟩
   · simp [concurrentFixtureEvents]
-  · rfl
-  · rfl
+  · decide
   · exact ⟨[fixtureCommitV1, fixtureReadV1], [], [], rfl⟩
 
 /-- Lean test: the two-version event fixture satisfies the concurrency
