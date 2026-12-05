@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.com/schemas/eis-kka-interface-transaction-v0.2.schema.json",
+  "title": "EIS KKA Reference Interface Transaction",
+  "description": "Software/reference transaction for the frozen logical two-input interference convention; not a physical PIC topology.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["transaction_id", "compute_time_ns", "inputs", "parameter_state", "operation", "detector_convention", "expected"],
+  "properties": {
+    "transaction_id": { "type": "string", "minLength": 1 },
+    "compute_time_ns": { "type": "integer", "minimum": 0 },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["A", "B"],
+      "properties": {
+        "A": { "$ref": "#/$defs/complex" },
+        "B": { "$ref": "#/$defs/complex" }
+      }
+    },
+    "parameter_state": { "$ref": "parameter-state.schema.json" },
+    "operation": { "type": "string", "const": "logical_two_input_interference_v1" },
+    "detector_convention": { "type": "string", "const": "differential_power_ps_minus_pm" },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["P_S", "P_M", "differential"],
+      "properties": {
+        "P_S": { "type": "number" },
+        "P_M": { "type": "number" },
+        "differential": { "type": "number" }
+      }
+    }
+  },
+  "$defs": {
+    "complex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["re", "im"],
+      "properties": {
+        "re": { "type": "number" },
+        "im": { "type": "number" }
+      }
+    }
+  }
+}
