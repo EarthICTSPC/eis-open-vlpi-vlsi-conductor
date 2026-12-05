@@ -90,7 +90,7 @@ The contract records emission factors independently from energy measurements. Ea
 
 Do not invent factors. A factor must be traceable to an authoritative source or explicitly marked illustrative/test-only. Renewable-energy claims require supporting instrument and matching rules; a renewable percentage alone is not proof of zero emissions.
 
-Scope 1, Scope 2, and Scope 3 are distinct inventory categories. This contract's operational electricity calculations support Scope 2 views; it does not automatically quantify Scope 1, embodied hardware emissions, upstream energy, or other Scope 3 categories.
+Scope 1, Scope 2, and Scope 3 are distinct inventory categories. Electricity emission-factor calculations support Scope 2 views. Direct-emissions activity records support Scope 1 calculations for declared sources such as stationary/mobile combustion and refrigerant leakage. Scope 3, embodied hardware emissions, upstream energy, and other value-chain categories are not automatically quantified by this contract. Every direct-emissions factor must state its activity unit, source, and evidence.
 
 ## 6. Accepted useful work
 
@@ -106,13 +106,13 @@ Accepted work must satisfy the declared quality predicate. Failed, rejected, or 
 
 ## 7. EU data-center readiness fields
 
-The facility schema reserves fields for data-center reporting preparation, including installed IT power, floor area, energy, power utilization, temperature settings, waste heat recovery, water, renewable energy, network traffic, and data processed/stored.
+The facility schema reserves fields for data-center reporting preparation, including installed and rated IT power, total and computer-room floor area, data-center type and structure configuration, local administrative unit code, entry-into-operation date, energy and backup-generator consumption, UPS/PDU measurement basis, electrical/cooling redundancy, water and potable-water input, waste-heat reuse and temperature, IT intake-air set point, renewable energy, server/storage capacity, and incoming/outgoing traffic bandwidth and volume. EU Regulation 2024/1364 also requires retention of measurement-point and measurement-device records for at least ten years. The schema stores a retention-period field but does not itself enforce records management.
 
 These fields do not by themselves establish applicability or compliance with EU law. Applicability depends on the legal entity, facility, threshold, reporting year, and current implementing requirements. Keep source and reporting-period provenance for every submitted value.
 
 ## 8. Data integrity and provenance
 
-Every record has a stable identifier, schema version, reporting period, and evidence references. Evidence references should identify an immutable artifact or source, content hash where available, collection method, timestamp, responsible party, and evidence class.
+Every record has a stable identifier, schema version, reporting period, and evidence references. Evidence references should identify an immutable artifact or source, content hash where available, collection method, timestamp, responsible party, and evidence class. For EU data-center measurement points, retain the measurement point and device identity, calibration context where available, and records for the legally required retention period.
 
 Derived values must preserve links to their input records and calculation method/version. Corrections should create a new version or superseding record; do not silently overwrite historical evidence.
 
@@ -143,3 +143,14 @@ A schema-valid record is not automatically a verified measurement, accurate inve
 This draft starts at v0.1.0. Breaking changes to required fields, units, meanings, or accounting semantics require a major version increment. Additive optional fields may use a minor increment. Editorial clarifications without semantic change may use a patch increment.
 
 Human review is required before freezing the contract. No regulatory applicability conclusion, emission factor, or physical performance claim is implied by schema acceptance.
+
+
+## 12. Review status and known limitations
+
+The initial review found three separate readiness dimensions:
+
+- **California corporate GHG inventory:** the model now distinguishes direct Scope 1 activity records from purchased-electricity Scope 2 calculations. The model is not a CARB submission template and does not determine reporting-entity applicability, consolidation, assurance, or filing compliance.
+- **EU data-center reporting:** additional facility fields have been reserved for the indicators and site metadata in Delegated Regulation (EU) 2024/1364. The schema is not a complete transcription of every reporting instruction or national reporting-system interface.
+- **EIS workload engineering:** workload-level accepted-work, energy-boundary, and evidence records are retained as engineering metrics. A valid comparison still requires matched workload, quality, precision, service constraints, measurement period, and system boundary. Energy allocation must not silently omit calibration, idle, failed-work, host, memory, networking, or cooling costs.
+
+This contract remains a draft. Regulatory mapping must be checked against the applicable reporting year and current national implementation before use for a filing.
