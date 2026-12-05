@@ -1,8 +1,8 @@
 # EIS-KKA-CODESIGN-EVALUATOR-001
 ## Evaluator and Contract Architect
 
-**Version:** 0.1.0  
-**Status:** DRAFT — independent review requested; not frozen  
+**Version:** 0.2.0  
+**Status:** DRAFT — review revision incorporating Gemini and DeepSeek peer reviews; not frozen  
 **Repository:** `EarthICTSPC/eis-open-vlpi-vlsi-conductor`  
 **Branch:** `eis-kka-codesign-evaluator-001`  
 **Owner:** Earth ICT, SPC (EIS)
@@ -21,9 +21,9 @@ The research objective is not peak optical TOPS/W in isolation. It is useful inf
 
 Working description:
 
-> G&O ICT: first-fuel-energy-efficient inference for an ICT CO2e down-trajectory, enabled by an automated, co-designed electronic–photonic system.
+> G&O ICT: demonstrate, with reproducible evidence, whether automated, formally checked co-design of dynamic electronic–photonic inference can reduce primary energy and operational CO2e per accepted useful inference relative to a declared electronic baseline, within a declared system boundary.
 
-“First fuel” is an EIS research framing, not a verified performance claim. The evaluator must establish a baseline, system boundary, workload, energy measurement, and carbon-accounting method before making comparative claims.
+This is the bounded, testable evaluator objective. The broader “first fuel-energy-efficient inference” framing remains an EIS research ambition, not a verified performance claim. Primary energy is the headline energy basis; site electricity and conversion assumptions must be reported so the primary-energy calculation is reproducible. Operational CO2e is distinct from embodied/lifecycle CO2e.
 
 ## 2. Research question and system boundary
 
@@ -79,6 +79,21 @@ Every candidate must declare:
 
 If a source paper does not establish a capability, label it `UNRESOLVED` or `ASSUMED`, not `SOURCE_REPORTED`.
 
+### 3.1 Versioned parameter state and legal reads
+
+A parameter/optical-programming version is a first-class state object, not a Boolean `dynamic` flag. The minimum interface record is defined in `parameter-state.schema.json` and includes:
+- `parameter_version_id`;
+- `parameter_mode` and `parameter_payload_ref` (or an explicitly declared payload digest/reference);
+- `commit_time_ns`;
+- `settling_complete_time_ns`;
+- `calibration_status` and, when required, calibration evidence reference;
+- `valid_from_ns` and `valid_until_ns`;
+- `provenance` and evidence reference.
+
+The lifecycle distinguishes requested, programmed, committed, settled, calibrated, valid, superseded, and invalid states. A transaction may read a version only after commit and settling, while it is within its validity interval, and when the calibration policy required by that operation is satisfied. Programming capability does not itself establish calibration or physical settling. The reference model checks declared timestamps and state; physical evidence must validate the corresponding hardware behavior.
+
+Each computation records the exact parameter version it read. The validator rejects stale, uncommitted, unsettled, uncalibrated-when-required, expired, or unknown versions. Time values are monotonic integer nanoseconds in the reference transaction; a later clock-domain refinement must state how those timestamps map to hardware clocks.
+
 ## 4. Workload and useful-inference contract
 
 Every comparison must declare a workload profile, including model and version, tensor shapes, sequence lengths, batch size, prefill/decode or other phase, precision, output quality metric, request rate, concurrency, and service constraints.
@@ -109,6 +124,14 @@ Report energy first in physical units with a clear measurement boundary. Report 
 
 A carbon-intensity assumption is not a measurement of system energy. A low-carbon electricity supply does not make an inefficient design energy-efficient.
 
+### 5.1 Baseline, normalization, and amortization
+
+Every comparative claim must name its baseline (at minimum, the declared electronic digital accelerator baseline for the primary objective), baseline revision/configuration, workload, accepted-quality criterion, precision, throughput/service target, measurement boundary, and normalization method. Comparisons across mismatched workload, quality, precision, or boundary conventions are inadmissible.
+
+Report site electricity and primary energy separately, including the conversion factors and source used for primary energy. Report operational CO2e using a declared electricity carbon-intensity basis, geography, time interval, and accounting method. Embodied carbon is a separate lifecycle ledger and must not be implied by operational CO2e.
+
+Calibration and reconfiguration costs must be reported both unamortized and amortized. The amortization denominator must be explicit (requests, accepted tokens, batch, burst, or declared operating interval); downtime and lost throughput must remain visible rather than being hidden in an energy-only average. Idle/standby, cooling, power-delivery overhead, retries, and failed work must be included or explicitly excluded with rationale.
+
 ## 6. CHEETAH relationship and optimization discipline
 
 CHEETAH is a methodological reference for joint hardware/software decisions, resource coupling, scheduling, optimization certificates, and an LLM outer-loop proposer. Its electronic cost model, LP formulation, coefficients, and certificates do not automatically transfer to KKA or photonic hardware.
@@ -122,6 +145,8 @@ Every relaxation must document its domain, assumptions, approximation error, and
 EIS should create a Lean 4 model of the *mathematical contract and selected proof obligations* of CHEETAH-inspired co-design, extended for the KKA/electronic–photonic system. This is not initially a rewrite of CHEETAH's production optimizer or solver.
 
 Formalization milestones:
+
+Initial module responsibilities (implemented incrementally, only as required by a proof obligation): `Units.lean` (dimensions and unit consistency), `Assumptions.lean` (model scope and explicit assumptions), `Evidence.lean` (provenance/evidence classes), `Quality.lean` (accepted-useful-inference predicate), `Parameters.lean` (versioned parameter state), followed by `Graph.lean`, `Schedule.lean`, `Interface.lean`, and `Certificate.lean`. This is a target decomposition, not a claim that these modules already exist.
 
 **L0 — Mathematical vocabulary**
 - finite typed computation graphs;
@@ -152,6 +177,10 @@ Formalization milestones:
 - connect selected interface and control properties to synthesizable RTL;
 - use formal verification for safety, liveness, and functional properties;
 - record assumptions about analog/PIC blocks explicitly as environment contracts or black-box assumptions.
+
+First nontrivial theorem candidate: under the declared abstract scheduler and clock model, every operation that reads parameter version `v` reads it only after `v` is committed and settled, within its validity interval, and after required calibration is satisfied. This theorem is about schedule/state consistency, not physical settling time or calibration accuracy.
+
+Certificate checking must distinguish an LP/relaxation bound from an integral candidate and from a replayed candidate. A solver's JSON assertion is not a certificate: the emitted witness and its checker semantics must be specified so the checker can independently verify the claimed bound under declared assumptions. Do not claim global discrete or physical optimality from a relaxation certificate.
 
 Lean can prove properties of the formal model and certificate checker. It cannot establish that the model accurately represents a physical PIC without validated model-to-device evidence. Lean is not a replacement for numerical optimization, FDTD, circuit simulation, synthesis, or measurement.
 
@@ -193,7 +222,11 @@ Implement one small, deterministic transaction that crosses the declared electro
 7. record latency/energy fields, including explicit `UNKNOWN` values where no measurement exists;
 8. return output, status, provenance, and evidence manifest.
 
-The first implementation may be a software/reference transaction, not fabricated hardware. It must not be described as a physical end-to-end demonstration. The transaction contract should be designed so a later RTL/PIC implementation can refine it.
+The first implementation is a software/reference transaction, not fabricated hardware. It must not be described as a physical end-to-end demonstration. The transaction contract should be designed so a later RTL/PIC implementation can refine it.
+
+The v0.2 reference fixture uses the already frozen `EIS-TIAN-PIC-INTERFACE-001` logical two-input interference convention as a dependency; it does not modify or reinterpret that frozen contract. The fixture uses `A = 1 + 0i`, `B = 0 + 1i`, and the ideal logical reference coupler, yielding `P_S = 1`, `P_M = 1`, and differential output `P_S - P_M = 0`. This is a mathematical/reference fixture, not a recovered physical MMI scattering matrix or a claim about Tian's fabricated port topology.
+
+The transaction schema is `interface-transaction.schema.json`; the known-answer instance is `interface-transaction-known-answer.json`; the executable reference and tests are in `reference/`. The parameter state is explicitly versioned. The known-answer case uses a committed, settled, calibration-satisfied version valid at the computation timestamp. Negative tests must reject reads before commit/settling, outside the validity interval, and when required calibration is not satisfied.
 
 Acceptance:
 - schema-valid input and output;
@@ -202,7 +235,10 @@ Acceptance:
 - deterministic numerical regression;
 - invalid transaction rejection;
 - complete provenance;
-- no unlabelled energy or timing estimates.
+- no unlabelled energy or timing estimates;
+- parameter-version read legality enforced by the reference validator;
+- independent known-answer result for the frozen logical interference convention;
+- unamortized calibration/reconfiguration cost fields and explicit amortization denominator when an amortized result is reported.
 
 ## 11. GitHub CI layers
 
@@ -241,15 +277,16 @@ Every value must include units, operating context, source or method, revision, a
 
 ## 14. Freeze criteria
 
-Version 0.1.0 is a review draft. It must not be treated as frozen until:
+Version 0.2.0 is a review revision and remains a review draft. It must not be treated as frozen until:
 1. Tian and CHEETAH source-derived claims are independently checked;
 2. the computation graph and electron–photonic interface scope are explicit;
-3. dynamic input, weight, and optical-programming semantics are distinguished;
-4. the first transaction and acceptance criteria are testable;
-5. Lean formalization boundaries and proof obligations are reviewed;
-6. CI gates and expensive-run authorization are explicit;
-7. independent LLM/human reviews are reconciled;
-8. the EIS human author approves the revised contract.
+3. dynamic input, weight, and optical-programming semantics are distinguished and parameter-version read rules are testable;
+4. baseline normalization, primary-energy conversion, operational CO2e boundary, and calibration amortization are explicit;
+5. the first transaction and acceptance criteria are testable;
+6. Lean formalization boundaries, units/assumptions/quality/evidence responsibilities, and proof obligations are reviewed;
+7. CI gates and expensive-run authorization are explicit;
+8. independent LLM/human reviews are reconciled;
+9. the EIS human author approves the revised contract.
 
 **Operating principle:** Lower the requirement. Prove the mathematics. Test the implementation. Record the evidence.
 
