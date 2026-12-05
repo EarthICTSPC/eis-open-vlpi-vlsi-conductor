@@ -84,6 +84,7 @@ class ReferenceTransactionTests(unittest.TestCase):
         Draft202012Validator.check_schema(schema)
         Draft202012Validator.check_schema(parameter_schema)
         Draft202012Validator(schema).validate(tx)
+        Draft202012Validator(parameter_schema).validate(tx["parameter_state"])
 
     def test_known_answer_balanced_phase(self):
         result = execute_transaction(load_fixture())
