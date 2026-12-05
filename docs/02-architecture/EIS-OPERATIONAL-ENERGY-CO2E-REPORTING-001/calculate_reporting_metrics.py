@@ -204,6 +204,13 @@ def energy_per_accepted_unit_j(
     ref = str(accepted_work_record["accepted_work_record_id"])
     if _period_key(accepted_work_record["period"]) != _period_key(period):
         raise CalculationError("accepted-work reporting period does not match energy period")
+    by_id = {str(item["energy_record_id"]): item for item in energy_records}
+    workload_id = accepted_work_record.get("workload_id")
+    for energy_ref in energy_record_refs:
+        if by_id[energy_ref].get("workload_id") != workload_id or workload_id is None:
+            raise CalculationError(
+                f"energy record {energy_ref} must explicitly identify the accepted-work workload"
+            )
     if energy.status == "UNAVAILABLE":
         return _unavailable(
             "J/accepted_unit", "energy_kwh * 3600000 / accepted_count",
@@ -233,37 +240,63 @@ def eu_data_center_indicators(
     waste_heat_reused_kwh: Any,
     renewable_energy_kwh: Any,
 ) -> dict[str, MetricResult]:
-    """Calculate PUE/WUE/ERF/REF from explicit source quantities and units.
+    """Calculate PUE/WUE/ERF/REF using only each indicator's required inputs.
 
     WUE uses MWh in its denominator; the other three indicators are ratios.
-    Missing source values yield UNAVAILABLE, never zero.
+    Missing source values make only the dependent indicator unavailable.
     """
-    values = {
-        "facility_energy_kwh": facility_energy_kwh,
-        "it_energy_kwh": it_energy_kwh,
-        "water_input_m3": water_input_m3,
-        "waste_heat_reused_kwh": waste_heat_reused_kwh,
-        "renewable_energy_kwh": renewable_energy_kwh,
-    }
-    refs = tuple(values)
-    if any(value is None for value in values.values()):
-        missing = ", ".join(key for key, value in values.items() if value is None)
-        unavailable = _unavailable("ratio", "see indicator formula", refs, f"missing source values: {missing}")
-        return {key: unavailable for key in ("PUE", "WUE", "ERF", "REF")}
-    facility = _decimal(facility_energy_kwh, "facility_energy_kwh")
-    it = _decimal(it_energy_kwh, "it_energy_kwh")
-    water = _decimal(water_input_m3, "water_input_m3")
-    reused = _decimal(waste_heat_reused_kwh, "waste_heat_reused_kwh")
-    renewable = _decimal(renewable_energy_kwh, "renewable_energy_kwh")
-    if facility == 0 or it == 0:
-        raise CalculationError("facility and IT energy denominators must be greater than zero")
-    if reused > facility:
+    all_refs = (
+        "facility_energy_kwh", "it_energy_kwh", "water_input_m3",
+        "waste_heat_reused_kwh", "renewable_energy_kwh",
+    )
+
+    def unavailable(name: str, unit: str, formula: str, missing: Sequence[str]) -> MetricResult:
+        return _unavailable(
+            unit, formula, all_refs,
+            f"{name} unavailable; missing source values: {', '.join(missing)}",
+        )
+
+    results: dict[str, MetricResult] = {}
+    facility = None if facility_energy_kwh is None else _decimal(facility_energy_kwh, "facility_energy_kwh")
+    it = None if it_energy_kwh is None else _decimal(it_energy_kwh, "it_energy_kwh")
+    water = None if water_input_m3 is None else _decimal(water_input_m3, "water_input_m3")
+    reused = None if waste_heat_reused_kwh is None else _decimal(waste_heat_reused_kwh, "waste_heat_reused_kwh")
+    renewable = None if renewable_energy_kwh is None else _decimal(renewable_energy_kwh, "renewable_energy_kwh")
+
+    if facility is None or it is None:
+        results["PUE"] = unavailable("PUE", "ratio", "E_DC_kWh / E_IT_kWh",
+                                     [k for k, v in (("facility_energy_kwh", facility), ("it_energy_kwh", it)) if v is None])
+    elif facility == 0 or it == 0:
+        raise CalculationError("PUE energy denominators must be greater than zero")
+    else:
+        results["PUE"] = MetricResult("CALCULATED", str(facility / it), "ratio", "E_DC_kWh / E_IT_kWh", all_refs)
+
+    if water is None or it is None:
+        results["WUE"] = unavailable("WUE", "m3/MWh", "W_IN_m3 / E_IT_MWh",
+                                     [k for k, v in (("water_input_m3", water), ("it_energy_kwh", it)) if v is None])
+    elif it == 0:
+        raise CalculationError("WUE IT-energy denominator must be greater than zero")
+    else:
+        results["WUE"] = MetricResult("CALCULATED", str(water / (it / Decimal("1000"))), "m3/MWh", "W_IN_m3 / E_IT_MWh", all_refs)
+
+    if reused is None or facility is None:
+        results["ERF"] = unavailable("ERF", "ratio", "E_REUSE_kWh / E_DC_kWh",
+                                     [k for k, v in (("waste_heat_reused_kwh", reused), ("facility_energy_kwh", facility)) if v is None])
+    elif facility == 0:
+        raise CalculationError("ERF facility-energy denominator must be greater than zero")
+    elif reused > facility:
         raise CalculationError("waste heat reused cannot exceed facility energy in this initial model")
-    if renewable > facility:
+    else:
+        results["ERF"] = MetricResult("CALCULATED", str(reused / facility), "ratio", "E_REUSE_kWh / E_DC_kWh", all_refs)
+
+    if renewable is None or facility is None:
+        results["REF"] = unavailable("REF", "ratio", "E_RES_TOT_kWh / E_DC_kWh",
+                                     [k for k, v in (("renewable_energy_kwh", renewable), ("facility_energy_kwh", facility)) if v is None])
+    elif facility == 0:
+        raise CalculationError("REF facility-energy denominator must be greater than zero")
+    elif renewable > facility:
         raise CalculationError("renewable energy cannot exceed facility energy in this initial model")
-    return {
-        "PUE": MetricResult("CALCULATED", str(facility / it), "ratio", "E_DC_kWh / E_IT_kWh", refs),
-        "WUE": MetricResult("CALCULATED", str(water / (it / Decimal("1000"))), "m3/MWh", "W_IN_m3 / E_IT_MWh", refs),
-        "ERF": MetricResult("CALCULATED", str(reused / facility), "ratio", "E_REUSE_kWh / E_DC_kWh", refs),
-        "REF": MetricResult("CALCULATED", str(renewable / facility), "ratio", "E_RES_TOT_kWh / E_DC_kWh", refs),
-    }
+    else:
+        results["REF"] = MetricResult("CALCULATED", str(renewable / facility), "ratio", "E_RES_TOT_kWh / E_DC_kWh", all_refs)
+
+    return results
