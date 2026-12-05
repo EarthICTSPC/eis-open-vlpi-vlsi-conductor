@@ -1,0 +1,36 @@
+name: KKA Reference Transaction
+
+on:
+  push:
+    branches:
+      - eis-kka-codesign-evaluator-001
+    paths:
+      - "docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/**"
+      - ".github/workflows/kka-reference-transaction.yml"
+  pull_request:
+    paths:
+      - "docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/**"
+      - ".github/workflows/kka-reference-transaction.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-transaction:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check JSON syntax
+        run: |
+          python -m json.tool docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/parameter-state.schema.json > /dev/null
+          python -m json.tool docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/interface-transaction.schema.json > /dev/null
+          python -m json.tool docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/interface-transaction-known-answer.json > /dev/null
+      - name: Run deterministic reference transaction tests
+        working-directory: docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/reference
+        run: python -m unittest -v
