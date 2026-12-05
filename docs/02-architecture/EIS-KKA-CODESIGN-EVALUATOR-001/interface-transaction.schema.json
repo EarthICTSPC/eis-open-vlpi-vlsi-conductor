@@ -1,34 +1,72 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://earthictspc.com/schemas/eis-kka-interface-transaction-v0.2.schema.json",
   "title": "EIS KKA Reference Interface Transaction",
   "description": "Software/reference transaction for the frozen logical two-input interference convention; not a physical PIC topology.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["transaction_id", "compute_time_ns", "inputs", "parameter_state", "operation", "detector_convention", "expected"],
+  "required": [
+    "transaction_id",
+    "compute_time_ns",
+    "inputs",
+    "parameter_state",
+    "operation",
+    "detector_convention",
+    "expected"
+  ],
   "properties": {
-    "transaction_id": { "type": "string", "minLength": 1 },
-    "compute_time_ns": { "type": "integer", "minimum": 0 },
+    "transaction_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "compute_time_ns": {
+      "type": "integer",
+      "minimum": 0
+    },
     "inputs": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["A", "B"],
+      "required": [
+        "A",
+        "B"
+      ],
       "properties": {
-        "A": { "$ref": "#/$defs/complex" },
-        "B": { "$ref": "#/$defs/complex" }
+        "A": {
+          "$ref": "#/$defs/complex"
+        },
+        "B": {
+          "$ref": "#/$defs/complex"
+        }
       }
     },
-    "parameter_state": { "$ref": "parameter-state.schema.json" },
-    "operation": { "type": "string", "const": "logical_two_input_interference_v1" },
-    "detector_convention": { "type": "string", "const": "differential_power_ps_minus_pm" },
+    "parameter_state": {
+      "$ref": "#/$defs/parameter_state"
+    },
+    "operation": {
+      "type": "string",
+      "const": "logical_two_input_interference_v1"
+    },
+    "detector_convention": {
+      "type": "string",
+      "const": "differential_power_ps_minus_pm"
+    },
     "expected": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["P_S", "P_M", "differential"],
+      "required": [
+        "P_S",
+        "P_M",
+        "differential"
+      ],
       "properties": {
-        "P_S": { "type": "number" },
-        "P_M": { "type": "number" },
-        "differential": { "type": "number" }
+        "P_S": {
+          "type": "number"
+        },
+        "P_M": {
+          "type": "number"
+        },
+        "differential": {
+          "type": "number"
+        }
       }
     }
   },
@@ -36,10 +74,114 @@
     "complex": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["re", "im"],
+      "required": [
+        "re",
+        "im"
+      ],
       "properties": {
-        "re": { "type": "number" },
-        "im": { "type": "number" }
+        "re": {
+          "type": "number"
+        },
+        "im": {
+          "type": "number"
+        }
+      }
+    },
+    "parameter_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parameter_version_id",
+        "parameter_mode",
+        "parameter_payload_ref",
+        "programming_status",
+        "commit_time_ns",
+        "settling_complete_time_ns",
+        "calibration_required",
+        "calibration_status",
+        "valid_from_ns",
+        "valid_until_ns",
+        "provenance"
+      ],
+      "properties": {
+        "parameter_version_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parameter_mode": {
+          "type": "string",
+          "enum": [
+            "static",
+            "reloadable",
+            "runtime_dynamic",
+            "dynamic_optical_state",
+            "trainable_updateable"
+          ]
+        },
+        "parameter_payload_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "programming_status": {
+          "type": "string",
+          "enum": [
+            "requested",
+            "programmed",
+            "committed",
+            "invalid"
+          ]
+        },
+        "commit_time_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "settling_complete_time_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "calibration_required": {
+          "type": "boolean"
+        },
+        "calibration_status": {
+          "type": "string",
+          "enum": [
+            "not_required",
+            "pending",
+            "passed",
+            "failed"
+          ]
+        },
+        "calibration_evidence_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid_from_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "valid_until_ns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "SOURCE_REPORTED",
+            "SOURCE_DERIVED",
+            "MEASURED",
+            "SIMULATED",
+            "ASSUMED",
+            "UNRESOLVED"
+          ]
+        },
+        "evidence_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     }
   }
