@@ -30,6 +30,7 @@ jobs:
         run: |
           python -m json.tool docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/parameter-state.schema.json > /dev/null
           python -m json.tool docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/interface-transaction.schema.json > /dev/null
+          python -m json.tool docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/interface-transaction-result.schema.json > /dev/null
           python -m json.tool docs/02-architecture/EIS-KKA-CODESIGN-EVALUATOR-001/interface-transaction-known-answer.json > /dev/null
       - name: Install pinned JSON Schema validator
         run: python -m pip install jsonschema==4.23.0
