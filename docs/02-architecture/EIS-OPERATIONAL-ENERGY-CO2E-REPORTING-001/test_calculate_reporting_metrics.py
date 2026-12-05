@@ -18,7 +18,7 @@ ENERGY = [
     {"energy_record_id": "e-it", "facility_id": "dc-1", "period": PERIOD,
      "category": "IT_TOTAL", "energy_kwh": 600, "boundary": "IT_EQUIPMENT"},
     {"energy_record_id": "e-host", "facility_id": "dc-1", "period": PERIOD,
-     "category": "HOST_CPU", "energy_kwh": 100, "boundary": "ALLOCATED_SYSTEM"},
+     "category": "HOST_CPU", "energy_kwh": 100, "boundary": "ALLOCATED_SYSTEM", "workload_id": "vision-v1"},
 ]
 FACTOR = {
     "factor_id": "ef-grid", "basis": "LOCATION_BASED",
@@ -26,7 +26,7 @@ FACTOR = {
     "valid_period": PERIOD,
 }
 ACCEPTED = {
-    "accepted_work_record_id": "aw-1", "period": PERIOD,
+    "accepted_work_record_id": "aw-1", "workload_id": "vision-v1", "period": PERIOD,
     "accepted_count": 100,
 }
 
@@ -136,6 +136,17 @@ class G3KnownAnswerTests(unittest.TestCase):
         )
         self.assertEqual(results["WUE"].status, "UNAVAILABLE")
         self.assertIsNone(results["WUE"].value)
+        self.assertEqual(results["PUE"].status, "CALCULATED")
+        self.assertEqual(results["ERF"].status, "CALCULATED")
+        self.assertEqual(results["REF"].status, "CALCULATED")
+
+    def test_workload_energy_requires_explicit_workload_link(self):
+        rows = [dict(ENERGY[2], workload_id=None)]
+        with self.assertRaises(CalculationError):
+            energy_per_accepted_unit_j(
+                rows, ["e-host"], ACCEPTED, facility_id="dc-1",
+                boundary="ALLOCATED_SYSTEM", period=PERIOD,
+            )
 
     def test_eu_zero_denominator_rejected(self):
         with self.assertRaises(CalculationError):
