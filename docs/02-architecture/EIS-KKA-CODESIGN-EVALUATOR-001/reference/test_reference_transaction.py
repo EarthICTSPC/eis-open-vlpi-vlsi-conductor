@@ -9,6 +9,7 @@ import copy
 import json
 import math
 import unittest
+from jsonschema import Draft202012Validator
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -80,6 +81,9 @@ class ReferenceTransactionTests(unittest.TestCase):
         self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
         self.assertEqual(parameter_schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
         self.assertEqual(tx["operation"], "logical_two_input_interference_v1")
+        Draft202012Validator.check_schema(schema)
+        Draft202012Validator.check_schema(parameter_schema)
+        Draft202012Validator(schema).validate(tx)
 
     def test_known_answer_balanced_phase(self):
         result = execute_transaction(load_fixture())
