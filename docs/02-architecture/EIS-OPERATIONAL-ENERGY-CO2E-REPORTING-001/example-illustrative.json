@@ -51,7 +51,8 @@
       "workload_definition_ref": "fixture://vision-test",
       "precision": "test precision",
       "quality_criteria_ref": "fixture://vision-quality",
-      "baseline_workload_id": null
+      "baseline_workload_id": null,
+      "configuration_id": "VISION-TEST-001-CONFIG-TEST-001"
     },
     {
       "workload_id": "TEXT-LLM-TEST-001",
@@ -66,7 +67,8 @@
       "workload_definition_ref": "fixture://text-test",
       "precision": "test precision",
       "quality_criteria_ref": "fixture://text-quality",
-      "baseline_workload_id": null
+      "baseline_workload_id": null,
+      "configuration_id": "TEXT-LLM-TEST-001-CONFIG-TEST-001"
     }
   ],
   "energy_records": [
