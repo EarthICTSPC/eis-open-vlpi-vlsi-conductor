@@ -1,0 +1,66 @@
+name: EIS CONDUCTOR Async Scale Experiment
+
+on:
+  push:
+    branches:
+      - eis-conductor-async-scale-001
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  async-scale:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out experimental branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install official MCP SDK v2 in isolated environment
+        run: |
+          python -m pip install --upgrade pip
+          python -m venv .venv-mcp2
+          .venv-mcp2/bin/python -m pip install "mcp==2.3.0"
+
+      - name: Record environment
+        run: |
+          mkdir -p artifacts
+          .venv-mcp2/bin/python - <<'PY'
+          import importlib.metadata as md
+          import json
+          import platform
+          import sys
+          from pathlib import Path
+          data = {
+              "python": sys.version,
+              "platform": platform.platform(),
+              "official_mcp_sdk": md.version("mcp"),
+              "experiment": "EIS-CONDUCTOR-ASYNC-SCALE-001",
+              "remote_mcp": False,
+              "paid_simulation": False
+          }
+          Path("artifacts/environment_manifest.json").write_text(
+              json.dumps(data, indent=2) + "\n", encoding="utf-8"
+          )
+          print(json.dumps(data, indent=2))
+          PY
+
+      - name: Run bounded async scale benchmark
+        run: |
+          .venv-mcp2/bin/python experiments/EIS-CONDUCTOR-ASYNC-SCALE-001/run_async_scale.py
+
+      - name: Upload benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-conductor-async-scale-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
