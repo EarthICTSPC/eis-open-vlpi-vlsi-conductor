@@ -1,51 +1,37 @@
-# EIS-CONDUCTOR-ASYNC-SCALE-001
+# EIS CONDUCTOR async scale and recovery experiment
 
-**Status:** experimental plan; awaiting first CI run  
-**Branch:** `eis-conductor-async-scale-001`  
-**Specification:** `EIS-CONDUCTOR-SYSTEM-SPEC-001 v0.1.0`
+**Status:** experimental; specification remains DRAFT and is not frozen.  
+**Branch:** `eis-conductor-async-scale-001`
 
 ## Purpose
 
-Measure how an asynchronous CONDUCTOR prototype behaves as offered concurrency increases. This is a controlled software-scheduler benchmark, not a cloud capacity forecast.
+Keep the scheduler benchmark and the finite-state recovery model as separate evidence dimensions. The benchmark measures a synthetic in-memory async tool service. TLC explores a bounded abstract job lifecycle. Neither establishes production cloud capacity, physical design correctness, or VLPI performance.
 
-## Test design
+## Formal model
 
-- Official MCP Python SDK v2, pinned at `mcp==2.3.0`, in an isolated environment.
-- In-memory MCP client/server transport; no remote endpoint or credentials.
-- Increasing offered concurrency: 2, 4, 8, 16, 32, 64.
-- Server-side bounded active handlers: 8.
-- Bounded admission queue: 64 outstanding requests.
-- Deterministic synthetic tool service times with a small mix of short, medium, and long jobs.
-- Measure throughput, p50/p95/p99 latency, queue wait, handler service time, maximum active handlers, rejection/backpressure, cancellation, retry, idempotency, and process resource peaks where available.
-- Include deterministic fault injection for one transient failure and duplicate idempotency submission.
-- Cancellation test verifies a cancelled task does not later report successful completion.
-- Retry test verifies bounded attempts and that a retry uses the same logical idempotency identity but a distinct attempt identity.
+- `EISConductor.tla` is the original lifecycle sketch.
+- `EISConductorRecovery.tla` is the expanded bounded model checked by CI.
+- The recovery model includes bounded queue/concurrency/CPU reservations, worker loss, bounded retries, retry requeue, completion, duplicate completion delivery, queued/running cancellation, and paid-job dispatch authorization.
+- Paid dispatch requires approval and budget authorization bound to the same operation and input digest.
+- TLC checks the configured finite instance in `EISConductorRecovery.cfg`.
 
-## Scope and safety
+The model is an abstraction, not a production implementation proof. In particular, the current finite model does not establish distributed consensus, durable storage behavior, tenant isolation, real cloud autoscaling, fairness, or linearizability.
 
-- No GUI, browser automation, Tidy3D simulation, FlexCompute service, paid compute, PDK, or foundry data.
-- No external network service is called by the experiment itself.
-- Synthetic workloads only. Resource metrics are process-local observations, not cloud billing measurements.
-- The MCP server concurrency test and scheduler behavior are separate evidence dimensions; this benchmark must not imply cloud-scale production capacity.
+## Async benchmark
 
-## Initial acceptance
+The benchmark uses the official MCP Python SDK v2 in an isolated environment and an in-memory transport. It tests overlapping handlers, bounded admission, overload rejection, retry, idempotency, and cancellation using synthetic tasks.
 
-1. MCP calls overlap under load.
-2. Active handler count never exceeds 8.
-3. Admission is bounded and overload is explicitly rejected/deferred.
-4. Cancellation is observed and terminal state remains cancelled.
-5. A transient retry is bounded and recorded.
-6. Duplicate idempotency submissions do not duplicate the committed logical result.
-7. Results include per-concurrency throughput/latency/queue metrics and environment versions.
-8. CI artifacts preserve JSON/CSV results.
+## Safety and scope
 
-## Follow-on tests
+- No GUI, remote MCP endpoint, PDK, foundry data, Tidy3D simulation, FlexCompute, paid simulation, or paid cloud resource is used.
+- The model's paid job is a finite authorization-gate fixture only; it does not invoke paid work.
+- Numerical production resource limits remain unset pending representative workload measurements.
+- CI artifacts are evidence for the exact commit and finite model configuration only.
 
-- Multi-tenant fair-share and starvation.
-- Worker process/container isolation and memory/CPU limits.
-- Worker crash, lease expiry, redelivery, and durable ledger recovery.
-- Persistent queue and object-store behavior.
-- Cloud autoscaling, regional placement, real cost and energy telemetry.
-- Larger VLPI-like task graphs and heterogeneous worker pools.
+## Next evidence gates
 
-The experiment's limits are deliberately small. Increase them only after reviewing observed memory, latency, and CI runner behavior.
+1. Review TLC output and any counterexample before treating the model as accepted.
+2. Add tenant identity and per-tenant quotas/fairness as a separate model extension.
+3. Test persistent-ledger recovery and worker isolation with local fault-injection harnesses.
+4. Profile real, non-paid EIS workloads (Lean, PhotonForge, KLayout) before setting resource envelopes.
+5. Build cost/energy estimates from measured workload profiles; keep paid simulation behind explicit approval.
