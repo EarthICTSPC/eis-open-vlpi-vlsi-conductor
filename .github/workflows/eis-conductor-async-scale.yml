@@ -39,6 +39,15 @@ jobs:
             -workers auto \
             formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorRecovery.tla
 
+      - name: Model-check multi-tenant quotas and fairness
+        run: |
+          set -o pipefail
+          java -cp /tmp/tla2tools.jar tlc2.TLC \
+            -config formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorTenantFairness.cfg \
+            -workers auto \
+            formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorTenantFairness.tla \
+            | tee artifacts/tenant-fairness-tlc.log
+
       - name: Run bounded async scale benchmark
         run: |
           python -m pip install --upgrade pip
