@@ -106,7 +106,13 @@ A future federation conformance suite should test:
 9. rejection of unknown schema versions and unauthorized capabilities;
 10. failure isolation when a peer is unavailable or untrusted.
 
-## 11. Open decisions
+## 11. Policy profile and cryptographic agility
+
+The companion `EIS-CONDUCTOR-POLICY-PROFILE-001` defines the operator-controlled policy interface. EIS standardizes mandatory security properties and conformance tests while parameterizing approved mechanisms and local values, including transport security, encryption at rest, key custody, rotation, revocation, signing, crypto agility, and post-quantum migration planning.
+
+A parameter is not a security waiver. Sensitive traffic must not silently downgrade to plaintext or an unapproved profile. Each receiver independently evaluates local policy; incompatible profiles are denied or held for human review. The effective profile and version are recorded with the job evidence.
+
+## 12. Open decisions
 
 - federation identity and trust-root format;
 - manifest and signed result-envelope schemas;
@@ -119,6 +125,6 @@ A future federation conformance suite should test:
 
 No specific identity standard, cloud provider, legal regime, or cryptographic suite is selected by this draft.
 
-## 12. Evidence boundary
+## 13. Evidence boundary
 
 This is an architectural draft, not a deployed federation, security certification, legal determination, or proof of regulatory compliance. It adds no remote endpoint, credential, paid service, or foundry data access.
