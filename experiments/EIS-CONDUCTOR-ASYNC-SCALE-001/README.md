@@ -25,6 +25,15 @@ The model is an abstraction, not a production implementation proof. The checked 
 - The same run completed the async benchmark and uploaded TLC log/checksum plus benchmark artifacts.
 - Detailed model-check record: `formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/MODEL-CHECK-RESULT-001.md`.
 
+## Multi-tenant scheduling model
+
+- `formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorTenantFairness.tla` and its CFG model a bounded two-tenant round-robin scheduler.
+- GitHub Actions run [#18 — success](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/47673221996) checked the model: 1,321 states generated, 450 distinct states, 0 remaining, depth 14; all configured invariants and both tenant queue-progress properties passed under weak fairness.
+- The fixture has two jobs per tenant, global active limit 2, global queue limit 4, per-tenant active limit 1, and per-tenant queue limit 2.
+- Detailed result and limits: `formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/TENANT-FAIRNESS-RESULT-001.md`.
+
+This is not weighted fair queuing or a production scheduler. The strict per-tenant active cap can leave capacity idle when only one tenant has work. The next model should evaluate work-conserving weighted scheduling, controlled borrowing, priority classes, aging, and bounded waiting.
+
 ## Async benchmark
 
 The benchmark uses the official MCP Python SDK v2, pinned at `mcp==2.3.0`, in an isolated environment and an in-memory transport. It tests overlapping handlers, bounded admission, overload rejection, retry, idempotency, and cancellation using synthetic tasks.
@@ -48,7 +57,7 @@ These are runner-local synthetic measurements, not cloud capacity, production SL
 ## Next evidence gates
 
 1. Review the finite model and its abstraction boundary; do not freeze the specification based on this run alone.
-2. Add tenant identity, per-tenant quotas, fairness, and starvation properties as a separate model extension.
+2. Extend tenant scheduling from strict round-robin quotas to a work-conserving weighted policy; test borrowing, priority, aging, and bounded waiting.
 3. Test persistent-ledger recovery and worker isolation with local fault-injection harnesses.
 4. Profile real, non-paid EIS workloads (Lean, PhotonForge, KLayout) before setting resource envelopes.
 5. Build cost/energy estimates from measured workload profiles; keep paid simulation behind explicit approval.
