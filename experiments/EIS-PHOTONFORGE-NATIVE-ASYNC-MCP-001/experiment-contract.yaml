@@ -1,5 +1,5 @@
 contract_id: EIS-PHOTONFORGE-NATIVE-ASYNC-MCP-001
-version: 0.1.0
+version: 0.1.1
 status: experimental
 owner: Earth ICT, SPC
 
@@ -11,6 +11,8 @@ isolation:
   base_branch: eis-photonforge-headless-ci-001
   dedicated_branch: eis-photonforge-native-async-mcp-001
   modifies_existing_contracts: false
+  physical_design_environment: primary_python_environment
+  official_mcp_v2_environment: separate_virtual_environment
 
 execution:
   gui: prohibited
@@ -27,9 +29,19 @@ software:
   photonforge: ">=2.2,<2.3"
   klayout: ">=0.29.12"
   official_mcp_python_sdk: "==2.3.0"
-  standalone_fastmcp: "==4.2.7"
-  flexcompute_tidy3d_mcp_runtime: "==0.16.12"
-  flexcompute_runtime_use: metadata_only
+  official_mcp_sdk_environment: separate_virtual_environment
+  photonforge_compatible_fastmcp: ">=3.4.4,<4"
+  standalone_fastmcp_latest: "4.2.7 (metadata only; not co-installed)"
+  flexcompute_tidy3d_mcp_runtime: "0.16.12 (metadata only; remote not contacted)"
+
+dependency_isolation:
+  observed_conflict:
+    - "PhotonForge 2.2 -> Tidy3D 2.12 -> fastmcp>=3.4.4,<4"
+    - "Standalone fastmcp 4.2.7 conflicts with Tidy3D's fastmcp<4 constraint"
+  resolution:
+    - "Keep PhotonForge and its Tidy3D-compatible dependencies in the primary environment"
+    - "Install official MCP SDK 2.3.0 in a separate venv"
+    - "Do not install FastMCP 4.2.7 in the PhotonForge environment"
 
 photonforge_native_build:
   api:
@@ -63,9 +75,9 @@ evidence:
     - environment_manifest.json
     - native_build_results.json
     - native_build_results.csv
+    - async_mcp_results.json
     - synthetic_ru_width_2.oas
     - synthetic_ru_width_4.oas
-    - async_mcp_results.json
   classification: SYNTHETIC_SOFTWARE_INTEGRATION_FIXTURE
 
 not_claimed:
