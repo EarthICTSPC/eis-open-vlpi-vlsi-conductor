@@ -23,12 +23,12 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Install headless physical and MCP SDK toolchain
+      - name: Install PhotonForge physical-design environment
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "photonforge>=2.2,<2.3" "klayout>=0.29.12" "mcp==2.3.0" "fastmcp==4.2.7"
+          python -m pip install "photonforge>=2.2,<2.3" "klayout>=0.29.12"
 
-      - name: Record installed environment and MCP package versions
+      - name: Record PhotonForge environment and dependency versions
         run: |
           mkdir -p artifacts
           python - <<'PY'
@@ -38,8 +38,7 @@ jobs:
           import sys
           import photonforge
           import klayout.db as kdb
-          import mcp
-          import fastmcp
+          import tidy3d
 
           def version(name):
               try:
@@ -53,11 +52,11 @@ jobs:
               "photonforge": version("photonforge"),
               "klayout_distribution": version("klayout"),
               "klayout_db": getattr(kdb, "__version__", "not-exposed"),
-              "official_mcp_python_sdk": version("mcp"),
-              "standalone_fastmcp": version("fastmcp"),
+              "tidy3d": version("tidy3d"),
+              "photonforge_environment_fastmcp": version("fastmcp"),
+              "official_mcp_python_sdk": "tested separately: 2.3.0",
+              "standalone_fastmcp_latest": "4.2.7 (not co-installed; conflicts with Tidy3D fastmcp<4)",
               "tidy3d_mcp_runtime": "0.16.12 (latest published package at experiment design; metadata-only, not installed or invoked)",
-              "mcp_protocol_sdk_generation": "official SDK v2",
-              "async_test": "separate offline in-memory test",
               "gui_imported": False,
               "liveviewer_imported": False,
               "remote_mcp_contacted": False,
@@ -72,9 +71,15 @@ jobs:
         run: |
           python experiments/EIS-PHOTONFORGE-NATIVE-ASYNC-MCP-001/build_native_ru.py --output-dir artifacts
 
+      - name: Create isolated official MCP SDK v2 environment
+        run: |
+          python -m venv .venv-mcp2
+          .venv-mcp2/bin/python -m pip install --upgrade pip
+          .venv-mcp2/bin/python -m pip install "mcp==2.3.0"
+
       - name: Test asynchronous MCP SDK v2 concurrency
         run: |
-          python experiments/EIS-PHOTONFORGE-NATIVE-ASYNC-MCP-001/test_async_mcp.py
+          .venv-mcp2/bin/python experiments/EIS-PHOTONFORGE-NATIVE-ASYNC-MCP-001/test_async_mcp.py
 
       - name: Upload native build and MCP evidence
         if: always()
