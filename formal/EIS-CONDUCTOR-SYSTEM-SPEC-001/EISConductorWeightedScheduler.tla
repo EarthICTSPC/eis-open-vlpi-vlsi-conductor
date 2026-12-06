@@ -38,7 +38,7 @@ Init ==
   /\ queued = {}
   /\ active = {}
   /\ turn = "A"
-  /\ credit = ["A" |-> WeightA, "B" |-> WeightB]
+  /\ credit = [t \in Tenants |-> IF t = "A" THEN WeightA ELSE WeightB]
 
 Submit(j) ==
   /\ j \in Jobs
@@ -86,7 +86,7 @@ Refill ==
   /\ Cardinality(active) < MaxGlobalActive
   /\ ~CanDispatchA
   /\ ~CanDispatchB
-  /\ credit' = ["A" |-> WeightA, "B" |-> WeightB]
+  /\ credit' = [t \in Tenants |-> IF t = "A" THEN WeightA ELSE WeightB]
   /\ turn' = "A"
   /\ UNCHANGED <<status, queued, active>>
 
