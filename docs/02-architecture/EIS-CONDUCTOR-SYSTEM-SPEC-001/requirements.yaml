@@ -1,0 +1,84 @@
+specification: EIS-CONDUCTOR-SYSTEM-SPEC-001
+version: 0.1.0
+status: draft
+owner: Earth ICT, SPC
+
+workload_classes:
+  EDU-SMALL:
+    description: Teaching examples and small verification/build jobs
+    scheduling: shared_fair_share
+    isolation: tenant_namespace_and_job_sandbox
+  EDU-MEDIUM:
+    description: Modest sweeps and multi-file builds
+    scheduling: shared_bounded_parallelism
+    isolation: per_job_process_container_limits
+  COM-LARGE:
+    description: Very large VLPI exploration and broad candidate workloads
+    scheduling: dedicated_queue_admission_controlled_fanout
+    isolation: dedicated_job_namespace_and_worker_pool
+  CODESIGN-MASSIVE:
+    description: Few concurrent massive VLPI-VLSI co-design campaigns
+    scheduling: reserved_capacity_staged_execution
+    isolation: dedicated_tenant_project_boundary_and_worker_pool
+
+requirements:
+  - {id: FR-001, priority: MUST, statement: Accept versioned job manifests with tenant project class inputs toolchain resource request deadline budget and idempotency key}
+  - {id: FR-002, priority: MUST, statement: Validate authorization and tool policy before dispatch}
+  - {id: FR-003, priority: MUST, statement: Schedule asynchronous jobs using bounded queues}
+  - {id: FR-004, priority: MUST, statement: Enforce per-tenant per-project per-job per-tool and global concurrency limits}
+  - {id: FR-005, priority: MUST, statement: Apply backpressure when capacity is exhausted}
+  - {id: FR-006, priority: MUST, statement: Support cooperative cancellation and record outcomes}
+  - {id: FR-007, priority: MUST, statement: Retry only approved failures with bounded attempts and backoff}
+  - {id: FR-008, priority: MUST, statement: Deduplicate submissions and committed side effects using idempotency keys and input digests}
+  - {id: FR-009, priority: MUST, statement: Preserve job attempt and evidence lineage}
+  - {id: FR-010, priority: MUST, statement: Export machine-readable evidence and human-readable summaries}
+  - {id: FR-011, priority: MUST, statement: Record MCP tool and runtime versions}
+  - {id: FR-012, priority: MUST, statement: Support dependency-isolated worker environments}
+  - {id: NFR-001, priority: MUST, statement: Queue and admission capacity are bounded}
+  - {id: NFR-002, priority: MUST, statement: Fairness prevents one tenant from monopolizing eligible capacity}
+  - {id: NFR-003, priority: MUST, statement: Untrusted workloads are isolated and default-deny network access}
+  - {id: NFR-004, priority: MUST, statement: Worker loss cannot silently produce a success state}
+  - {id: NFR-005, priority: MUST, statement: Results identify exact source input tool and environment versions}
+  - {id: NFR-006, priority: MUST, statement: Observe queue wait service time end-to-end latency throughput concurrency failures retries cancellations and resource peaks}
+  - {id: NFR-007, priority: MUST, statement: Paid operations require pre-admission budget checks and post-run reconciliation}
+  - {id: NFR-008, priority: MUST, statement: Enforce least privilege secrets isolation tenant boundaries and audit}
+  - {id: NFR-009, priority: SHOULD, statement: Keep worker execution portable across cloud providers}
+  - {id: NFR-010, priority: MUST, statement: Reject or defer overload rather than exceed limits}
+
+invariants:
+  - {id: INV-001, name: bounded_concurrency, statement: Active work never exceeds any configured concurrency limit}
+  - {id: INV-002, name: bounded_admission, statement: Queued plus reserved work never exceeds admission capacity}
+  - {id: INV-003, name: idempotent_effects, statement: Duplicate delivery cannot duplicate committed side effects}
+  - {id: INV-004, name: terminal_immutability, statement: Terminal job states are immutable}
+  - {id: INV-005, name: cancellation_safety, statement: A cancelled attempt cannot later commit success}
+  - {id: INV-006, name: evidence_complete_success, statement: Success requires mandatory outputs and provenance}
+  - {id: INV-007, name: authorization_before_effect, statement: Gated operations require approval bound to operation inputs and budget}
+  - {id: INV-008, name: budget_before_paid_work, statement: Paid work cannot start without sufficient authorized budget}
+  - {id: INV-009, name: tenant_isolation, statement: Cross-tenant private data access and mutation are forbidden}
+  - {id: INV-010, name: truthful_qualification, statement: Tool success alone cannot imply engineering qualification}
+
+resource_dimensions:
+  - cpu_cores
+  - cpu_seconds
+  - memory_bytes_requested
+  - memory_bytes_peak
+  - accelerator_type
+  - accelerator_count
+  - accelerator_seconds
+  - ephemeral_disk_bytes
+  - artifact_storage_bytes
+  - network_egress_bytes
+  - worker_slots
+  - wall_time_seconds
+  - monetary_budget
+  - paid_compute_credits
+  - energy_joules
+  - carbon_intensity_metadata
+
+measurement_policy:
+  requested_reserved_observed_billed_are_distinct: true
+  unknown_measurements: null
+  production_limits: unset_pending_benchmarks
+  paid_simulation_enabled: false
+  foundry_data_enabled: false
+  gui_required: false
