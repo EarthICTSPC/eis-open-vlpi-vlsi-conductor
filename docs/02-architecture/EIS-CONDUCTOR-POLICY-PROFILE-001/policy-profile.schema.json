@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.com/schemas/eis-conductor-policy-profile-001/0.1.0",
+  "title": "EIS CONDUCTOR Policy Profile",
+  "description": "Draft, operator-controlled policy interface. Values in fixtures are synthetic and are not production security recommendations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["profile", "federation", "cryptography", "identity", "jurisdiction", "workload_governance", "evidence", "enforcement"],
+  "properties": {
+    "profile": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "version", "status", "operator_class"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "status": {"enum": ["synthetic_fixture", "draft", "approved"]},
+        "operator_class": {"enum": ["EDU", "COM", "NATIONAL_RESEARCH", "IN_HOUSE_MASSIVE"]}
+      }
+    },
+    "federation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["trusted_peers", "unknown_peer", "remote_execution"],
+      "properties": {
+        "trusted_peers": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+        "unknown_peer": {"const": "deny"},
+        "remote_execution": {"enum": ["deny", "require_local_approval", "allow_if_policy_passes"]}
+      }
+    },
+    "cryptography": {
+      "type": "object", "additionalProperties": false,
+      "required": ["transport_security_profile", "transport_cipher_suites", "data_at_rest_profile", "key_management_mode", "key_custody_boundary", "key_rotation_policy", "key_revocation_policy", "signing_profile", "crypto_agility_policy", "post_quantum_migration_profile", "encryption_in_use"],
+      "properties": {
+        "transport_security_profile": {"type": "string", "minLength": 1},
+        "transport_cipher_suites": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "data_at_rest_profile": {"type": "string", "minLength": 1},
+        "key_management_mode": {"type": "string", "minLength": 1},
+        "key_custody_boundary": {"type": "string", "minLength": 1},
+        "key_rotation_policy": {"type": "string", "minLength": 1},
+        "key_revocation_policy": {"type": "string", "minLength": 1},
+        "signing_profile": {"type": "string", "minLength": 1},
+        "crypto_agility_policy": {"type": "string", "minLength": 1},
+        "post_quantum_migration_profile": {"type": "string", "minLength": 1},
+        "encryption_in_use": {
+          "type": "object", "additionalProperties": false,
+          "required": ["mode", "required_for_classifications", "approved_profiles", "unavailable_action"],
+          "properties": {
+            "mode": {"enum": ["not_required", "policy_selected", "required_for_classifications"]},
+            "required_for_classifications": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "approved_profiles": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "unavailable_action": {"const": "deny_or_review"}
+          }
+        }
+      }
+    },
+    "identity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["identity_provider_profile", "trust_roots_profile", "peer_enrollment", "credential_lifecycle"],
+      "properties": {
+        "identity_provider_profile": {"type": "string", "minLength": 1},
+        "trust_roots_profile": {"type": "string", "minLength": 1},
+        "peer_enrollment": {"type": "string", "minLength": 1},
+        "credential_lifecycle": {"type": "string", "minLength": 1}
+      }
+    },
+    "jurisdiction": {
+      "type": "object", "additionalProperties": false,
+      "required": ["allowed_execution_locations", "allowed_transfer_destinations", "data_residency_profile", "export_control_review"],
+      "properties": {
+        "allowed_execution_locations": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+        "allowed_transfer_destinations": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "data_residency_profile": {"type": "string", "minLength": 1},
+        "export_control_review": {"enum": ["not_applicable_by_policy", "required", "human_review"]}
+      }
+    },
+    "workload_governance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["allowed_workload_classes", "capability_profile", "resource_quota_profile", "budget_approval_profile", "data_egress"],
+      "properties": {
+        "allowed_workload_classes": {"type": "array", "items": {"enum": ["EDU-SMALL", "EDU-MEDIUM", "COM-LARGE", "CODESIGN-MASSIVE"]}, "minItems": 1, "uniqueItems": true},
+        "capability_profile": {"type": "string", "minLength": 1},
+        "resource_quota_profile": {"type": "string", "minLength": 1},
+        "budget_approval_profile": {"type": "string", "minLength": 1},
+        "data_egress": {"enum": ["deny_by_default", "allow_list_only", "operator_approved"]}
+      }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["accepted_schema_versions", "signature_verification", "provenance_required", "policy_decision_record"],
+      "properties": {
+        "accepted_schema_versions": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "signature_verification": {"const": "required"},
+        "provenance_required": {"const": true},
+        "policy_decision_record": {"const": "required"}
+      }
+    },
+    "enforcement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["missing_security_property", "incompatible_profiles", "unknown_schema", "decision_values"],
+      "properties": {
+        "missing_security_property": {"const": "deny"},
+        "incompatible_profiles": {"enum": ["deny", "review"]},
+        "unknown_schema": {"const": "deny"},
+        "decision_values": {"const": ["ALLOW", "DENY", "REVIEW"]}
+      }
+    }
+  }
+}
