@@ -34,6 +34,19 @@ The model is an abstraction, not a production implementation proof. The checked 
 
 This is not weighted fair queuing or a production scheduler. The strict per-tenant active cap can leave capacity idle when only one tenant has work. The next model should evaluate work-conserving weighted scheduling, controlled borrowing, priority classes, aging, and bounded waiting.
 
+## Work-conserving weighted scheduler experiment
+
+- `formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorWeightedScheduler.tla` and its CFG test a bounded two-tenant weighted-ticket scheduler (A=2, B=1), with global active/queue bounds and no rigid per-tenant active cap.
+- GitHub Actions run [#23 — success](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/47675033630) checked the model: 2,263 states generated, 800 distinct states, 0 remaining, depth 16; all configured invariants and both tenant queue-progress properties passed under weak fairness.
+- Detailed result and limitations: `formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/WEIGHTED-SCHEDULER-RESULT-001.md`.
+- This is a finite weighted-round-robin experiment, not WFQ/DRR, not a wall-clock fairness guarantee, and not a production scheduler. The 2:1 weights are fixture values only.
+
+## Federation architecture draft
+
+- `docs/02-architecture/EIS-CONDUCTOR-FEDERATION-001/README.md` records the principle of autonomous, geopolitically and organizationally located CONDUCTOR instances.
+- The draft separates MCP transport from identity, trust, authorization, local policy, durable state, and audit. It treats GitHub as a catalyst for open specifications and conformance evidence, not a mandatory runtime hub.
+- This architecture note is a separate DRAFT. No federation endpoint, peer trust, remote execution, or data transfer is implemented.
+
 ## Async benchmark
 
 The benchmark uses the official MCP Python SDK v2, pinned at `mcp==2.3.0`, in an isolated environment and an in-memory transport. It tests overlapping handlers, bounded admission, overload rejection, retry, idempotency, and cancellation using synthetic tasks.
