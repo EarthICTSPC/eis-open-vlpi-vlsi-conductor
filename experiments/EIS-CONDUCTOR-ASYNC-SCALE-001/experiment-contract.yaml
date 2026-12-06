@@ -20,6 +20,10 @@ scheduler:
   max_active_handlers: 8
   max_outstanding_requests: 64
   offered_concurrency: [2, 4, 8, 16, 32, 64]
+  overload_probe:
+    offered_requests: 80
+    maximum_accepted: 64
+    minimum_expected_rejected: 16
   overload_policy: reject_explicitly
   cancellation: cooperative
   retry:
