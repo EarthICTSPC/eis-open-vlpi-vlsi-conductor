@@ -1,0 +1,17 @@
+{
+  "profile": {"id": "com-example", "version": "0.1.0", "status": "synthetic_fixture", "operator_class": "COM"},
+  "federation": {"trusted_peers": ["com-peer-a", "edu-peer-a"], "unknown_peer": "deny", "remote_execution": "require_local_approval"},
+  "cryptography": {
+    "transport_security_profile": "synthetic-tls-profile-b", "transport_cipher_suites": ["SYNTHETIC-SUITE-B"],
+    "data_at_rest_profile": "synthetic-storage-profile-b", "key_management_mode": "organization-kms",
+    "key_custody_boundary": "organization", "key_rotation_policy": "organization-schedule",
+    "key_revocation_policy": "revoke-peer-and-active-delegations", "signing_profile": "synthetic-signature-profile-b",
+    "crypto_agility_policy": "versioned", "post_quantum_migration_profile": "risk-based-review",
+    "encryption_in_use": {"mode": "required_for_classifications", "required_for_classifications": ["confidential", "restricted"], "approved_profiles": ["synthetic-cc-isolated"], "unavailable_action": "deny_or_review"}
+  },
+  "identity": {"identity_provider_profile": "com-idp-synthetic", "trust_roots_profile": "com-roots-synthetic", "peer_enrollment": "security-team-approved", "credential_lifecycle": "automated-short-lived"},
+  "jurisdiction": {"allowed_execution_locations": ["com-region-a"], "allowed_transfer_destinations": ["com-region-a", "com-peer-a"], "data_residency_profile": "customer-contract-bound", "export_control_review": "required"},
+  "workload_governance": {"allowed_workload_classes": ["COM-LARGE", "EDU-MEDIUM"], "capability_profile": "commercial-build-and-analysis", "resource_quota_profile": "project-isolated", "budget_approval_profile": "project-owner-and-finance", "data_egress": "allow_list_only"},
+  "evidence": {"accepted_schema_versions": ["0.1.0"], "signature_verification": "required", "provenance_required": true, "policy_decision_record": "required"},
+  "enforcement": {"missing_security_property": "deny", "incompatible_profiles": "deny", "unknown_schema": "deny", "decision_values": ["ALLOW", "DENY", "REVIEW"]}
+}
