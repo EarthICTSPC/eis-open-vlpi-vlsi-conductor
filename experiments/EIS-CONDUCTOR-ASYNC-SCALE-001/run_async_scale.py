@@ -154,6 +154,35 @@ async def main() -> None:
                 raise AssertionError("active handler limit exceeded")
             sweep.append(row)
 
+        # Explicit overload probe: 80 simultaneous submissions against a
+        # 64-request admission bound. Excess requests must be rejected, not queued
+        # without limit or silently dropped.
+        accepted = rejected = completed = max_active = 0
+        queue_wait_ms.clear()
+        service_ms.clear()
+        overload_calls = [
+            client.call_tool("run_job", {
+                "job_id": f"overload-{i}",
+                "idempotency_key": f"overload-{i}",
+                "duration_ms": 120,
+                "attempt": 1,
+                "fail_once": False,
+            })
+            for i in range(80)
+        ]
+        await asyncio.gather(*overload_calls)
+        overload = {
+            "offered": 80,
+            "accepted": accepted,
+            "rejected": rejected,
+            "completed": completed,
+            "max_active_handlers": max_active,
+            "admission_limit": MAX_OUTSTANDING,
+            "status": "PASS" if rejected > 0 and accepted <= MAX_OUTSTANDING else "FAIL",
+        }
+        if overload["status"] != "PASS":
+            raise AssertionError(f"bounded admission/backpressure failed: {overload}")
+
         # Explicit duplicate delivery: two invocations, one logical commit.
         dup_key = "idempotency-proof-001"
         first = await client.call_tool("run_job", {
@@ -204,6 +233,7 @@ async def main() -> None:
         "max_active_limit": MAX_ACTIVE,
         "max_outstanding_limit": MAX_OUTSTANDING,
         "sweep": sweep,
+        "backpressure": overload,
         "idempotency": {
             "duplicate_submissions": 2,
             "committed_effects": side_effect_commits.get(dup_key, 0),
