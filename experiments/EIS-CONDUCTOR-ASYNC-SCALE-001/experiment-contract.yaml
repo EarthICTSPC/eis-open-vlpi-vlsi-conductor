@@ -1,0 +1,67 @@
+contract_id: EIS-CONDUCTOR-ASYNC-SCALE-001
+version: 0.1.0
+status: experimental
+owner: Earth ICT, SPC
+specification: EIS-CONDUCTOR-SYSTEM-SPEC-001
+specification_version: 0.1.0
+
+execution:
+  python: "3.12"
+  official_mcp_sdk: "==2.3.0"
+  transport: in_memory
+  remote_mcp: false
+  credentials: false
+  gui: false
+  paid_simulation: false
+  flexcompute_credits: false
+  pdk_or_foundry_data: false
+
+scheduler:
+  max_active_handlers: 8
+  max_outstanding_requests: 64
+  offered_concurrency: [2, 4, 8, 16, 32, 64]
+  overload_policy: reject_explicitly
+  cancellation: cooperative
+  retry:
+    max_attempts: 2
+    retryable_failure: injected_transient_error
+  idempotency:
+    key_required: true
+    digest_required: true
+    duplicate_effects_allowed: false
+
+metrics:
+  - offered_concurrency
+  - accepted_requests
+  - rejected_requests
+  - completed_requests
+  - throughput_jobs_per_second
+  - latency_p50_ms
+  - latency_p95_ms
+  - latency_p99_ms
+  - queue_wait_p50_ms
+  - queue_wait_p95_ms
+  - service_time_p50_ms
+  - service_time_p95_ms
+  - max_active_handlers
+  - cancellation_observed
+  - retry_attempts
+  - idempotency_duplicate_effects
+  - process_peak_rss_bytes
+
+evidence:
+  required:
+    - environment_manifest.json
+    - async_scale_results.json
+    - async_scale_results.csv
+  classification: SYNTHETIC_SOFTWARE_SCHEDULER_BENCHMARK
+
+not_claimed:
+  - cloud_capacity
+  - production_slo
+  - cloud_cost
+  - cloud_energy
+  - durable_queue_reliability
+  - tenant_fairness
+  - container_isolation
+  - vlpi_or_vlsi_qualification
