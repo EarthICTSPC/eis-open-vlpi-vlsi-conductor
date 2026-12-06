@@ -1,0 +1,76 @@
+name: EIS PhotonForge Headless CI
+
+on:
+  push:
+    branches:
+      - eis-photonforge-headless-ci-001
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  headless-layout-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out experimental branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install headless toolchain
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "photonforge>=2.2,<2.3" "klayout>=0.29.12"
+
+      - name: Record environment
+        run: |
+          mkdir -p artifacts
+          python - <<'PY'
+          import importlib.metadata as md
+          import json
+          import platform
+          import sys
+          import photonforge
+          import klayout.db as kdb
+
+          def version(name):
+              try:
+                  return md.version(name)
+              except md.PackageNotFoundError:
+                  return "not-installed"
+
+          manifest = {
+              "python": sys.version,
+              "platform": platform.platform(),
+              "photonforge_distribution_version": version("photonforge"),
+              "photonforge_import": getattr(photonforge, "__file__", "unknown"),
+              "klayout_distribution_version": version("klayout"),
+              "klayout_db_version": getattr(kdb, "__version__", "not-exposed"),
+              "gui_imported": False,
+              "liveviewer_imported": False,
+              "simulation_submitted": False,
+          }
+          with open("artifacts/environment_manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Run synthetic hierarchical OASIS sweep
+        run: |
+          python experiments/EIS-PHOTONFORGE-HEADLESS-CI-001/run_layout_sweep.py \
+            --output-dir artifacts --sizes 1 10 100 1000
+
+      - name: Upload measurement artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-photonforge-headless-ci-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
