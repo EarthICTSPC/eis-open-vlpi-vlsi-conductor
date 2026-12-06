@@ -1,0 +1,80 @@
+contract_id: EIS-PHOTONFORGE-NATIVE-ASYNC-MCP-001
+version: 0.1.0
+status: experimental
+owner: Earth ICT, SPC
+
+purpose: >
+  Verify headless PhotonForge-native parametric component construction and
+  independently verify asynchronous behavior of the official MCP Python SDK v2.
+
+isolation:
+  base_branch: eis-photonforge-headless-ci-001
+  dedicated_branch: eis-photonforge-native-async-mcp-001
+  modifies_existing_contracts: false
+
+execution:
+  gui: prohibited
+  liveviewer: prohibited
+  browser_automation: prohibited
+  paid_simulation: prohibited
+  flexcompute_credits: prohibited
+  remote_mcp_connection: prohibited
+  credentials: prohibited
+  foundry_pdk_access: prohibited_in_public_ci
+
+software:
+  python: "3.12"
+  photonforge: ">=2.2,<2.3"
+  klayout: ">=0.29.12"
+  official_mcp_python_sdk: "==2.3.0"
+  standalone_fastmcp: "==4.2.7"
+  flexcompute_tidy3d_mcp_runtime: "==0.16.12"
+  flexcompute_runtime_use: metadata_only
+
+photonforge_native_build:
+  api:
+    - parametric_component
+    - Component
+    - write_layout
+  technology: photonforge_basic_demonstration_technology
+  fixture: synthetic_ru_parameter_variants
+  output_format: OASIS
+  variants:
+    - {length: 100.0, width: 2.0}
+    - {length: 100.0, width: 4.0}
+  independent_reload: klayout_python_database
+  required_checks:
+    - output_files_nonempty
+    - both_oasis_files_reload
+    - expected_geometry_parameter_difference
+
+async_mcp:
+  sdk: official_python_mcp
+  sdk_version: "2.3.0"
+  server_handler: async_def
+  client_calls: 2
+  concurrency_required: true
+  transport: in_memory
+  remote_service: false
+  credentials: false
+
+evidence:
+  required:
+    - environment_manifest.json
+    - native_build_results.json
+    - native_build_results.csv
+    - synthetic_ru_width_2.oas
+    - synthetic_ru_width_4.oas
+    - async_mcp_results.json
+  classification: SYNTHETIC_SOFTWARE_INTEGRATION_FIXTURE
+
+not_claimed:
+  - tian_geometry_reconstruction
+  - eis_target_pdk_compatibility
+  - drc_verification
+  - lvs_verification
+  - foundry_qualification
+  - vlpi_scale_capacity
+  - crc_or_architecture_correctness
+  - physics_simulation
+  - flexcompute_remote_mcp_connectivity
