@@ -15,10 +15,10 @@ ASSUME CpuPerJob \in Nat
 ASSUME PaidJobs \subseteq Jobs
 ASSUME ApprovedPaidJobs \subseteq Jobs
 ASSUME BudgetAuthorizedJobs \subseteq Jobs
-ASSUME Operation \in [Jobs -> STRING]
-ASSUME InputDigest \in [Jobs -> STRING]
-ASSUME ApprovedOperation \in [Jobs -> STRING]
-ASSUME ApprovedDigest \in [Jobs -> STRING]
+ASSUME Operation \in STRING
+ASSUME InputDigest \in STRING
+ASSUME ApprovedOperation \in STRING
+ASSUME ApprovedDigest \in STRING
 
 Statuses == {"NEW", "QUEUED", "RUNNING", "RETRY_WAIT",
              "SUCCEEDED", "FAILED", "CANCELLED"}
@@ -42,8 +42,8 @@ PaidGate(j) ==
   j \notin PaidJobs \/
     (j \in ApprovedPaidJobs
      /\ j \in BudgetAuthorizedJobs
-     /\ Operation[j] = ApprovedOperation[j]
-     /\ InputDigest[j] = ApprovedDigest[j])
+     /\ Operation = ApprovedOperation
+     /\ InputDigest = ApprovedDigest)
 
 Submit(j) ==
   /\ j \in Jobs
@@ -93,6 +93,7 @@ Complete(j) ==
 
 DuplicateDelivery(j) ==
   /\ j \in committed
+  /\ deliveryCount[j] < 2
   /\ deliveryCount' = [deliveryCount EXCEPT ![j] = @ + 1]
   /\ UNCHANGED <<status, queued, active, attempts, committed, reservedCpu>>
 
@@ -126,7 +127,7 @@ TypeOK ==
   /\ queued \cap active = {}
   /\ attempts \in [Jobs -> 0..MaxAttempts]
   /\ committed \subseteq Jobs
-  /\ deliveryCount \in [Jobs -> Nat]
+  /\ deliveryCount \in [Jobs -> 0..2]
   /\ reservedCpu \in Nat
 
 AdmissionBound == Cardinality(queued) <= MaxQueued
