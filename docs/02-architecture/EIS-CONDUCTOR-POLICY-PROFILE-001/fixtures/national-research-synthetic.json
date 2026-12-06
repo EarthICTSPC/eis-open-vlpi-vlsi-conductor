@@ -1,0 +1,17 @@
+{
+  "profile": {"id": "national-research-example", "version": "0.1.0", "status": "synthetic_fixture", "operator_class": "NATIONAL_RESEARCH"},
+  "federation": {"trusted_peers": ["research-peer-a"], "unknown_peer": "deny", "remote_execution": "require_local_approval"},
+  "cryptography": {
+    "transport_security_profile": "synthetic-tls-profile-c", "transport_cipher_suites": ["SYNTHETIC-SUITE-C"],
+    "data_at_rest_profile": "synthetic-storage-profile-c", "key_management_mode": "sovereign-kms-synthetic",
+    "key_custody_boundary": "operator-jurisdiction", "key_rotation_policy": "national-policy-schedule",
+    "key_revocation_policy": "central-trust-revocation", "signing_profile": "synthetic-signature-profile-c",
+    "crypto_agility_policy": "controlled-version-transition", "post_quantum_migration_profile": "national-transition-plan",
+    "encryption_in_use": {"mode": "required_for_classifications", "required_for_classifications": ["sensitive", "restricted"], "approved_profiles": ["synthetic-cc-sovereign"], "unavailable_action": "deny_or_review"}
+  },
+  "identity": {"identity_provider_profile": "research-idp-synthetic", "trust_roots_profile": "research-roots-synthetic", "peer_enrollment": "operator-authorized", "credential_lifecycle": "centrally-audited"},
+  "jurisdiction": {"allowed_execution_locations": ["research-jurisdiction-a"], "allowed_transfer_destinations": ["research-peer-a"], "data_residency_profile": "sovereign-residency-synthetic", "export_control_review": "required"},
+  "workload_governance": {"allowed_workload_classes": ["EDU-MEDIUM", "COM-LARGE"], "capability_profile": "research-approved-tools", "resource_quota_profile": "national-allocation", "budget_approval_profile": "program-authorization", "data_egress": "deny_by_default"},
+  "evidence": {"accepted_schema_versions": ["0.1.0"], "signature_verification": "required", "provenance_required": true, "policy_decision_record": "required"},
+  "enforcement": {"missing_security_property": "deny", "incompatible_profiles": "deny", "unknown_schema": "deny", "decision_values": ["ALLOW", "DENY", "REVIEW"]}
+}
