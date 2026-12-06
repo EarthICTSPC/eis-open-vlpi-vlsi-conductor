@@ -1,0 +1,86 @@
+name: EIS PhotonForge Native Async MCP
+
+on:
+  push:
+    branches:
+      - eis-photonforge-native-async-mcp-001
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-build-and-async-mcp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out experimental branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install headless physical and MCP SDK toolchain
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "photonforge>=2.2,<2.3" "klayout>=0.29.12" "mcp==2.3.0" "fastmcp==4.2.7"
+
+      - name: Record installed environment and MCP package versions
+        run: |
+          mkdir -p artifacts
+          python - <<'PY'
+          import importlib.metadata as md
+          import json
+          import platform
+          import sys
+          import photonforge
+          import klayout.db as kdb
+          import mcp
+          import fastmcp
+
+          def version(name):
+              try:
+                  return md.version(name)
+              except md.PackageNotFoundError:
+                  return "not-installed"
+
+          manifest = {
+              "python": sys.version,
+              "platform": platform.platform(),
+              "photonforge": version("photonforge"),
+              "klayout_distribution": version("klayout"),
+              "klayout_db": getattr(kdb, "__version__", "not-exposed"),
+              "official_mcp_python_sdk": version("mcp"),
+              "standalone_fastmcp": version("fastmcp"),
+              "tidy3d_mcp_runtime": "0.16.12 (latest published package at experiment design; metadata-only, not installed or invoked)",
+              "mcp_protocol_sdk_generation": "official SDK v2",
+              "async_test": "separate offline in-memory test",
+              "gui_imported": False,
+              "liveviewer_imported": False,
+              "remote_mcp_contacted": False,
+              "simulation_submitted": False
+          }
+          with open("artifacts/environment_manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2)
+          print(json.dumps(manifest, indent=2))
+          PY
+
+      - name: Build PhotonForge-native parametric RU and export OASIS
+        run: |
+          python experiments/EIS-PHOTONFORGE-NATIVE-ASYNC-MCP-001/build_native_ru.py --output-dir artifacts
+
+      - name: Test asynchronous MCP SDK v2 concurrency
+        run: |
+          python experiments/EIS-PHOTONFORGE-NATIVE-ASYNC-MCP-001/test_async_mcp.py
+
+      - name: Upload native build and MCP evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-photonforge-native-async-mcp-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 30
