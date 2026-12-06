@@ -25,11 +25,12 @@ jobs:
 
       - name: Download TLA+ TLC
         run: |
+          mkdir -p artifacts
           curl --fail --location --retry 3 \
             https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar \
             --output /tmp/tla2tools.jar
           test -s /tmp/tla2tools.jar
-          sha256sum /tmp/tla2tools.jar | tee artifacts-tlc-sha256.txt
+          sha256sum /tmp/tla2tools.jar | tee artifacts/tla2tools-sha256.txt
 
       - name: Model-check recovery and authorization model
         run: |
@@ -52,6 +53,6 @@ jobs:
           name: eis-conductor-async-scale-${{ github.run_id }}
           path: |
             artifacts/
-            artifacts-tlc-sha256.txt
+            artifacts/tla2tools-sha256.txt
           if-no-files-found: warn
           retention-days: 30
