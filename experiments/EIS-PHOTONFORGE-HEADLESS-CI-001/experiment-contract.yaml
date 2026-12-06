@@ -1,0 +1,61 @@
+contract_id: EIS-PHOTONFORGE-HEADLESS-CI-001
+version: 0.1.0
+status: experimental
+owner: Earth ICT, SPC
+
+purpose: >
+  Establish a no-GUI GitHub Actions baseline for PhotonForge environment
+  availability and measure synthetic hierarchical KLayout/OASIS scaling.
+
+isolation:
+  base_branch: main
+  dedicated_branch: eis-photonforge-headless-ci-001
+  modifies_existing_contracts: false
+
+execution:
+  gui: prohibited
+  liveviewer: prohibited
+  browser_automation: prohibited
+  paid_simulation: prohibited
+  flexcompute_credits: prohibited
+  foundry_pdk_access: prohibited_in_public_ci
+
+software:
+  python: "3.12"
+  photonforge: ">=2.2,<2.3"
+  klayout: ">=0.29.12"
+
+benchmark:
+  engine: klayout_python_database
+  fixture: synthetic_hierarchical_ru
+  instance_counts: [1, 10, 100, 1000]
+  format: OASIS
+  metrics:
+    - generation_seconds
+    - oasis_export_seconds
+    - oasis_reload_seconds
+    - oasis_bytes
+    - top_level_instances_after_reload
+    - cell_count_after_reload
+    - ru_shape_count_after_reload
+    - peak_rss_bytes_process_high_water
+
+evidence:
+  required:
+    - environment_manifest.json
+    - layout_sweep.json
+    - layout_sweep.csv
+    - synthetic_ru_1.oas
+    - synthetic_ru_10.oas
+    - synthetic_ru_100.oas
+    - synthetic_ru_1000.oas
+  classification: SYNTHETIC_SOFTWARE_INTEGRATION_FIXTURE
+
+not_claimed:
+  - photonforge_native_pcell_build
+  - drc_verification
+  - lvs_verification
+  - target_pdk_verification
+  - foundry_qualification
+  - vlpi_scale_capacity
+  - physics_simulation
