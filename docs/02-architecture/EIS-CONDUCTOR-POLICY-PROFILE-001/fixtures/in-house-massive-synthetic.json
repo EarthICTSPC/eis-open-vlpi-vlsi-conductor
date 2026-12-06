@@ -1,0 +1,17 @@
+{
+  "profile": {"id": "in-house-massive-example", "version": "0.1.0", "status": "synthetic_fixture", "operator_class": "IN_HOUSE_MASSIVE"},
+  "federation": {"trusted_peers": [], "unknown_peer": "deny", "remote_execution": "deny"},
+  "cryptography": {
+    "transport_security_profile": "synthetic-tls-profile-d", "transport_cipher_suites": ["SYNTHETIC-SUITE-D"],
+    "data_at_rest_profile": "synthetic-storage-profile-d", "key_management_mode": "dedicated-hardware-backed",
+    "key_custody_boundary": "in-house-security-domain", "key_rotation_policy": "security-controlled",
+    "key_revocation_policy": "immediate-isolation", "signing_profile": "synthetic-signature-profile-d",
+    "crypto_agility_policy": "change-control-required", "post_quantum_migration_profile": "internal-risk-review",
+    "encryption_in_use": {"mode": "required_for_classifications", "required_for_classifications": ["confidential", "restricted", "sensitive"], "approved_profiles": ["synthetic-cc-dedicated"], "unavailable_action": "deny_or_review"}
+  },
+  "identity": {"identity_provider_profile": "in-house-idp-synthetic", "trust_roots_profile": "in-house-roots-synthetic", "peer_enrollment": "security-owner-only", "credential_lifecycle": "hardware-backed-short-lived"},
+  "jurisdiction": {"allowed_execution_locations": ["in-house-site-a"], "allowed_transfer_destinations": [], "data_residency_profile": "in-house-only", "export_control_review": "human_review"},
+  "workload_governance": {"allowed_workload_classes": ["CODESIGN-MASSIVE"], "capability_profile": "dedicated-vlpi-vlsi-codesign", "resource_quota_profile": "reserved-isolated-capacity", "budget_approval_profile": "executive-project-authorization", "data_egress": "deny_by_default"},
+  "evidence": {"accepted_schema_versions": ["0.1.0"], "signature_verification": "required", "provenance_required": true, "policy_decision_record": "required"},
+  "enforcement": {"missing_security_property": "deny", "incompatible_profiles": "deny", "unknown_schema": "deny", "decision_values": ["ALLOW", "DENY", "REVIEW"]}
+}
