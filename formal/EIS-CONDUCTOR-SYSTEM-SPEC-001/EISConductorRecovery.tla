@@ -119,6 +119,9 @@ Next ==
   \/ \E j \in Jobs : DuplicateDelivery(j)
   \/ \E j \in Jobs : CancelQueued(j)
   \/ \E j \in Jobs : CancelRunning(j)
+  \/ NoOp
+
+NoOp == UNCHANGED vars
 
 TypeOK ==
   /\ status \in [Jobs -> Statuses]
