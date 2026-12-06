@@ -14,8 +14,6 @@ from mcp.server import MCPServer
 
 active = 0
 max_active = 0
-
-
 server = MCPServer("EIS async MCP probe")
 
 
@@ -45,9 +43,8 @@ async def main() -> None:
             f"Expected overlapping async handlers; observed max_active={max_active}"
         )
 
-    version = metadata.version("mcp")
     output = {
-        "official_mcp_sdk": version,
+        "official_mcp_sdk": metadata.version("mcp"),
         "transport": "in_memory",
         "handler_kind": "async def",
         "concurrent_calls": 2,
