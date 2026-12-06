@@ -87,13 +87,15 @@ Complete(j) ==
   /\ active' = active \ {j}
   /\ UNCHANGED <<queued, turn>>
 
+CompleteAny == \E j \in Jobs : Complete(j)
+
 Next ==
   \/ \E j \in Jobs : Submit(j)
   \/ DispatchA
   \/ DispatchB
   \/ AdvanceA
   \/ AdvanceB
-  \/ \E j \in Jobs : Complete(j)
+  \/ CompleteAny
 
 TypeOK ==
   /\ status \in [Jobs -> Statuses]
@@ -138,7 +140,7 @@ Spec ==
   /\ WF_vars(DispatchB)
   /\ WF_vars(AdvanceA)
   /\ WF_vars(AdvanceB)
-  /\ WF_vars(Complete)
+  /\ WF_vars(CompleteAny)
 
 TenantAQueueProgress ==
   \A j \in TenantAJobs :
