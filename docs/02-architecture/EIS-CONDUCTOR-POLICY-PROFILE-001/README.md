@@ -180,13 +180,13 @@ Tests should use synthetic keys, identities, manifests, and data. No production 
 
 EIS should treat external technical communities as complementary channels, not as the CONDUCTOR control plane:
 
-- Tidy3D Community Library: public, curated notebooks and reproducible examples; appropriate for sanitized, shareable educational or technical examples.
-- Tidy3D GitHub Issues: bugs and actionable client-library defects.
-- Tidy3D GitHub Discussions: questions, design feedback, ideas, and community exchange.
-- FlexCompute Technical Support / office hours: account-specific, confidential, or vendor-support matters; use the vendor's current support process.
+- [Tidy3D Community Library](https://www.flexcompute.com/tidy3d/learning-center/community-library): public, curated notebooks and reproducible examples; appropriate for sanitized, shareable educational or technical examples.
+- [Tidy3D GitHub Issues](https://github.com/flexcompute/tidy3d/issues): bugs and actionable client-library defects.
+- [Tidy3D GitHub Discussions](https://github.com/flexcompute/tidy3d/discussions): questions, design feedback, ideas, and community exchange.
+- [FlexCompute Technical Support](https://www.flexcompute.com/tidy3d/technical-support/): account-specific, confidential, or vendor-support matters; use the vendor's current support process.
 - EIS GitHub: canonical EIS requirements, issue tracking, contracts, reproducible test cases, design decisions, and CI evidence.
 
-Before submitting to a public community, remove credentials, account identifiers, private PDK/foundry material, proprietary layouts, unpublished IP, customer data, and confidential simulation inputs. Review the destination's current terms and license. A public notebook submission is not a confidential support request.
+Before submitting to a public community, remove credentials, account identifiers, private PDK/foundry material, proprietary layouts, unpublished IP, customer data, and confidential simulation inputs. The Community Library's posted terms state that creators retain ownership but grant Flexcompute a non-exclusive, royalty-free, worldwide license to publish, distribute, and promote submissions; submissions may be publicly accessible and are not confidential. Review the current terms and obtain all co-author and collaborator permissions before submitting. A public notebook submission is not a confidential support request.
 
 ## 10. Evidence boundary
 
