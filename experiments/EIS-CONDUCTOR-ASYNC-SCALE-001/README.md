@@ -47,6 +47,18 @@ This is not weighted fair queuing or a production scheduler. The strict per-tena
 - The draft separates MCP transport from identity, trust, authorization, local policy, durable state, and audit. It treats GitHub as a catalyst for open specifications and conformance evidence, not a mandatory runtime hub.
 - This architecture note is a separate DRAFT. No federation endpoint, peer trust, remote execution, or data transfer is implemented.
 
+## Policy profiles and external technical communities
+
+- Draft policy contract: `docs/02-architecture/EIS-CONDUCTOR-POLICY-PROFILE-001/README.md`.
+- EIS principle: required security properties are invariants; encryption mechanisms, cipher-suite allowlists, key custody, rotation, identity providers, execution jurisdictions, data residency, and other operator-specific values are versioned parameters.
+- A parameter is not a security waiver. No silent downgrade; incompatible or unknown required profiles fail closed or require local human review. Each peer makes its own decision and records the effective profile with the job evidence.
+- External technical channels complement, but do not replace, EIS GitHub as the canonical record:
+  - Tidy3D Community Library for sanitized public notebooks and reproducible examples.
+  - `flexcompute/tidy3d` GitHub Issues for client-library bugs and feature requests.
+  - `flexcompute/tidy3d` GitHub Discussions for questions, feedback, and design exchange.
+  - FlexCompute Technical Support / office hours for vendor support, account-specific questions, and confidential matters.
+- Do not publish credentials, account identifiers, private PDK/foundry data, proprietary layouts, unpublished IP, customer data, or confidential simulation inputs in public community submissions. Review the destination's terms before publishing.
+
 ## Async benchmark
 
 The benchmark uses the official MCP Python SDK v2, pinned at `mcp==2.3.0`, in an isolated environment and an in-memory transport. It tests overlapping handlers, bounded admission, overload rejection, retry, idempotency, and cancellation using synthetic tasks.
