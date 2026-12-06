@@ -110,6 +110,8 @@ CancelRunning(j) ==
   /\ reservedCpu' = reservedCpu - CpuPerJob
   /\ UNCHANGED <<queued, attempts, committed, deliveryCount>>
 
+NoOp == UNCHANGED vars
+
 Next ==
   \/ \E j \in Jobs : Submit(j)
   \/ \E j \in Jobs : Dispatch(j)
@@ -120,8 +122,6 @@ Next ==
   \/ \E j \in Jobs : CancelQueued(j)
   \/ \E j \in Jobs : CancelRunning(j)
   \/ NoOp
-
-NoOp == UNCHANGED vars
 
 TypeOK ==
   /\ status \in [Jobs -> Statuses]
