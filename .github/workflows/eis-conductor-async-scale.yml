@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - eis-conductor-async-scale-001
+      - eis-conductor-federated-scheduler-001
   workflow_dispatch:
 
 permissions:
@@ -47,6 +48,15 @@ jobs:
             -workers auto \
             formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorTenantFairness.tla \
             | tee artifacts/tenant-fairness-tlc.log
+
+      - name: Model-check work-conserving weighted scheduler
+        run: |
+          set -o pipefail
+          java -cp /tmp/tla2tools.jar tlc2.TLC \
+            -config formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorWeightedScheduler.cfg \
+            -workers auto \
+            formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorWeightedScheduler.tla \
+            | tee artifacts/weighted-scheduler-tlc.log
 
       - name: Run bounded async scale benchmark
         run: |
