@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "tian_lowering"))
 from validate_contract import evaluate  # noqa: E402
+from resolve_soi_overlay import evaluate as evaluate_overlay  # noqa: E402
 
 
 class TianLoweringContractTests(unittest.TestCase):
@@ -15,6 +16,8 @@ class TianLoweringContractTests(unittest.TestCase):
     def setUpClass(cls):
         path = ROOT / "experiments/EIS-TIAN-CONDUCTOR-LOWERING-001/contract.json"
         cls.contract = json.loads(path.read_text(encoding="utf-8"))
+        overlay_path = ROOT / "experiments/EIS-TIAN-CONDUCTOR-LOWERING-001/soi_technology_overlay.json"
+        cls.overlay = json.loads(overlay_path.read_text(encoding="utf-8"))
 
     def test_source_reported_architecture_arithmetic(self):
         result = evaluate(self.contract)
@@ -55,6 +58,23 @@ class TianLoweringContractTests(unittest.TestCase):
         self.assertEqual(mmi["status"], "BLOCKED_MISSING_INPUTS")
         self.assertEqual(full["status"], "BLOCKED_MISSING_INPUTS")
         self.assertFalse(result["tapeout_ready"])
+
+    def test_soi_overlay_template_is_blocked_without_invented_values(self):
+        result = evaluate_overlay(self.overlay)
+        self.assertEqual(result["status"], "BLOCKED_INCOMPLETE_PROVENANCE")
+        self.assertEqual(result["required_field_count"], 8)
+        self.assertEqual(len(result["missing_fields"]), 8)
+        self.assertFalse(result["solver_model_generated"])
+        self.assertEqual(result["flexcompute_credits_spent"], 0)
+
+    def test_soi_overlay_rejects_values_without_provenance(self):
+        candidate = json.loads(json.dumps(self.overlay))
+        candidate["fields"]["operating_wavelength_um"] = {
+            "value": 1.55, "evidence": "UNKNOWN", "source": None
+        }
+        result = evaluate_overlay(candidate)
+        self.assertIn("operating_wavelength_um", result["invalid_provenance_fields"])
+        self.assertEqual(result["status"], "BLOCKED_INCOMPLETE_PROVENANCE")
 
 
 if __name__ == "__main__":
