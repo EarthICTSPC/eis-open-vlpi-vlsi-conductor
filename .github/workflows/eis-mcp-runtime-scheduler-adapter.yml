@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run scheduler adapter tests
-        run: python -m unittest tests.test_runtime_scheduler -v
+        run: python -m unittest discover -s tests -p "test_runtime_scheduler.py" -v
       - name: Verify behavioral reference files are present
         run: |
           test -s formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorRecovery.tla
