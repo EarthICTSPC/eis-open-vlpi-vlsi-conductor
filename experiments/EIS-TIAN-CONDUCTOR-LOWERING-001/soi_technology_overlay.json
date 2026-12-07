@@ -1,0 +1,53 @@
+{
+  "overlay_id": "EIS-TIAN-SOI-TECHNOLOGY-OVERLAY-001",
+  "version": "0.1.0",
+  "status": "UNRESOLVED_TEMPLATE",
+  "policy": {
+    "implicit_defaults_allowed": false,
+    "unknown_substitution_allowed": false,
+    "cloud_submission_authorized": false,
+    "flexcompute_credits_authorized": false
+  },
+  "fields": {
+    "operating_wavelength_um": {
+      "value": null,
+      "evidence": "UNKNOWN",
+      "source": null
+    },
+    "polarization_and_mode_convention": {
+      "value": null,
+      "evidence": "UNKNOWN",
+      "source": null
+    },
+    "silicon_dispersion_and_loss_model": {
+      "value": null,
+      "evidence": "UNKNOWN",
+      "source": null
+    },
+    "buried_oxide_thickness_and_material_model": {
+      "value": null,
+      "evidence": "UNKNOWN",
+      "source": null
+    },
+    "top_cladding_thickness_and_material_model": {
+      "value": null,
+      "evidence": "UNKNOWN",
+      "source": null
+    },
+    "substrate_extent_and_material_model": {
+      "value": null,
+      "evidence": "UNKNOWN",
+      "source": null
+    },
+    "ambient_material_model": {
+      "value": null,
+      "evidence": "UNKNOWN",
+      "source": null
+    },
+    "core_profile_and_etch_depth": {
+      "value": null,
+      "evidence": "UNKNOWN",
+      "source": null
+    }
+  }
+}
