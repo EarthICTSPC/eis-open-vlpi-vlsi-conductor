@@ -1,6 +1,6 @@
 # EIS-MCP-RUNTIME-SCHEDULER-INTEGRATION-001
 
-**Status:** DRAFT — design contract only  
+**Status:** FROZEN — v1.0.0 design contract  
 **Version:** 0.1.0  
 **Branch:** `eis-mcp-runtime-scheduler-adapter-001`
 
@@ -18,10 +18,11 @@ Review findings and required gates are in `EIS-MCP-RUNTIME-SCHEDULER-ADAPTER-REV
 
 **Conclusion:** useful first executable state machine; not ready for direct MCP integration.
 
-High-priority issues:
-1. The adapter's `RUNNING` state currently means an active scheduler reservation, not execution by a worker.
-2. The MCP submission contract has no trusted tenant identity, resource profile, or paid-work authorization context.
-3. The MCP interface and scheduler each maintain job state; a coordinator is required to prevent split-brain admission/idempotency.
+Review findings R1-R4 are resolved as contract and adapter prerequisites on this dedicated integration branch:
+1. R1: explicit `SCHEDULER_RESERVED` state; no execution claim.
+2. R2: trusted principal resolver; tenant is never caller-supplied identity; resource profile derived from validated manifest and policy.
+3. R3: one coordinator lock and canonical job ID; scheduler admission precedes coordinator record commit, with compensating cancellation on commit failure.
+4. R4: paid approval/budget/operation/digest validated before scheduler admission, with an independent scheduler-side fail-closed check.
 
 Other findings cover paid-work head-of-line blocking, retry-wait cancellation, fairness claim limits, model-to-code divergence, and process-local state.
 
@@ -59,7 +60,7 @@ The coordinator is the only admission authority. It resolves trusted tenant cont
 
 ## State semantics
 
-The scheduler adapter's current internal `RUNNING` state represents active-set membership and reserved scheduler capacity. It does **not** represent worker execution.
+Resolved R1: the integration-branch adapter uses `SCHEDULER_RESERVED` for active-set membership and reserved scheduler capacity. It does **not** represent worker execution. The independently maintained baseline scheduler branch remains unchanged.
 
 The proposed public MCP state is `SCHEDULER_RESERVED`. The response must continue to state `execution_performed=false`. A public `RUNNING` state is reserved for a future worker-claim/execution contract.
 
@@ -95,6 +96,6 @@ The machine-readable contract lists required tests. The most important are:
 
 This is a design contract only. It does not connect the MCP server and scheduler, enable execution, add durability, establish distributed coordination, or provide production authentication/security. No FlexCompute/Tidy3D calls or paid services are involved.
 
-## Next gate
+## Frozen contract and next implementation gate
 
-Resolve review findings R1-R4, freeze the integration contract, and only then implement a separate coordinator integration branch. Keep retry-wait cancellation and worker execution as separately specified changes.
+The machine-readable contract is frozen as v1.0.0. Its JSON is validated in CI. The next implementation work is the coordinator adapter on this dedicated branch, followed by integration tests. The original MCP interface and scheduler branches remain independently testable and unchanged. Retry-wait cancellation and worker execution remain separately specified future changes.
