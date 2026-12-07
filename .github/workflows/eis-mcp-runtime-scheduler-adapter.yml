@@ -2,10 +2,12 @@ name: EIS MCP Runtime Scheduler Adapter
 
 on:
   push:
-    branches: [eis-mcp-runtime-scheduler-adapter-001]
+    branches: [eis-mcp-runtime-scheduler-adapter-001, eis-mcp-scheduler-coordinator-001]
   pull_request:
     paths:
       - "harness/runtime_scheduler.py"
+      - "harness/conductor_coordinator.py"
+      - "tests/test_conductor_coordinator.py"
       - "tests/test_runtime_scheduler.py"
       - "experiments/EIS-MCP-RUNTIME-SCHEDULER-ADAPTER-001/**"
       - ".github/workflows/eis-mcp-runtime-scheduler-adapter.yml"
@@ -31,6 +33,8 @@ jobs:
           python-version: "3.12"
       - name: Run scheduler adapter tests
         run: python -m unittest discover -s tests -p "test_runtime_scheduler.py" -v
+      - name: Run coordinator integration tests
+        run: python -m unittest discover -s tests -p "test_conductor_coordinator.py" -v
       - name: Verify behavioral reference files are present
         run: |
           test -s formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorRecovery.tla
@@ -39,3 +43,5 @@ jobs:
           test -s experiments/EIS-MCP-RUNTIME-SCHEDULER-ADAPTER-001/contract.json
           python -m json.tool experiments/EIS-MCP-RUNTIME-SCHEDULER-ADAPTER-001/contract.json >/dev/null
           python -m json.tool experiments/EIS-MCP-RUNTIME-SCHEDULER-ADAPTER-001/EIS-MCP-RUNTIME-SCHEDULER-INTEGRATION-001.json >/dev/null
+          grep -q '"version": "1.0.0"' experiments/EIS-MCP-RUNTIME-SCHEDULER-ADAPTER-001/EIS-MCP-RUNTIME-SCHEDULER-INTEGRATION-001.json
+          grep -q '"status": "FROZEN"' experiments/EIS-MCP-RUNTIME-SCHEDULER-ADAPTER-001/EIS-MCP-RUNTIME-SCHEDULER-INTEGRATION-001.json
