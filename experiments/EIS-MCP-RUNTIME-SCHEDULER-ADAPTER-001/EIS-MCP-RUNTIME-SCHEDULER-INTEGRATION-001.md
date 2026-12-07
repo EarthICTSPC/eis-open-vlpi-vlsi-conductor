@@ -83,7 +83,7 @@ If scheduler admission fails, no MCP job/idempotency record is committed. If a p
 
 ## Integration test evidence
 
-The dedicated branch runs the original 12 scheduler tests plus 15 coordinator integration tests. The integration tests cover:
+The dedicated branch runs the original 12 scheduler tests plus 17 coordinator integration tests. The integration tests cover:
 - no duplicate scheduler admission on MCP idempotent replay;
 - no partial MCP record when scheduler admission rejects capacity;
 - trusted tenant cannot be overridden by request input;
