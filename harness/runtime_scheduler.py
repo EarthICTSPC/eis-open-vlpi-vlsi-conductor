@@ -72,20 +72,22 @@ class RuntimeScheduler:
         if len(self.queues[tenant]) >= self.max_queued_per_tenant:
             raise RuntimeError(f"queue capacity exhausted for tenant {tenant}")
         authorization = dict(authorization or {})
-        if paid and not self._paid_gate(type("AuthorizationCandidate", (), {"paid": True, "authorization": authorization})()):
+        if paid and not self._paid_authorization_valid(authorization):
             raise PermissionError("paid workload requires matching approval, budget, operation, and input digest before admission")
         self.jobs[job_id] = Job(job_id, tenant, cpu_units, bool(paid), authorization)
         self.queues[tenant].append(job_id)
         return self.inspect(job_id)
 
     @staticmethod
-    def _paid_gate(job):
-        if not job.paid:
-            return True
-        a = job.authorization
+    def _paid_authorization_valid(authorization):
+        a = authorization
         return bool(a.get("approved") is True and a.get("budget_authorized") is True
                     and a.get("operation") and a.get("operation") == a.get("approved_operation")
                     and a.get("input_digest") and a.get("input_digest") == a.get("approved_digest"))
+
+    @classmethod
+    def _paid_gate(cls, job):
+        return not job.paid or cls._paid_authorization_valid(job.authorization)
 
     def _tenant(self):
         return self.tenants[self.turn]
