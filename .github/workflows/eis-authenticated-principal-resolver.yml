@@ -1,0 +1,44 @@
+name: EIS Authenticated Principal Resolver
+
+on:
+  push:
+    branches: [eis-authenticated-principal-resolver-001]
+  pull_request:
+    paths:
+      - "harness/authenticated_principal.py"
+      - "harness/conductor_coordinator.py"
+      - "tests/test_authenticated_principal.py"
+      - "tests/test_conductor_coordinator.py"
+      - "tests/test_runtime_scheduler.py"
+      - "experiments/EIS-AUTHENTICATED-PRINCIPAL-RESOLVER-001/**"
+      - ".github/workflows/eis-authenticated-principal-resolver.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eis-authenticated-principal-resolver-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  principal-resolver-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run authenticated-principal resolver tests
+        run: python -m unittest discover -s tests -p "test_authenticated_principal.py" -v
+      - name: Run coordinator integration tests
+        run: python -m unittest discover -s tests -p "test_conductor_coordinator.py" -v
+      - name: Run scheduler adapter tests
+        run: python -m unittest discover -s tests -p "test_runtime_scheduler.py" -v
+      - name: Validate design contract
+        run: |
+          python -m json.tool experiments/EIS-AUTHENTICATED-PRINCIPAL-RESOLVER-001/contract.json >/dev/null
+          grep -q '"status": "PROTOTYPE"' experiments/EIS-AUTHENTICATED-PRINCIPAL-RESOLVER-001/contract.json
