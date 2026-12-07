@@ -48,4 +48,4 @@
     "Real signed-token integration tests cover valid, invalid signature, wrong algorithm, unknown key, issuer, audience, expiry, and key rotation.",
     "Security review approves transport-to-principal binding before MCP server wiring."
   ]
-}\n
+}
