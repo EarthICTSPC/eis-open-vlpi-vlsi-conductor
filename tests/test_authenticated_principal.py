@@ -127,6 +127,8 @@ class AuthenticatedPrincipalResolverTests(unittest.TestCase):
             "boolean-exp": claims(exp=True),
             "missing-exp": claims(exp=None),
             "boolean-nbf": claims(nbf=False),
+            "nan-exp": claims(exp=float("nan")),
+            "infinite-nbf": claims(nbf=float("inf")),
         }
         resolver, _ = self.make(cases)
         for token in cases:
