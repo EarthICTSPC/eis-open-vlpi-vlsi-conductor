@@ -200,7 +200,7 @@ class RuntimeScheduler:
                 "cpu_units": j.cpu_units, "paid": j.paid, "attempts": j.attempts,
                 "committed": j.committed, "completion_deliveries": j.completion_deliveries,
                 "result_digest": j.result_digest, "execution_performed": False,
-                "dispatch_performed": j.status in {"RUNNING", "SUCCEEDED"}}
+                "scheduler_assigned": j.status in {"RUNNING", "SUCCEEDED"}}
 
     @_synchronized
     def snapshot(self):
