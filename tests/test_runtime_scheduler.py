@@ -1,4 +1,5 @@
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from harness.runtime_scheduler import RuntimeScheduler
 
 class RuntimeSchedulerTests(unittest.TestCase):
@@ -83,6 +84,23 @@ class RuntimeSchedulerTests(unittest.TestCase):
         self.assertEqual(snap["reserved_cpu"],len(snap["active"]))
         queued={j for ids in snap["queued"].values() for j in ids}
         self.assertFalse(queued.intersection(snap["active"]))
+
+    def test_concurrent_admission_respects_global_and_tenant_bounds(self):
+        s=self.make(max_queued=4,max_queued_per_tenant=2)
+        def submit(i):
+            tenant='A' if i % 2 == 0 else 'B'
+            try:
+                return s.submit(f'job-{i}',tenant)
+            except RuntimeError:
+                return None
+        with ThreadPoolExecutor(max_workers=20) as pool:
+            results=list(pool.map(submit,range(20)))
+        accepted=[x for x in results if x is not None]
+        self.assertEqual(len(accepted),4)
+        snap=s.snapshot()
+        self.assertEqual(sum(len(q) for q in snap['queued'].values()),4)
+        self.assertEqual(len(snap['queued']['A']),2)
+        self.assertEqual(len(snap['queued']['B']),2)
 
     def test_restart_is_not_durable(self):
         first=self.make(); first.submit("a1","A")
