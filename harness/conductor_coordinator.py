@@ -140,6 +140,10 @@ class ConductorCoordinator:
             try:
                 self._commit_record(job_id, record, idempotency_key, fingerprint)
             except Exception as exc:
+                # Remove either half if an injected/exceptional commit failed
+                # between the two dictionary writes.
+                self._jobs.pop(job_id, None)
+                self._idempotency.pop(idempotency_key, None)
                 try:
                     self.scheduler.cancel(job_id)
                 except Exception as rollback_exc:
