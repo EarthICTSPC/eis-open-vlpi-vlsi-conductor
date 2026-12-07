@@ -23,6 +23,11 @@ jobs:
           python tools/tian_lowering/validate_contract.py \
             --contract experiments/EIS-TIAN-CONDUCTOR-LOWERING-001/contract.json \
             --output artifacts/tian_lowering_gate.json
+      - name: Evaluate SOI overlay provenance gate
+        run: |
+          python tools/tian_lowering/resolve_soi_overlay.py \
+            --overlay experiments/EIS-TIAN-CONDUCTOR-LOWERING-001/soi_technology_overlay.json \
+            --output artifacts/soi_overlay_gate.json
       - name: Run deterministic contract tests
         run: python -m unittest discover -s tests/tian_lowering -v
       - name: Upload lowering gate evidence
