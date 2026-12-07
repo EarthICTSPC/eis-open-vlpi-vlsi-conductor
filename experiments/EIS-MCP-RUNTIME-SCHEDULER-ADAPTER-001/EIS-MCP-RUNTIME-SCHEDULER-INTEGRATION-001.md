@@ -1,14 +1,14 @@
 # EIS-MCP-RUNTIME-SCHEDULER-INTEGRATION-001
 
 **Status:** FROZEN — v1.0.0 design contract  
-**Version:** 0.1.0  
-**Branch:** `eis-mcp-runtime-scheduler-adapter-001`
+**Contract version:** 1.0.0  
+**Implementation branch:** `eis-mcp-scheduler-coordinator-001`
 
 ## Purpose
 
 Define how the separately tested EIS MCP interface and the experimental runtime scheduler adapter can be connected without creating two competing job ledgers or implying that scheduler reservation is workload execution.
 
-This document does not implement integration and does not change either existing component.
+The frozen contract is implemented by `harness/conductor_coordinator.py` on the dedicated integration branch. The independent MCP interface and scheduler baseline branches remain unchanged.
 
 ## Review disposition
 
@@ -26,7 +26,7 @@ Review findings R1-R4 are resolved as contract and adapter prerequisites on this
 
 Other findings cover paid-work head-of-line blocking, retry-wait cancellation, fairness claim limits, model-to-code divergence, and process-local state.
 
-## Proposed v0 architecture
+## Implemented v0 service architecture
 
 ```text
 MCP client
@@ -48,7 +48,7 @@ Runtime scheduler adapter
 No worker is connected. No workload executes.
 ```
 
-The coordinator is the only admission authority. It resolves trusted tenant context, validates policy and paid approvals, derives resource requirements, and serializes idempotency plus scheduler admission. The scheduler owns queue and reservation state. The MCP server delegates; it does not maintain a second independent queue.
+The coordinator is the only admission authority in the tested service integration. It accepts an injected `TrustedPrincipal` boundary object, validates policy and paid approvals, derives resource requirements, and serializes idempotency plus scheduler admission. The scheduler owns queue and reservation state. **The network-facing MCP server is not yet wired to this coordinator:** its current reference configuration has no production principal resolver, and the team must not substitute a synthetic tenant identity.
 
 ## Identity and idempotency
 
@@ -81,9 +81,9 @@ The proposed public MCP state is `SCHEDULER_RESERVED`. The response must continu
 
 If scheduler admission fails, no MCP job/idempotency record is committed. If a partial commit occurs, the coordinator must compensate by cancelling the scheduler record; failed compensation produces an explicit reconciliation error.
 
-## Required contract tests
+## Integration test evidence
 
-The machine-readable contract lists required tests. The most important are:
+The dedicated branch runs the original 12 scheduler tests plus 15 coordinator integration tests. The integration tests cover:
 - no duplicate scheduler admission on MCP idempotent replay;
 - no partial MCP record when scheduler admission rejects capacity;
 - trusted tenant cannot be overridden by request input;
@@ -94,8 +94,8 @@ The machine-readable contract lists required tests. The most important are:
 
 ## Explicit limits
 
-This is a design contract only. It does not connect the MCP server and scheduler, enable execution, add durability, establish distributed coordination, or provide production authentication/security. No FlexCompute/Tidy3D calls or paid services are involved.
+The coordinator-to-scheduler service integration is implemented and tested; the network-facing MCP server is not yet connected. No worker execution, durable storage, distributed coordination, production authentication/security, FlexCompute/Tidy3D calls, or paid services are involved.
 
 ## Frozen contract and next implementation gate
 
-The machine-readable contract is frozen as v1.0.0. Its JSON is validated in CI. The next implementation work is the coordinator adapter on this dedicated branch, followed by integration tests. The original MCP interface and scheduler branches remain independently testable and unchanged. Retry-wait cancellation and worker execution remain separately specified future changes.
+The machine-readable contract is frozen as v1.0.0 and validated in CI. The coordinator service adapter and integration tests now exist on this dedicated branch. The original MCP interface and scheduler baseline branches remain independently testable and unchanged. The next gate is to design and review a real authenticated-principal resolver before wiring this coordinator into the network-facing MCP server. Retry-wait cancellation, durable state, distributed coordination, and worker execution remain separately specified future changes.
