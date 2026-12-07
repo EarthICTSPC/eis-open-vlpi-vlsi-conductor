@@ -7,7 +7,17 @@ or proof of those models. State is process-local and lost on restart.
 from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass
+from functools import wraps
+from threading import RLock
 from typing import Any
+
+
+def _synchronized(method):
+    @wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapper
 
 @dataclass
 class Job:
@@ -32,6 +42,7 @@ class RuntimeScheduler:
             raise ValueError("scheduler limits must be positive integers")
         if not weights or any(not isinstance(v, int) or v <= 0 for v in weights.values()):
             raise ValueError("tenant_weights must contain positive integer weights")
+        self._lock = RLock()
         self.max_active, self.max_queued = max_active, max_queued
         self.max_queued_per_tenant, self.max_attempts = max_queued_per_tenant, max_attempts
         self.cpu_capacity = cpu_capacity
@@ -46,6 +57,7 @@ class RuntimeScheduler:
     def _queued_count(self):
         return sum(len(q) for q in self.queues.values())
 
+    @_synchronized
     def submit(self, job_id, tenant, *, cpu_units=1, paid=False, authorization=None):
         if not isinstance(job_id, str) or not job_id:
             raise ValueError("job_id must be a non-empty string")
@@ -97,6 +109,7 @@ class RuntimeScheduler:
         self._advance()
         return self.inspect(job.job_id)
 
+    @_synchronized
     def dispatch_next(self):
         if len(self.active) >= self.max_active or self.reserved_cpu >= self.cpu_capacity:
             return None
@@ -117,6 +130,7 @@ class RuntimeScheduler:
                 self._advance()
         return None
 
+    @_synchronized
     def complete(self, job_id, result_digest):
         job = self._get(job_id)
         if not isinstance(result_digest, str) or not result_digest:
@@ -134,6 +148,7 @@ class RuntimeScheduler:
         self.reserved_cpu -= job.cpu_units
         return self.inspect(job_id)
 
+    @_synchronized
     def worker_lost(self, job_id):
         job = self._get(job_id)
         if job_id not in self.active or job.status != "RUNNING":
@@ -144,6 +159,7 @@ class RuntimeScheduler:
         job.status = "RETRY_WAIT" if job.attempts < self.max_attempts else "FAILED"
         return self.inspect(job_id)
 
+    @_synchronized
     def requeue_retry(self, job_id):
         job = self._get(job_id)
         if job.status != "RETRY_WAIT":
@@ -156,6 +172,7 @@ class RuntimeScheduler:
         self.queues[job.tenant].append(job_id)
         return self.inspect(job_id)
 
+    @_synchronized
     def cancel(self, job_id):
         job = self._get(job_id)
         if job.status == "QUEUED":
@@ -176,6 +193,7 @@ class RuntimeScheduler:
         except KeyError as exc:
             raise ValueError(f"unknown job_id: {job_id}") from exc
 
+    @_synchronized
     def inspect(self, job_id):
         j = self._get(job_id)
         return {"job_id": j.job_id, "tenant": j.tenant, "status": j.status,
@@ -184,6 +202,7 @@ class RuntimeScheduler:
                 "result_digest": j.result_digest, "execution_performed": False,
                 "dispatch_performed": j.status in {"RUNNING", "SUCCEEDED"}}
 
+    @_synchronized
     def snapshot(self):
         return {"queued": {t: list(q) for t, q in self.queues.items()},
                 "active": sorted(self.active), "reserved_cpu": self.reserved_cpu,
