@@ -49,7 +49,25 @@ jobs:
         run: |
           npm start > "$RUNNER_TEMP/mcp-everything-server.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/mcp-everything-server.pid"
-          timeout 30 bash -c 'until curl --fail --silent http://127.0.0.1:3000/health >/dev/null; do sleep 1; done'
+          # The v0.1.16 server source does not register the /health route
+          # mentioned in its README. Wait for its actual listen log instead.
+          ready=0
+          for attempt in $(seq 1 30); do
+            if grep -q "MCP Conformance Test Server running" "$RUNNER_TEMP/mcp-everything-server.log"; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$(cat "$RUNNER_TEMP/mcp-everything-server.pid")" 2>/dev/null; then
+              cat "$RUNNER_TEMP/mcp-everything-server.log"
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat "$RUNNER_TEMP/mcp-everything-server.log"
+            echo "Official Everything server did not report that it was listening within 30 seconds."
+            exit 1
+          fi
 
       - name: Run official MCP server conformance suite
         run: |
