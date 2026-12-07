@@ -78,7 +78,7 @@ async def main() -> int:
     last_error = None
     for candidate in candidates:
         code = entrypoint_code(candidate["module"], candidate["attribute"])
-        server = StdioServerParameters(command=sys.executable, args=["-c", code])
+        child_env = {\n            key: os.environ[key]\n            for key in ("SIMCLOUD_APIKEY", "PATH", "HOME", "TMPDIR", "TEMP", "TMP", "PYTHONPATH")\n            if key in os.environ\n        }\n        server = StdioServerParameters(command=sys.executable, args=["-c", code], env=child_env)
         try:
             async with stdio_client(server) as (read_stream, write_stream):
                 async with ClientSession(read_stream, write_stream) as session:
