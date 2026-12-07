@@ -138,7 +138,9 @@ class AuthenticatedPrincipalResolverTests(unittest.TestCase):
     def test_untrusted_claims_cannot_be_passed_as_principal(self):
         resolver, _ = self.make()
         principal = resolver.resolve_authorization("Bearer valid")
-        scheduler = RuntimeScheduler(max_queued=2, max_queued_per_tenant=2)
+        scheduler = RuntimeScheduler(
+            max_queued=2, max_queued_per_tenant=2, tenant_weights={"tenant-blue": 1}
+        )
         coordinator = ConductorCoordinator(scheduler)
         job = coordinator.submit_workload(
             "sha256:" + "a" * 64, "validation", "auth-test", principal=principal
