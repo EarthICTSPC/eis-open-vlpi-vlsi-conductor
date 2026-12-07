@@ -1,0 +1,98 @@
+name: EIS MCP Conductor Interface
+
+on:
+  push:
+    branches: [eis-mcp-conductor-interface-001]
+  pull_request:
+    paths:
+      - "experiments/EIS-MCP-CONDUCTOR-INTERFACE-001/**"
+      - "harness/conductor_interface.py"
+      - "harness/conductor_mcp_server.py"
+      - "tests/test_conductor_interface.py"
+      - "tests/mcp_conductor_interface/**"
+      - ".github/workflows/eis-mcp-conductor-interface.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eis-mcp-conductor-interface-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  interface-contract-and-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out EIS repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned Python MCP server SDK
+        run: python -m pip install -r tests/mcp_conductor_interface/requirements.txt
+
+      - name: Install pinned EIS MCP client dependencies
+        run: npm install --prefix tests/mcp_conductor_interface
+
+      - name: Run deterministic interface tests
+        run: python -m unittest discover -s tests -p "test_conductor_interface.py" -v
+
+      - name: Start EIS CONDUCTOR MCP reference server
+        run: |
+          PYTHONPATH=harness python harness/conductor_mcp_server.py > "$RUNNER_TEMP/eis-conductor-mcp.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/eis-conductor-mcp.pid"
+          ready=0
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:8000/health >/dev/null; then
+              ready=1
+              break
+            fi
+            if ! kill -0 "$(cat "$RUNNER_TEMP/eis-conductor-mcp.pid")" 2>/dev/null; then
+              cat "$RUNNER_TEMP/eis-conductor-mcp.log"
+              exit 1
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            cat "$RUNNER_TEMP/eis-conductor-mcp.log"
+            echo "EIS CONDUCTOR MCP server failed to become ready."
+            exit 1
+          fi
+
+      - name: Run official MCP server conformance suite
+        run: |
+          npx --yes @modelcontextprotocol/conformance@0.1.16 server \
+            --url http://127.0.0.1:8000/mcp \
+            --suite active \
+            --spec-version 2025-11-25
+
+      - name: Run EIS Conductor MCP interface smoke test
+        run: npm run --prefix tests/mcp_conductor_interface smoke -- http://127.0.0.1:8000/mcp
+
+      - name: Upload interface evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-mcp-conductor-interface-001
+          path: |
+            eis-mcp-conductor-interface-report.json
+            ${{ runner.temp }}/eis-conductor-mcp.log
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Stop EIS CONDUCTOR MCP server
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/eis-conductor-mcp.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/eis-conductor-mcp.pid")" || true
+          fi
