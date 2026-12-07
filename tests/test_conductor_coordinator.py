@@ -47,6 +47,27 @@ class CoordinatorIntegrationTests(unittest.TestCase):
             c.submit_workload(DIGEST, "validation", "second", principal=PRINCIPAL_A)
         self.assertEqual(c.debug_counts(), {"jobs": 1, "idempotency_records": 1})
 
+    def test_same_key_changed_resource_profile_is_rejected(self):
+        profile = {"cpu_units": 1, "paid": False, "authorization": {}}
+        def policy(_digest, _workload, _tenant):
+            return dict(profile)
+        c, _ = self.make(policy_resolver=policy)
+        c.submit_workload(DIGEST, "validation", "same-profile-key", principal=PRINCIPAL_A)
+        profile["cpu_units"] = 2
+        with self.assertRaisesRegex(ValueError, "different request"):
+            c.submit_workload(DIGEST, "validation", "same-profile-key", principal=PRINCIPAL_A)
+
+    def test_same_key_changed_paid_approval_binding_is_rejected(self):
+        approval = {"approved": True, "budget_authorized": True, "operation": "simulation",
+                    "approved_operation": "simulation", "input_digest": DIGEST, "approved_digest": DIGEST}
+        def policy(_digest, _workload, _tenant):
+            return {"cpu_units": 1, "paid": True, "authorization": dict(approval)}
+        c, _ = self.make(policy_resolver=policy)
+        c.submit_workload(DIGEST, "simulation", "same-approval-key", principal=PRINCIPAL_A)
+        approval["approved_operation"] = "layout_export"
+        with self.assertRaisesRegex(ValueError, "different request"):
+            c.submit_workload(DIGEST, "simulation", "same-approval-key", principal=PRINCIPAL_A)
+
     def test_missing_or_untrusted_principal_fails_closed(self):
         c, _ = self.make()
         with self.assertRaisesRegex(PermissionError, "trusted authenticated principal"):
