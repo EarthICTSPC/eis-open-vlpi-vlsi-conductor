@@ -37,3 +37,5 @@ jobs:
           test -s formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorTenantFairness.tla
           test -s formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorWeightedScheduler.tla
           test -s experiments/EIS-MCP-RUNTIME-SCHEDULER-ADAPTER-001/contract.json
+          python -m json.tool experiments/EIS-MCP-RUNTIME-SCHEDULER-ADAPTER-001/contract.json >/dev/null
+          python -m json.tool experiments/EIS-MCP-RUNTIME-SCHEDULER-ADAPTER-001/EIS-MCP-RUNTIME-SCHEDULER-INTEGRATION-001.json >/dev/null
