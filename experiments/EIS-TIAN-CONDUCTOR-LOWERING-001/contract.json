@@ -1,0 +1,84 @@
+{
+  "contract_id": "EIS-TIAN-CONDUCTOR-LOWERING-001",
+  "version": "0.1.0",
+  "status": "EXPERIMENTAL",
+  "owner": "Earth ICT, SPC",
+  "reference": {
+    "package_id": "EIS-TIAN-PTC-REFERENCE-PACKAGE-001",
+    "package_version": "0.1.0",
+    "paper": "Tian et al., Photonic transformer chip: interference is all you need",
+    "doi": "10.1186/s43074-025-00182-7"
+  },
+  "execution_policy": {
+    "gui": false,
+    "cloud_submission_authorized": false,
+    "flexcompute_credits_authorized": false,
+    "foundry_pdk_access_authorized": false,
+    "implicit_material_defaults": false,
+    "unknown_parameter_substitution": false
+  },
+  "source_reported_parameters": {
+    "silicon_core_width_um": {"value": 0.45, "unit": "um", "evidence": "SOURCE_REPORTED", "source": "Tian PTC hardware reconstruction v0.1.0"},
+    "silicon_core_thickness_um": {"value": 0.22, "unit": "um", "evidence": "SOURCE_REPORTED", "source": "Tian PTC hardware reconstruction v0.1.0"},
+    "titanium_nitride_heater_length_um": {"value": 200.0, "unit": "um", "evidence": "SOURCE_REPORTED", "source": "Tian PTC hardware reconstruction v0.1.0"},
+    "titanium_nitride_heater_width_um": {"value": 2.0, "unit": "um", "evidence": "SOURCE_REPORTED", "source": "Tian PTC hardware reconstruction v0.1.0"},
+    "titanium_nitride_heater_thickness_um": {"value": 0.12, "unit": "um", "evidence": "SOURCE_REPORTED", "source": "Tian PTC hardware reconstruction v0.1.0"},
+    "heater_sheet_resistance_ohm_per_square": {"value": 12.0, "unit": "ohm/square", "evidence": "SOURCE_REPORTED", "source": "Tian PTC hardware reconstruction v0.1.0"},
+    "heater_trace_width_um": {"value": 15.0, "unit": "um", "evidence": "SOURCE_REPORTED", "source": "Tian PTC hardware reconstruction v0.1.0"},
+    "reported_temperature_C": {"value": 25.0, "unit": "degC", "evidence": "SOURCE_REPORTED", "source": "Tian PTC hardware reconstruction v0.1.0"}
+  },
+  "source_reported_architecture": {
+    "output_channels": 10,
+    "A_side_mzis": 10,
+    "shared_B_side_mzis": 1,
+    "total_mzis": 11,
+    "phase_shifters_per_mzi": 3,
+    "total_phase_shifter_controls": 33,
+    "internal_mmi_per_mzi": {
+      "one_by_two": 1,
+      "two_by_two": 1
+    },
+    "evidence": "SOURCE_REPORTED",
+    "physical_A_B_distribution_geometry": "UNKNOWN",
+    "full_physical_port_map": "UNKNOWN",
+    "complete_physical_netlist": "UNKNOWN"
+  },
+  "derived_values": {
+    "documented_internal_mmi_instances": {
+      "value": 22,
+      "derivation": "11 MZIs multiplied by 2 documented internal MMI couplers per MZI",
+      "evidence": "DERIVED"
+    }
+  },
+  "required_but_unresolved_inputs": {
+    "operating_wavelength_um": null,
+    "polarization_and_mode_convention": null,
+    "silicon_dispersion_and_loss_model": null,
+    "buried_oxide_thickness_and_material_model": null,
+    "top_cladding_thickness_and_material_model": null,
+    "substrate_extent_and_material_model": null,
+    "ambient_material_model": null,
+    "core_profile_and_etch_depth": null,
+    "waveguide_port_reference_planes": null,
+    "mmi_geometry_and_port_coordinates": null,
+    "mmi_mesh_and_boundary_specification": null,
+    "component_acceptance_metrics": null,
+    "A_B_distribution_device_inventory_and_routing": null
+  },
+  "lowering_stages": [
+    {"id": "L0", "name": "source-and-contract-integrity", "requires": ["reference_package_identity", "source_parameter_provenance"], "may_run_without_cloud": true},
+    {"id": "L1", "name": "analytic-complex-field-and-MZI-reference", "requires": ["complex_field_convention", "analytic_test_vectors"], "may_run_without_cloud": true},
+    {"id": "L2", "name": "Tidy3D-runtime-and-ModeSolver-API-probe", "requires": ["tidy3d_import", "ModeSolver.solve"], "may_run_without_cloud": true},
+    {"id": "L3", "name": "straight-SOI-waveguide-mode-lowering", "requires": ["operating_wavelength_um", "polarization_and_mode_convention", "silicon_dispersion_and_loss_model", "buried_oxide_thickness_and_material_model", "top_cladding_thickness_and_material_model", "substrate_extent_and_material_model", "ambient_material_model", "core_profile_and_etch_depth"], "may_run_without_cloud": true},
+    {"id": "L4", "name": "internal-MMI-component-lowering", "requires": ["mmi_geometry_and_port_coordinates", "mmi_mesh_and_boundary_specification", "component_acceptance_metrics"], "may_run_without_cloud": true},
+    {"id": "L5", "name": "MZI-and-heater-lowering", "requires": ["validated_MMI_S_parameters", "heater_material_and_geometry_provenance", "electrothermal_boundary_conditions", "waveguide_port_reference_planes"], "may_run_without_cloud": true},
+    {"id": "L6", "name": "A_B-distribution-and-PTC-composition", "requires": ["A_B_distribution_device_inventory_and_routing", "validated_component_models", "complete_physical_port_map"], "may_run_without_cloud": true},
+    {"id": "L7", "name": "authorized-cloud-simulation", "requires": ["human_approval", "cost_estimate", "budget_authorization", "input_digest", "simulation_manifest"], "may_run_without_cloud": false}
+  ],
+  "evidence_policy": {
+    "solver_success_is_not_qualification": true,
+    "required_labels": ["SOURCE_REPORTED", "DERIVED", "ASSUMED", "SIMULATED", "MEASURED", "UNKNOWN"],
+    "physical_simulation_result_requires_actual_solver_execution": true,
+    "foundry_qualification_requires_foundry_evidence": true
+  }
+}
