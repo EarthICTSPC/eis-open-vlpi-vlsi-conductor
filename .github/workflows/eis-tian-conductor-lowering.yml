@@ -56,3 +56,26 @@ jobs:
           path: artifacts/tidy3d_api_probe.json
           if-no-files-found: warn
           retention-days: 30
+
+  tidy3d-mcp-tool-discovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install isolated Tidy3D MCP server runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "tidy3d-mcp==0.16.12"
+      - name: Discover advertised MCP tools over local stdio
+        run: python tools/tian_lowering/probe_tidy3d_mcp.py
+      - name: Upload MCP discovery evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-tian-tidy3d-mcp-discovery-${{ github.run_id }}
+          path: artifacts/tidy3d_mcp_discovery.json
+          if-no-files-found: warn
+          retention-days: 30
