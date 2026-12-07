@@ -9,6 +9,8 @@ import json
 import os
 import platform
 import sys
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from mcp import ClientSession, StdioServerParameters
@@ -26,6 +28,38 @@ def entrypoint_code(module_name: str, attribute: str) -> str:
         "if hasattr(result, '__await__'):\n"
         "    import asyncio; asyncio.run(result)\n"
     )
+
+
+def endpoint_preflight() -> dict:
+    """Check HTTPS reachability only; deliberately sends no API credential."""
+    endpoint = os.environ.get(
+        "TIDY3D_MCP_REMOTE_URL", "https://flexagent.simulation.cloud/"
+    )
+    request = urllib.request.Request(endpoint, method="GET")
+    try:
+        with urllib.request.urlopen(request, timeout=12) as response:
+            return {
+                "classification": "UNAUTHENTICATED_HTTPS_REACHABILITY_ONLY",
+                "http_status": response.status,
+                "reachable": True,
+                "credential_sent": False,
+            }
+    except urllib.error.HTTPError as exc:
+        # 4xx/405 still prove DNS, TLS, and HTTP reachability.
+        return {
+            "classification": "UNAUTHENTICATED_HTTPS_REACHABILITY_ONLY",
+            "http_status": exc.code,
+            "reachable": True,
+            "credential_sent": False,
+        }
+    except Exception as exc:
+        return {
+            "classification": "UNAUTHENTICATED_HTTPS_REACHABILITY_ONLY",
+            "reachable": False,
+            "error_type": type(exc).__name__,
+            "error": str(exc)[:300],
+            "credential_sent": False,
+        }
 
 
 async def main() -> int:
@@ -55,6 +89,7 @@ async def main() -> int:
         "selected_server": None,
         "status": "NOT_STARTED",
         "api_key_present": bool(os.environ.get("SIMCLOUD_APIKEY")),
+        "flexagent_endpoint_preflight": endpoint_preflight(),
         "discovered_tool_count": 0,
         "discovered_tools": [],
         "tool_invocations": 0,
@@ -90,7 +125,7 @@ async def main() -> int:
                     await asyncio.wait_for(session.initialize(), timeout=30)
                     response = await asyncio.wait_for(session.list_tools(), timeout=30)
                     result["selected_server"] = candidate
-                    result["status"] = "DISCOVERY_SUCCEEDED"
+                    result["status"] = "DISCOVERY_SUCCEEDED" if response.tools else "REMOTE_SESSION_NO_TOOLS"
                     result["discovered_tools"] = [
                         {"name": tool.name, "description": tool.description or ""}
                         for tool in response.tools
@@ -114,7 +149,7 @@ async def main() -> int:
         )
         raise RuntimeError(f"Could not initialize Tidy3D MCP server: {last_error}")
     if result["discovered_tool_count"] == 0:
-        raise RuntimeError("Tidy3D MCP server initialized but advertised zero tools.")
+        raise RuntimeError("Tidy3D MCP server initialized but advertised zero tools; inspect remote session diagnostics and endpoint preflight.")
     return 0
 
 
