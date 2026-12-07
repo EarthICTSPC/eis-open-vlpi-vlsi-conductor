@@ -8,6 +8,7 @@ It never decodes an unverified token or accepts tenant identity from MCP input.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from typing import Any, Callable, Mapping, Protocol
 
 from harness.conductor_coordinator import TrustedPrincipal
@@ -104,6 +105,8 @@ class AuthenticatedPrincipalResolver:
         if isinstance(exp, bool) or not isinstance(exp, (int, float)):
             raise PrincipalResolutionError("invalid bearer credential")
         if isinstance(nbf, bool) or not isinstance(nbf, (int, float)):
+            raise PrincipalResolutionError("invalid bearer credential")
+        if not math.isfinite(exp) or not math.isfinite(nbf) or not math.isfinite(now):
             raise PrincipalResolutionError("invalid bearer credential")
         if now >= exp + self._leeway or now + self._leeway < nbf:
             raise PrincipalResolutionError("invalid bearer credential")
