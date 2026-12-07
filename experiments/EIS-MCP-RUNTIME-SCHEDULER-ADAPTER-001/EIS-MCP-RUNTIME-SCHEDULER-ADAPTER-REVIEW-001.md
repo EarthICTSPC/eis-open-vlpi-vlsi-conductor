@@ -84,3 +84,17 @@ Do not run multiple MCP server replicas against independent in-memory instances 
 ## Non-claims
 
 This review does not establish formal refinement to TLA+, distributed scheduling, worker execution, production security, durable recovery, FlexCompute integration, simulation throughput, layout generation, or physical/foundry qualification.
+
+
+## Resolution record — integration branch
+
+The following changes are made on the dedicated `eis-mcp-scheduler-coordinator-001` branch; the baseline adapter branch remains unchanged.
+
+- **R1 resolved in code:** active scheduler reservations now use `SCHEDULER_RESERVED`, never `RUNNING`. The result continues to report `execution_performed=false`.
+- **R2 resolved in frozen contract:** tenant identity must come from an injected trusted principal resolver; request-body tenant fields are not identity. Resource requirements are derived from validated manifest/policy profiles.
+- **R3 resolved in frozen contract:** one coordinator lock owns the idempotency/job ledger and scheduler admission sequence. Canonical scheduler admission occurs before coordinator record commit; compensating cancellation is required if commit fails.
+- **R4 resolved in code and contract:** paid authorization is validated before scheduler admission. Invalid paid submissions raise `PermissionError` and create no scheduler job; scheduler retains an independent fail-closed predicate.
+
+The frozen machine-readable integration contract is `EIS-MCP-RUNTIME-SCHEDULER-INTEGRATION-001.json`, version 1.0.0. Contract freeze is a design baseline, not evidence that the coordinator has been implemented or tested.
+
+R5 (retry-wait cancellation), R6 (time-bounded fairness), R7 (formal refinement), and R8 (durability/distributed coordination) remain explicitly bounded limitations or future work.
