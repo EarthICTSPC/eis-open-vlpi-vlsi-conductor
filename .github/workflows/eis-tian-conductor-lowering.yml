@@ -70,6 +70,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "tidy3d-mcp==0.16.12"
       - name: Discover advertised MCP tools over local stdio
+        env:
+          SIMCLOUD_APIKEY: ${{ secrets.TIDY3D_API_KEY }}
         run: python tools/tian_lowering/probe_tidy3d_mcp.py
       - name: Upload MCP discovery evidence
         if: always()
