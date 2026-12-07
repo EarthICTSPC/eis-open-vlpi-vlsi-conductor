@@ -55,7 +55,7 @@ class RuntimeSchedulerTests(unittest.TestCase):
         self.assertEqual(replay["completion_deliveries"],2)
         with self.assertRaisesRegex(ValueError,"conflicting"): s.complete("a1","different")
 
-    def test_cancel_queued_and_running_releases_capacity(self):
+    def test_cancel_queued_and_reserved_releases_capacity(self):
         s=self.make(max_active=1)
         s.submit("a1","A"); s.submit("b1","B"); s.cancel("a1")
         running=s.dispatch_next()
