@@ -142,12 +142,13 @@ class CoordinatorIntegrationTests(unittest.TestCase):
         restarted, _ = self.make()
         with self.assertRaisesRegex(ValueError, "unknown job_id"):
             restarted.inspect_job(job["job_id"])
-        self.assertFalse(restarted.retrieve_evidence if False else restarted.scheduler.snapshot()["durability"])
+        self.assertFalse(restarted.scheduler.snapshot()["durability"])
 
     def test_coordinator_commit_failure_compensates_scheduler_admission(self):
         class FailingCoordinator(ConductorCoordinator):
             def _commit_record(self, job_id, record, key, fingerprint):
-                raise RuntimeError("injected coordinator commit failure")
+                self._jobs[job_id] = record
+                raise RuntimeError("injected partial coordinator commit failure")
         scheduler = RuntimeScheduler(max_queued=2, max_queued_per_tenant=2)
         c = FailingCoordinator(scheduler)
         with self.assertRaisesRegex(RuntimeError, "scheduler admission compensated"):
