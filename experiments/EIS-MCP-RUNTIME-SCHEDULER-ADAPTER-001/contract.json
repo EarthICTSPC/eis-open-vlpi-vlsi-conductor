@@ -1,0 +1,44 @@
+{
+  "contract_id": "EIS-MCP-RUNTIME-SCHEDULER-ADAPTER-001",
+  "version": "0.1.0",
+  "status": "EXPERIMENTAL",
+  "implementation": "harness/runtime_scheduler.py",
+  "behavioral_references": [
+    "formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorRecovery.tla",
+    "formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorTenantFairness.tla",
+    "formal/EIS-CONDUCTOR-SYSTEM-SPEC-001/EISConductorWeightedScheduler.tla"
+  ],
+  "defaults_from_finite_model_fixtures": {
+    "max_active": 2,
+    "max_queued": 4,
+    "max_queued_per_tenant": 2,
+    "max_attempts": 2,
+    "cpu_capacity": 2,
+    "cpu_units_per_job": 1,
+    "tenant_weights": {"A": 2, "B": 1}
+  },
+  "operations": ["submit", "dispatch_next", "complete", "worker_lost", "requeue_retry", "cancel", "inspect", "snapshot"],
+  "guarantees_tested": [
+    "global_and_per_tenant_queue_bounds",
+    "global_active_and_cpu_bounds",
+    "weighted_ticket_dispatch_cycle",
+    "empty_tenant_skip_and_work_conserving_dispatch",
+    "bounded_retry_and_terminal_failure",
+    "idempotent_completion_and_conflict_rejection",
+    "queued_and_running_cancellation",
+    "paid_operation_fail_closed_gate",
+    "resource_accounting_and_queue_membership",
+    "process_restart_is_not_durable"
+  ],
+  "limitations": {
+    "durable": false,
+    "distributed": false,
+    "execution_enabled": false,
+    "remote_dispatch_enabled": false,
+    "mcp_integrated": false,
+    "formally_refined_or_proven": false,
+    "production_security": false,
+    "physical_qualification": false,
+    "paid_services_used": false
+  }
+}
