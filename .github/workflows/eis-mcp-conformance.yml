@@ -1,0 +1,81 @@
+name: EIS MCP Conformance
+
+on:
+  push:
+    branches: [eis-mcp-conformance-001]
+  pull_request:
+    paths:
+      - "experiments/EIS-MCP-CONFORMANCE-001/**"
+      - "tests/mcp_conformance/**"
+      - ".github/workflows/eis-mcp-conformance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eis-mcp-conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  official-everything-and-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out EIS repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned EIS MCP client dependencies
+        run: npm install --prefix tests/mcp_conformance
+
+      - name: Check out official MCP conformance reference server
+        uses: actions/checkout@v4
+        with:
+          repository: modelcontextprotocol/conformance
+          ref: v0.1.16
+          path: .mcp-conformance-reference
+
+      - name: Install official Everything server dependencies
+        working-directory: .mcp-conformance-reference/examples/servers/typescript
+        run: npm install
+
+      - name: Start official Everything reference server
+        working-directory: .mcp-conformance-reference/examples/servers/typescript
+        run: |
+          npm start > "$RUNNER_TEMP/mcp-everything-server.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/mcp-everything-server.pid"
+          timeout 30 bash -c 'until curl --fail --silent http://127.0.0.1:3000/health >/dev/null; do sleep 1; done'
+
+      - name: Run official MCP server conformance suite
+        run: |
+          npx --yes @modelcontextprotocol/conformance@0.1.16 server \
+            --url http://127.0.0.1:3000/mcp \
+            --suite active \
+            --spec-version 2025-11-25
+
+      - name: Run EIS initialize, discovery, harmless call, and async overlap test
+        run: |
+          npm run --prefix tests/mcp_conformance smoke -- http://127.0.0.1:3000/mcp
+
+      - name: Upload MCP conformance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-mcp-conformance-001
+          path: |
+            mcp-conformance-report.json
+            ${{ runner.temp }}/mcp-everything-server.log
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Stop official Everything server
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/mcp-everything-server.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/mcp-everything-server.pid")" || true
+          fi
