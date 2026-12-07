@@ -1,0 +1,58 @@
+name: EIS Tian Conductor Lowering
+
+on:
+  push:
+    branches:
+      - eis-tian-conductor-lowering-001
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deterministic-lowering-gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Evaluate source-grounded lowering contract
+        run: |
+          python tools/tian_lowering/validate_contract.py \
+            --contract experiments/EIS-TIAN-CONDUCTOR-LOWERING-001/contract.json \
+            --output artifacts/tian_lowering_gate.json
+      - name: Run deterministic contract tests
+        run: python -m unittest discover -s tests/tian_lowering -v
+      - name: Upload lowering gate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-tian-lowering-gate-${{ github.run_id }}
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
+
+  tidy3d-api-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install isolated Tidy3D runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "tidy3d>=2.12.0.dev2,<2.13"
+      - name: Probe Tidy3D ModeSolver API without cloud access
+        run: python tools/tian_lowering/probe_tidy3d.py
+      - name: Upload Tidy3D API evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-tian-tidy3d-api-${{ github.run_id }}
+          path: artifacts/tidy3d_api_probe.json
+          if-no-files-found: warn
+          retention-days: 30
