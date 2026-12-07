@@ -65,16 +65,17 @@ class RuntimeSchedulerTests(unittest.TestCase):
 
     def test_paid_work_fails_closed_without_matching_approval(self):
         s=self.make(max_active=1)
-        s.submit("p1","A",paid=True,authorization={})
-        self.assertIsNone(s.dispatch_next())
-        self.assertEqual(s.inspect("p1")["status"],"QUEUED")
+        with self.assertRaisesRegex(PermissionError, "requires matching approval"):
+            s.submit("p1","A",paid=True,authorization={})
+        with self.assertRaisesRegex(ValueError, "unknown job_id"):
+            s.inspect("p1")
 
     def test_paid_work_requires_approval_budget_operation_digest(self):
         s=self.make(max_active=1)
         approval={"approved":True,"budget_authorized":True,"operation":"simulation",
           "approved_operation":"simulation","input_digest":"sha256:abc","approved_digest":"sha256:abc"}
         s.submit("p1","A",paid=True,authorization=approval)
-        self.assertEqual(s.dispatch_next()["status"],"RUNNING")
+        self.assertEqual(s.dispatch_next()["status"],"SCHEDULER_RESERVED")
 
     def test_resource_accounting_and_disjoint_queue_active(self):
         s=self.make(max_active=2,max_queued=4,cpu_capacity=2)
