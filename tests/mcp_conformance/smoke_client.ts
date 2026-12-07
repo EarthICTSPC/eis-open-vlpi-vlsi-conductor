@@ -1,3 +1,4 @@
+import { writeFile } from "node:fs/promises";
 import { performance } from "node:perf_hooks";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -5,7 +6,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 type Report = {
   experiment: string;
   target: string;
-  protocolVersion: string | null;
+  negotiatedProtocolVersion: string | null;
   serverInfo: unknown;
   toolCount: number;
   toolNames: string[];
@@ -62,7 +63,8 @@ try {
   const report: Report = {
     experiment: "EIS-MCP-CONFORMANCE-001",
     target: url,
-    protocolVersion: client.getServerVersion()?.version ?? null,
+    negotiatedProtocolVersion:
+      (transport as unknown as { protocolVersion?: string }).protocolVersion ?? null,
     serverInfo: client.getServerVersion() ?? null,
     toolCount: listed.tools.length,
     toolNames: listed.tools.map((tool) => tool.name).sort(),
@@ -73,7 +75,9 @@ try {
     concurrencyCheck: "passed",
   };
 
-  console.log(JSON.stringify(report, null, 2));
+  const json = JSON.stringify(report, null, 2);
+  await writeFile("mcp-conformance-report.json", json + "\n", "utf8");
+  console.log(json);
 } finally {
   await client.close();
 }
