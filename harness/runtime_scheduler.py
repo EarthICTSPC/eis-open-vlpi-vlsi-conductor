@@ -71,7 +71,10 @@ class RuntimeScheduler:
             raise RuntimeError("global queue capacity exhausted")
         if len(self.queues[tenant]) >= self.max_queued_per_tenant:
             raise RuntimeError(f"queue capacity exhausted for tenant {tenant}")
-        self.jobs[job_id] = Job(job_id, tenant, cpu_units, bool(paid), dict(authorization or {}))
+        authorization = dict(authorization or {})
+        if paid and not self._paid_gate(type("AuthorizationCandidate", (), {"paid": True, "authorization": authorization})()):
+            raise PermissionError("paid workload requires matching approval, budget, operation, and input digest before admission")
+        self.jobs[job_id] = Job(job_id, tenant, cpu_units, bool(paid), authorization)
         self.queues[tenant].append(job_id)
         return self.inspect(job_id)
 
@@ -102,7 +105,7 @@ class RuntimeScheduler:
         if job.cpu_units + self.reserved_cpu > self.cpu_capacity or not self._paid_gate(job):
             return None
         q.popleft()
-        job.status = "RUNNING"
+        job.status = "SCHEDULER_RESERVED"
         self.active.add(job.job_id)
         self.reserved_cpu += job.cpu_units
         self.credits[tenant] -= 1
@@ -140,7 +143,7 @@ class RuntimeScheduler:
                 raise ValueError("duplicate completion has a conflicting result_digest")
             job.completion_deliveries += 1
             return self.inspect(job_id)
-        if job_id not in self.active or job.status != "RUNNING":
+        if job_id not in self.active or job.status != "SCHEDULER_RESERVED":
             raise ValueError(f"job cannot complete from status {job.status}")
         job.completion_deliveries += 1
         job.status, job.committed, job.result_digest = "SUCCEEDED", True, result_digest
@@ -151,8 +154,8 @@ class RuntimeScheduler:
     @_synchronized
     def worker_lost(self, job_id):
         job = self._get(job_id)
-        if job_id not in self.active or job.status != "RUNNING":
-            raise ValueError(f"worker loss requires RUNNING job, got {job.status}")
+        if job_id not in self.active or job.status != "SCHEDULER_RESERVED":
+            raise ValueError(f"worker loss requires SCHEDULER_RESERVED job, got {job.status}")
         self.active.remove(job_id)
         self.reserved_cpu -= job.cpu_units
         job.attempts += 1
@@ -177,7 +180,7 @@ class RuntimeScheduler:
         job = self._get(job_id)
         if job.status == "QUEUED":
             self.queues[job.tenant].remove(job_id)
-        elif job.status == "RUNNING":
+        elif job.status == "SCHEDULER_RESERVED":
             self.active.remove(job_id)
             self.reserved_cpu -= job.cpu_units
         elif job.status == "CANCELLED":
@@ -200,7 +203,7 @@ class RuntimeScheduler:
                 "cpu_units": j.cpu_units, "paid": j.paid, "attempts": j.attempts,
                 "committed": j.committed, "completion_deliveries": j.completion_deliveries,
                 "result_digest": j.result_digest, "execution_performed": False,
-                "scheduler_assigned": j.status in {"RUNNING", "SUCCEEDED"}}
+                "scheduler_assigned": j.status in {"SCHEDULER_RESERVED", "SUCCEEDED"}}
 
     @_synchronized
     def snapshot(self):
