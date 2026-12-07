@@ -6,6 +6,7 @@ import asyncio
 import importlib
 import importlib.metadata as metadata
 import json
+import os
 import platform
 import sys
 from pathlib import Path
@@ -52,6 +53,8 @@ async def main() -> int:
         "fastmcp_version": metadata.version("fastmcp"),
         "console_script_candidates": candidates,
         "selected_server": None,
+        "status": "NOT_STARTED",
+        "api_key_present": bool(os.environ.get("SIMCLOUD_APIKEY")),
         "discovered_tool_count": 0,
         "discovered_tools": [],
         "tool_invocations": 0,
@@ -61,6 +64,16 @@ async def main() -> int:
     }
     if not candidates:
         raise RuntimeError("tidy3d-mcp exposes no console_scripts entry point.")
+
+    if not result["api_key_present"]:
+        result["status"] = "BLOCKED_CREDENTIAL_REQUIRED"
+        result["note"] = "Set the GitHub Actions secret TIDY3D_API_KEY to enable server startup and list_tools. No credential is present in this run."
+        Path("artifacts").mkdir(exist_ok=True)
+        Path("artifacts/tidy3d_mcp_discovery.json").write_text(
+            json.dumps(result, indent=2) + "\\n", encoding="utf-8"
+        )
+        print(json.dumps(result, indent=2))
+        return 0
 
     last_error = None
     for candidate in candidates:
@@ -72,6 +85,7 @@ async def main() -> int:
                     await asyncio.wait_for(session.initialize(), timeout=30)
                     response = await asyncio.wait_for(session.list_tools(), timeout=30)
                     result["selected_server"] = candidate
+                    result["status"] = "DISCOVERY_SUCCEEDED"
                     result["discovered_tools"] = [
                         {"name": tool.name, "description": tool.description or ""}
                         for tool in response.tools
@@ -88,6 +102,11 @@ async def main() -> int:
     )
     print(json.dumps(result, indent=2))
     if result["selected_server"] is None:
+        result["status"] = "SERVER_INITIALIZATION_FAILED"
+        Path("artifacts").mkdir(exist_ok=True)
+        Path("artifacts/tidy3d_mcp_discovery.json").write_text(
+            json.dumps(result, indent=2) + "\\n", encoding="utf-8"
+        )
         raise RuntimeError(f"Could not initialize Tidy3D MCP server: {last_error}")
     if result["discovered_tool_count"] == 0:
         raise RuntimeError("Tidy3D MCP server initialized but advertised zero tools.")
