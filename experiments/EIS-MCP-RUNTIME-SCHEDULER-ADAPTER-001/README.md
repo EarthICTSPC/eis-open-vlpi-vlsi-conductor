@@ -2,7 +2,8 @@
 
 **Status:** experimental runtime reference; not production scheduler  
 **Version:** 0.1.0  
-**Branch:** `eis-mcp-runtime-scheduler-adapter-001`
+**Baseline branch:** `eis-mcp-runtime-scheduler-adapter-001`  
+**Integration implementation:** `eis-mcp-scheduler-coordinator-001`
 
 ## Purpose
 
@@ -45,19 +46,19 @@ The fairness model's rigid one-active-job-per-tenant limit is not imposed. The w
 
 - In-memory process-local state only; restart loses all jobs and scheduler state.
 - Single-process only; no distributed lock, consensus, multi-region coordination or durable ledger.
-- No worker process, task execution, remote dispatch, network transport or MCP server integration in this milestone.
+- No worker process, task execution, remote dispatch, durable storage, or production MCP server integration. The dedicated coordinator service integration is documented separately.
 - No wall-clock starvation bound or service-share guarantee.
 - No priority, deadline, aging, variable-duration fairness, or tenant isolation.
 - No production cryptography, credentials, identity provider, KMS/HSM or production authorization service.
-- The paid gate is a local testable predicate, not an authority or security boundary.
+- The paid gate is a local testable predicate, not an authority or security boundary. Invalid paid requests are rejected before queue admission.
 - No FlexCompute/Tidy3D calls, paid simulation, layout export, fabrication or physical qualification.
 
 ## Verification
 
-Run locally: `python -m unittest tests.test_runtime_scheduler -v`
+Run locally: `python -m unittest discover -s tests -p "test_runtime_scheduler.py" -v`
 
 GitHub Actions runs adapter unit tests and checks that the referenced TLA+ source files are present. A green run is implementation test evidence for this exact code revision. It does not prove equivalence to the TLA+ models or establish production readiness.
 
-## Next gate
+## Integration status
 
-After independent review and green tests, define a narrow adapter protocol for the existing MCP interface: map accepted MCP job IDs, tenant/policy context, and idempotency keys to scheduler records. Keep durable persistence, worker execution, remote dispatch, and federation as separate subsequent contracts and authorization gates.
+The dedicated `eis-mcp-scheduler-coordinator-001` branch uses `SCHEDULER_RESERVED` rather than `RUNNING`, freezes `EIS-MCP-RUNTIME-SCHEDULER-INTEGRATION-001` v1.0.0, and provides the coordinator service adapter plus 15 integration tests. It does not yet wire the network-facing MCP server because a production-trusted principal resolver is not available. See `EIS-MCP-SCHEDULER-COORDINATOR-001.md`.
