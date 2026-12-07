@@ -1,7 +1,7 @@
 {
   "contract_id": "EIS-MCP-RUNTIME-SCHEDULER-INTEGRATION-001",
-  "version": "0.1.0",
-  "status": "DRAFT",
+  "version": "1.0.0",
+  "status": "FROZEN",
   "depends_on": [
     {
       "contract_id": "EIS-MCP-CONDUCTOR-INTERFACE-001",
@@ -36,15 +36,15 @@
     "conflict_rule": "Same key with a different fingerprint is rejected.",
     "admission_order": [
       "Validate MCP request schema and manifest digest.",
-      "Resolve trusted tenant/operator identity from authenticated principal or explicit local test fixture; never trust caller-supplied tenant_id as authentication.",
-      "Validate workload policy and derive resource profile from validated manifest/policy.",
-      "Validate any paid-operation approval, budget authorization, operation binding, and input digest before queue admission.",
-      "Under one coordinator lock, check idempotency replay/conflict.",
-      "Submit the canonical job ID to the scheduler.",
-      "Only after scheduler admission succeeds, commit coordinator job and idempotency records.",
+      "Resolve trusted tenant/operator identity from an authenticated principal injected by a configured principal resolver; the request body cannot set or override tenant identity. In tests, use an explicitly synthetic trusted-principal fixture.",
+      "Validate workload policy and derive a versioned resource profile from validated manifest and policy data.",
+      "Validate paid-operation approval, budget authorization, operation binding, and input digest before calling scheduler.submit; scheduler independently repeats a fail-closed local predicate.",
+      "Acquire the coordinator's single process-local re-entrant lock and check idempotency replay/conflict.",
+      "Generate one canonical EIS-JOB identifier and call scheduler.submit exactly once with trusted tenant, derived resource units, and validated authorization.",
+      "Only after scheduler admission succeeds, commit the coordinator job and idempotency records while retaining the coordinator lock.",
       "Return the coordinator's projected job receipt."
     ],
-    "failure_rule": "If scheduler admission fails, no MCP job or idempotency record is committed. If coordinator commit cannot complete after scheduler admission, perform a compensating scheduler cancellation; if compensation fails, fail closed and surface an explicit reconciliation error."
+    "failure_rule": "If validation, identity resolution, paid authorization, or scheduler admission fails, no coordinator job or idempotency record is committed. If a coordinator commit fails after scheduler admission, cancel the scheduler record as compensation; if compensation fails, raise RECONCILIATION_REQUIRED and preserve diagnostic identifiers. The coordinator lock serializes this in-process sequence; this is not a distributed transaction."
   },
   "field_mapping": {
     "manifest_digest": "MCP submit_workload.manifest_digest -> scheduler job metadata; immutable for the job lifetime.",
@@ -67,21 +67,21 @@
     ],
     "mapping": {
       "scheduler.QUEUED": "QUEUED",
-      "scheduler.RUNNING": "SCHEDULER_RESERVED",
       "scheduler.RETRY_WAIT": "RETRY_WAIT",
       "scheduler.SUCCEEDED": "SUCCEEDED",
       "scheduler.FAILED": "FAILED",
-      "scheduler.CANCELLED": "CANCELLED"
+      "scheduler.CANCELLED": "CANCELLED",
+      "scheduler.SCHEDULER_RESERVED": "SCHEDULER_RESERVED"
     },
     "reservation_semantics": "SCHEDULER_RESERVED means a scheduler capacity slot and resource reservation have been assigned. It does not mean a worker has claimed the job or that execution has started.",
     "execution_semantics": "execution_performed remains false for every v0 state. No public RUNNING state is emitted until a separately specified worker-claim and execution contract exists.",
-    "required_adapter_change": "Rename or explicitly wrap the adapter's current internal RUNNING state as a reservation state before integration so internal and public semantics cannot be confused."
+    "required_adapter_change": "Resolved in the integration branch: adapter uses SCHEDULER_RESERVED for an active scheduler reservation. No RUNNING status is exposed or implied; execution_performed remains false."
   },
   "operations": {
     "get_capabilities": "Report the integrated contract versions, configured queue/resource limits, and execution_enabled=false.",
     "submit_workload": "Perform validated, idempotent coordinator admission and scheduler queue insertion.",
     "inspect_job": "Return coordinator identity and immutable request fields plus scheduler-derived state and reservation metadata.",
-    "cancel_job": "v0 supports QUEUED and SCHEDULER_RESERVED cancellation only. Cancellation of RETRY_WAIT is unsupported until separately specified. Repeated cancellation of CANCELLED is idempotent.",
+    "cancel_job": "v0 supports QUEUED and SCHEDULER_RESERVED cancellation only. RETRY_WAIT cancellation is unsupported and must be rejected explicitly. Repeated cancellation of CANCELLED is idempotent.",
     "retrieve_evidence": "Return a submission/admission receipt, scheduler state-transition summary, contract versions, manifest digest, and explicit evidence limitations. It is not simulation or physical evidence.",
     "dispatch_next": "Internal coordinator operation only; not an MCP tool in v0. It reserves scheduler capacity but does not start a worker or execute a workload."
   },
@@ -109,18 +109,19 @@
     "Restart loses all v0 state; durability=false is always reported."
   ],
   "required_tests": [
-    "submit creates exactly one MCP and scheduler record",
+    "submit creates exactly one coordinator and scheduler record",
     "same-key same-request replay returns original canonical job without second scheduler admission",
     "same-key changed manifest/workload/tenant/resource/approval binding is rejected",
-    "scheduler capacity rejection leaves no MCP idempotency or job record",
-    "trusted tenant identity cannot be overridden by request body",
-    "paid approval failure prevents runnable queue admission",
-    "MCP cancellation delegates to scheduler and releases capacity exactly once",
-    "inspection state projection distinguishes reservation from execution",
-    "scheduler reservation never sets execution_performed=true",
+    "scheduler capacity rejection leaves no coordinator idempotency or job record",
+    "trusted tenant identity cannot be overridden by request body and missing principal fails closed",
+    "paid approval failure prevents scheduler queue admission and leaves no coordinator record",
+    "cancellation delegates to scheduler and releases capacity exactly once",
+    "inspection maps SCHEDULER_RESERVED without claiming worker execution",
+    "execution_performed remains false for all v0 states",
     "evidence receipt accurately reports no execution or physical qualification",
     "concurrent MCP submissions preserve single coordinator admission and capacity invariants",
-    "restart explicitly loses state and does not claim recovery"
+    "restart explicitly loses all state and does not claim recovery",
+    "coordinator rollback cancels scheduler admission if coordinator commit injection fails"
   ],
   "explicit_non_goals": [
     "No worker process, worker claim, or workload execution",
@@ -131,5 +132,5 @@
     "No FlexCompute/Tidy3D integration, paid simulation, layout export, fabrication, or physical qualification",
     "No claim of formal refinement or equivalence to the TLA+ models"
   ],
-  "next_gate": "Resolve review findings R1-R4, freeze this integration contract, then implement the coordinator/service integration on a separate branch with contract tests. Keep R5 retry-wait cancellation as an explicit follow-on unless included and tested in the frozen v0 scope."
+  "next_gate": "Frozen v1.0.0 contract. Implement the coordinator adapter against this contract on the dedicated integration branch; do not modify the independently maintained MCP interface or scheduler component branches."
 }
