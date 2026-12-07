@@ -34,6 +34,32 @@ try {
   }
 
   const digest = "sha256:" + "b".repeat(64);
+
+  // Exercise concurrent requests through the real MCP Streamable HTTP server.
+  const parallel = await Promise.all([1, 2].map((index) =>
+    client.callTool({
+      name: "submit_workload",
+      arguments: {
+        manifest_digest: digest,
+        workload_class: "validation",
+        idempotency_key: `parallel-ci-${index}`,
+      },
+    }),
+  ));
+  const parallelJobs = parallel.map(data);
+  if (parallelJobs.some((job) => job.status !== "QUEUED" || job.execution_performed !== false)) {
+    throw new Error("concurrent submissions did not produce inert queued receipts");
+  }
+  if (new Set(parallelJobs.map((job) => job.job_id)).size !== 2) {
+    throw new Error("concurrent submissions did not receive distinct job identifiers");
+  }
+  for (const job of parallelJobs) {
+    data(await client.callTool({
+      name: "cancel_job",
+      arguments: { job_id: job.job_id, reason: "concurrent CI test complete" },
+    }));
+  }
+
   const submitted = data(await client.callTool({
     name: "submit_workload",
     arguments: { manifest_digest: digest, workload_class: "validation", idempotency_key: "ci-smoke-001" },
@@ -70,6 +96,8 @@ try {
     discoveredTools: names.sort(),
     requiredToolsPresent: true,
     capabilityBoundary: "passed",
+    concurrentSubmissions: 2,
+    concurrentAdmission: "passed",
     submitInspectEvidenceCancel: "passed",
     executionPerformed: false,
     physicalQualification: false,
