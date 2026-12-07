@@ -1,0 +1,51 @@
+{
+  "contract_id": "EIS-AUTHENTICATED-PRINCIPAL-RESOLVER-001",
+  "version": "0.1.0",
+  "status": "PROTOTYPE",
+  "parent_contract": "EIS-MCP-RUNTIME-SCHEDULER-INTEGRATION-001@1.0.0",
+  "purpose": "Resolve verified bearer credentials into trusted coordinator principals before MCP transport integration.",
+  "inputs": {
+    "authorization_header": "HTTP Authorization bearer credential",
+    "request_body_tenant_id": "FORBIDDEN"
+  },
+  "output": {
+    "type": "TrustedPrincipal",
+    "fields": [
+      "issuer",
+      "subject",
+      "tenant_id",
+      "authenticated"
+    ]
+  },
+  "trust_requirements": {
+    "cryptographic_verification": "Injected verifier must validate JWS signature using static trusted issuer/JWKS configuration and explicit per-issuer algorithm allowlist.",
+    "claims": [
+      "iss",
+      "aud",
+      "sub",
+      "tenant claim",
+      "exp",
+      "nbf"
+    ],
+    "tenant_source": "Configured signed tenant claim only",
+    "failure_mode": "Fail closed with generic authentication error",
+    "token_handling": "Never log or echo bearer token or verifier internals",
+    "clock_leeway_seconds": {
+      "minimum": 0,
+      "maximum": 300,
+      "default": 0
+    }
+  },
+  "implementation_limitations": [
+    "No production cryptographic verifier is included.",
+    "Unit tests use a fake verifier and do not prove signature validation.",
+    "No MCP transport wiring.",
+    "No token revocation, session binding, or authorization policy."
+  ],
+  "acceptance_gates": [
+    "Resolver, coordinator, and scheduler unit suites pass.",
+    "Production verifier selected and configured with pinned issuer trust and explicit algorithms.",
+    "Real signed-token integration tests cover valid, invalid signature, wrong algorithm, unknown key, issuer, audience, expiry, and key rotation.",
+    "Security review approves transport-to-principal binding before MCP server wiring."
+  ]
+}\n
