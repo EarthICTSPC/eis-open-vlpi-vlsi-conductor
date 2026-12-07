@@ -1,0 +1,69 @@
+{
+  "contract_id": "EIS-MCP-CONDUCTOR-INTERFACE-001",
+  "version": "0.1.0",
+  "status": "EXPERIMENTAL",
+  "purpose": "Define a bounded MCP interface for EIS CONDUCTOR workload admission and evidence retrieval.",
+  "protocol": {
+    "name": "Model Context Protocol",
+    "transport": "Streamable HTTP",
+    "target_spec_version": "2025-11-25"
+  },
+  "operations": {
+    "get_capabilities": {
+      "description": "Return supported interface capabilities and explicit execution boundaries.",
+      "input": {},
+      "output_required": ["contract_id", "execution_enabled", "durability", "max_outstanding_jobs", "workload_classes"]
+    },
+    "submit_workload": {
+      "description": "Admit an inert workload request using a manifest digest and idempotency key. Does not execute work.",
+      "input": {
+        "type": "object",
+        "required": ["manifest_digest", "workload_class", "idempotency_key"],
+        "properties": {
+          "manifest_digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+          "workload_class": {"type": "string", "enum": ["validation", "layout_export", "simulation"]},
+          "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 128}
+        },
+        "additionalProperties": false
+      },
+      "output_required": ["job_id", "status", "idempotent_replay", "execution_performed"]
+    },
+    "inspect_job": {
+      "description": "Inspect the admission record for a known job.",
+      "input": {"type": "object", "required": ["job_id"], "properties": {"job_id": {"type": "string"}}, "additionalProperties": false},
+      "output_required": ["job_id", "status", "manifest_digest", "workload_class", "execution_performed"]
+    },
+    "cancel_job": {
+      "description": "Cancel an admitted but unexecuted queued request.",
+      "input": {"type": "object", "required": ["job_id", "reason"], "properties": {"job_id": {"type": "string"}, "reason": {"type": "string", "minLength": 1, "maxLength": 256}}, "additionalProperties": false},
+      "output_required": ["job_id", "status", "execution_performed"]
+    },
+    "retrieve_evidence": {
+      "description": "Retrieve the submission receipt and evidence boundary for a known job.",
+      "input": {"type": "object", "required": ["job_id"], "properties": {"job_id": {"type": "string"}}, "additionalProperties": false},
+      "output_required": ["job_id", "evidence_kind", "execution_performed", "physical_qualification"]
+    }
+  },
+  "admission": {
+    "max_outstanding_jobs": 4,
+    "idempotency": "Same idempotency key and same request returns the original job. Same key with different request is rejected.",
+    "capacity": "Outstanding QUEUED requests count against the admission limit. CANCELLED requests do not.",
+    "execution": "DISABLED"
+  },
+  "evidence_boundary": {
+    "durability": false,
+    "execution_performed": false,
+    "physical_qualification": false,
+    "foundry_qualification": false,
+    "simulation_performed": false,
+    "credentials_required": false,
+    "paid_services_used": false
+  },
+  "non_goals": [
+    "No workload execution or remote dispatch",
+    "No durable persistence or distributed coordination",
+    "No authentication, authorization, tenant isolation, or production security claim",
+    "No FlexCompute or Tidy3D integration",
+    "No simulation, layout generation, fabrication, measurement, or physical qualification"
+  ]
+}
