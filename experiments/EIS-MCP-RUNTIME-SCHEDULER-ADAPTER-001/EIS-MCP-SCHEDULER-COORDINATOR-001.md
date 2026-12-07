@@ -41,7 +41,7 @@ python -m unittest discover -s tests -p "test_runtime_scheduler.py" -v
 python -m unittest discover -s tests -p "test_conductor_coordinator.py" -v
 ```
 
-Tests cover canonical job identity, same-key replay, fingerprint conflict (manifest/workload/tenant), capacity rejection without coordinator records, fail-closed identity, no request-body tenant override, paid authorization, reservation/execution separation, queued/reserved cancellation, explicit retry-wait cancellation boundary, admission-only evidence, concurrent admission, restart loss, and compensating rollback after partial coordinator commit.
+Tests cover canonical job identity, same-key replay, fingerprint conflict (manifest/workload/tenant/resource profile/paid approval binding), capacity rejection without coordinator records, fail-closed identity, no request-body tenant override, paid authorization, reservation/execution separation, queued/reserved cancellation, explicit retry-wait cancellation boundary, admission-only evidence, concurrent admission, restart loss, and compensating rollback after partial coordinator commit.
 
 ## Limits
 
