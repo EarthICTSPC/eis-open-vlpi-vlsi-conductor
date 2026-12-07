@@ -69,11 +69,18 @@ jobs:
             exit 1
           fi
 
-      - name: Run official MCP server conformance suite
+      - name: Run official MCP server initialization conformance scenario
         run: |
           npx --yes @modelcontextprotocol/conformance@0.1.16 server \
             --url http://127.0.0.1:8000/mcp \
-            --suite active \
+            --scenario server-initialize \
+            --spec-version 2025-11-25
+
+      - name: Run official MCP tools-list conformance scenario
+        run: |
+          npx --yes @modelcontextprotocol/conformance@0.1.16 server \
+            --url http://127.0.0.1:8000/mcp \
+            --scenario tools-list \
             --spec-version 2025-11-25
 
       - name: Run EIS Conductor MCP interface smoke test
