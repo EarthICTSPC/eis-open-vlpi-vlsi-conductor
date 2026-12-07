@@ -43,7 +43,7 @@ def evaluate(contract: dict) -> dict:
             "status": status,
             "missing_inputs": missing,
             "missing_evidence": external,
-            "cloud_permitted_by_contract": stage["may_run_without_cloud"],
+            "may_run_without_cloud": stage["may_run_without_cloud"],
         })
 
     return {
