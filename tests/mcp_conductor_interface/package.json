@@ -1,0 +1,13 @@
+{
+  "name": "eis-mcp-conductor-interface-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "smoke": "tsx smoke_client.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.26.0",
+    "tsx": "4.19.2"
+  }
+}
