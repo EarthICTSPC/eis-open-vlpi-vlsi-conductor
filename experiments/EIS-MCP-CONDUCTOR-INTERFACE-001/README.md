@@ -30,9 +30,9 @@ Define and exercise an EIS-owned MCP interface for bounded workload admission an
 ## CI evidence
 
 GitHub Actions runs:
-1. Python unit tests for admission, idempotency, capacity, cancellation, and evidence boundaries.
+1. Python unit tests for admission, idempotency, capacity, cancellation, evidence boundaries, concurrent requests, and process-restart behavior.
 2. Official MCP conformance scenarios for server initialization and tools/list, pinned to protocol version `2025-11-25`.
-3. An EIS-owned MCP client that calls all five interface tools end to end.
+3. An EIS-owned MCP client that calls all five interface tools end to end and submits two requests concurrently through Streamable HTTP.
 
 The official reference server's full Everything suite is intentionally not used here: it exercises resources, prompts, sampling, elicitation, and other capabilities outside this EIS interface contract. The official Everything server interoperability experiment remains independently green in `EIS-MCP-CONFORMANCE-001`.
 
@@ -42,6 +42,8 @@ This reference does **not** execute or dispatch workloads. It does not provide d
 
 A successful CI run demonstrates only that this experimental EIS MCP interface behaves according to its stated bounded contract and passes the selected official protocol scenarios.
 
-## Next gate
+## Scheduler integration boundary
 
-After the interface contract and CI tests are green, review the contract and map it to the existing synthetic scheduler. Scheduler integration must remain a separate change with explicit tests for admission, concurrency limits, cancellation, fairness, and recovery. Real execution and remote dispatch remain disabled until separately specified and authorized.
+The separate `eis-conductor-federated-scheduler-001` workstream currently provides finite-state TLA+ models and bounded model-checking evidence for recovery, tenant fairness, and weighted scheduling. It does not expose an importable runtime scheduler module on which this MCP reference server can safely depend. Therefore this interface currently implements only its own bounded in-memory admission gate; it is not represented as integrated with the TLA+ models.
+
+The next engineering gate is to define and implement an explicit runtime scheduler adapter, then test the mapping from MCP admission records to scheduler states. Required coverage includes bounded admission, concurrent submissions, cancellation, fairness, worker-loss/retry behavior, idempotent completion, and restart/durability semantics. The existing TLA+ results remain specification/model evidence, not runtime implementation evidence. Real execution and remote dispatch remain disabled until separately specified and authorized.
