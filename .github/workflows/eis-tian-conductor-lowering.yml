@@ -76,6 +76,10 @@ jobs:
           python -m pip install "tidy3d-mcp==0.16.12"
       - name: Inspect installed MCP runtime without network or credentials
         run: python tools/tian_lowering/inspect_tidy3d_mcp_runtime.py
+      - name: Probe authenticated remote MCP initialize and tools/list (no tool calls)
+        env:
+          SIMCLOUD_APIKEY: ${{ secrets.TIDY3D_API_KEY }}
+        run: python tools/tian_lowering/probe_tidy3d_mcp_http.py
       - name: Discover advertised MCP tools over local stdio
         env:
           SIMCLOUD_APIKEY: ${{ secrets.TIDY3D_API_KEY }}
