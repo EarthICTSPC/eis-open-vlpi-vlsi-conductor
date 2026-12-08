@@ -11,7 +11,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from mcp import __version__ as mcp_version
+from importlib.metadata import version as package_version
 from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
@@ -26,7 +26,7 @@ async def probe() -> dict:
         "probe_name": "FlexCompute FlexAgent MCP initialize and list_tools",
         "endpoint": ENDPOINT,
         "tidy3d_mcp_version": RUNTIME_VERSION,
-        "mcp_python_sdk_version": mcp_version,
+        "mcp_python_sdk_version": package_version("mcp"),
         "python_version": platform.python_version(),
         "simulation_submitted": False,
         "flexcredits_spent": 0,
