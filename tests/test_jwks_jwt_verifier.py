@@ -1,4 +1,5 @@
 import unittest
+import time
 
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -8,7 +9,7 @@ from harness.jwks_jwt_verifier import JWKSIssuerConfig, StaticJWKSJWTVerifier
 
 ISSUER = "https://issuer.example.test/"
 AUDIENCE = "eis-conductor"
-NOW = 1_800_000_000
+NOW = int(time.time())
 
 
 class StaticTestJWKSClient:
