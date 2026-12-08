@@ -65,7 +65,7 @@ def documentation_urls(text):
     found = re.findall(r"https?://[^\\s\\]\\)>\\\"]+", text)
     urls = []
     for url in found:
-        url = url.rstrip(".,;:")
+        url = url.rstrip(".,;:)]}\\\"\\\'")
         if "docs.flexcompute.com" in url and url not in urls:
             urls.append(url)
     return urls
