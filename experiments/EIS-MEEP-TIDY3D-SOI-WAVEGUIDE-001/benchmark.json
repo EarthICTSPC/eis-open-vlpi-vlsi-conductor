@@ -1,0 +1,98 @@
+{
+  "schema": "eis.photonic.solver-comparison.v1",
+  "experiment": "EIS-MEEP-TIDY3D-SOI-WAVEGUIDE-001",
+  "status": "CONTRACT_FROZEN_NOT_YET_SIMULATED",
+  "purpose": "Compare Meep and Tidy3D on one idealized straight SOI waveguide using identical geometry, material constants, wavelength, boundary conditions, and mesh/convergence policy.",
+  "scope": {
+    "device": "straight_single_mode_candidate_waveguide",
+    "platform": "idealized_SOI_not_a_foundry_PDK",
+    "geometry_units": "um",
+    "propagation_axis": "x",
+    "lateral_axis": "y",
+    "vertical_axis": "z",
+    "core": {
+      "material": "silicon",
+      "width_um": 0.5,
+      "height_um": 0.22
+    },
+    "buried_oxide": {
+      "material": "silica",
+      "thickness_um": 2
+    },
+    "top_cladding": {
+      "material": "air",
+      "thickness_um": 1
+    },
+    "wavelength_um": 1.55,
+    "polarization_target": "fundamental_TE_like"
+  },
+  "materials": {
+    "model": "constant_real_refractive_index_no_dispersion_no_absorption",
+    "values": {
+      "silicon_n": 3.476,
+      "silica_n": 1.444,
+      "air_n": 1
+    },
+    "evidence_class": "ASSUMED_CONTROLLED_BENCHMARK_INPUT",
+    "caveat": "Simplified indices are controlled comparison inputs, not a validated GlobalFoundries material model or process stack."
+  },
+  "simulation_policy": {
+    "solver_a": "Meep",
+    "solver_b": "Tidy3D",
+    "solver_class": "3D_FDTD",
+    "boundary_conditions": "PML_on_truncated_domain_boundaries",
+    "source": "fundamental_TE_like_mode_source",
+    "outputs": [
+      "effective_index_from_phase",
+      "input_output_power_transmission",
+      "reflected_power",
+      "field_profile",
+      "mesh_and_time_convergence"
+    ],
+    "mesh_sweep_cells_per_wavelength_in_high_index": [
+      10,
+      14,
+      18,
+      22
+    ],
+    "require_convergence_before_cross_solver_comparison": true,
+    "same_physical_mesh_spacing_required": true,
+    "same_source_and_monitor_planes_required": true
+  },
+  "provisional_comparison_thresholds": {
+    "effective_index_absolute_difference": 0.002,
+    "power_transmission_absolute_difference": 0.02,
+    "status": "PROVISIONAL_NOT_QUALIFICATION_LIMITS",
+    "rule": "Do not declare solver agreement unless each solver independently passes convergence checks and both use the same physical inputs."
+  },
+  "resource_gates": {
+    "meep_local_or_ci": "permitted",
+    "tidy3d_cloud_submission": "BLOCKED_PENDING_EXPLICIT_FLEXCREDIT_BUDGET",
+    "maximum_flexcredits_without_new_approval": 0,
+    "feedback_submission": false,
+    "foundry_pdk_access": false
+  },
+  "provenance_requirements": [
+    "benchmark_contract_sha256",
+    "solver_name_and_version",
+    "runtime_and_dependency_versions",
+    "material_model_and_evidence_class",
+    "geometry_and_mesh",
+    "boundary_conditions",
+    "source_and_monitor_definitions",
+    "simulation_parameters",
+    "raw_field_or_monitor_data_hashes",
+    "postprocessing_code_revision",
+    "convergence_results",
+    "resource_accounting",
+    "outcome_classification"
+  ],
+  "non_goals": [
+    "GlobalFoundries PDK validation",
+    "foundry DRC or LVS",
+    "fabrication qualification",
+    "loss characterization of a real fabricated waveguide",
+    "claim of numerical equivalence from a single mesh",
+    "production-scale solver performance"
+  ]
+}
