@@ -28,8 +28,20 @@ FETCH_TOOL = "fetch_flexcompute_doc"
 
 
 def schema(tool):
-    value = getattr(tool, "inputSchema", None) or {}
-    return value if isinstance(value, dict) else {}
+    value = getattr(tool, "inputSchema", None) or getattr(tool, "input_schema", None)
+    if isinstance(value, dict):
+        return value
+    dump = getattr(tool, "model_dump", None)
+    if callable(dump):
+        for by_alias in (True, False):
+            try:
+                data = dump(by_alias=by_alias)
+                candidate = data.get("inputSchema") or data.get("input_schema")
+                if isinstance(candidate, dict):
+                    return candidate
+            except Exception:
+                pass
+    return {}
 
 
 def text_content(result):
@@ -137,6 +149,10 @@ async def run_probe():
             fetch_schema = schema(tools[FETCH_TOOL])
             report["search_tool_schema"] = search_schema
             report["fetch_tool_schema"] = fetch_schema
+            report["tool_model_dumps"] = {
+                name: (tool.model_dump(by_alias=True) if callable(getattr(tool, "model_dump", None)) else repr(tool))
+                for name, tool in tools.items() if name in (SEARCH_TOOL, FETCH_TOOL)
+            }
             search_props = search_schema.get("properties") or {}
             report["search_schema_debug"] = search_schema
             string_fields = [
@@ -253,6 +269,8 @@ def main():
             print(f"EIS_{key.upper()}={result[key]}")
     if result.get("search_schema_debug") is not None:
         print("EIS_SEARCH_SCHEMA=" + json.dumps(result["search_schema_debug"]))
+    if result.get("tool_model_dumps") is not None:
+        print("EIS_TOOL_MODEL_DUMPS=" + json.dumps(result["tool_model_dumps"]))
     if result.get("search_response_preview") is not None:
         print("EIS_SEARCH_RESPONSE_PREVIEW=" + result["search_response_preview"])
     if result.get("search_structured_preview") is not None:
