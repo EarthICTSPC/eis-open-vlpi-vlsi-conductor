@@ -1,0 +1,54 @@
+name: EIS Conductor Documentation Ingestion
+
+on:
+  push:
+    branches:
+      - eis-conductor-doc-ingestion-001
+    paths:
+      - ".github/workflows/eis-conductor-doc-ingestion.yml"
+      - "experiments/EIS-CONDUCTOR-DOC-INGESTION-001/**"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-validation:
+    name: Validate provenance policy without network calls
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run offline unit tests
+        run: python -m unittest discover -s experiments/EIS-CONDUCTOR-DOC-INGESTION-001 -p 'test_*.py' -v
+
+  documentation-ingestion:
+    name: Execute pinned documentation-only MCP ingestion
+    needs: offline-validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SIMCLOUD_APIKEY: ${{ secrets.SIMCLOUD_APIKEY }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned MCP runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "mcp==1.30.0" "tidy3d-mcp==0.16.12"
+      - name: Run Conductor documentation ingestion
+        run: python experiments/EIS-CONDUCTOR-DOC-INGESTION-001/ingest_docs.py
+      - name: Upload source documents and provenance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-conductor-doc-ingestion-evidence
+          path: |
+            artifacts/eis-conductor-doc-ingestion/evidence.json
+            artifacts/eis-conductor-doc-ingestion/documents/
+          if-no-files-found: warn
+          retention-days: 90
