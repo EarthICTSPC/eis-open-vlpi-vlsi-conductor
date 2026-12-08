@@ -1,6 +1,6 @@
 # EIS Authenticated Principal Resolver — Design Gate 001
 
-**Status:** implementation prototype; test evidence pending CI  
+**Status:** cryptographic verifier prototype; test evidence pending CI  
 **Branch:** `eis-authenticated-principal-resolver-001`  
 **Parent baseline:** `eis-mcp-scheduler-coordinator-001`  
 **Scope:** establish a fail-closed identity boundary before network-facing MCP integration.
@@ -43,9 +43,9 @@ ConductorCoordinator.submit_workload(...)
 
 ## Implementation boundary
 
-`harness/authenticated_principal.py` implements header parsing and verified-claim policy. It defines a `VerifiedTokenVerifier` protocol so a production cryptographic implementation can be selected without coupling the coordinator to a JWT library.
+`harness/authenticated_principal.py` implements header parsing and verified-claim policy. `harness/jwks_jwt_verifier.py` now supplies a provider-neutral PyJWT verifier with a static issuer-to-JWKS configuration, explicit algorithm allowlists, HTTPS-only JWKS URLs, bounded timeout/cache settings, and rejection of token-supplied `jku`, `x5u`, and `crit` headers. The configured JWKS URL is never derived from token contents. No OIDC discovery is performed.
 
-**Important:** this branch does not provide cryptographic JWT/JWS verification. The verifier is an injected dependency. The unit suite uses a clearly labeled fake verifier to test resolver policy and failure behavior; it is not evidence of signature verification, JWKS rotation, TLS, revocation, or production authentication.
+**Important:** the branch now includes a real cryptographic verifier implementation, but only locally generated RSA-signed tokens and an in-memory JWKS test seam are exercised. This is not live-provider integration or production security certification. Live JWKS transport, TLS trust, operational key rotation under a real issuer, revocation, deployment configuration, and security review remain outstanding. The resolver policy tests still use a fake verifier and are not themselves cryptographic evidence.
 
 ## Tests
 
@@ -62,12 +62,12 @@ The unit tests cover:
 
 ## Acceptance gate
 
-- [ ] Python resolver tests pass in CI.
+- [ ] Python resolver and cryptographic verifier tests pass in CI.
 - [ ] Existing scheduler and coordinator tests remain green.
 - [ ] Security review selects and configures a production verifier with pinned issuer trust, explicit algorithms, static JWKS source, key rotation behavior, and bounded network/cache behavior.
-- [ ] Production verifier integration tests validate real signed tokens, wrong-key rejection, wrong-algorithm rejection, unknown-key rejection, issuer/audience rejection, expiry, and key rotation.
+- [ ] Local signed-token tests validate signature, wrong-key rejection, wrong-algorithm rejection, unknown-key rejection, issuer/audience rejection, expiry/not-before, and token-controlled key URL rejection.\n- [ ] Live-provider integration tests validate JWKS refresh and key rotation after an issuer is selected and configured.
 - [ ] Only after those conditions: define MCP transport authentication binding and wire resolver output to coordinator.
 
 ## Explicit non-claims
 
-No production cryptographic authentication, OAuth/OIDC provider integration, session binding, token revocation, rate limiting, authorization policy, MCP transport integration, distributed identity propagation, or production security certification is implemented by this branch.
+No live OAuth/OIDC provider integration, production JWKS availability/rotation validation, token revocation, session binding, rate limiting, authorization policy, MCP transport integration, distributed identity propagation, or production security certification is established by this branch.
