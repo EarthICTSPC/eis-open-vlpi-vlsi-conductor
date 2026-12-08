@@ -102,12 +102,19 @@ async def probe():
             by_name = {tool.name: tool for tool in listed.tools}
             report["protocol_version"] = str(init.protocolVersion)
             report["discovered_tools"] = sorted(by_name)
+            report["tool_schemas"] = {name: schema_of(tool) for name, tool in by_name.items()
+                                      if name in (SEARCH_TOOL, FETCH_TOOL)}
             if SEARCH_TOOL not in by_name or FETCH_TOOL not in by_name:
                 report["outcome_code"] = "REQUIRED_DOC_TOOLS_NOT_DISCOVERED"
                 return report
 
             search_tool = by_name[SEARCH_TOOL]
-            search_arg = string_argument(search_tool, ["query", "search_query", "q", "keywords"])
+            try:
+                search_arg = string_argument(search_tool, ["query", "search_query", "q", "keywords"])
+            except Exception as exc:
+                report["outcome_code"] = "TOOL_SCHEMA_ARGUMENT_UNRESOLVED"
+                report["schema_error"] = str(exc)
+                return report
             report["search_input_schema"] = schema_of(search_tool)
             search_result = await asyncio.wait_for(
                 session.call_tool(SEARCH_TOOL, arguments={search_arg: QUERY}), timeout=90
@@ -126,7 +133,12 @@ async def probe():
                 return report
 
             fetch_tool = by_name[FETCH_TOOL]
-            fetch_arg = string_argument(fetch_tool, ["url", "doc_url", "page_url", "documentation_url"])
+            try:
+                fetch_arg = string_argument(fetch_tool, ["url", "doc_url", "page_url", "documentation_url"])
+            except Exception as exc:
+                report["outcome_code"] = "FETCH_SCHEMA_ARGUMENT_UNRESOLVED"
+                report["schema_error"] = str(exc)
+                return report
             report["fetch_input_schema"] = schema_of(fetch_tool)
             fetch_result = await asyncio.wait_for(
                 session.call_tool(FETCH_TOOL, arguments={fetch_arg: urls[0]}), timeout=90
@@ -181,6 +193,8 @@ def main():
     print("FLEXCREDITS_SPENT=0")
     print("FEEDBACK_SUBMITTED=false")
     print("DISCOVERED_TOOLS=" + ",".join(report.get("discovered_tools", [])))
+    if report.get("tool_schemas"):
+        print("TOOL_SCHEMAS=" + json.dumps(report["tool_schemas"]))
     return 0 if report.get("outcome_code") == "DOC_SEARCH_AND_FETCH_SUCCEEDED" else 1
 
 
