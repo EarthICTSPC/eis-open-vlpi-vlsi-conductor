@@ -1,0 +1,20 @@
+name: EIS Meep Tidy3D SOI Benchmark Contract
+on:
+  push:
+    branches:
+      - eis-meep-tidy3d-soi-waveguide-benchmark-001
+    paths:
+      - '.github/workflows/eis-meep-tidy3d-soi-benchmark-contract.yml'
+      - 'experiments/EIS-MEEP-TIDY3D-SOI-WAVEGUIDE-001/**'
+permissions:
+  contents: read
+jobs:
+  validate-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate frozen comparison contract
+        run: python experiments/EIS-MEEP-TIDY3D-SOI-WAVEGUIDE-001/validate_contract.py
