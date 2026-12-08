@@ -1,0 +1,134 @@
+{
+  "contract_id": "EIS-FLEXCOMPUTE-AUTH-DIAGNOSTICS-001",
+  "version": "0.1.0",
+  "status": "PROTOTYPE",
+  "purpose": "Classify Tidy3D/FlexCompute authentication and connectivity outcomes for safe, reproducible CI diagnostics without submitting simulations.",
+  "parent": {
+    "repository": "EarthICTSPC/eis-open-vlpi-vlsi-conductor",
+    "branch": "eis-authenticated-principal-jws-001",
+    "commit": "7efd894401f2c7ed8f22b6d90e29204b5604bf45"
+  },
+  "scope": {
+    "positive_authentication_probe": "tidy3d.web.test() using a newly rotated API key stored in a protected secret",
+    "negative_authentication_probe": "Use a deliberately invalid synthetic credential in an isolated test process; never reuse an exposed or live credential for negative testing.",
+    "mcp_endpoint_probe": "Separate diagnostic for the configured FlexAgent MCP endpoint, currently https://flexagent.simulation.cloud/mcp",
+    "simulation_submission": false,
+    "flexcredit_spend": false
+  },
+  "outcomes": [
+    {
+      "code": "AUTHENTICATED",
+      "class": "success",
+      "signal": "web.test() completes successfully",
+      "action": "Continue to non-simulation MCP/API capability checks."
+    },
+    {
+      "code": "CREDENTIAL_MISSING",
+      "class": "configuration",
+      "signal": "SIMCLOUD_APIKEY absent and no configured API key found",
+      "action": "Stop; request secret configuration. Never print secret values."
+    },
+    {
+      "code": "CREDENTIAL_REJECTED",
+      "class": "authentication",
+      "signal": "HTTP 401 or provider authentication WebError",
+      "action": "Stop; do not retry repeatedly; verify rotation and secret binding."
+    },
+    {
+      "code": "CREDENTIAL_FORBIDDEN",
+      "class": "authorization",
+      "signal": "HTTP 403 or explicit permission denial",
+      "action": "Stop; distinguish invalid identity from account entitlement/permission."
+    },
+    {
+      "code": "ENDPOINT_MISCONFIGURED",
+      "class": "configuration",
+      "signal": "Unexpected API host/path or MCP endpoint configuration",
+      "action": "Report sanitized endpoint; correct configuration; do not infer credential failure."
+    },
+    {
+      "code": "DNS_FAILURE",
+      "class": "network",
+      "signal": "Name resolution failure",
+      "action": "Bounded retry; preserve sanitized resolver error."
+    },
+    {
+      "code": "TLS_FAILURE",
+      "class": "network_security",
+      "signal": "Certificate validation or TLS handshake failure",
+      "action": "Fail closed; do not disable certificate verification."
+    },
+    {
+      "code": "CONNECT_TIMEOUT",
+      "class": "network",
+      "signal": "Connection timeout",
+      "action": "Bounded retry with backoff; no simulation submission."
+    },
+    {
+      "code": "READ_TIMEOUT",
+      "class": "network",
+      "signal": "Response timeout",
+      "action": "Bounded retry only for idempotent diagnostic request."
+    },
+    {
+      "code": "RATE_LIMITED",
+      "class": "service_capacity",
+      "signal": "HTTP 429 or provider rate-limit response",
+      "action": "Honor Retry-After when present; bounded backoff."
+    },
+    {
+      "code": "PROVIDER_UNAVAILABLE",
+      "class": "provider",
+      "signal": "HTTP 5xx or service unavailable",
+      "action": "Bounded retry; retain request correlation metadata if available."
+    },
+    {
+      "code": "ACCOUNT_ENTITLEMENT",
+      "class": "account",
+      "signal": "Account/plan/credit entitlement rejection",
+      "action": "Do not classify as bad credentials; inspect account status and limits."
+    },
+    {
+      "code": "UNKNOWN_FAILURE",
+      "class": "unknown",
+      "signal": "Unclassified exception",
+      "action": "Fail closed; retain exception type and sanitized message for review."
+    }
+  ],
+  "safety_invariants": [
+    "Never log, echo, commit, or attach API key values.",
+    "Treat any credential pasted into chat, source control, issue comments, or logs as compromised and rotate it.",
+    "Never test a credential's safety by checking whether it remains accepted.",
+    "Never disable TLS certificate verification.",
+    "Authentication diagnostics must not create, upload, start, or run a simulation.",
+    "No FlexCredits may be spent by this experiment.",
+    "MCP connectivity and Tidy3D REST API authentication are separate probes and must produce separate results."
+  ],
+  "evidence_required": [
+    "timestamp_utc",
+    "tidy3d_version",
+    "python_version",
+    "probe_name",
+    "sanitized_endpoint",
+    "outcome_code",
+    "http_status_if_available",
+    "exception_type",
+    "sanitized_message",
+    "retry_after_if_available",
+    "simulation_submitted=false",
+    "flexcredits_spent=0"
+  ],
+  "acceptance": [
+    "A rotated secret authenticates using web.test() or returns a classified failure.",
+    "A synthetic invalid secret produces a classified authentication failure without revealing the value.",
+    "MCP endpoint failure is not misreported as Tidy3D API credential failure.",
+    "No simulation is submitted and no FlexCredits are spent.",
+    "Automated tests cover every outcome mapping using synthetic responses/exceptions."
+  ],
+  "limitations": [
+    "No live FlexCompute endpoint was contacted while creating this contract.",
+    "No credential validity or unauthorized use has been assessed.",
+    "HTTP status-to-outcome mapping must be confirmed against actual sanitized provider responses.",
+    "This contract is not a security certification."
+  ]
+}
