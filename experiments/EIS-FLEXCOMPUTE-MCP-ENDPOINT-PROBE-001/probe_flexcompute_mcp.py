@@ -145,11 +145,11 @@ async def probe():
             return report
 
 
-def exception_types(exc):
-    found = [type(exc).__name__]
+def exception_details(exc):
+    details = [{"type": type(exc).__name__, "message": str(exc)[:300]}]
     for child in getattr(exc, "exceptions", ()) or ():
-        found.extend(exception_types(child))
-    return sorted(set(found))
+        details.extend(exception_details(child))
+    return details
 
 
 def main():
@@ -163,7 +163,7 @@ def main():
             "endpoint": ENDPOINT,
             "outcome_code": "PROBE_HARNESS_FAILED",
             "exception_type": type(exc).__name__,
-            "exception_group_types": exception_types(exc),
+            "exception_details": exception_details(exc),
             "simulation_submitted": False,
             "flexcredits_spent": 0,
             "feedback_submitted": False,
@@ -175,8 +175,8 @@ def main():
                 "fetch_response_chars", "fetched_url", "exception_type"):
         if key in report:
             print(f"EIS_{key.upper()}={report[key]}")
-    if report.get("exception_group_types"):
-        print("EIS_EXCEPTION_GROUP_TYPES=" + ",".join(report["exception_group_types"]))
+    if report.get("exception_details"):
+        print("EIS_EXCEPTION_DETAILS=" + json.dumps(report["exception_details"]))
     print("SIMULATION_SUBMITTED=false")
     print("FLEXCREDITS_SPENT=0")
     print("FEEDBACK_SUBMITTED=false")
