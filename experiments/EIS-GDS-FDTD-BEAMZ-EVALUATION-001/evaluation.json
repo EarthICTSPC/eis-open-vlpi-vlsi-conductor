@@ -1,0 +1,63 @@
+{
+  "schema": "eis.photonic.local-fdtd-evaluation.v1",
+  "experiment": "EIS-GDS-FDTD-BEAMZ-EVALUATION-001",
+  "status": "IMPLEMENTED_AWAITING_CI_EXECUTION",
+  "upstream": {
+    "repository": "https://github.com/SiEPIC/gds_fdtd",
+    "version": "0.7.2",
+    "engine": "BeamZ",
+    "beamz_version": "0.5.3",
+    "license": "MIT framework; Apache-2.0 BeamZ"
+  },
+  "device": {
+    "type": "straight_waveguide",
+    "length_um": 3,
+    "width_um": 0.5,
+    "core_height_um": 0.22,
+    "substrate": {
+      "material": "SiO2",
+      "thickness_um": 2
+    },
+    "superstrate": {
+      "material": "air",
+      "thickness_um": 1
+    }
+  },
+  "materials": {
+    "model": "constant_real_refractive_index",
+    "wavelength_um": 1.55,
+    "indices": {
+      "Si": 3.476,
+      "SiO2": 1.444,
+      "air": 1
+    },
+    "evidence_class": "ASSUMED_CONTROLLED_EVALUATION_INPUT"
+  },
+  "frontend": "gdsfactory_to_gds_fdtd",
+  "execution": {
+    "engine": "beamz",
+    "device": "CPU",
+    "mesh_settings": [
+      6,
+      8,
+      10
+    ],
+    "wavelength_points": 1,
+    "headless": true,
+    "cloud": false,
+    "flexcredits": 0,
+    "commercial_license": false
+  },
+  "outputs": [
+    "SMatrix_npz_per_mesh",
+    "summary_json",
+    "SHA256_input_and_result_hashes",
+    "successive_mesh_change_db"
+  ],
+  "constraints": {
+    "frozen_meep_tidy3d_contract_modified": false,
+    "foundry_pdk": false,
+    "qualification_claim": false
+  },
+  "acceptance": "Produce deterministic machine-readable run metadata and S-matrices; report mesh-refinement deltas. No numerical qualification threshold is asserted in this first evaluation."
+}
