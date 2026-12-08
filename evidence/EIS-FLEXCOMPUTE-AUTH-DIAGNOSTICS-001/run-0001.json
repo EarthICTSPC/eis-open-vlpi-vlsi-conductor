@@ -1,0 +1,35 @@
+{
+  "evidence_id": "EIS-FLEXCOMPUTE-AUTH-DIAGNOSTICS-001-RUN-0001",
+  "experiment_id": "EIS-FLEXCOMPUTE-AUTH-DIAGNOSTICS-001",
+  "classification": "CI_OBSERVATION",
+  "timestamp_utc": "2026-12-08T14:52:34Z",
+  "repository": "EarthICTSPC/eis-open-vlpi-vlsi-conductor",
+  "branch": "eis-flexcompute-auth-diagnostics-001",
+  "commit": "a2f6bfdf70ce397120ab8ffc28e515b182f58c18",
+  "workflow": ".github/workflows/eis-flexcompute-auth-probe.yml",
+  "workflow_run_id": 48086461336,
+  "workflow_run_url": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/48086461336",
+  "job_id": 147548177596,
+  "probe_name": "tidy3d.web.test",
+  "tidy3d_version": "2.13.0",
+  "python_version": "3.12.16",
+  "outcome_code": "CREDENTIAL_MISSING",
+  "observed": {
+    "actions_secret_binding": "SIMCLOUD_APIKEY was empty in the runner environment",
+    "web_test_invoked": false,
+    "provider_authentication_result": "NOT_TESTED",
+    "simulation_submitted": false,
+    "flexcredits_spent": 0
+  },
+  "interpretation": "GitHub Actions did not receive the required repository secret. This is a CI secret-provisioning/configuration result, not evidence of rejected credentials, provider outage, or successful provider authentication.",
+  "artifact": {
+    "artifact_id": 16179881039,
+    "name": "eis-tidy3d-auth-probe",
+    "sha256": "0efd3958dae8ae986490c794da615bd50ca3adeac259bcf10c418472fc210f11",
+    "url": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/48086461336/artifacts/16179881039"
+  },
+  "security": {
+    "secret_value_logged": false,
+    "credential_value_recorded": false
+  }
+}
