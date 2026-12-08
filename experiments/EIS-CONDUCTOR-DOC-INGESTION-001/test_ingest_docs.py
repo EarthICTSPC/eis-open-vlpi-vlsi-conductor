@@ -62,6 +62,18 @@ class DocumentationIngestionTests(unittest.TestCase):
             content = []
         self.assertEqual(len(module.extract_records(Result())), 1)
 
+    def test_infers_package_from_canonical_project_path_when_omitted(self):
+        class Result:
+            structuredContent = {
+                "results": [{
+                    "url": "https://docs.flexcompute.com/projects/tidy3d/en/v2.12.0/api.html",
+                    "version": "v2.12.0"
+                }]
+            }
+            content = []
+        records = module.extract_records(Result())
+        self.assertEqual(records[0]["package"], "tidy3d")
+
     def test_document_filename_is_deterministic_and_path_safe(self):
         url = "https://docs.flexcompute.com/projects/tidy3d/en/v2.12.0/api/a.html"
         first = module.safe_document_name(url)
