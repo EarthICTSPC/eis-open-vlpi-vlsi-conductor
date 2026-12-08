@@ -38,7 +38,8 @@ def main() -> None:
     # Explicit layer and dimensions avoid dependence on a foundry PDK.
     gf.gpdk.PDK.activate()
     gf_component = gf.components.straight(
-        length=3.0, width=0.5, layer=(1, 0)
+        length=3.0,
+        cross_section=gf.cross_section.strip(width=0.5, layer=(1, 0)),
     )
     component = from_gdsfactory(gf_component, tech)
     component.name = "eis_idealized_soi_straight_500x220"
