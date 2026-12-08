@@ -1,0 +1,28 @@
+technology:
+  name: EIS-Idealized-SOI-Evaluation
+  schema_version: 2
+  materials:
+    Si:
+      nk: 3.476
+    SiO2:
+      nk: 1.444
+    Air:
+      nk: 1.0
+  substrate:
+    z_base: 0.0
+    z_span: -2.0
+    material: SiO2
+  superstrate:
+    z_base: 0.0
+    z_span: 1.0
+    material: Air
+  pinrec:
+    - layer: [1, 10]
+  devrec:
+    - layer: [68, 0]
+  device:
+    - layer: [1, 0]
+      z_base: 0.0
+      z_span: 0.22
+      material: Si
+      sidewall_angle: 90
