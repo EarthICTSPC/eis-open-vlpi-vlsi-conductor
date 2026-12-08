@@ -61,8 +61,13 @@ def collect_records(value, output):
                         if isinstance(lowered.get(k), str) and lowered[k].strip()), None)
         version = next((lowered[k] for k in ("version", "doc_version", "package_version")
                         if isinstance(lowered.get(k), str) and lowered[k].strip()), None)
-        if url and package and version:
-            output.append({"url": url.rstrip(".,;:)]}"), "package": package, "version": version})
+        if url and version:
+            # Search results identify the documentation project in the canonical URL path.
+            if not package:
+                match = re.search(r"/projects/([^/]+)/", url)
+                package = match.group(1) if match else None
+            if package:
+                output.append({"url": url.rstrip(".,;:)]}"), "package": package, "version": version})
         for child in value.values():
             collect_records(child, output)
     elif isinstance(value, list):
@@ -75,22 +80,12 @@ def extract_search_records(result):
     structured = getattr(result, "structuredContent", None)
     if structured is not None:
         collect_records(structured, records)
+    # The server may expose structured results only through the serialized text block.
     raw_text = text_content(result)
-    # Some MCP servers serialize result objects as JSON text blocks.
-    for candidate in re.findall(r"(\{.*?\}|\[.*?\])", raw_text, flags=re.S):
-        try:
-            collect_records(json.loads(candidate), records)
-        except (json.JSONDecodeError, RecursionError):
-            pass
-    # Text/Markdown fallback: metadata must be explicitly present near the URL.
-    for match in re.finditer(r"https?://[^\s<>\"']+", raw_text):
-        url = match.group(0).rstrip(".,;:)]}")
-        window = raw_text[max(0, match.start()-500):match.end()+500]
-        package_match = re.search(r"(?im)\bpackage\s*[:=]\s*[\x60\"']?([A-Za-z0-9_.-]+)", window)
-        version_match = re.search(r"(?im)\bversion\s*[:=]\s*[\x60\"']?([A-Za-z0-9_.+-]+)", window)
-        if package_match and version_match:
-            records.append({"url": url, "package": package_match.group(1),
-                            "version": version_match.group(1)})
+    try:
+        collect_records(json.loads(raw_text), records)
+    except (json.JSONDecodeError, TypeError):
+        pass
     unique = []
     seen = set()
     for item in records:
@@ -147,45 +142,30 @@ async def run_probe():
                 return report
             search_schema = schema(tools[SEARCH_TOOL])
             fetch_schema = schema(tools[FETCH_TOOL])
-            report["search_tool_schema"] = search_schema
-            report["fetch_tool_schema"] = fetch_schema
-            report["tool_model_dumps"] = {
-                name: (tool.model_dump(by_alias=True) if callable(getattr(tool, "model_dump", None)) else repr(tool))
-                for name, tool in tools.items() if name in (SEARCH_TOOL, FETCH_TOOL)
-            }
+            report["fetch_schema_fields"] = sorted((fetch_schema.get("properties") or {}).keys())
             search_props = search_schema.get("properties") or {}
-            report["search_schema_debug"] = search_schema
-            string_fields = [
-                name for name, spec in search_props.items()
-                if isinstance(spec, dict) and (
-                    spec.get("type") == "string"
-                    or any(isinstance(choice, dict) and choice.get("type") == "string"
-                           for choice in spec.get("anyOf", []))
-                )
-            ]
-            required_fields = search_schema.get("required") or []
-            search_arg = next((name for name in required_fields if name in string_fields), None)
-            if search_arg is None:
-                search_arg = next((name for name in ("query", "search_query", "q", "keywords",
-                                                       "search_term", "text", "query_text")
-                                   if name in string_fields), None)
-            if search_arg is None and string_fields:
-                search_arg = string_fields[0]
+            report["search_schema_fields"] = sorted(search_props)
+            search_arg = "query_or_queries" if "query_or_queries" in search_props else None
             if not search_arg:
                 report["outcome_code"] = "SEARCH_SCHEMA_UNRESOLVED"
                 report["search_schema_properties"] = search_props
                 return report
             report["search_argument_selected"] = search_arg
+            search_arguments = {search_arg: QUERY}
+            if "package" in search_props:
+                search_arguments["package"] = "tidy3d"
+            if "max_results" in search_props:
+                search_arguments["max_results"] = 10
             search_result = await asyncio.wait_for(
-                session.call_tool(SEARCH_TOOL, arguments={search_arg: QUERY}), timeout=90)
+                session.call_tool(SEARCH_TOOL, arguments=search_arguments), timeout=90)
             report["tool_calls_made"] += 1
             report["search_is_error"] = bool(getattr(search_result, "isError", False))
             report["search_response_chars"] = len(text_content(search_result))
-            report["search_response_preview"] = text_content(search_result)[:3000]
             raw_structured = getattr(search_result, "structuredContent", None)
-            report["search_structured_preview"] = (
-                json.dumps(raw_structured, ensure_ascii=False, default=str)[:3000]
-                if raw_structured is not None else None
+            report["search_structured_result_count"] = (
+                len(raw_structured.get("result", []))
+                if isinstance(raw_structured, dict) and isinstance(raw_structured.get("result"), list)
+                else None
             )
             records = extract_search_records(search_result)
             report["search_result_records_with_package_version"] = records
@@ -267,14 +247,12 @@ def main():
                 "search_response_chars", "search_is_error", "search_argument_selected"):
         if key in result:
             print(f"EIS_{key.upper()}={result[key]}")
-    if result.get("search_schema_debug") is not None:
-        print("EIS_SEARCH_SCHEMA=" + json.dumps(result["search_schema_debug"]))
-    if result.get("tool_model_dumps") is not None:
-        print("EIS_TOOL_MODEL_DUMPS=" + json.dumps(result["tool_model_dumps"]))
-    if result.get("search_response_preview") is not None:
-        print("EIS_SEARCH_RESPONSE_PREVIEW=" + result["search_response_preview"])
-    if result.get("search_structured_preview") is not None:
-        print("EIS_SEARCH_STRUCTURED_PREVIEW=" + result["search_structured_preview"])
+    if result.get("search_schema_fields") is not None:
+        print("EIS_SEARCH_SCHEMA_FIELDS=" + json.dumps(result["search_schema_fields"]))
+    if result.get("fetch_schema_fields") is not None:
+        print("EIS_FETCH_SCHEMA_FIELDS=" + json.dumps(result["fetch_schema_fields"]))
+    if result.get("search_structured_result_count") is not None:
+        print("EIS_SEARCH_STRUCTURED_RESULT_COUNT=" + str(result["search_structured_result_count"]))
     print("EIS_FETCHED_DOCUMENTS=" + json.dumps(result.get("fetched_documents", [])))
     print("SIMULATION_SUBMITTED=false")
     print("FLEXCREDITS_SPENT=0")
