@@ -1,0 +1,48 @@
+name: EIS FlexCompute Remote MCP Endpoint Probe
+
+on:
+  push:
+    branches:
+      - eis-flexcompute-mcp-endpoint-probe-001
+    paths:
+      - ".github/workflows/eis-flexcompute-mcp-endpoint-probe.yml"
+      - "experiments/EIS-FLEXCOMPUTE-MCP-ENDPOINT-PROBE-001/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flexcompute-mcp-probe:
+    name: FlexAgent MCP initialize and tool discovery (no simulation)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SIMCLOUD_APIKEY: ${{ secrets.SIMCLOUD_APIKEY }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Check out isolated MCP experiment branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned MCP client and FlexCompute runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "mcp==1.30.0" "tidy3d-mcp==0.16.12"
+
+      - name: Run remote MCP initialize and tool-discovery probe
+        run: |
+          python experiments/EIS-FLEXCOMPUTE-MCP-ENDPOINT-PROBE-001/probe_flexcompute_mcp.py
+
+      - name: Upload sanitized MCP evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-flexcompute-mcp-endpoint-probe
+          path: artifacts/flexcompute-mcp-probe.json
+          if-no-files-found: warn
+          retention-days: 30
