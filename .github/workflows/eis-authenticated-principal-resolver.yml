@@ -2,7 +2,7 @@ name: EIS Authenticated Principal Resolver
 
 on:
   push:
-    branches: [eis-authenticated-principal-resolver-001]
+    branches: [eis-authenticated-principal-resolver-001, eis-authenticated-principal-jws-001]
   pull_request:
     paths:
       - "harness/authenticated_principal.py"
