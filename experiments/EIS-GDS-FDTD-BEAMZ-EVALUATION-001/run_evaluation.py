@@ -54,7 +54,7 @@ def main() -> None:
         spec = SimulationSpec(
             wavelength_start=1.55,
             wavelength_end=1.55,
-            wavelength_points=1,
+            wavelength_points=evaluation["execution"]["wavelength_points"],
             mesh=mesh,
             z_min=-1.0,
             z_max=1.11,
