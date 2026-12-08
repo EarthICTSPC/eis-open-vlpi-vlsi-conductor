@@ -138,16 +138,39 @@ async def run_probe():
             report["search_tool_schema"] = search_schema
             report["fetch_tool_schema"] = fetch_schema
             search_props = search_schema.get("properties") or {}
-            search_arg = next((name for name in ("query", "search_query", "q", "keywords")
-                               if name in search_props), None)
+            report["search_schema_debug"] = search_schema
+            string_fields = [
+                name for name, spec in search_props.items()
+                if isinstance(spec, dict) and (
+                    spec.get("type") == "string"
+                    or any(isinstance(choice, dict) and choice.get("type") == "string"
+                           for choice in spec.get("anyOf", []))
+                )
+            ]
+            required_fields = search_schema.get("required") or []
+            search_arg = next((name for name in required_fields if name in string_fields), None)
+            if search_arg is None:
+                search_arg = next((name for name in ("query", "search_query", "q", "keywords",
+                                                       "search_term", "text", "query_text")
+                                   if name in string_fields), None)
+            if search_arg is None and string_fields:
+                search_arg = string_fields[0]
             if not search_arg:
                 report["outcome_code"] = "SEARCH_SCHEMA_UNRESOLVED"
+                report["search_schema_properties"] = search_props
                 return report
+            report["search_argument_selected"] = search_arg
             search_result = await asyncio.wait_for(
                 session.call_tool(SEARCH_TOOL, arguments={search_arg: QUERY}), timeout=90)
             report["tool_calls_made"] += 1
             report["search_is_error"] = bool(getattr(search_result, "isError", False))
             report["search_response_chars"] = len(text_content(search_result))
+            report["search_response_preview"] = text_content(search_result)[:3000]
+            raw_structured = getattr(search_result, "structuredContent", None)
+            report["search_structured_preview"] = (
+                json.dumps(raw_structured, ensure_ascii=False, default=str)[:3000]
+                if raw_structured is not None else None
+            )
             records = extract_search_records(search_result)
             report["search_result_records_with_package_version"] = records
             if report["search_is_error"]:
@@ -225,9 +248,15 @@ def main():
         }
     REPORT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     for key in ("outcome_code", "protocol_version", "tool_calls_made", "fetch_calls_made",
-                "search_response_chars", "search_is_error"):
+                "search_response_chars", "search_is_error", "search_argument_selected"):
         if key in result:
             print(f"EIS_{key.upper()}={result[key]}")
+    if result.get("search_schema_debug") is not None:
+        print("EIS_SEARCH_SCHEMA=" + json.dumps(result["search_schema_debug"]))
+    if result.get("search_response_preview") is not None:
+        print("EIS_SEARCH_RESPONSE_PREVIEW=" + result["search_response_preview"])
+    if result.get("search_structured_preview") is not None:
+        print("EIS_SEARCH_STRUCTURED_PREVIEW=" + result["search_structured_preview"])
     print("EIS_FETCHED_DOCUMENTS=" + json.dumps(result.get("fetched_documents", [])))
     print("SIMULATION_SUBMITTED=false")
     print("FLEXCREDITS_SPENT=0")
