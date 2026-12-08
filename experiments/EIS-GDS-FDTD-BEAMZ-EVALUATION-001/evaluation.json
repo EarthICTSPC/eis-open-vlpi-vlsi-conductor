@@ -28,6 +28,8 @@
     "engine": "beamz",
     "device": "CPU",
     "mesh_settings": [6, 8, 10],
+    "wavelength_start_um": 1.549,
+    "wavelength_end_um": 1.551,
     "wavelength_points": 2,
     "headless": true,
     "cloud": false,
