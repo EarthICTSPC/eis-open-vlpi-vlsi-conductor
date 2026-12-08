@@ -279,7 +279,8 @@ def main() -> int:
             "manifest_sha256": manifest_hash,
             "outcome_code": "CONDUCTOR_DOC_INGESTION_FAILED",
             "failure_type": type(exc).__name__,
-            "failure_message": str(exc)[:500],\n            "failure_traceback": "".join(traceback.format_exception(exc))[-5000:],
+            "failure_message": str(exc)[:500],
+            "failure_traceback": "".join(traceback.format_exception(exc))[-5000:],
             "side_effects": {
                 "simulation_submitted": False,
                 "feedback_submitted": False,
