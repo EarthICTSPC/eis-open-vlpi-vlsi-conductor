@@ -32,16 +32,20 @@ def string_argument(tool, candidates):
     schema = schema_of(tool)
     props = schema.get("properties") or {}
     required = schema.get("required") or []
+    def accepts_string(prop):
+        if prop.get("type") == "string":
+            return True
+        return any(option.get("type") == "string"
+                   for option in (prop.get("anyOf") or []) if isinstance(option, dict))
+
     for name in candidates:
-        if name in props and (props[name].get("type") == "string" or
-                              "string" in (props[name].get("type") or [])):
+        if name in props and accepts_string(props[name]):
             return name
     for name in required:
-        prop = props.get(name) or {}
-        if prop.get("type") == "string":
+        if accepts_string(props.get(name) or {}):
             return name
     for name, prop in props.items():
-        if prop.get("type") == "string":
+        if accepts_string(prop):
             return name
     raise ValueError("No suitable string argument in tool schema")
 
@@ -110,14 +114,20 @@ async def probe():
 
             search_tool = by_name[SEARCH_TOOL]
             try:
-                search_arg = string_argument(search_tool, ["query", "search_query", "q", "keywords"])
+                search_arg = string_argument(search_tool, ["query_or_queries", "query", "search_query", "q", "keywords"])
             except Exception as exc:
                 report["outcome_code"] = "TOOL_SCHEMA_ARGUMENT_UNRESOLVED"
                 report["schema_error"] = str(exc)
                 return report
             report["search_input_schema"] = schema_of(search_tool)
+            search_args = {search_arg: QUERY}
+            search_props = schema_of(search_tool).get("properties") or {}
+            if "max_results" in search_props:
+                search_args["max_results"] = 5
+            if "exclude_from_query_analytics" in search_props:
+                search_args["exclude_from_query_analytics"] = True
             search_result = await asyncio.wait_for(
-                session.call_tool(SEARCH_TOOL, arguments={search_arg: QUERY}), timeout=90
+                session.call_tool(SEARCH_TOOL, arguments=search_args), timeout=90
             )
             report["tool_calls_made"] += 1
             search_text = result_text(search_result)
