@@ -220,6 +220,10 @@ def main():
     print("DISCOVERED_TOOLS=" + ",".join(report.get("discovered_tools", [])))
     if report.get("tool_schemas"):
         print("TOOL_SCHEMAS=" + json.dumps(report["tool_schemas"]))
+    if report.get("fetch_content_blocks") is not None:
+        print("FETCH_CONTENT_BLOCKS=" + json.dumps(report["fetch_content_blocks"]))
+    if report.get("fetch_structured_content_type") is not None:
+        print("FETCH_STRUCTURED_CONTENT_TYPE=" + str(report["fetch_structured_content_type"]))
     return 0 if report.get("outcome_code") == "DOC_SEARCH_AND_FETCH_SUCCEEDED" else 1
 
 
