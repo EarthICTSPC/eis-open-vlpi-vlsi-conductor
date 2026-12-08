@@ -155,14 +155,29 @@ async def probe():
             )
             report["tool_calls_made"] += 1
             fetch_text = result_text(fetch_result)
+            blocks = getattr(fetch_result, "content", []) or []
+            report["fetch_content_blocks"] = [
+                {
+                    "type": getattr(item, "type", type(item).__name__),
+                    "text_chars": len(getattr(item, "text", "") or ""),
+                    "resource_uri": getattr(getattr(item, "resource", None), "uri", None),
+                    "resource_text_chars": len(getattr(getattr(item, "resource", None), "text", "") or ""),
+                    "mime_type": getattr(getattr(item, "resource", None), "mimeType", None),
+                }
+                for item in blocks
+            ]
+            structured = getattr(fetch_result, "structuredContent", None)
+            report["fetch_structured_content_type"] = type(structured).__name__ if structured is not None else None
             report["fetch_is_error"] = bool(getattr(fetch_result, "isError", False))
             report["fetch_response_chars"] = len(fetch_text)
             report["fetch_response_preview"] = fetch_text[:500]
             report["fetched_url"] = urls[0]
             report["outcome_code"] = (
                 "DOC_SEARCH_AND_FETCH_SUCCEEDED"
-                if not report["fetch_is_error"] and fetch_text
-                else "DOC_FETCH_TOOL_ERROR_OR_EMPTY"
+                if not report["fetch_is_error"] and len(fetch_text.strip()) >= 100
+                else "DOC_FETCH_RETURNED_NO_DOCUMENT_BODY"
+                if not report["fetch_is_error"]
+                else "DOC_FETCH_TOOL_ERROR"
             )
             return report
 
