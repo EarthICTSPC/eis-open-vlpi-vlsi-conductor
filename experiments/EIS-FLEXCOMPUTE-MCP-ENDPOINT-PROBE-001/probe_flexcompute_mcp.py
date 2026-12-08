@@ -1,120 +1,177 @@
 #!/usr/bin/env python3
-"""No-simulation MCP initialize/tool-discovery probe for FlexCompute FlexAgent."""
+"""Execute harmless FlexCompute documentation MCP tools; never submit simulations."""
 
 import asyncio
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
-import sys
 from datetime import datetime, timezone
+from importlib.metadata import version as package_version
 from pathlib import Path
 
-from importlib.metadata import version as package_version
 from mcp import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
 ENDPOINT = "https://flexagent.simulation.cloud/mcp"
 RUNTIME_VERSION = "0.16.12"
-REPORT_PATH = Path("artifacts/flexcompute-mcp-probe.json")
+REPORT_PATH = Path("artifacts/flexcompute-mcp-docs-tool-probe.json")
+SEARCH_TOOL = "search_flexcompute_docs"
+FETCH_TOOL = "fetch_flexcompute_doc"
+QUERY = "Tidy3D ModeSource documentation"
 
 
-async def probe() -> dict:
+def schema_of(tool):
+    schema = getattr(tool, "inputSchema", None) or {}
+    return schema if isinstance(schema, dict) else {}
+
+
+def string_argument(tool, candidates):
+    schema = schema_of(tool)
+    props = schema.get("properties") or {}
+    required = schema.get("required") or []
+    for name in candidates:
+        if name in props and (props[name].get("type") == "string" or
+                              "string" in (props[name].get("type") or [])):
+            return name
+    for name in required:
+        prop = props.get(name) or {}
+        if prop.get("type") == "string":
+            return name
+    for name, prop in props.items():
+        if prop.get("type") == "string":
+            return name
+    raise ValueError("No suitable string argument in tool schema")
+
+
+def result_text(result):
+    pieces = []
+    for item in getattr(result, "content", []) or []:
+        if getattr(item, "type", None) == "text":
+            pieces.append(str(getattr(item, "text", "")))
+    structured = getattr(result, "structuredContent", None)
+    if structured is not None:
+        pieces.append(json.dumps(structured, ensure_ascii=False, default=str))
+    return "\\n".join(pieces)
+
+
+def documentation_urls(text):
+    found = re.findall(r"https?://[^\\s\\]\\)>\\\"]+", text)
+    urls = []
+    for url in found:
+        url = url.rstrip(".,;:")
+        if "docs.flexcompute.com" in url and url not in urls:
+            urls.append(url)
+    return urls
+
+
+async def probe():
     report = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-        "probe_name": "FlexCompute FlexAgent MCP initialize and list_tools",
+        "probe_name": "FlexCompute FlexAgent documentation MCP tool execution",
         "endpoint": ENDPOINT,
         "tidy3d_mcp_version": RUNTIME_VERSION,
         "mcp_python_sdk_version": package_version("mcp"),
         "python_version": platform.python_version(),
         "simulation_submitted": False,
         "flexcredits_spent": 0,
+        "feedback_submitted": False,
         "tool_calls_made": 0,
     }
-
     api_key = os.environ.get("SIMCLOUD_APIKEY")
     if not api_key:
         report["outcome_code"] = "CREDENTIAL_MISSING"
-        report["exception_type"] = None
         return report
-
     executable = shutil.which("tidy3d-mcp")
-    if executable is None:
+    if not executable:
         report["outcome_code"] = "RUNTIME_EXECUTABLE_MISSING"
-        report["exception_type"] = None
         return report
 
     child_env = os.environ.copy()
     child_env["TIDY3D_MCP_REMOTE_URL"] = ENDPOINT
     child_env["SIMCLOUD_APIKEY"] = api_key
     child_env["PYTHONUNBUFFERED"] = "1"
+    params = StdioServerParameters(command=executable, args=[], env=child_env,
+                                   stderr=subprocess.DEVNULL)
+    async with stdio_client(params) as (read_stream, write_stream):
+        async with ClientSession(read_stream, write_stream) as session:
+            init = await asyncio.wait_for(session.initialize(), timeout=60)
+            listed = await asyncio.wait_for(session.list_tools(), timeout=60)
+            by_name = {tool.name: tool for tool in listed.tools}
+            report["protocol_version"] = str(init.protocolVersion)
+            report["discovered_tools"] = sorted(by_name)
+            if SEARCH_TOOL not in by_name or FETCH_TOOL not in by_name:
+                report["outcome_code"] = "REQUIRED_DOC_TOOLS_NOT_DISCOVERED"
+                return report
 
-    params = StdioServerParameters(
-        command=executable,
-        args=[],
-        env=child_env,
-        stderr=subprocess.DEVNULL,
-    )
+            search_tool = by_name[SEARCH_TOOL]
+            search_arg = string_argument(search_tool, ["query", "search_query", "q", "keywords"])
+            report["search_input_schema"] = schema_of(search_tool)
+            search_result = await asyncio.wait_for(
+                session.call_tool(SEARCH_TOOL, arguments={search_arg: QUERY}), timeout=90
+            )
+            report["tool_calls_made"] += 1
+            search_text = result_text(search_result)
+            report["search_is_error"] = bool(getattr(search_result, "isError", False))
+            report["search_response_chars"] = len(search_text)
+            urls = documentation_urls(search_text)
+            report["documentation_urls_found"] = urls[:10]
+            if report["search_is_error"]:
+                report["outcome_code"] = "DOC_SEARCH_TOOL_ERROR"
+                return report
+            if not urls:
+                report["outcome_code"] = "DOC_SEARCH_SUCCEEDED_NO_FETCHABLE_URL"
+                return report
 
-    try:
-        async with stdio_client(params) as (read_stream, write_stream):
-            async with ClientSession(read_stream, write_stream) as session:
-                init_result = await asyncio.wait_for(session.initialize(), timeout=60)
-                tools_result = await asyncio.wait_for(session.list_tools(), timeout=60)
-                tool_names = sorted(
-                    str(tool.name) for tool in tools_result.tools
-                    if getattr(tool, "name", None)
-                )
-                report.update({
-                    "outcome_code": (
-                        "MCP_INITIALIZED_TOOLS_DISCOVERED"
-                        if tool_names else "MCP_INITIALIZED_NO_TOOLS"
-                    ),
-                    "exception_type": None,
-                    "protocol_version": str(init_result.protocolVersion),
-                    "tool_count": len(tool_names),
-                    "tool_names": tool_names[:100],
-                })
-    except Exception as exc:
-        report["outcome_code"] = "MCP_INITIALIZATION_OR_DISCOVERY_FAILED"
-        report["exception_type"] = type(exc).__name__
-
-    return report
+            fetch_tool = by_name[FETCH_TOOL]
+            fetch_arg = string_argument(fetch_tool, ["url", "doc_url", "page_url", "documentation_url"])
+            report["fetch_input_schema"] = schema_of(fetch_tool)
+            fetch_result = await asyncio.wait_for(
+                session.call_tool(FETCH_TOOL, arguments={fetch_arg: urls[0]}), timeout=90
+            )
+            report["tool_calls_made"] += 1
+            fetch_text = result_text(fetch_result)
+            report["fetch_is_error"] = bool(getattr(fetch_result, "isError", False))
+            report["fetch_response_chars"] = len(fetch_text)
+            report["fetch_response_preview"] = fetch_text[:500]
+            report["fetched_url"] = urls[0]
+            report["outcome_code"] = (
+                "DOC_SEARCH_AND_FETCH_SUCCEEDED"
+                if not report["fetch_is_error"] and fetch_text
+                else "DOC_FETCH_TOOL_ERROR_OR_EMPTY"
+            )
+            return report
 
 
-def main() -> int:
+def main():
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     try:
         report = asyncio.run(probe())
     except Exception as exc:
         report = {
             "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-            "probe_name": "FlexCompute FlexAgent MCP initialize and list_tools",
+            "probe_name": "FlexCompute FlexAgent documentation MCP tool execution",
             "endpoint": ENDPOINT,
             "outcome_code": "PROBE_HARNESS_FAILED",
             "exception_type": type(exc).__name__,
             "simulation_submitted": False,
             "flexcredits_spent": 0,
+            "feedback_submitted": False,
             "tool_calls_made": 0,
         }
-
-    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print("EIS_MCP_OUTCOME=" + report["outcome_code"])
-    print("MCP_ENDPOINT=" + ENDPOINT)
+    REPORT_PATH.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+    for key in ("outcome_code", "protocol_version", "tool_calls_made",
+                "search_is_error", "search_response_chars", "fetch_is_error",
+                "fetch_response_chars", "fetched_url", "exception_type"):
+        if key in report:
+            print(f"EIS_{key.upper()}={report[key]}")
     print("SIMULATION_SUBMITTED=false")
     print("FLEXCREDITS_SPENT=0")
-    print("TOOL_CALLS_MADE=0")
-    if "tool_count" in report:
-        print("MCP_TOOL_COUNT=" + str(report["tool_count"]))
-        print("MCP_TOOL_NAMES=" + ",".join(report.get("tool_names", [])))
-    if report.get("exception_type"):
-        print("EXCEPTION_TYPE=" + report["exception_type"])
-
-    return 0 if report["outcome_code"] in {
-        "MCP_INITIALIZED_TOOLS_DISCOVERED",
-        "MCP_INITIALIZED_NO_TOOLS",
-    } else 1
+    print("FEEDBACK_SUBMITTED=false")
+    print("DISCOVERED_TOOLS=" + ",".join(report.get("discovered_tools", [])))
+    return 0 if report.get("outcome_code") == "DOC_SEARCH_AND_FETCH_SUCCEEDED" else 1
 
 
 if __name__ == "__main__":
