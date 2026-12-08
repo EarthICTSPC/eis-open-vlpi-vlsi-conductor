@@ -1,4 +1,4 @@
-name: EIS FlexCompute MCP Multi-URL Documentation Fetch
+# Follow-up trigger: the probe script is now present on this branch.\nname: EIS FlexCompute MCP Multi-URL Documentation Fetch
 
 on:
   push:
