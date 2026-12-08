@@ -19,8 +19,6 @@ from importlib.metadata import version as installed_version
 from pathlib import Path
 from urllib.parse import urlparse
 
-from mcp import ClientSession
-from mcp.client.stdio import StdioServerParameters, stdio_client
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST_PATH = ROOT / "manifest.json"
@@ -127,6 +125,9 @@ def load_manifest() -> tuple[dict, str]:
 
 
 async def execute(manifest: dict, manifest_sha256: str) -> dict:
+    # Keep protocol dependencies lazy so pure provenance tests run offline.
+    from mcp import ClientSession
+    from mcp.client.stdio import StdioServerParameters, stdio_client
     endpoint = manifest["endpoint"]
     executable = shutil.which("tidy3d-mcp")
     if not os.environ.get("SIMCLOUD_APIKEY"):
