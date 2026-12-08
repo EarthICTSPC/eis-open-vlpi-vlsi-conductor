@@ -1,0 +1,43 @@
+name: EIS FlexCompute MCP Multi-URL Documentation Fetch
+
+on:
+  push:
+    branches:
+      - eis-flexcompute-mcp-doc-fetch-multiurl-001
+    paths:
+      - ".github/workflows/eis-flexcompute-mcp-doc-fetch-multiurl.yml"
+      - "experiments/EIS-FLEXCOMPUTE-MCP-DOC-FETCH-MULTIURL-001/**"
+
+permissions:
+  contents: read
+
+jobs:
+  documentation-only:
+    name: Search and fetch multiple versioned documentation pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SIMCLOUD_APIKEY: ${{ secrets.SIMCLOUD_APIKEY }}
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - name: Check out isolated experiment branch
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned MCP runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "mcp==1.30.0" "tidy3d-mcp==0.16.12"
+      - name: Execute documentation-only MCP calls
+        run: |
+          python experiments/EIS-FLEXCOMPUTE-MCP-DOC-FETCH-MULTIURL-001/probe_multiurl_fetch.py
+      - name: Upload sanitized evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-flexcompute-mcp-multiurl-doc-fetch
+          path: artifacts/flexcompute-mcp-multiurl-doc-fetch.json
+          if-no-files-found: warn
+          retention-days: 30
