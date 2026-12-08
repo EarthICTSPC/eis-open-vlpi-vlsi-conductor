@@ -6,6 +6,8 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from jwt import PyJWK
 
 from harness.jwks_jwt_verifier import JWKSIssuerConfig, StaticJWKSJWTVerifier
+from harness.authenticated_principal import AuthenticatedPrincipalResolver, IssuerPolicy
+from harness.conductor_coordinator import TrustedPrincipal
 
 ISSUER = "https://issuer.example.test/"
 AUDIENCE = "eis-conductor"
@@ -128,11 +130,22 @@ class CryptographicVerifierTests(unittest.TestCase):
         with self.assertRaises(jwt.InvalidTokenError):
             self.verifier.verify(token)
 
+    def test_verified_token_resolves_to_trusted_principal(self):
+        resolver = AuthenticatedPrincipalResolver(
+            self.verifier,
+            {ISSUER: IssuerPolicy(ISSUER, AUDIENCE)},
+            clock=lambda: NOW,
+        )
+        principal = resolver.resolve_authorization("Bearer " + self.token())
+        self.assertEqual(principal, TrustedPrincipal(ISSUER, "operator-17", "tenant-blue", authenticated=True))
+
     def test_configuration_requires_https_and_explicit_algorithms(self):
         with self.assertRaises(ValueError):
             JWKSIssuerConfig(ISSUER, AUDIENCE, "http://issuer.test/jwks", ("RS256",))
         with self.assertRaises(ValueError):
             JWKSIssuerConfig(ISSUER, AUDIENCE, "https://issuer.test/jwks", ())
+        with self.assertRaises(ValueError):
+            JWKSIssuerConfig(ISSUER, AUDIENCE, "https://issuer.test/jwks", ("HS256",))
 
 
 if __name__ == "__main__":
