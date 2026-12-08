@@ -14,35 +14,21 @@
     "length_um": 3,
     "width_um": 0.5,
     "core_height_um": 0.22,
-    "substrate": {
-      "material": "SiO2",
-      "thickness_um": 2
-    },
-    "superstrate": {
-      "material": "air",
-      "thickness_um": 1
-    }
+    "substrate": {"material": "SiO2", "thickness_um": 2},
+    "superstrate": {"material": "air", "thickness_um": 1}
   },
   "materials": {
     "model": "constant_real_refractive_index",
     "wavelength_um": 1.55,
-    "indices": {
-      "Si": 3.476,
-      "SiO2": 1.444,
-      "air": 1
-    },
+    "indices": {"Si": 3.476, "SiO2": 1.444, "air": 1},
     "evidence_class": "ASSUMED_CONTROLLED_EVALUATION_INPUT"
   },
   "frontend": "gdsfactory_to_gds_fdtd",
   "execution": {
     "engine": "beamz",
     "device": "CPU",
-    "mesh_settings": [
-      6,
-      8,
-      10
-    ],
-    "wavelength_points": 1,
+    "mesh_settings": [6, 8, 10],
+    "wavelength_points": 2,
     "headless": true,
     "cloud": false,
     "flexcredits": 0,
