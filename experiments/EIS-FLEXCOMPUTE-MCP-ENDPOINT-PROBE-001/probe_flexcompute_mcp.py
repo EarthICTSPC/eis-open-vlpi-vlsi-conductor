@@ -62,7 +62,7 @@ def result_text(result):
 
 
 def documentation_urls(text):
-    found = re.findall(r"https?://[^\\s\\]\\)>\\\"]+", text)
+    found = re.findall(r"https?://\S+", text)
     urls = []
     for url in found:
         url = url.rstrip(".,;:)]}\\\"\\\'")
