@@ -72,6 +72,11 @@ def collect_records(value: object, output: list[dict]) -> None:
                         if isinstance(fields.get(k), str) and fields[k].strip()), None)
         version = next((fields[k] for k in ("version", "doc_version", "package_version")
                         if isinstance(fields.get(k), str) and fields[k].strip()), None)
+        # Some server result records omit package; infer it only from the canonical
+        # /projects/<package>/ path, then still enforce the manifest allowlist.
+        if url and not package:
+            match = re.search(r"/projects/([^/]+)/", url)
+            package = match.group(1) if match else None
         if url and package and version:
             output.append({"url": url.rstrip(".,;:)]}"), "package": package, "version": version})
         for child in value.values():
