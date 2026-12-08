@@ -168,6 +168,9 @@ async def probe():
             ]
             structured = getattr(fetch_result, "structuredContent", None)
             report["fetch_structured_content_type"] = type(structured).__name__ if structured is not None else None
+            if isinstance(structured, dict):
+                report["fetch_structured_keys"] = sorted(structured.keys())
+                report["fetch_structured_preview"] = json.dumps(structured, ensure_ascii=False, default=str)[:1000]
             report["fetch_is_error"] = bool(getattr(fetch_result, "isError", False))
             report["fetch_response_chars"] = len(fetch_text)
             report["fetch_response_preview"] = fetch_text[:500]
@@ -224,6 +227,8 @@ def main():
         print("FETCH_CONTENT_BLOCKS=" + json.dumps(report["fetch_content_blocks"]))
     if report.get("fetch_structured_content_type") is not None:
         print("FETCH_STRUCTURED_CONTENT_TYPE=" + str(report["fetch_structured_content_type"]))
+    if report.get("fetch_structured_preview") is not None:
+        print("FETCH_STRUCTURED_PREVIEW=" + report["fetch_structured_preview"])
     return 0 if report.get("outcome_code") == "DOC_SEARCH_AND_FETCH_SUCCEEDED" else 1
 
 
