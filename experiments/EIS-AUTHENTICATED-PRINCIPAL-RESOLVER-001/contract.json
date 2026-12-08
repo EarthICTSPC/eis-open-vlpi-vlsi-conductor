@@ -37,15 +37,14 @@
     }
   },
   "implementation_limitations": [
-    "No production cryptographic verifier is included.",
-    "Unit tests use a fake verifier and do not prove signature validation.",
-    "No MCP transport wiring.",
-    "No token revocation, session binding, or authorization policy."
+    "Cryptographic verifier is implemented but only tested with locally generated keys and an in-memory JWKS test seam.",
+    "No live identity provider, live JWKS transport, operational key rotation, revocation, or production security certification.",
+    "No MCP transport wiring."
   ],
   "acceptance_gates": [
-    "Resolver, coordinator, and scheduler unit suites pass.",
-    "Production verifier selected and configured with pinned issuer trust and explicit algorithms.",
-    "Real signed-token integration tests cover valid, invalid signature, wrong algorithm, unknown key, issuer, audience, expiry, and key rotation.",
+    "Resolver, cryptographic verifier, coordinator, and scheduler unit suites pass.",
+    "Local signed-token tests cover valid signature, invalid signature, wrong key, disallowed algorithm, unknown kid, issuer, audience, expiry, not-before, and token-controlled key URL rejection.",
+    "After EIS selects a provider, live JWKS integration tests validate bounded fetch behavior, cache refresh, and key rotation.",
     "Security review approves transport-to-principal binding before MCP server wiring."
   ]
 }
