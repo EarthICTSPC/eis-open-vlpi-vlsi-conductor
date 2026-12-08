@@ -1,0 +1,103 @@
+name: EIS FlexCompute Tidy3D Authentication Probe
+
+on:
+  push:
+    branches:
+      - eis-flexcompute-auth-diagnostics-001
+    paths:
+      - ".github/workflows/eis-flexcompute-auth-probe.yml"
+      - "experiments/EIS-FLEXCOMPUTE-AUTH-DIAGNOSTICS-001/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tidy3d-web-test:
+    name: Tidy3D web.test() (no simulation)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      SIMCLOUD_APIKEY: ${{ secrets.SIMCLOUD_APIKEY }}
+      PYTHONUNBUFFERED: "1"
+      TIDY3D_DISABLE_PROGRESS: "1"
+    steps:
+      - name: Check out experiment branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Tidy3D client
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install tidy3d
+
+      - name: Run provider authentication check
+        id: probe
+        run: |
+          python - <<'PY'
+          import contextlib
+          import io
+          import json
+          import os
+          import platform
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import tidy3d
+          import tidy3d.web as web
+
+          report = {
+              "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+              "probe_name": "tidy3d.web.test",
+              "tidy3d_version": tidy3d.__version__,
+              "python_version": platform.python_version(),
+              "sanitized_endpoint": "Tidy3D provider API (endpoint not emitted by client)",
+              "simulation_submitted": False,
+              "flexcredits_spent": 0,
+          }
+
+          if not os.environ.get("SIMCLOUD_APIKEY"):
+              report["outcome_code"] = "CREDENTIAL_MISSING"
+              report["exception_type"] = None
+              exit_code = 2
+          else:
+              captured_out = io.StringIO()
+              captured_err = io.StringIO()
+              try:
+                  # Suppress provider/client output; publish only the sanitized result.
+                  with contextlib.redirect_stdout(captured_out), contextlib.redirect_stderr(captured_err):
+                      web.test()
+                  report["outcome_code"] = "AUTHENTICATED"
+                  report["exception_type"] = None
+                  exit_code = 0
+              except Exception as exc:
+                  report["outcome_code"] = "PROVIDER_TEST_FAILED"
+                  report["exception_type"] = type(exc).__name__
+                  exit_code = 1
+
+          Path("tidy3d-auth-probe-result.json").write_text(
+              json.dumps(report, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print("EIS_AUTH_OUTCOME=" + report["outcome_code"])
+          print("TIDY3D_VERSION=" + report["tidy3d_version"])
+          print("PYTHON_VERSION=" + report["python_version"])
+          print("SIMULATION_SUBMITTED=false")
+          print("FLEXCREDITS_SPENT=0")
+          if report["exception_type"]:
+              print("EXCEPTION_TYPE=" + report["exception_type"])
+          raise SystemExit(exit_code)
+          PY
+
+      - name: Upload sanitized evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-tidy3d-auth-probe
+          path: tidy3d-auth-probe-result.json
+          if-no-files-found: warn
+          retention-days: 30
