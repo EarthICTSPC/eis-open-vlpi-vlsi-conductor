@@ -14,6 +14,7 @@ import os
 import platform
 import re
 import shutil
+import traceback
 from datetime import datetime, timezone
 from importlib.metadata import version as installed_version
 from pathlib import Path
@@ -278,7 +279,7 @@ def main() -> int:
             "manifest_sha256": manifest_hash,
             "outcome_code": "CONDUCTOR_DOC_INGESTION_FAILED",
             "failure_type": type(exc).__name__,
-            "failure_message": str(exc)[:500],
+            "failure_message": str(exc)[:500],\n            "failure_traceback": "".join(traceback.format_exception(exc))[-5000:],
             "side_effects": {
                 "simulation_submitted": False,
                 "feedback_submitted": False,
