@@ -52,8 +52,8 @@ def main() -> None:
     matrices: dict[int, SMatrix] = {}
     for mesh in evaluation["execution"]["mesh_settings"]:
         spec = SimulationSpec(
-            wavelength_start=1.55,
-            wavelength_end=1.55,
+            wavelength_start=evaluation["execution"]["wavelength_start_um"],
+            wavelength_end=evaluation["execution"]["wavelength_end_um"],
             wavelength_points=evaluation["execution"]["wavelength_points"],
             mesh=mesh,
             z_min=-1.0,
