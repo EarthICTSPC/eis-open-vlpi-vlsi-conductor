@@ -32,8 +32,9 @@ class JWKSIssuerConfig:
             raise ValueError("JWKS URL must be an absolute HTTPS URL")
         if not self.algorithms or len(set(self.algorithms)) != len(self.algorithms):
             raise ValueError("an explicit, unique algorithm allowlist is required")
-        if any(not isinstance(a, str) or not a or a.lower() == "none" for a in self.algorithms):
-            raise ValueError("invalid algorithm allowlist")
+        asymmetric_algorithms = {"RS256", "RS384", "RS512", "ES256", "ES384", "ES512", "PS256", "PS384", "PS512", "EdDSA"}
+        if any(not isinstance(a, str) or a not in asymmetric_algorithms for a in self.algorithms):
+            raise ValueError("algorithm allowlist must contain supported asymmetric algorithms only")
         if not 0 < self.timeout_seconds <= 10:
             raise ValueError("JWKS timeout must be greater than 0 and at most 10 seconds")
         if not 1 <= self.jwks_cache_seconds <= 3600:
