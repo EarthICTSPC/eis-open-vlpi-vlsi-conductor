@@ -25,7 +25,7 @@ jobs:
       - name: Install pinned open solver stack
         run: |
           python -m pip install --upgrade pip
-          python -m pip install 'gds-fdtd[beamz,gdsfactory]==0.7.2' 'beamz==0.5.3'
+          python -m pip install 'beamz==0.5.3' 'gds-fdtd[beamz,gdsfactory] @ git+https://github.com/SiEPIC/gds_fdtd.git@9f616647428137752c74e578014771f94e8911b1'
       - name: Execute headless local FDTD and export evidence
         run: python experiments/EIS-GDS-FDTD-BEAMZ-EVALUATION-001/run_evaluation.py
       - name: Upload S-matrices and provenance
