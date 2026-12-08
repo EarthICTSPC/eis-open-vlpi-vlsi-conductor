@@ -1,0 +1,21 @@
+{
+  "experiment": "EIS-CONDUCTOR-DOC-INGESTION-001",
+  "endpoint": "https://flexagent.simulation.cloud/mcp",
+  "search_query": "Tidy3D ModeSource documentation",
+  "package": "tidy3d",
+  "version": "v2.12.0",
+  "allowed_documentation_host": "docs.flexcompute.com",
+  "required_url_prefix": "https://docs.flexcompute.com/projects/tidy3d/en/v2.12.0/",
+  "max_fetches": 3,
+  "minimum_successful_fetches": 2,
+  "runtime": {
+    "python": "3.12",
+    "mcp": "1.30.0",
+    "tidy3d_mcp": "0.16.12"
+  },
+  "side_effect_policy": {
+    "simulation_submission": false,
+    "feedback_submission": false,
+    "flexcredits_budget": 0
+  }
+}
