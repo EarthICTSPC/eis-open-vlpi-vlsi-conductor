@@ -17,7 +17,13 @@ ROOT = Path(__file__).resolve().parent
 def main() -> None:
     manifest = yaml.safe_load((ROOT / "parameters.yaml").read_text())
     assert manifest["artifact_id"] == "EIS-TIAN-PTC-PCELL-001"
-    assert manifest["source_reported"]["topology"]["mzi_count_total"] == 11
+    topology = manifest["source_reported"]["topology"]
+    assert topology["mzi_count_total"] == 11
+    assert topology["phase_shifter_control_count_total"] == 33
+    assert topology["phase_shifter_arrangement"]["external_per_mzi"] == 1
+    assert topology["phase_shifter_arrangement"]["internal_per_mzi"] == 2
+    assert topology["optical_channels"]["output_channel_count"] == 10
+    assert topology["optical_channels"]["shared_b_input_broadcast_to_a_channels"] is True
     assert manifest["pcell"]["heater_geometry"]["drawn_in_gds"] is False
 
     # This research scaffold has no foundry PDK. Activate gdsfactory's
