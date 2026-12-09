@@ -5,6 +5,7 @@ source:
   citation: "Tian et al., PhotoniX 6, 45 (2025)"
   doi: "10.1186/s43074-025-00182-7"
   url: "https://doi.org/10.1186/s43074-025-00182-7"
+  supporting_information_url: "https://static-content.springer.com/esm/art:10.1186%2Fs43074-025-00182-7/MediaObjects/43074_2025_182_MOESM1_ESM.pdf"
   evidence_class: SOURCE_REPORTED
 
 source_reported:
@@ -22,9 +23,18 @@ source_reported:
     shared_b_side_mzi_count: 1
     phase_shifter_control_count_total: 33
     phase_shifter_controls_per_mzi: 3
+    phase_shifter_arrangement:
+      external_per_mzi: 1
+      internal_per_mzi: 2
+      evidence_class: SOURCE_REPORTED
+    optical_channels:
+      output_channel_count: 10
+      shared_b_input_broadcast_to_a_channels: true
+      evidence_class: SOURCE_REPORTED
     mmi_types_per_mzi:
       - "1x2"
       - "2x2"
+    mmi_function: "50:50 beam splitter/combiner"
     evidence_class: SOURCE_REPORTED
   heater:
     material: TiN
@@ -65,7 +75,7 @@ pcell:
     reason: "Published heater dimensions are recorded, but exact layer mapping, placement, pad geometry, and electrical routing have not been reconstructed."
   phase_shifter_placement:
     evidence_class: UNKNOWN
-    reason: "The current source package does not yet establish exact physical placement and routing of all three control elements."
+    reason: "The source identifies one external and two internal phase shifters per MZI, but exact physical placement, offsets, and routing dimensions are not established."
 
 unknowns:
   - "Exact MMI lengths, widths, tapers, gaps, and internal geometry."
@@ -73,7 +83,7 @@ unknowns:
   - "Exact phase-shifter placement and heater-to-waveguide offsets."
   - "Electrical pad geometry, metal layers, and routing."
   - "Foundry layer map, design rules, and process corners."
-  - "Published chip port map and complete 10x1 interconnect graph."
+  - "Exact external chip port coordinates and complete routed 10x1 interconnect geometry."
 
 execution_policy:
   gds_export: allowed
