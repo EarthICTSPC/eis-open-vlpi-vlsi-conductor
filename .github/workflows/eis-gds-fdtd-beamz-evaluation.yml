@@ -5,8 +5,7 @@ on:
     branches:
       - eis-gds-fdtd-beamz-evaluation-001
     paths:
-      - '.github/workflows/eis-gds-fdtd-beamz-evaluation.yml'
-      - 'experiments/EIS-GDS-FDTD-BEAMZ-EVALUATION-001/**'
+      - '.eis-beamz-trigger-disabled-until-matrix-is-staged'
   workflow_dispatch:
 
 permissions:
