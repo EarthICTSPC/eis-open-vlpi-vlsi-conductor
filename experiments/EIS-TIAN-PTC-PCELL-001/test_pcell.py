@@ -20,6 +20,10 @@ def main() -> None:
     assert manifest["source_reported"]["topology"]["mzi_count_total"] == 11
     assert manifest["pcell"]["heater_geometry"]["drawn_in_gds"] is False
 
+    # This research scaffold has no foundry PDK. Activate gdsfactory's
+    # generic PDK solely to resolve generic bend/layer defaults for CI.
+    gf.gpdk.PDK.activate()
+
     component = eis_tian_mzi_reference()
     assert len(component.ports) >= 2, "PCell must expose optical ports."
     assert component.dxsize > 0 and component.dysize > 0, "PCell geometry must be non-empty."
