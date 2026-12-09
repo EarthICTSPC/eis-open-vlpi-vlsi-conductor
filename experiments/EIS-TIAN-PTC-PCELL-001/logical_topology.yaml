@@ -1,0 +1,43 @@
+schema_version: 1
+artifact_id: EIS-TIAN-PTC-PCELL-001
+model_kind: source_reported_logical_architecture
+evidence_class: SOURCE_REPORTED
+scope:
+  logical_architecture_only: true
+  physical_netlist: false
+  physical_port_map: false
+  gds_geometry: false
+  note: "This contract records source-reported counts and broadcast semantics only. It does not infer port-level edges, coordinates, routing, or physical layout."
+entities:
+  a_side_mzi_bank:
+    kind: mzi_bank
+    count: 10
+    evidence_class: SOURCE_REPORTED
+  shared_b_side_mzi:
+    kind: mzi
+    count: 1
+    sharing: shared_across_a_side_channels
+    evidence_class: SOURCE_REPORTED
+  output_channels:
+    kind: optical_output_channel
+    count: 10
+    evidence_class: SOURCE_REPORTED
+  phase_shifter_controls:
+    kind: phase_shifter_control
+    count: 33
+    allocation_per_mzi:
+      external: 1
+      internal: 2
+      total: 3
+    evidence_class: SOURCE_REPORTED
+relationships:
+  - id: shared_b_operand_broadcast
+    source: shared_b_side_mzi
+    target: a_side_mzi_bank
+    relation: broadcast_to_each_a_side_channel
+    channel_count: 10
+    evidence_class: SOURCE_REPORTED
+invariants:
+  total_mzi_count: 11
+  total_phase_shifter_controls: 33
+  controls_per_mzi: 3
