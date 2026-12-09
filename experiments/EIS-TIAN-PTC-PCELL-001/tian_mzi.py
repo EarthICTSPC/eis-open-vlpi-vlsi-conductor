@@ -6,6 +6,8 @@ fabricated geometry. Heater dimensions are metadata only in this milestone.
 
 from __future__ import annotations
 
+from functools import partial
+
 import gdsfactory as gf
 
 
@@ -24,9 +26,16 @@ def eis_tian_mzi_reference(
     foundry/process mapping.
     """
     cross_section = gf.cross_section.strip(width=waveguide_width)
+
+    # The stock MMI factories otherwise default to a 500 nm strip cross
+    # section. Bind both MMI port cross-sections to the same explicit 450 nm
+    # research cross-section used by the MZI arms and bends.
+    splitter = partial(gf.components.mmi1x2, cross_section=cross_section)
+    combiner = partial(gf.components.mmi2x2, cross_section=cross_section)
+
     component = gf.components.mzi(
-        splitter="mmi1x2",
-        combiner="mmi2x2",
+        splitter=splitter,
+        combiner=combiner,
         port_e1_combiner="o3",
         port_e0_combiner="o4",
         delta_length=delta_length,
