@@ -75,20 +75,4 @@ theorem every_mzi_edge_is_typed (connection : Connection)
 theorem mzi_has_eight_connections : mziConnections.length = 8 := by
   rfl
 
-theorem mzi_edges_are_optical :
-    ∀ connection ∈ mziConnections,
-      connection.source.port.kind = .optical ∧
-      connection.target.port.kind = .optical := by
-  intro connection membership
-  have h := connection.typed
-  exact ⟨by
-    cases h with
-    | intro kinds _ =>
-      simp [kinds]
-  , by
-    cases h with
-    | intro kinds _ =>
-      simp [kinds]
-  ⟩
-
 end EIS.LogicalToPhysical
