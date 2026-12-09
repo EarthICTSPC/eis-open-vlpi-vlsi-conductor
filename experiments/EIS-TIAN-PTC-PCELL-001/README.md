@@ -8,8 +8,8 @@ This contribution provides a headless, parameterized optical MZI cell using a 1Ã
 
 - **PCell GDS round-trip:** passed in GitHub Actions run #3.
 - **Source audit:** main article and 38-page Supporting Information reviewed; see [SOURCE_AUDIT.md](SOURCE_AUDIT.md).
-- **Logical topology metadata:** source-reported counts and functional relationships are represented in `parameters.yaml`.
-- **Logical topology CI gate:** added; awaiting GitHub Actions result.
+- **Logical topology contract:** source-reported counts and the shared-B broadcast relationship are represented separately in [logical_topology.yaml](logical_topology.yaml).
+- **Logical topology CI:** passed in GitHub Actions run #12 on commit `39429afe3b17071dabaaa91c0f27055d16e1a9a5`; the validator checks the logical model without inventing physical ports or routing.
 - **Physical geometry reconstruction:** not accepted; exact MMI dimensions, route geometry, heater placement, electrical layers, and port coordinates remain unknown.
 
 ## Scope
@@ -36,11 +36,11 @@ Heater dimensions and control count are recorded as reference metadata only. Thi
 
 ```bash
 python -m pip install "gdsfactory==9.45.0" "PyYAML>=6,<7"
-python experiments/EIS-TIAN-PTC-PCELL-001/validate_topology.py
+python experiments/EIS-TIAN-PTC-PCELL-001/test_topology.py
 python experiments/EIS-TIAN-PTC-PCELL-001/test_pcell.py
 ```
 
-The topology validator checks arithmetic and documented functional relationships only. It intentionally does not create a routed netlist or infer port identities. The PCell test writes a temporary GDS, reopens it through gdsfactory, and checks geometry and optical ports.
+The topology test validates the source-reported logical architecture only. Its scope explicitly excludes a physical netlist, port map, and GDS geometry. The PCell test writes a temporary GDS, reopens it through gdsfactory, and checks geometry and optical ports.
 
 ## Sources
 
@@ -57,4 +57,4 @@ Supporting Information: [download PDF](https://static-content.springer.com/esm/a
 - FDTD or paid/cloud simulation.
 - Claims of numerical agreement with Tian's reported results.
 
-Next gate after logical-topology CI: source-grounded connectivity validation only when an authoritative port map is available. Until then, retain the routed connectivity graph as UNKNOWN.
+Next gate: acquire an authoritative source for the physical port map and layout geometry (for example, supplementary CAD/GDS, a published port table, or author-provided design data). Only then should source-grounded connectivity and geometry reconstruction proceed. Until then, retain the physical connectivity graph as UNKNOWN.
