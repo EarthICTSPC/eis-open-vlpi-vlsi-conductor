@@ -1,0 +1,49 @@
+schema_version: "eis.physical-constraints.v0.1"
+artifact_id: "EIS-LOGICAL-TO-PHYSICAL-001"
+profile_id: "EIS-GENERIC-SOI-EXPERIMENT-001"
+profile_status: "EXPERIMENTAL_NOT_FOUNDRY_QUALIFIED"
+
+units:
+  length: "um"
+
+hard_constraints:
+  - id: waveguide_width
+    value: "0.45"
+    unit: "um"
+    evidence: ASSUMED
+    rationale: "Initial experiment placeholder only; not a foundry rule."
+  - id: minimum_bend_radius
+    value: "5.0"
+    unit: "um"
+    evidence: ASSUMED
+    rationale: "Initial experiment placeholder only; must be replaced by an approved technology profile."
+  - id: minimum_waveguide_spacing
+    value: "5.0"
+    unit: "um"
+    evidence: ASSUMED
+    rationale: "Initial experiment placeholder only; must be replaced by an approved technology profile."
+
+unknowns:
+  - fabrication_grid
+  - layer_map
+  - process_corners
+  - foundry_specific_design_rules
+  - exact_mmi_geometry
+  - phase_shifter_physical_implementation
+  - heater_geometry_and_electrical_routing
+
+objectives:
+  - id: minimize_footprint
+    direction: minimize
+    evidence: DERIVED
+  - id: minimize_total_waveguide_length
+    direction: minimize
+    evidence: DERIVED
+
+resource_policy:
+  execution_mode: local_offline
+  cloud_solver: false
+  flexcredits_budget: 0
+  paid_services: false
+  foundry_pdk: false
+  fabrication_qualification_claim: false
