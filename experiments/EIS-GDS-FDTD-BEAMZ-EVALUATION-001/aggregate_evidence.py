@@ -22,8 +22,8 @@ def sha256(path: Path) -> str:
 def main() -> None:
     records = []
     for mesh in EXPECTED_MESHES:
-        record_path = EVIDENCE / f"mesh_{mesh}" / f"mesh_{mesh}.json"
-        smatrix_path = EVIDENCE / f"mesh_{mesh}" / f"beamz_mesh_{mesh}.npz"
+        record_path = EVIDENCE / f"mesh_{mesh}.json"
+        smatrix_path = EVIDENCE / f"beamz_mesh_{mesh}.npz"
         if not record_path.is_file() or not smatrix_path.is_file():
             raise FileNotFoundError(f"Missing evidence for mesh {mesh}")
         record = json.loads(record_path.read_text())
