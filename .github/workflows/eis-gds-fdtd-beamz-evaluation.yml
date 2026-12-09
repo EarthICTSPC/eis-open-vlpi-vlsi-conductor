@@ -66,6 +66,7 @@ jobs:
           pattern: eis-beamz-mesh-*
           path: experiments/EIS-GDS-FDTD-BEAMZ-EVALUATION-001/evidence
           merge-multiple: true
+          if-no-artifact-found: ignore
       - name: Verify all three mesh results and compute convergence deltas
         run: python experiments/EIS-GDS-FDTD-BEAMZ-EVALUATION-001/aggregate_evidence.py
       - name: Upload aggregate evidence
