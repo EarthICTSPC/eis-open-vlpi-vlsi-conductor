@@ -1,0 +1,48 @@
+schema_version: "eis.logical-netlist.v0.1"
+artifact_id: "EIS-LOGICAL-TO-PHYSICAL-001"
+design_name: "generic_mzi_minimal"
+evidence_class: "ASSUMED"
+description: >
+  Minimal EIS MZI topology for validating logical-to-physical lowering.
+  This topology is an experiment fixture, not a reconstruction of Tian et al.
+
+ports:
+  - id: optical_in
+    kind: optical
+    direction: input
+  - id: optical_out
+    kind: optical
+    direction: output
+  - id: optical_aux
+    kind: optical
+    direction: output
+
+instances:
+  - id: splitter
+    kind: mmi_1x2
+  - id: upper_arm
+    kind: waveguide
+  - id: lower_arm
+    kind: waveguide
+  - id: phase_shifter
+    kind: phase_shifter
+  - id: combiner
+    kind: mmi_2x2
+
+connections:
+  - from: { instance: "$top", port: optical_in }
+    to:   { instance: splitter, port: optical_in }
+  - from: { instance: splitter, port: arm_1 }
+    to:   { instance: upper_arm, port: in }
+  - from: { instance: upper_arm, port: out }
+    to:   { instance: combiner, port: arm_1 }
+  - from: { instance: splitter, port: arm_2 }
+    to:   { instance: lower_arm, port: in }
+  - from: { instance: lower_arm, port: out }
+    to:   { instance: phase_shifter, port: in }
+  - from: { instance: phase_shifter, port: out }
+    to:   { instance: combiner, port: arm_2 }
+  - from: { instance: combiner, port: output_1 }
+    to:   { instance: "$top", port: optical_out }
+  - from: { instance: combiner, port: output_2 }
+    to:   { instance: "$top", port: optical_aux }
