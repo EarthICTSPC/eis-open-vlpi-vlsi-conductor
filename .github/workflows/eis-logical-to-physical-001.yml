@@ -1,0 +1,31 @@
+name: EIS Logical to Physical 001
+
+on:
+  push:
+    branches:
+      - feat/eis-physical-layout-optimizer-001
+    paths:
+      - "experiments/EIS-LOGICAL-TO-PHYSICAL-001/**"
+      - ".github/workflows/eis-logical-to-physical-001.yml"
+      - "docs/architecture/EIS-PHYSICAL-LAYOUT-OPTIMIZER-001.md"
+  pull_request:
+    paths:
+      - "experiments/EIS-LOGICAL-TO-PHYSICAL-001/**"
+      - ".github/workflows/eis-logical-to-physical-001.yml"
+      - "docs/architecture/EIS-PHYSICAL-LAYOUT-OPTIMIZER-001.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean-logical-netlist:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: experiments/EIS-LOGICAL-TO-PHYSICAL-001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+      - name: Build Lean logical netlist
+        run: lake build
