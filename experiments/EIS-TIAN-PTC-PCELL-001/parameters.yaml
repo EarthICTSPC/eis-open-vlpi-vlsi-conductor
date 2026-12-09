@@ -1,0 +1,86 @@
+artifact_id: EIS-TIAN-PTC-PCELL-001
+artifact_type: photonic_reference_pcell_parameter_manifest
+status: experimental_reference_scaffold
+source:
+  citation: "Tian et al., PhotoniX 6, 45 (2025)"
+  doi: "10.1186/s43074-025-00182-7"
+  url: "https://doi.org/10.1186/s43074-025-00182-7"
+  evidence_class: SOURCE_REPORTED
+
+source_reported:
+  platform:
+    material_system: silicon_on_insulator
+    evidence_class: SOURCE_REPORTED
+    core_cross_section:
+      width_nm: 450
+      thickness_nm: 220
+      evidence_class: SOURCE_REPORTED
+  topology:
+    architecture: "10x1 photonic transformer chip"
+    mzi_count_total: 11
+    a_side_mzi_count: 10
+    shared_b_side_mzi_count: 1
+    phase_shifter_control_count_total: 33
+    phase_shifter_controls_per_mzi: 3
+    mmi_types_per_mzi:
+      - "1x2"
+      - "2x2"
+    evidence_class: SOURCE_REPORTED
+  heater:
+    material: TiN
+    length_um: 200
+    width_um: 2
+    thickness_um: 0.12
+    sheet_resistance_ohm_per_square: 12
+    electrical_trace_width_um: 15
+    reference_temperature_c: 25
+    evidence_class: SOURCE_REPORTED
+
+pcell:
+  name: eis_tian_mzi_reference
+  optical_topology:
+    splitter: "1x2 MMI"
+    combiner: "2x2 MMI"
+    evidence_class: SOURCE_REPORTED
+  optical_geometry:
+    waveguide_width_um:
+      value: 0.45
+      evidence_class: DERIVED
+      derivation: "450 nm source-reported core width converted to micrometres; generic PDK layer assignment is not a foundry mapping."
+    scaffold_delta_length_um:
+      value: 10.0
+      evidence_class: ASSUMED_SCAFFOLD
+      note: "Generic gdsfactory MZI example parameter; not a Tian-reported dimension."
+    scaffold_length_y_um:
+      value: 2.0
+      evidence_class: ASSUMED_SCAFFOLD
+      note: "Generic gdsfactory MZI example parameter; not a Tian-reported dimension."
+    scaffold_length_x_um:
+      value: 0.1
+      evidence_class: ASSUMED_SCAFFOLD
+      note: "Generic gdsfactory MZI example parameter; not a Tian-reported dimension."
+  heater_geometry:
+    drawn_in_gds: false
+    evidence_class: UNKNOWN
+    reason: "Published heater dimensions are recorded, but exact layer mapping, placement, pad geometry, and electrical routing have not been reconstructed."
+  phase_shifter_placement:
+    evidence_class: UNKNOWN
+    reason: "The current source package does not yet establish exact physical placement and routing of all three control elements."
+
+unknowns:
+  - "Exact MMI lengths, widths, tapers, gaps, and internal geometry."
+  - "Exact waveguide routing and arm path lengths."
+  - "Exact phase-shifter placement and heater-to-waveguide offsets."
+  - "Electrical pad geometry, metal layers, and routing."
+  - "Foundry layer map, design rules, and process corners."
+  - "Published chip port map and complete 10x1 interconnect graph."
+
+execution_policy:
+  gds_export: allowed
+  gds_reopen_validation: allowed
+  offline_geometry_validation: allowed
+  fdtd_execution: not_in_this_milestone
+  cloud_execution: false
+  flexcredits: 0
+  foundry_pdk: false
+  fabrication_qualification_claim: false
