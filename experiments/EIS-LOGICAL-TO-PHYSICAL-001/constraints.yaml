@@ -23,6 +23,24 @@ hard_constraints:
     evidence: ASSUMED
     rationale: "Initial experiment placeholder only; must be replaced by an approved technology profile."
 
+# Generic construction parameters only; not source-reported Tian dimensions.
+backend_scaffold_parameters:
+  delta_length:
+    value: "10.0"
+    unit: "um"
+    evidence: ASSUMED
+    rationale: "Generic MZI scaffold parameter; not a measured or published dimension."
+  length_y:
+    value: "2.0"
+    unit: "um"
+    evidence: ASSUMED
+    rationale: "Generic MZI scaffold parameter; not a measured or published dimension."
+  length_x:
+    value: "0.1"
+    unit: "um"
+    evidence: ASSUMED
+    rationale: "Generic MZI scaffold parameter; not a measured or published dimension."
+
 unknowns:
   - fabrication_grid
   - layer_map
