@@ -115,8 +115,8 @@ def main() -> None:
         "geometry": {
             "bbox_width_um": float(component.dxsize),
             "bbox_height_um": float(component.dysize),
-            "top_level_ports": sorted(component.ports.keys()),
-            "reopened_ports": sorted(reopened.ports.keys()),
+            "top_level_port_count": len(component.ports),
+            "reopened_port_count": len(reopened.ports),
         },
         "checks": {
             "gds_nonempty": True,
