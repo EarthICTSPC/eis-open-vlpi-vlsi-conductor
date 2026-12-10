@@ -11,19 +11,8 @@ import gdsfactory as gf
 OPTICAL = (1, 0)
 LABEL = (100, 0)
 WIDTH = 0.45
+MAPPING = Path(__file__).with_name("physical_endpoint_mapping.json")
 
-# Each route is one of the eight declared logical connections. Coordinates are
-# micrometres; all values are experimental scaffold assumptions.
-EDGES = [
-    ("$top.optical_in", "splitter.optical_in", (0.0, 4.0), (20.0, 4.0)),
-    ("splitter.arm_1", "upper_arm.in", (30.0, 6.0), (40.0, 6.0)),
-    ("upper_arm.out", "combiner.arm_1", (60.0, 6.0), (70.0, 6.0)),
-    ("splitter.arm_2", "lower_arm.in", (30.0, 2.0), (40.0, 2.0)),
-    ("lower_arm.out", "phase_shifter.in", (50.0, 2.0), (55.0, 2.0)),
-    ("phase_shifter.out", "combiner.arm_2", (65.0, 2.0), (70.0, 2.0)),
-    ("combiner.output_1", "$top.optical_out", (80.0, 6.0), (90.0, 6.0)),
-    ("combiner.output_2", "$top.optical_aux", (80.0, 2.0), (90.0, 2.0)),
-]
 
 def rect(x1, y1, x2, y2, half):
     return [(x1, y1-half), (x2, y2-half), (x2, y2+half), (x1, y1+half)]
@@ -48,9 +37,14 @@ def main():
     add_block(c, "phase_shifter_placeholder", [(55,1.5),(65,1.5),(65,2.5),(55,2.5)])
     add_block(c, "combiner_mmi_2x2", [(70,1),(80,1),(80,7),(70,7)])
 
-    # Eight distinct inter-instance/top-level optical connections.
-    for src, dst, p1, p2 in EDGES:
-        c.add_polygon(rect(p1[0],p1[1],p2[0],p2[1],WIDTH/2), layer=OPTICAL)
+    # The frozen mapping is the single source of truth for edge endpoints,
+    # corridor widths, and labels. The independent KLayout checker reads it too.
+    mapping=json.loads(MAPPING.read_text())
+    edges=mapping["expected_edges"]
+    for edge in edges:
+        src,dst=edge["from"],edge["to"]
+        p1,p2=edge["start_um"],edge["end_um"]
+        c.add_polygon(rect(p1[0],p1[1],p2[0],p2[1],edge["width_um"]/2), layer=OPTICAL)
         c.add_label(src, position=p1, layer=LABEL)
         c.add_label(dst, position=p2, layer=LABEL)
 
@@ -68,8 +62,8 @@ def main():
       "evidence_class":"NUMERICALLY_TESTED",
       "gds":{"path":path.name,"size_bytes":path.stat().st_size,"sha256":digest},
       "instances":["splitter","upper_arm","lower_arm","phase_shifter","combiner"],
-      "logical_edge_count":len(EDGES),
-      "endpoint_label_count":2*len(EDGES),
+      "logical_edge_count":len(edges),
+      "endpoint_label_count":2*len(edges),
       "construction_assumptions":{
         "waveguide_width_um":WIDTH,
         "coordinates_um":"explicit scaffold coordinates in this script",
