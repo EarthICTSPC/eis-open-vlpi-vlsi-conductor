@@ -61,6 +61,10 @@ jobs:
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_analytic_optical_models.py
       - name: Validate F2 SOI waveguide source register guardrails
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_soi_waveguide_source_register.py
+      - name: Discover pinned public PDK sources (no NDA inputs)
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_agent.py --catalog ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_sources.json --source-dir ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_sources --output-dir ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_discovery
+      - name: Test PDK discovery guardrails
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_pdk_discovery_agent.py
       - name: Test deterministic constraint lowering
         run: python test_constraint_lowering.py
       - name: Lower backend-neutral constraints
@@ -122,6 +126,12 @@ jobs:
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/SOI_WAVEGUIDE_SOURCE_REGISTER.md
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/soi_waveguide_parameters.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_soi_waveguide_source_register.py
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/PDK_DISCOVERY_AGENT_CONTRACT.md
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_sources.json
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_agent.py
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_pdk_discovery_agent.py
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_discovery/pdk_discovery_report.json
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_discovery/README.md
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_discovery.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/eis_decomposed_mzi_connectivity.gds
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/decomposed_candidate_manifest.json
