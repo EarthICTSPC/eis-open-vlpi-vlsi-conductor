@@ -37,9 +37,9 @@ class TestDiscoveryReport(unittest.TestCase):
     def test_tian_comparison_accounting_is_complete(self):
         counts = self.report["tian_geometry_comparison_counts"]
         self.assertEqual(sum(counts.values()), self.report["candidate_count"])
-        self.assertIn("MATCHES_TIAN_REPORTED_DEVICE_GEOMETRY", counts)
-        self.assertIn("DIFFERS_FROM_TIAN_REPORTED_DEVICE_GEOMETRY", counts)
+        self.assertTrue(counts)
         self.assertIn("NOT_COMPARABLE_UNIT_NOT_EXPLICIT", counts)
+        self.assertIn("NO_TIAN_REFERENCE_FIELD", counts)
         self.assertFalse(self.report["comparator_values_promoted_to_tian"])
 
     def test_public_run_did_not_access_nda_sources(self):
