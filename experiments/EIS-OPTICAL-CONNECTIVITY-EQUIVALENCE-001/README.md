@@ -30,3 +30,12 @@ If the current monolithic MZI GDS lacks internal endpoint identity, replace or a
 ## Claim boundaries
 
 No optical-performance simulation, DRC/LVS, bend-radius/spacing qualification, Tian reconstruction, foundry qualification, PhotonForge comparison, cloud solver, paid service, or FlexCredits use.
+
+
+## Decomposed candidate implementation
+
+The follow-on candidate is built by `build_decomposed_mzi.py` as five explicit child cells: splitter, upper arm, lower arm, phase-shifter placeholder, and combiner. It places 16 stable GDS text labels corresponding to the 16 logical endpoint identities and creates eight optical-layer geometric links.
+
+`physical_endpoint_mapping.json` declares the exact eight expected directed edges. `verify_connectivity_klayout.py` independently reads the GDS, extracts labels from the label layer, merges the optical geometry region, and checks that both endpoint labels for every expected edge lie on the same merged optical region. Missing labels or disconnected geometry fail the KLayout step. The Python report test then checks the eight-edge result and the GDS hash.
+
+**Important model boundary:** the splitter/combiner bodies and phase-shifter body are geometric placeholders. This gate checks explicit endpoint identity and geometric continuity only. It does not validate MMI optical behavior, phase shifting, optical performance, or foundry rules. A green CI result must be reported as geometric connectivity evidence, not optical-device qualification.
