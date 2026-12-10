@@ -101,7 +101,7 @@ payload={
  "claim_boundary":"KLayout independently checks each mapped straight-edge corridor for full optical-layer geometry coverage and exact endpoint-label coordinates. This does not prove component-internal port semantics, MMI optical function, phase shift, optical performance, DRC/LVS, process compliance, or foundry qualification."
 }
 report_path.parent.mkdir(parents=True,exist_ok=True)
-report_path.write_text(json.dumps(payload,indent=2,sort_keys=True)+"\\n")
+report_path.write_text(json.dumps(payload,indent=2,sort_keys=True)+"\n")
 print(payload["status"])
 if not passed:
     raise SystemExit("Optical geometric connectivity check failed")
