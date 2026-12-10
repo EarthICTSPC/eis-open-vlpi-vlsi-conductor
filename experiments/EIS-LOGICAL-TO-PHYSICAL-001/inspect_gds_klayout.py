@@ -61,7 +61,7 @@ payload = {
     },
     "database": {
         "dbu_um": dbu,
-        "cell_count": int(layout.cell_count()),
+        "cell_count": len(list(layout.each_cell())),
         "top_cell_names": [cell.name for cell in top_cells],
         "top_cell_bbox_um": {
             "width": float(bbox.width() * dbu),
