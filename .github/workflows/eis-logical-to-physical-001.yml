@@ -6,6 +6,7 @@ on:
       - feat/eis-physical-layout-optimizer-001
     paths:
       - "experiments/EIS-LOGICAL-TO-PHYSICAL-001/**"
+      - "experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/**"
       - ".github/workflows/eis-logical-to-physical-001.yml"
       - "docs/architecture/EIS-PHYSICAL-LAYOUT-OPTIMIZER-001.md"
   pull_request:
@@ -67,6 +68,13 @@ jobs:
         run: klayout -b -r inspect_gds_klayout.py -rd input=build/eis_generic_mzi_candidate.gds -rd report=build/klayout_inspection.json
       - name: Validate independent KLayout inspection
         run: python test_klayout_inspection.py
+      - name: Discover optical endpoint identity with KLayout
+        run: |
+          mkdir -p ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build
+          cp build/eis_generic_mzi_candidate.gds ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/
+          klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/inspect_connectivity_klayout.py -rd input=build/eis_generic_mzi_candidate.gds -rd report=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_discovery.json
+      - name: Validate connectivity discovery report (not equivalence)
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_connectivity_discovery.py
       - name: Upload candidate and evidence
         uses: actions/upload-artifact@v4
         with:
@@ -77,4 +85,7 @@ jobs:
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/candidate_manifest.json
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/klayout_inspection.json
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/constraints.yaml
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_discovery.json
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/endpoint_mapping.yaml
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/README.md
           if-no-files-found: error
