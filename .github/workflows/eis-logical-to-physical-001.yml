@@ -43,6 +43,16 @@ jobs:
           lake-package-directory: experiments/EIS-LOGICAL-TO-PHYSICAL-001
       - name: Build Lean logical netlist
         run: lake build
+      - name: Export typed MZI graph from Lean
+        run: |
+          mkdir -p build
+          lake exe exportMziGraph > build/lean_mzi_graph.json
+      - name: Upload Lean logical graph
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-lean-logical-graph
+          path: experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/lean_mzi_graph.json
+          if-no-files-found: error
 
   physical-candidate:
     runs-on: ubuntu-latest
@@ -52,6 +62,11 @@ jobs:
         working-directory: experiments/EIS-LOGICAL-TO-PHYSICAL-001
     steps:
       - uses: actions/checkout@v4
+      - name: Download Lean logical graph
+        uses: actions/download-artifact@v4
+        with:
+          name: eis-lean-logical-graph
+          path: experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/lean-graph
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -99,6 +114,10 @@ jobs:
           klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/verify_connectivity_klayout.py -rd input=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/eis_decomposed_mzi_connectivity.gds -rd report=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_equivalence.json -rd mapping=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json -rd ports=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json
       - name: Validate hierarchical GDS component-port binding report
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_connectivity_equivalence.py
+      - name: Test Lean-to-physical graph comparison guardrails
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_compare_lean_physical_graphs.py
+      - name: Compare Lean logical graph with physical component-port graph
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/compare_lean_physical_graphs.py --lean-graph build/lean-graph/lean_mzi_graph.json --mapping ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json --ports ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json --report ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/lean_physical_graph_comparison.json
       - name: Create adversarial GDS port-marker mutation
         run: |
           klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/mutate_component_gds_klayout.py -rd input=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/eis_decomposed_mzi_connectivity.gds -rd output=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutated_missing_port_marker.gds -rd mutation=delete_marker
@@ -146,6 +165,10 @@ jobs:
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_equivalence.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutation_marker_report.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutation_label_report.json
+            experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/lean-graph/lean_mzi_graph.json
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/lean_physical_graph_comparison.json
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/compare_lean_physical_graphs.py
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_compare_lean_physical_graphs.py
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/render_connectivity_svg.py
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_render_connectivity_svg.py
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/visualizations/declared_connectivity.svg
