@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "record_id": "EIS-SOI-WAVEGUIDE-PARAMETERS-001",
+  "revision": "0.1",
+  "status": "BLOCKED_SOURCE_DATA_INCOMPLETE",
+  "target": {
+    "platform_family": "SOI",
+    "process_name": "UNKNOWN",
+    "foundry": "UNKNOWN",
+    "pdk_revision": "UNKNOWN",
+    "cross_section_id": "UNKNOWN"
+  },
+  "device_parameters": {
+    "silicon_thickness_nm": {"value": null, "unit": "nm", "evidence_class": "UNKNOWN"},
+    "box_thickness_um": {"value": null, "unit": "um", "evidence_class": "UNKNOWN"},
+    "waveguide_width_nm": {"value": null, "unit": "nm", "evidence_class": "UNKNOWN"},
+    "etch_depth_nm": {"value": null, "unit": "nm", "evidence_class": "UNKNOWN"},
+    "cladding_stack": {"value": null, "unit": "description", "evidence_class": "UNKNOWN"},
+    "wavelength_range_nm": {"value": null, "unit": "nm", "evidence_class": "UNKNOWN"},
+    "temperature_C": {"value": null, "unit": "degC", "evidence_class": "UNKNOWN"},
+    "polarization_mode": {"value": null, "unit": "mode", "evidence_class": "UNKNOWN"},
+    "effective_index_complex": {"value": null, "unit": "dimensionless", "evidence_class": "UNKNOWN"},
+    "group_index": {"value": null, "unit": "dimensionless", "evidence_class": "UNKNOWN"},
+    "propagation_loss": {"value": null, "unit": "dB/cm", "evidence_class": "UNKNOWN"},
+    "propagation_loss_uncertainty": {"value": null, "unit": "dB/cm", "evidence_class": "UNKNOWN"},
+    "bend_loss_model": {"value": null, "unit": "model", "evidence_class": "UNKNOWN"}
+  },
+  "literature_context_only": [
+    {
+      "source_id": "S1",
+      "citation": "Tian et al., PhotoniX 6, 45 (2025), DOI 10.1186/s43074-025-00182-7",
+      "url": "https://link.springer.com/article/10.1186/s43074-025-00182-7",
+      "locator": "Methods > Chip fabrication and package",
+      "observation": "Identifies CUMEC CSiP-180AL as the fabrication platform; the accessible article text does not disclose the required straight-waveguide cross-section or modal/loss parameter set.",
+      "evidence_class": "SOURCE_REPORTED",
+      "applicability": "PROCESS_CONTEXT_ONLY_NOT_WAVEGUIDE_PARAMETER_DATA"
+    },
+    {
+      "source_id": "S2",
+      "citation": "Zhang et al., Towards large-scale programmable silicon photonic chip for signal processing, Nanophotonics (2024), DOI 10.1515/nanoph-2023-0836",
+      "url": "https://doi.org/10.1515/nanoph-2023-0836",
+      "locator": "Section 2.1, Silicon photonic waveguides",
+      "observation": "Provides review-level generic SOI waveguide context, including a commonly used 450 nm width and approximate propagation-loss discussion; not a target-process specification.",
+      "evidence_class": "SOURCE_REPORTED",
+      "applicability": "LITERATURE_CONTEXT_ONLY_NOT_DEVICE_PARAMETER_DATA"
+    }
+  ],
+  "model_enablement": {
+    "source_backed_waveguide_transfer_enabled": false,
+    "block_reason": "No complete target-process geometry, mode, wavelength/temperature conditions, propagation constant, and loss data with uncertainty.",
+    "f1_assumed_fixtures_may_be_reused_as_device_parameters": false
+  }
+}
