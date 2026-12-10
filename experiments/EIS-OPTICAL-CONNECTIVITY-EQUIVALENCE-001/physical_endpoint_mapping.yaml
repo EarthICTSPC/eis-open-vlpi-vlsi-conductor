@@ -1,0 +1,16 @@
+schema_version: "eis.physical-endpoint-map.v0.2"
+artifact_id: "EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001"
+candidate_id: "EIS-DECOMPOSED-MZI-CONNECTIVITY-001"
+coordinate_unit: "um"
+optical_layer: {layer: 1, datatype: 0}
+label_layer: {layer: 100, datatype: 0}
+expected_edges:
+  - {from: "$top.optical_in", to: "splitter.optical_in"}
+  - {from: "splitter.arm_1", to: "upper_arm.in"}
+  - {from: "upper_arm.out", to: "combiner.arm_1"}
+  - {from: "splitter.arm_2", to: "lower_arm.in"}
+  - {from: "lower_arm.out", to: "phase_shifter.in"}
+  - {from: "phase_shifter.out", to: "combiner.arm_2"}
+  - {from: "combiner.output_1", to: "$top.optical_out"}
+  - {from: "combiner.output_2", to: "$top.optical_aux"}
+label_policy: "Each logical endpoint is represented by an exact GDS text label at the physical endpoint coordinate. KLayout must find every label and prove both labels of each declared edge lie on the same merged optical geometry region."
