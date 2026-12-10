@@ -1,59 +1,107 @@
-"""Independently verify endpoint labels and edge continuity with KLayout."""
+"""Independently verify mapped optical edge corridors against exported GDS geometry."""
 from __future__ import annotations
 import hashlib, json
 from pathlib import Path
 import pya
+
 gds_path=Path(input).resolve()
 report_path=Path(report).resolve()
 mapping_path=Path(mapping).resolve()
 doc=json.loads(mapping_path.read_text())
-layout=pya.Layout(); layout.read(str(gds_path))
+layout=pya.Layout()
+layout.read(str(gds_path))
 opt=layout.find_layer(int(doc["optical_layer"]["layer"]),int(doc["optical_layer"]["datatype"]))
 lab=layout.find_layer(int(doc["label_layer"]["layer"]),int(doc["label_layer"]["datatype"]))
-if opt is None or lab is None: raise AssertionError("Required optical or label layer absent")
+if opt is None or lab is None:
+    raise AssertionError("Required optical or label layer absent")
 top_cells=list(layout.top_cells())
-if len(top_cells)!=1: raise AssertionError("Expected one top cell")
+if len(top_cells)!=1:
+    raise AssertionError("Expected one top cell")
 top=top_cells[0]
-region=pya.Region(top.begin_shapes_rec(opt)).merged()
-labels={}
+optical_region=pya.Region(top.begin_shapes_rec(opt)).merged()
+
+# Preserve all text instances so duplicate endpoint labels cannot be hidden
+# by dictionary overwrite. GDS text transform coordinates are integer dbu.
+label_instances={}
 for shape in top.shapes(lab).each():
     if shape.is_text():
-        t=shape.text
-        labels[t.string]=(int(t.trans.disp.x),int(t.trans.disp.y))
-expected={}
-for source, target in doc["expected_edges"]:
-    expected[source]=None
-    expected[target]=None
-missing=sorted(set(expected)-set(labels))
-duplicate_count=len([name for name in labels if name in expected])
-# A merged Region polygon must contain each endpoint coordinate. Both endpoints
-# of every expected edge must be contained by the same merged polygon.
-polygons=list(region.each())
-endpoint_polygon={}
-for name in expected:
-    if name not in labels: continue
-    # GDS text transform coordinates are already integer database units (dbu).
-    # Do not divide by layout.dbu a second time.
-    pt=pya.Point(labels[name][0],labels[name][1])
-    hits=[i for i,poly in enumerate(polygons) if poly.inside(pt) or poly.bbox().contains(pt)]
-    endpoint_polygon[name]=hits[0] if len(hits)==1 else None
+        text_shape=shape.text
+        label_instances.setdefault(text_shape.string,[]).append(
+            (int(text_shape.trans.disp.x),int(text_shape.trans.disp.y))
+        )
+
+edges=doc["expected_edges"]
+expected_names=[]
+for edge in edges:
+    expected_names.extend([edge["from"],edge["to"]])
+missing=sorted(set(expected_names)-set(label_instances))
+duplicates=sorted(name for name,coords in label_instances.items() if len(coords)!=1)
+unexpected=sorted(set(label_instances)-set(expected_names))
+dbu=layout.dbu
+
+def dbu_point(point_um):
+    return pya.Point(round(float(point_um[0])/dbu),round(float(point_um[1])/dbu))
+
+def corridor_polygon(edge):
+    (x1,y1),(x2,y2)=edge["start_um"],edge["end_um"]
+    half=float(edge["width_um"])/2
+    # This scaffold currently defines axis-aligned straight edge corridors.
+    if abs(float(y2)-float(y1)) < 1e-12:
+        pts=[(x1,y1-half),(x2,y2-half),(x2,y2+half),(x1,y1+half)]
+    elif abs(float(x2)-float(x1)) < 1e-12:
+        pts=[(x1-half,y1),(x2-half,y2),(x2+half,y2),(x1+half,y1)]
+    else:
+        raise AssertionError("Only axis-aligned corridors are supported in v0.3")
+    return pya.Polygon([dbu_point(p) for p in pts])
+
 edge_results=[]
-for a,b in doc["expected_edges"]:
-    ia,ib=endpoint_polygon.get(a),endpoint_polygon.get(b)
-    edge_results.append({"from":a,"to":b,"source_label_found":a in labels,"target_label_found":b in labels,"source_geometry_component":ia,"target_geometry_component":ib,"continuous":ia is not None and ia==ib})
-passed=not missing and len(labels)==len(expected) and all(x["continuous"] for x in edge_results)
+for edge in edges:
+    source,target=edge["from"],edge["to"]
+    expected_source=dbu_point(edge["start_um"])
+    expected_target=dbu_point(edge["end_um"])
+    source_coords=label_instances.get(source,[])
+    target_coords=label_instances.get(target,[])
+    source_match=len(source_coords)==1 and source_coords[0]==(expected_source.x,expected_source.y)
+    target_match=len(target_coords)==1 and target_coords[0]==(expected_target.x,expected_target.y)
+    corridor=pya.Region(corridor_polygon(edge))
+    uncovered=corridor-optical_region
+    corridor_covered=uncovered.is_empty()
+    edge_results.append({
+        "from":source,"to":target,
+        "source_label_found":len(source_coords)==1,
+        "target_label_found":len(target_coords)==1,
+        "source_label_coordinate_matches":source_match,
+        "target_label_coordinate_matches":target_match,
+        "corridor_geometry_fully_covered":corridor_covered,
+        "uncovered_corridor_area_dbu2":int(uncovered.area()),
+        "continuous":source_match and target_match and corridor_covered
+    })
+
+all_labels=(not missing and not duplicates and not unexpected and len(expected_names)==len(set(expected_names)))
+all_edges=all(x["continuous"] for x in edge_results)
+passed=all_labels and len(edge_results)==8 and all_edges
 payload={
  "artifact_id":"EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001",
  "candidate_id":doc["candidate_id"],
  "status":"OPTICAL_GEOMETRIC_CONNECTIVITY_PASS" if passed else "OPTICAL_GEOMETRIC_CONNECTIVITY_FAIL",
  "evidence_class":"NUMERICALLY_TESTED",
- "gds":{"path":gds_path.name,"sha256":hashlib.sha256(gds_path.read_bytes()).hexdigest(),"dbu_um":layout.dbu},
- "label_count":len(labels),"expected_endpoint_count":len(expected),"missing_labels":missing,
- "edge_count_expected":len(doc["expected_edges"]),"edge_results":edge_results,
- "checks":{"all_labels_present":not missing and len(labels)==len(expected),"all_expected_edges_continuous":all(x["continuous"] for x in edge_results),"directed_edge_list_matches_mapping":len(edge_results)==8},
- "claim_boundary":"KLayout geometric connectivity only. Does not prove MMI optical function, phase shift, optical performance, DRC/LVS, process compliance, or foundry qualification."
+ "gds":{"path":gds_path.name,"sha256":hashlib.sha256(gds_path.read_bytes()).hexdigest(),"dbu_um":dbu},
+ "label_count":sum(len(v) for v in label_instances.values()),
+ "expected_endpoint_count":len(set(expected_names)),
+ "missing_labels":missing,
+ "duplicate_labels":duplicates,
+ "unexpected_labels":unexpected,
+ "edge_count_expected":len(edges),
+ "edge_results":edge_results,
+ "checks":{
+  "all_labels_present_and_unique":all_labels,
+  "all_edge_corridors_fully_covered":all_edges,
+  "directed_edge_list_matches_mapping":len(edge_results)==8
+ },
+ "claim_boundary":"KLayout independently checks each mapped straight-edge corridor for full optical-layer geometry coverage and exact endpoint-label coordinates. This does not prove component-internal port semantics, MMI optical function, phase shift, optical performance, DRC/LVS, process compliance, or foundry qualification."
 }
 report_path.parent.mkdir(parents=True,exist_ok=True)
-report_path.write_text(json.dumps(payload,indent=2,sort_keys=True)+"\n")
+report_path.write_text(json.dumps(payload,indent=2,sort_keys=True)+"\\n")
 print(payload["status"])
-if not passed: raise SystemExit("Optical geometric connectivity check failed")
+if not passed:
+    raise SystemExit("Optical geometric connectivity check failed")
