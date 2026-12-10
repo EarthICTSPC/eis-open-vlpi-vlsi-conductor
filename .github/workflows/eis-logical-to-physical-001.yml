@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/eis-physical-layout-optimizer-001
+      - feat/eis-component-port-semantics-001
     paths:
       - "experiments/EIS-LOGICAL-TO-PHYSICAL-001/**"
       - "experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/**"
@@ -76,12 +77,14 @@ jobs:
           klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/inspect_connectivity_klayout.py -rd input=build/eis_generic_mzi_candidate.gds -rd report=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_discovery.json
       - name: Validate connectivity discovery report (not equivalence)
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_connectivity_discovery.py
+      - name: Test component-port semantics and adversarial mutations
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_component_port_semantics.py
       - name: Build explicitly decomposed MZI connectivity candidate
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build_decomposed_mzi.py --output-dir ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build
-      - name: Verify eight optical edges independently with KLayout
+      - name: Verify eight optical edges and component ports independently with KLayout
         run: |
-          klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/verify_connectivity_klayout.py -rd input=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/eis_decomposed_mzi_connectivity.gds -rd report=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_equivalence.json -rd mapping=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json
-      - name: Validate optical connectivity equivalence report
+          klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/verify_connectivity_klayout.py -rd input=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/eis_decomposed_mzi_connectivity.gds -rd report=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_equivalence.json -rd mapping=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json -rd ports=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json
+      - name: Validate optical connectivity and component-port report
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_connectivity_equivalence.py
       - name: Upload candidate and evidence
         uses: actions/upload-artifact@v4
@@ -99,5 +102,6 @@ jobs:
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_equivalence.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/endpoint_mapping.yaml
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/README.md
           if-no-files-found: error
