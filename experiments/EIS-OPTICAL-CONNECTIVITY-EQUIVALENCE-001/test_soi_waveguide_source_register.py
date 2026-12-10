@@ -23,7 +23,7 @@ for name, item in params.items():
     if item["evidence_class"] == "UNKNOWN":
         assert item["value"] is None, f"{name}: UNKNOWN must have null value"
 
-assert record["status"] == "BLOCKED_SOURCE_DATA_INCOMPLETE"
+assert record["status"] == "PARTIALLY_SOURCE_REPORTED_STILL_BLOCKED_FOR_PROPAGATION_MODEL"
 assert record["model_enablement"]["source_backed_waveguide_transfer_enabled"] is False
 assert record["model_enablement"]["f1_assumed_fixtures_may_be_reused_as_device_parameters"] is False
 
@@ -33,4 +33,4 @@ for source in record["literature_context_only"]:
     assert "ONLY" in source["applicability"]
 
 print("F2_SOI_WAVEGUIDE_SOURCE_REGISTER_GUARDRAILS_PASS")
-print("DEVICE_MODEL_STATUS: BLOCKED_SOURCE_DATA_INCOMPLETE")
+print("DEVICE_MODEL_STATUS: PARTIALLY_SOURCE_REPORTED_STILL_BLOCKED_FOR_PROPAGATION_MODEL")
