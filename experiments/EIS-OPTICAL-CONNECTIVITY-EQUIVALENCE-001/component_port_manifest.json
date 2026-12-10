@@ -33,7 +33,8 @@
           ],
           "orientation_deg": 180
         }
-      ]
+      ],
+      "gds_cell": "top_io"
     },
     {
       "instance": "splitter",
@@ -69,7 +70,8 @@
           ],
           "orientation_deg": 0
         }
-      ]
+      ],
+      "gds_cell": "splitter"
     },
     {
       "instance": "upper_arm",
@@ -97,7 +99,8 @@
           ],
           "orientation_deg": 0
         }
-      ]
+      ],
+      "gds_cell": "upper_arm"
     },
     {
       "instance": "lower_arm",
@@ -125,7 +128,8 @@
           ],
           "orientation_deg": 0
         }
-      ]
+      ],
+      "gds_cell": "lower_arm"
     },
     {
       "instance": "phase_shifter",
@@ -153,7 +157,8 @@
           ],
           "orientation_deg": 0
         }
-      ]
+      ],
+      "gds_cell": "phase_shifter"
     },
     {
       "instance": "combiner",
@@ -197,8 +202,17 @@
           ],
           "orientation_deg": 0
         }
-      ]
+      ],
+      "gds_cell": "combiner"
     }
   ],
-  "claim_boundary": "This manifest defines explicit named port identities, center coordinates, outward orientations, and placeholder component bounds. It does not establish optical MMI behavior, phase shift, performance, foundry rules, or qualification."
+  "claim_boundary": "This manifest defines explicit named port identities, center coordinates, outward orientations, and placeholder component bounds. It does not establish optical MMI behavior, phase shift, performance, foundry rules, or qualification.",
+  "port_marker_layer": {
+    "layer": 101,
+    "datatype": 0
+  },
+  "port_label_layer": {
+    "layer": 102,
+    "datatype": 0
+  }
 }
