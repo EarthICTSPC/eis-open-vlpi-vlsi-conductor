@@ -112,6 +112,10 @@ jobs:
           klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/verify_connectivity_klayout.py -rd input=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutated_missing_port_label.gds -rd report=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutation_label_report.json -rd mapping=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json -rd ports=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json
           set -e
           python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_gds_mutation_reports.py
+      - name: Test headless SVG connectivity views
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_render_connectivity_svg.py
+      - name: Render declared connectivity and physical placement SVGs
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/render_connectivity_svg.py --mapping ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json --ports ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json --output-dir ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/visualizations
       - name: Upload candidate and evidence
         uses: actions/upload-artifact@v4
         with:
@@ -142,6 +146,10 @@ jobs:
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_equivalence.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutation_marker_report.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutation_label_report.json
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/render_connectivity_svg.py
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_render_connectivity_svg.py
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/visualizations/declared_connectivity.svg
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/visualizations/declared_physical_placement.svg
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/endpoint_mapping.yaml
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json
