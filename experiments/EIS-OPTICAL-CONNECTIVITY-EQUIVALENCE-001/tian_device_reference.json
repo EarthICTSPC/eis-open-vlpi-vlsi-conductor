@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0",
+  "target_process": "CUMEC CSiP-180AL",
+  "target_device": "Tian et al. Photonic Transformer Chip (PTC), reported prototype",
+  "values": [
+    {
+      "field": "waveguide_width_nm",
+      "value": 450,
+      "unit": "nm",
+      "evidence_class": "SOURCE_REPORTED",
+      "applicability": "Tian PTC designed device cross-section; not foundry design rule",
+      "source_id": "T1-SI",
+      "locator": "SI-3 KKA Chip test, p.8, statement 'designed waveguide ... 450×220 nm²'"
+    },
+    {
+      "field": "silicon_device_height_nm",
+      "value": 220,
+      "unit": "nm",
+      "evidence_class": "SOURCE_REPORTED",
+      "applicability": "Tian PTC designed device cross-section; not complete foundry layer-stack definition",
+      "source_id": "T1-SI",
+      "locator": "SI-3 KKA Chip test, p.8, statement 'designed waveguide ... 450×220 nm²'"
+    }
+  ],
+  "unknown_or_not_disclosed": [
+    "strip/rib classification and exact etched profile",
+    "BOX thickness and upper cladding stack",
+    "sidewall angle and roughness",
+    "process tolerance distributions",
+    "wavelength-resolved complex effective index",
+    "group index and dispersion",
+    "straight propagation loss and uncertainty",
+    "bend loss and validity range",
+    "foundry-qualified design rules and PDK revision"
+  ],
+  "source_url": "https://static-content.springer.com/esm/art:10.1186/s43074-025-00182-7/MediaObjects/43074_2025_182_MOESM1_ESM.pdf",
+  "policy": "These are reported prototype device dimensions. They must not be interpreted as the complete CSiP-180AL foundry PDK or as automatic permission to reproduce proprietary process information."
+}
