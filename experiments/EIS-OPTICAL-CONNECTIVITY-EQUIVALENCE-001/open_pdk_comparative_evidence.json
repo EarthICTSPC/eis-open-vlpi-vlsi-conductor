@@ -1,0 +1,166 @@
+{
+  "record_id": "EIS-OPEN-PDK-COMPARATIVE-EVIDENCE-001",
+  "revision": "0.1",
+  "status": "INITIAL_PUBLIC_SOURCE_AUDIT",
+  "policy": {
+    "target_process": "CUMEC CSiP-180AL / Tian reference",
+    "comparator_values_may_populate_tian_register": false,
+    "source_backed_tian_model_enabled": false,
+    "evidence_classes": [
+      "SOURCE_REPORTED",
+      "DERIVED",
+      "ASSUMED",
+      "SIMULATED",
+      "MEASURED",
+      "UNKNOWN"
+    ],
+    "applicability_classes": [
+      "Tian_applicable",
+      "comparator_only",
+      "unknown",
+      "conflicting"
+    ]
+  },
+  "sources": [
+    {
+      "id": "CORNERSTONE-SI220",
+      "organization": "University of Southampton / CORNERSTONE",
+      "platform": "220 nm SOI",
+      "source_urls": [
+        "https://github.com/cornerstone-uos/cornerstone-pdk",
+        "https://gdsfactory.github.io/cspdk/",
+        "https://cornerstone.sotonfab.co.uk/mpw/technology-platforms/",
+        "https://cornerstone.sotonfab.co.uk/wp-content/uploads/2023/07/CORNERSTONE-SOI-Standard-Components-Library-Mar-2023.pdf"
+      ],
+      "fields": [
+        {
+          "name": "silicon_device_layer_thickness_nm",
+          "value": 220,
+          "unit": "nm",
+          "evidence_class": "SOURCE_REPORTED",
+          "applicability": "comparator_only",
+          "locator": "CORNERSTONE PDK supported process variants; 220 nm SOI"
+        },
+        {
+          "name": "si_etch_depths_nm",
+          "value": [
+            70,
+            120,
+            220
+          ],
+          "unit": "nm",
+          "evidence_class": "SOURCE_REPORTED",
+          "applicability": "comparator_only",
+          "locator": "Official technology platforms, 220 nm SOI"
+        },
+        {
+          "name": "rib_propagation_loss_limit",
+          "value": 3,
+          "unit": "dB/cm",
+          "relation": "less_than",
+          "wavelength_nm": 1550,
+          "polarization": "TE",
+          "evidence_class": "SOURCE_REPORTED",
+          "applicability": "comparator_only",
+          "locator": "Official technology platforms, 220 nm SOI"
+        },
+        {
+          "name": "strip_propagation_loss_limit",
+          "value": 4,
+          "unit": "dB/cm",
+          "relation": "less_than",
+          "wavelength_nm": 1550,
+          "polarization": "TE",
+          "evidence_class": "SOURCE_REPORTED",
+          "applicability": "comparator_only",
+          "locator": "Official technology platforms, 220 nm SOI"
+        },
+        {
+          "name": "complex_effective_index",
+          "value": null,
+          "unit": null,
+          "evidence_class": "UNKNOWN",
+          "applicability": "unknown"
+        },
+        {
+          "name": "group_index",
+          "value": null,
+          "unit": null,
+          "evidence_class": "UNKNOWN",
+          "applicability": "unknown"
+        },
+        {
+          "name": "sidewall_roughness",
+          "value": null,
+          "unit": null,
+          "evidence_class": "UNKNOWN",
+          "applicability": "unknown"
+        }
+      ]
+    },
+    {
+      "id": "SiEPIC-OPENEBL-2026-05",
+      "organization": "SiEPIC / openEBL; process record identifies Applied Nanotools",
+      "platform": "220 nm SOI, single full etch, oxide cladding",
+      "source_urls": [
+        "https://github.com/SiEPIC/SiEPIC_EBeam_PDK",
+        "https://github.com/SiEPIC/openEBL-2026-05"
+      ],
+      "fields": [
+        {
+          "name": "silicon_device_layer_thickness_nm",
+          "value": 220,
+          "unit": "nm",
+          "evidence_class": "SOURCE_REPORTED",
+          "applicability": "comparator_only",
+          "locator": "openEBL-2026-05 README, technical summary"
+        },
+        {
+          "name": "etch_scheme",
+          "value": "single full etch",
+          "unit": null,
+          "evidence_class": "SOURCE_REPORTED",
+          "applicability": "comparator_only",
+          "locator": "openEBL-2026-05 README, technical summary"
+        },
+        {
+          "name": "cladding",
+          "value": "oxide",
+          "unit": null,
+          "evidence_class": "SOURCE_REPORTED",
+          "applicability": "comparator_only",
+          "locator": "openEBL-2026-05 README, technical summary"
+        },
+        {
+          "name": "complex_effective_index",
+          "value": null,
+          "unit": null,
+          "evidence_class": "UNKNOWN",
+          "applicability": "unknown"
+        },
+        {
+          "name": "group_index",
+          "value": null,
+          "unit": null,
+          "evidence_class": "UNKNOWN",
+          "applicability": "unknown"
+        },
+        {
+          "name": "propagation_loss",
+          "value": null,
+          "unit": null,
+          "evidence_class": "UNKNOWN",
+          "applicability": "unknown"
+        }
+      ]
+    }
+  ],
+  "next_actions": [
+    "Pin source revisions and licenses",
+    "Extract CORNERSTONE si220 layer stack, materials, cross-sections, GDS and model metadata",
+    "Extract SiEPIC EBeam process and model files",
+    "Acquire Tian/CUMEC process-specific evidence",
+    "Build field-level applicability and conflict matrix",
+    "Keep Tian waveguide model disabled until applicable parameters are complete"
+  ]
+}
