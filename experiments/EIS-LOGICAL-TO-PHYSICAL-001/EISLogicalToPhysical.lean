@@ -57,18 +57,18 @@ external input → splitter → two arms (one through a phase shifter)
 This is an EIS experiment fixture, not a Tian physical port map.
 -/
 def mziConnections : List Connection :=
-  [ connect (opticalOut "$top" "optical_in") (opticalIn "splitter" "optical_in") (by rfl)
-  , connect (opticalOut "splitter" "arm_1") (opticalIn "upper_arm" "in") (by rfl)
-  , connect (opticalOut "upper_arm" "out") (opticalIn "combiner" "arm_1") (by rfl)
-  , connect (opticalOut "splitter" "arm_2") (opticalIn "lower_arm" "in") (by rfl)
-  , connect (opticalOut "lower_arm" "out") (opticalIn "phase_shifter" "in") (by rfl)
-  , connect (opticalOut "phase_shifter" "out") (opticalIn "combiner" "arm_2") (by rfl)
-  , connect (opticalOut "combiner" "output_1") (opticalIn "$top" "optical_out") (by rfl)
-  , connect (opticalOut "combiner" "output_2") (opticalIn "$top" "optical_aux") (by rfl)
+  [ connect (opticalOut "$top" "optical_in") (opticalIn "splitter" "optical_in") (by simp [Compatible, opticalOut, opticalIn, endpoint])
+  , connect (opticalOut "splitter" "arm_1") (opticalIn "upper_arm" "in") (by simp [Compatible, opticalOut, opticalIn, endpoint])
+  , connect (opticalOut "upper_arm" "out") (opticalIn "combiner" "arm_1") (by simp [Compatible, opticalOut, opticalIn, endpoint])
+  , connect (opticalOut "splitter" "arm_2") (opticalIn "lower_arm" "in") (by simp [Compatible, opticalOut, opticalIn, endpoint])
+  , connect (opticalOut "lower_arm" "out") (opticalIn "phase_shifter" "in") (by simp [Compatible, opticalOut, opticalIn, endpoint])
+  , connect (opticalOut "phase_shifter" "out") (opticalIn "combiner" "arm_2") (by simp [Compatible, opticalOut, opticalIn, endpoint])
+  , connect (opticalOut "combiner" "output_1") (opticalIn "$top" "optical_out") (by simp [Compatible, opticalOut, opticalIn, endpoint])
+  , connect (opticalOut "combiner" "output_2") (opticalIn "$top" "optical_aux") (by simp [Compatible, opticalOut, opticalIn, endpoint])
   ]
 
 theorem every_mzi_edge_is_typed (connection : Connection)
-    (membership : connection ∈ mziConnections) :
+    (_membership : connection ∈ mziConnections) :
     Compatible connection.source.port connection.target.port := by
   exact connection.typed
 
