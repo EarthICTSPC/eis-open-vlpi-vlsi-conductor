@@ -57,14 +57,14 @@ external input → splitter → two arms (one through a phase shifter)
 This is an EIS experiment fixture, not a Tian physical port map.
 -/
 def mziConnections : List Connection :=
-  [ connect (opticalOut "$top" "optical_in") (opticalIn "splitter" "optical_in") (by decide)
-  , connect (opticalOut "splitter" "arm_1") (opticalIn "upper_arm" "in") (by decide)
-  , connect (opticalOut "upper_arm" "out") (opticalIn "combiner" "arm_1") (by decide)
-  , connect (opticalOut "splitter" "arm_2") (opticalIn "lower_arm" "in") (by decide)
-  , connect (opticalOut "lower_arm" "out") (opticalIn "phase_shifter" "in") (by decide)
-  , connect (opticalOut "phase_shifter" "out") (opticalIn "combiner" "arm_2") (by decide)
-  , connect (opticalOut "combiner" "output_1") (opticalIn "$top" "optical_out") (by decide)
-  , connect (opticalOut "combiner" "output_2") (opticalIn "$top" "optical_aux") (by decide)
+  [ connect (opticalOut "$top" "optical_in") (opticalIn "splitter" "optical_in") (by rfl)
+  , connect (opticalOut "splitter" "arm_1") (opticalIn "upper_arm" "in") (by rfl)
+  , connect (opticalOut "upper_arm" "out") (opticalIn "combiner" "arm_1") (by rfl)
+  , connect (opticalOut "splitter" "arm_2") (opticalIn "lower_arm" "in") (by rfl)
+  , connect (opticalOut "lower_arm" "out") (opticalIn "phase_shifter" "in") (by rfl)
+  , connect (opticalOut "phase_shifter" "out") (opticalIn "combiner" "arm_2") (by rfl)
+  , connect (opticalOut "combiner" "output_1") (opticalIn "$top" "optical_out") (by rfl)
+  , connect (opticalOut "combiner" "output_2") (opticalIn "$top" "optical_aux") (by rfl)
   ]
 
 theorem every_mzi_edge_is_typed (connection : Connection)
