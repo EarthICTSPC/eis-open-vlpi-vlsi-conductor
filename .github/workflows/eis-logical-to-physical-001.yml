@@ -62,7 +62,7 @@ jobs:
       - name: Validate F2 SOI waveguide source register guardrails
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_soi_waveguide_source_register.py
       - name: Discover pinned public PDK sources (no NDA inputs)
-        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_agent.py --catalog ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_sources.json --source-dir ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_sources --output-dir ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_discovery
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_agent.py --catalog ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_sources.json --tian-reference ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/tian_device_reference.json --source-dir ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_sources --output-dir ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_discovery
       - name: Test PDK discovery guardrails
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_pdk_discovery_agent.py
       - name: Test deterministic constraint lowering
@@ -128,6 +128,7 @@ jobs:
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_soi_waveguide_source_register.py
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/PDK_DISCOVERY_AGENT_CONTRACT.md
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_sources.json
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/tian_device_reference.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_agent.py
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_pdk_discovery_agent.py
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_discovery/pdk_discovery_report.json
