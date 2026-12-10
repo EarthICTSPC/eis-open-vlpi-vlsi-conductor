@@ -56,6 +56,10 @@ Install gdsfactory==9.45.0 and PyYAML>=6,<7, then run:
 - python build_gdsfactory_candidate.py --constraints build/physical_constraints.json --source-constraints constraints.yaml --output-dir build
 - python test_candidate_manifest.py
 
+## CI jobs
+
+The workflow runs the Lean 4 logical build and the Python/gdsfactory candidate pipeline as separate jobs. The GDS and JSON evidence files are uploaded as a workflow artifact after the candidate checks pass.
+
 ## Resource policy
 
 Local/offline only. No Tidy3D cloud execution, FDTD, paid API, FlexCredits, foundry PDK, GUI dependency, or fabrication qualification is authorized by this experiment.
