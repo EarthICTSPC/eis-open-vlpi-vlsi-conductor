@@ -4,13 +4,12 @@ import hashlib, json, sys
 from pathlib import Path
 import pya
 
-sys.path.insert(0,str(mapping_path.parent))
-from component_port_semantics import validate_files
-
 gds_path=Path(input).resolve()
 report_path=Path(report).resolve()
 mapping_path=Path(mapping).resolve()
 ports_path=Path(ports).resolve()
+sys.path.insert(0,str(mapping_path.parent))
+from component_port_semantics import validate_files
 doc=json.loads(mapping_path.read_text())
 port_errors=validate_files(mapping_path,ports_path)
 layout=pya.Layout()
