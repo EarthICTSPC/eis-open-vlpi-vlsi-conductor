@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Pinned public PDK inventory and candidate extractor. Never assigns values to Tian."""
-import argparse, hashlib, json, subprocess, sys
+import argparse, hashlib, json, re, subprocess, sys
 from pathlib import Path
 try:
  import yaml
@@ -23,10 +23,25 @@ def flatten(x, prefix=''):
    yield from flatten(v,p)
  elif isinstance(x,list):
   for i,v in enumerate(x): yield from flatten(v,prefix+'['+str(i)+']')
+def compare_to_tian(key, value, reference):
+ if isinstance(value,bool) or not isinstance(value,(int,float)): return {'status':'NOT_COMPARABLE_NON_NUMERIC'}
+ k=key.lower()
+ if 'width' in k: target='waveguide_width_nm'
+ elif 'thick' in k or 'height' in k: target='silicon_device_height_nm'
+ else: return {'status':'NO_TIAN_REFERENCE_FIELD'}
+ if re.search(r'(^|[_./])nm($|[_./])',k): factor=1.0
+ elif re.search(r'(^|[_./])(um|micron|microns)($|[_./])',k): factor=1000.0
+ else: return {'status':'NOT_COMPARABLE_UNIT_NOT_EXPLICIT','target_field':target}
+ expected=next((x for x in reference['values'] if x['field']==target),None)
+ if expected is None: return {'status':'NO_TIAN_REFERENCE_FIELD','target_field':target}
+ candidate_nm=float(value)*factor; expected_nm=float(expected['value'])
+ status='MATCHES_TIAN_REPORTED_DEVICE_GEOMETRY' if abs(candidate_nm-expected_nm)<=1e-3 else 'DIFFERS_FROM_TIAN_REPORTED_DEVICE_GEOMETRY'
+ return {'status':status,'target_field':target,'candidate_value_nm':candidate_nm,'tian_reported_value_nm':expected_nm,'difference_nm':candidate_nm-expected_nm,'reference_source_id':expected['source_id'],'reference_locator':expected['locator']}
 def main():
  ap=argparse.ArgumentParser()
  ap.add_argument('--catalog',required=True,type=Path); ap.add_argument('--source-dir',required=True,type=Path); ap.add_argument('--output-dir',required=True,type=Path)
- a=ap.parse_args(); cat=json.loads(a.catalog.read_text()); a.source_dir.mkdir(parents=True,exist_ok=True); a.output_dir.mkdir(parents=True,exist_ok=True)
+ ap.add_argument('--tian-reference',required=True,type=Path)
+ a=ap.parse_args(); cat=json.loads(a.catalog.read_text()); reference=json.loads(a.tian_reference.read_text()); a.source_dir.mkdir(parents=True,exist_ok=True); a.output_dir.mkdir(parents=True,exist_ok=True)
  reports=[]
  for src in cat['sources']:
   dest=a.source_dir/src['id']
@@ -43,10 +58,10 @@ def main():
    try:
     raw=p.read_text(encoding='utf-8'); data=json.loads(raw) if p.suffix.lower()=='.json' else yaml.safe_load(raw)
     sh=digest(p); structured.append({'path':rel,'sha256':sh,'status':'PARSED'})
-    for key,val in flatten(data): candidates.append({'source_id':src['id'],'commit':actual,'file':rel,'file_sha256':sh,'key_path':key,'raw_value':val,'evidence_class':'SOURCE_REPORTED_CANDIDATE','applicability':'COMPARATOR_ONLY_PENDING_REVIEW','target_process_assignment':None})
+    for key,val in flatten(data): candidates.append({'source_id':src['id'],'commit':actual,'file':rel,'file_sha256':sh,'key_path':key,'raw_value':val,'evidence_class':'SOURCE_REPORTED_CANDIDATE','applicability':'COMPARATOR_ONLY_PENDING_REVIEW','target_process_assignment':None,'tian_geometry_comparison':compare_to_tian(key,val,reference)})
    except Exception as e: structured.append({'path':rel,'status':'PARSE_ERROR','error':str(e)})
   reports.append({'id':src['id'],'repository':src['repository'],'commit':actual,'license_files':licenses,'structured_files':structured,'candidates':candidates})
- out={'agent':'EIS-PDK-DISCOVERY-AGENT-001','status':'DISCOVERY_INVENTORY_COMPLETE_NOT_PDK_QUALIFICATION','target_process':cat['target_process'],'comparator_values_promoted_to_tian':False,'nda_inputs_accessed':False,'sources':reports,'candidate_count':sum(len(x['candidates']) for x in reports)}
+ out={'agent':'EIS-PDK-DISCOVERY-AGENT-001','status':'DISCOVERY_INVENTORY_COMPLETE_NOT_PDK_QUALIFICATION','target_process':cat['target_process'],'tian_reference':reference,'comparator_values_promoted_to_tian':False,'nda_inputs_accessed':False,'sources':reports,'candidate_count':sum(len(x['candidates']) for x in reports)}
  (a.output_dir/'pdk_discovery_report.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
  lines=['# PDK Discovery Run','', '**Status:** '+out['status'],'','| Source | Commit | Structured files | Candidate fields | License files |','|---|---|---:|---:|---|']
  for r in reports: lines.append('| '+r['id']+' | `'+r['commit'][:12]+'` | '+str(len(r['structured_files']))+' | '+str(len(r['candidates']))+' | '+(', '.join(r['license_files']) or 'not found')+' |')
