@@ -1,40 +1,41 @@
 # EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001
 
-**Status:** v0.3 geometric-corridor milestone preserved; component-port semantics gate implemented on a separate branch and awaiting CI evidence.
+**Status:** v0.3 corridor baseline and declaration-level port-semantics milestone are preserved. This branch adds an independent hierarchical-GDS component-port-binding gate; CI evidence is pending.
 
 ## Baseline preservation
 
-The v0.3 geometric-corridor milestone is preserved at commit `29923a1892238eb7366f3b43ddbb0c51451a4709` on `feat/eis-physical-layout-optimizer-001`. This component-port experiment is developed on `feat/eis-component-port-semantics-001`; it does not rewrite that baseline.
+- v0.3 geometric-corridor baseline: `29923a1892238eb7366f3b43ddbb0c51451a4709` on `feat/eis-physical-layout-optimizer-001`.
+- Declaration-level component-port milestone: `60c176b0a85538f09d7849677d1425aea960bb9b` on `feat/eis-component-port-semantics-001`.
+- This GDS-binding experiment is developed on `feat/eis-gds-component-port-binding-001`; it does not rewrite either baseline.
 
 ## Purpose
 
-Check the eight directed logical edges against explicit GDS corridors and against a separate, machine-readable manifest of named component ports. The new gate is intended to reject wrong-port connections, displaced ports, disconnected edge endpoints, and inconsistent port orientations.
+Move beyond checking a manifest against edge coordinates. Each declared component is now a distinct child cell referenced by the top-level GDS cell. Each component cell carries its own port-label text and port-marker polygons. KLayout independently reads the hierarchy and checks the actual GDS objects against the manifest.
 
 ## Evidence artifacts
 
-- `physical_endpoint_mapping.json`: v0.3 edge identities, endpoint coordinates, and corridor widths.
-- `component_port_manifest.json`: named ports grouped by instance, with center coordinates, outward orientation, component type, and declared placeholder bounds.
-- `component_port_semantics.py`: deterministic validator for port identity, center-to-edge endpoint equality, boundary membership, and orientation.
-- `test_component_port_semantics.py`: positive test plus four adversarial mutations.
-- `build_decomposed_mzi.py`: validates the port manifest before generating the five-instance GDS fixture.
-- `verify_connectivity_klayout.py`: independently checks corridor coverage and labels in KLayout, and records the port-manifest validation result.
-- `test_connectivity_equivalence.py`: validates report hashes, corridor results, port semantics, and claim boundaries.
+- `physical_endpoint_mapping.json`: eight directed edges, endpoint coordinates, and corridor widths.
+- `component_port_manifest.json`: component instance identity, GDS child-cell name, component bounds, port centers, orientations, and dedicated GDS layers.
+- `build_decomposed_mzi.py`: creates six top-level child-cell references (top I/O plus five MZI components), component-local port labels and marker polygons, and top-level edge corridors.
+- `verify_connectivity_klayout.py`: independently inspects actual GDS child references, port labels, marker polygons, transformed port centers/orientations, component geometry bounds, edge labels, and corridor coverage.
+- `mutate_component_gds_klayout.py`: creates actual GDS defects by deleting a component-local port marker or port label.
+- `test_gds_mutation_reports.py`: requires the independent verifier to reject both mutated GDS files.
+- `test_connectivity_equivalence.py`: validates the unmodified GDS evidence report and its claim boundary.
 
-## Component-port acceptance checks
+## Acceptance checks
 
-1. Every edge endpoint resolves to exactly one declared `instance.port` identity.
-2. The edge endpoint coordinate exactly matches that named port center.
-3. Where a component bounding box is declared, the port center lies on its boundary.
-4. The source port outward orientation aligns with directed edge travel; the target port outward orientation opposes it.
-5. KLayout confirms the GDS label coordinates and full corridor coverage as in v0.3.
-6. Adversarial tests must reject a swapped port identity, a displaced port, a disconnected mapped endpoint, and a reversed port orientation.
-
-The port manifest is separate from the edge mapping: the mapping states which ports are connected, while the manifest states what each named port physically means in this fixture.
+1. Every manifest component resolves to exactly one actual top-level GDS child-cell reference; missing, duplicate, and unexpected cells fail.
+2. Each child cell contains exactly the declared physical port labels and marker polygons.
+3. Component-local port labels and marker centers match the declared local port centers.
+4. Applying the actual GDS instance transform yields the declared global port centers and outward orientations.
+5. Where a component bounding box is declared, the transformed optical geometry bounds match the manifest.
+6. KLayout independently confirms the eight mapped corridors and their top-level endpoint labels.
+7. Two adversarial GDS mutations—deleting a port marker and deleting a port label—must be rejected by the same KLayout verifier.
 
 ## Important limitation
 
-This is a **component-port declaration and geometry-consistency test**, not optical-device verification. The splitter and combiner remain rectangular placeholders; the phase-shifter body remains a placeholder without heater/electro-optic modeling. A declared port and orientation are machine-checked data, not proof that the placeholder implements the corresponding optical function.
+This is a **hierarchical GDS geometry-to-declaration binding test**, not optical-device verification. Splitter and combiner bodies remain rectangular placeholders; the phase-shifter body remains a placeholder without heater/electro-optic modeling. Port marker polygons and text establish traceable physical geometry in the GDS, but do not establish that the placeholder implements the declared optical function.
 
-A green result supports this bounded statement: **the eight mapped straight corridors are present in the exported GDS; their endpoint labels match the declared coordinates; and the directed edge endpoints agree with named component-port declarations, declared component boundaries, and port orientations.**
+A green result supports this bounded statement: **the exported GDS contains the expected component child cells; their port labels and marker polygons match the declared local port coordinates; actual instance transforms yield the declared global port centers and orientations; declared component bounds match the GDS optical geometry; and the eight mapped corridors remain covered.**
 
 It does not establish internal MMI behavior, optical splitting/combining ratios, phase shift, optical performance, DRC/LVS, process compliance, bend/spacing qualification, Tian reproduction, or foundry qualification. No PhotonForge comparison, cloud solver, paid service, or FlexCredits use is included.
