@@ -119,6 +119,10 @@ jobs:
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_compare_lean_physical_graphs.py
       - name: Compare Lean logical graph with physical component-port graph
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/compare_lean_physical_graphs.py --lean-graph build/lean-graph/lean_mzi_graph.json --mapping ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json --ports ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json --report ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/lean_physical_graph_comparison.json
+      - name: Test SVG renderer from Lean graph export
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_render_lean_graph_svg.py
+      - name: Render Lean-exported logical graph SVG
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/render_lean_graph_svg.py --lean-graph build/lean-graph/lean_mzi_graph.json --output ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/visualizations/lean_logical_graph.svg
       - name: Create adversarial GDS port-marker mutation
         run: |
           klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/mutate_component_gds_klayout.py -rd input=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/eis_decomposed_mzi_connectivity.gds -rd output=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutated_missing_port_marker.gds -rd mutation=delete_marker
@@ -172,6 +176,9 @@ jobs:
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_compare_lean_physical_graphs.py
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/render_connectivity_svg.py
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_render_connectivity_svg.py
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/render_lean_graph_svg.py
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_render_lean_graph_svg.py
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/visualizations/lean_logical_graph.svg
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/visualizations/declared_connectivity.svg
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/visualizations/declared_physical_placement.svg
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/endpoint_mapping.yaml
