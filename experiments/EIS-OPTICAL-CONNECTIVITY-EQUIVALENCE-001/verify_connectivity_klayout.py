@@ -4,8 +4,7 @@ import hashlib, json, sys
 from pathlib import Path
 import pya
 
-ROOT=Path(__file__).resolve().parent
-sys.path.insert(0,str(ROOT))
+sys.path.insert(0,str(mapping_path.parent))
 from component_port_semantics import validate_files
 
 gds_path=Path(input).resolve()
