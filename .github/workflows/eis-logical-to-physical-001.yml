@@ -84,8 +84,21 @@ jobs:
       - name: Verify eight optical edges and component ports independently with KLayout
         run: |
           klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/verify_connectivity_klayout.py -rd input=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/eis_decomposed_mzi_connectivity.gds -rd report=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_equivalence.json -rd mapping=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json -rd ports=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json
-      - name: Validate optical connectivity and component-port report
+      - name: Validate hierarchical GDS component-port binding report
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_connectivity_equivalence.py
+      - name: Create adversarial GDS port-marker mutation
+        run: |
+          klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/mutate_component_gds_klayout.py -rd input=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/eis_decomposed_mzi_connectivity.gds -rd output=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutated_missing_port_marker.gds -rd mutation=delete_marker
+      - name: Create adversarial GDS port-label mutation
+        run: |
+          klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/mutate_component_gds_klayout.py -rd input=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/eis_decomposed_mzi_connectivity.gds -rd output=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutated_missing_port_label.gds -rd mutation=delete_port_label
+      - name: Verify adversarial GDS mutations are rejected
+        run: |
+          set +e
+          klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/verify_connectivity_klayout.py -rd input=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutated_missing_port_marker.gds -rd report=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutation_marker_report.json -rd mapping=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json -rd ports=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json
+          klayout -b -r ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/verify_connectivity_klayout.py -rd input=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutated_missing_port_label.gds -rd report=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutation_label_report.json -rd mapping=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json -rd ports=../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json
+          set -e
+          python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_gds_mutation_reports.py
       - name: Upload candidate and evidence
         uses: actions/upload-artifact@v4
         with:
