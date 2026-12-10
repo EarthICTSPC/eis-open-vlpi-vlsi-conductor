@@ -6,7 +6,7 @@ import pya
 gds_path=Path(input).resolve()
 report_path=Path(report).resolve()
 mapping_path=Path(mapping).resolve()
-doc=json.loads(json.dumps(__import__("yaml").safe_load(mapping_path.read_text())))
+doc=json.loads(mapping_path.read_text())
 layout=pya.Layout(); layout.read(str(gds_path))
 opt=layout.find_layer(int(doc["optical_layer"]["layer"]),int(doc["optical_layer"]["datatype"]))
 lab=layout.find_layer(int(doc["label_layer"]["layer"]),int(doc["label_layer"]["datatype"]))
@@ -21,9 +21,9 @@ for shape in top.shapes(lab).each():
         t=shape.text
         labels[t.string]=(int(t.trans.disp.x),int(t.trans.disp.y))
 expected={}
-for edge in doc["expected_edges"]:
-    expected[edge["from"]]=None
-    expected[edge["to"]]=None
+for source, target in doc["expected_edges"]:
+    expected[source]=None
+    expected[target]=None
 missing=sorted(set(expected)-set(labels))
 duplicate_count=len([name for name in labels if name in expected])
 # A merged Region polygon must contain each endpoint coordinate. Both endpoints
@@ -36,8 +36,7 @@ for name in expected:
     hits=[i for i,poly in enumerate(polygons) if poly.inside(pt) or poly.bbox().contains(pt)]
     endpoint_polygon[name]=hits[0] if len(hits)==1 else None
 edge_results=[]
-for edge in doc["expected_edges"]:
-    a,b=edge["from"],edge["to"]
+for a,b in doc["expected_edges"]:
     ia,ib=endpoint_polygon.get(a),endpoint_polygon.get(b)
     edge_results.append({"from":a,"to":b,"source_label_found":a in labels,"target_label_found":b in labels,"source_geometry_component":ia,"target_geometry_component":ib,"continuous":ia is not None and ia==ib})
 passed=not missing and len(labels)==len(expected) and all(x["continuous"] for x in edge_results)
