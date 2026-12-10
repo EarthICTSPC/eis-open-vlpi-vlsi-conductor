@@ -65,6 +65,8 @@ jobs:
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_agent.py --catalog ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_sources.json --tian-reference ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/tian_device_reference.json --source-dir ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_sources --output-dir ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_discovery
       - name: Test PDK discovery guardrails
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_pdk_discovery_agent.py
+      - name: Validate generated PDK discovery evidence report
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_pdk_discovery_report.py
       - name: Test deterministic constraint lowering
         run: python test_constraint_lowering.py
       - name: Lower backend-neutral constraints
@@ -131,6 +133,7 @@ jobs:
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/tian_device_reference.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/pdk_discovery_agent.py
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_pdk_discovery_agent.py
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_pdk_discovery_report.py
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_discovery/pdk_discovery_report.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/pdk_discovery/README.md
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_discovery.json
