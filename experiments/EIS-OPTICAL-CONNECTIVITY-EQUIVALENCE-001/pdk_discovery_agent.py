@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Pinned public PDK inventory and candidate extractor. Never assigns values to Tian."""
+import argparse, hashlib, json, subprocess, sys
+from pathlib import Path
+try:
+ import yaml
+except ImportError:
+ yaml = None
+KEYS = ('thick','width','height','depth','etch','radius','bend','wavelength','loss','atten','refractive','index','group','dispersion','rough','pitch','spacing','gap','clad','box','oxide','sheet','heater','metal','implant','junction','voltage','power','current','thermal','phase','mmi','split','coupl','bandwidth','temperature','polar')
+def git(args, cwd):
+ p = subprocess.run(['git'] + args, cwd=cwd, check=True, text=True, capture_output=True)
+ return p.stdout.strip()
+def digest(path):
+ h=hashlib.sha256()
+ with path.open('rb') as f:
+  for block in iter(lambda:f.read(65536), b''): h.update(block)
+ return h.hexdigest()
+def flatten(x, prefix=''):
+ if isinstance(x,dict):
+  for k,v in x.items():
+   p=(prefix+'.' if prefix else '')+str(k)
+   if any(t in str(k).lower() for t in KEYS) and not isinstance(v,(dict,list)): yield p,v
+   yield from flatten(v,p)
+ elif isinstance(x,list):
+  for i,v in enumerate(x): yield from flatten(v,prefix+'['+str(i)+']')
+def main():
+ ap=argparse.ArgumentParser()
+ ap.add_argument('--catalog',required=True,type=Path); ap.add_argument('--source-dir',required=True,type=Path); ap.add_argument('--output-dir',required=True,type=Path)
+ a=ap.parse_args(); cat=json.loads(a.catalog.read_text()); a.source_dir.mkdir(parents=True,exist_ok=True); a.output_dir.mkdir(parents=True,exist_ok=True)
+ reports=[]
+ for src in cat['sources']:
+  dest=a.source_dir/src['id']
+  if not dest.exists():
+   dest.mkdir(); git(['init'],dest); git(['remote','add','origin',src['repository']],dest)
+  git(['fetch','--depth','1','origin',src['commit']],dest); git(['checkout','--detach','FETCH_HEAD'],dest)
+  actual=git(['rev-parse','HEAD'],dest)
+  if actual != src['commit']: raise RuntimeError(src['id']+' commit mismatch')
+  tracked=git(['ls-files'],dest).splitlines(); licenses=[]; structured=[]; candidates=[]
+  for rel in tracked:
+   p=dest/rel
+   if Path(rel).name.lower() in ('license','license.md','license.txt','copying'): licenses.append(rel)
+   if p.suffix.lower() not in ('.yaml','.yml','.json') or not p.is_file() or p.stat().st_size>2000000: continue
+   try:
+    raw=p.read_text(encoding='utf-8'); data=json.loads(raw) if p.suffix.lower()=='.json' else yaml.safe_load(raw)
+    sh=digest(p); structured.append({'path':rel,'sha256':sh,'status':'PARSED'})
+    for key,val in flatten(data): candidates.append({'source_id':src['id'],'commit':actual,'file':rel,'file_sha256':sh,'key_path':key,'raw_value':val,'evidence_class':'SOURCE_REPORTED_CANDIDATE','applicability':'COMPARATOR_ONLY_PENDING_REVIEW','target_process_assignment':None})
+   except Exception as e: structured.append({'path':rel,'status':'PARSE_ERROR','error':str(e)})
+  reports.append({'id':src['id'],'repository':src['repository'],'commit':actual,'license_files':licenses,'structured_files':structured,'candidates':candidates})
+ out={'agent':'EIS-PDK-DISCOVERY-AGENT-001','status':'DISCOVERY_INVENTORY_COMPLETE_NOT_PDK_QUALIFICATION','target_process':cat['target_process'],'comparator_values_promoted_to_tian':False,'nda_inputs_accessed':False,'sources':reports,'candidate_count':sum(len(x['candidates']) for x in reports)}
+ (a.output_dir/'pdk_discovery_report.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
+ lines=['# PDK Discovery Run','', '**Status:** '+out['status'],'','| Source | Commit | Structured files | Candidate fields | License files |','|---|---|---:|---:|---|']
+ for r in reports: lines.append('| '+r['id']+' | `'+r['commit'][:12]+'` | '+str(len(r['structured_files']))+' | '+str(len(r['candidates']))+' | '+(', '.join(r['license_files']) or 'not found')+' |')
+ lines += ['', 'All extracted values remain comparator candidates. No NDA input was accessed. No candidate is assigned to Tian. See JSON report for source file hashes and key paths.']
+ (a.output_dir/'README.md').write_text('\n'.join(lines)+'\n')
+ print('PDK_DISCOVERY_INVENTORY_COMPLETE candidates='+str(out['candidate_count']))
+ print('TIAN_PARAMETER_PROMOTION: DISABLED')
+if __name__=='__main__':
+ try: main()
+ except Exception as e: print('PDK_DISCOVERY_ERROR: '+str(e),file=sys.stderr); raise SystemExit(2)
