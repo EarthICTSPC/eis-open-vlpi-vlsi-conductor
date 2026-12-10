@@ -6,6 +6,7 @@ on:
       - feat/eis-physical-layout-optimizer-001
       - feat/eis-component-port-semantics-001
       - feat/eis-gds-component-port-binding-001
+      - feat/eis-functional-optical-components-001
     paths:
       - "experiments/EIS-LOGICAL-TO-PHYSICAL-001/**"
       - "experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/**"
@@ -55,6 +56,8 @@ jobs:
           python-version: "3.12"
       - name: Install local layout dependencies
         run: python -m pip install "gdsfactory==9.45.0" "PyYAML>=6,<7"
+      - name: Test synthetic complex optical models (ASSUMED fixtures only)
+        run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_analytic_optical_models.py
       - name: Test deterministic constraint lowering
         run: python test_constraint_lowering.py
       - name: Lower backend-neutral constraints
@@ -110,6 +113,9 @@ jobs:
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/candidate_manifest.json
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/klayout_inspection.json
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/constraints.yaml
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/FUNCTIONAL_COMPONENT_CONTRACT.md
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/analytic_optical_models.py
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_analytic_optical_models.py
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_discovery.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/eis_decomposed_mzi_connectivity.gds
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/decomposed_candidate_manifest.json
