@@ -1,39 +1,109 @@
 {
   "schema_version": "1.0",
   "record_id": "EIS-SOI-WAVEGUIDE-PARAMETERS-001",
-  "revision": "0.1",
-  "status": "BLOCKED_SOURCE_DATA_INCOMPLETE",
+  "revision": "0.2",
+  "status": "PARTIALLY_SOURCE_REPORTED_STILL_BLOCKED_FOR_PROPAGATION_MODEL",
   "target": {
     "platform_family": "SOI",
-    "process_name": "UNKNOWN",
-    "foundry": "UNKNOWN",
+    "process_name": "CUMEC CSiP-180AL (identified in Tian et al.; exact PDK revision UNKNOWN)",
+    "foundry": "Chongqing United Microelectronics Center (CUMEC)",
     "pdk_revision": "UNKNOWN",
-    "cross_section_id": "UNKNOWN"
+    "cross_section_id": "Tian PTC designed waveguide 450x220nm (device report; exact process cross-section definition UNKNOWN)"
   },
   "device_parameters": {
-    "silicon_thickness_nm": {"value": null, "unit": "nm", "evidence_class": "UNKNOWN"},
-    "box_thickness_um": {"value": null, "unit": "um", "evidence_class": "UNKNOWN"},
-    "waveguide_width_nm": {"value": null, "unit": "nm", "evidence_class": "UNKNOWN"},
-    "etch_depth_nm": {"value": null, "unit": "nm", "evidence_class": "UNKNOWN"},
-    "cladding_stack": {"value": null, "unit": "description", "evidence_class": "UNKNOWN"},
-    "wavelength_range_nm": {"value": null, "unit": "nm", "evidence_class": "UNKNOWN"},
-    "temperature_C": {"value": null, "unit": "degC", "evidence_class": "UNKNOWN"},
-    "polarization_mode": {"value": null, "unit": "mode", "evidence_class": "UNKNOWN"},
-    "effective_index_complex": {"value": null, "unit": "dimensionless", "evidence_class": "UNKNOWN"},
-    "group_index": {"value": null, "unit": "dimensionless", "evidence_class": "UNKNOWN"},
-    "propagation_loss": {"value": null, "unit": "dB/cm", "evidence_class": "UNKNOWN"},
-    "propagation_loss_uncertainty": {"value": null, "unit": "dB/cm", "evidence_class": "UNKNOWN"},
-    "bend_loss_model": {"value": null, "unit": "model", "evidence_class": "UNKNOWN"}
+    "silicon_thickness_nm": {
+      "value": 220,
+      "unit": "nm",
+      "evidence_class": "SOURCE_REPORTED",
+      "source_id": "T1-SI",
+      "locator": "SI-3, p.8, designed waveguide cross-section 450x220 nm²",
+      "applicability": "device cross-section dimension reported; exact process layer-stack definition UNKNOWN"
+    },
+    "box_thickness_um": {
+      "value": null,
+      "unit": "um",
+      "evidence_class": "UNKNOWN"
+    },
+    "waveguide_width_nm": {
+      "value": 450,
+      "unit": "nm",
+      "evidence_class": "SOURCE_REPORTED",
+      "source_id": "T1-SI",
+      "locator": "SI-3, p.8, designed waveguide cross-section 450x220 nm²",
+      "applicability": "device cross-section dimension reported; exact process layer-stack definition UNKNOWN"
+    },
+    "etch_depth_nm": {
+      "value": null,
+      "unit": "nm",
+      "evidence_class": "UNKNOWN"
+    },
+    "cladding_stack": {
+      "value": null,
+      "unit": "description",
+      "evidence_class": "UNKNOWN"
+    },
+    "wavelength_range_nm": {
+      "value": null,
+      "unit": "nm",
+      "evidence_class": "UNKNOWN"
+    },
+    "temperature_C": {
+      "value": 25,
+      "unit": "degC",
+      "evidence_class": "SOURCE_REPORTED",
+      "source_id": "T1-MAIN",
+      "locator": "Methods > Experimental measurements",
+      "tolerance_C": 0.2
+    },
+    "polarization_mode": {
+      "value": null,
+      "unit": "mode",
+      "evidence_class": "UNKNOWN"
+    },
+    "effective_index_complex": {
+      "value": null,
+      "unit": "dimensionless",
+      "evidence_class": "UNKNOWN"
+    },
+    "group_index": {
+      "value": null,
+      "unit": "dimensionless",
+      "evidence_class": "UNKNOWN"
+    },
+    "propagation_loss": {
+      "value": null,
+      "unit": "dB/cm",
+      "evidence_class": "UNKNOWN"
+    },
+    "propagation_loss_uncertainty": {
+      "value": null,
+      "unit": "dB/cm",
+      "evidence_class": "UNKNOWN"
+    },
+    "bend_loss_model": {
+      "value": null,
+      "unit": "model",
+      "evidence_class": "UNKNOWN"
+    }
   },
   "literature_context_only": [
     {
-      "source_id": "S1",
+      "source_id": "T1-SI",
+      "citation": "Tian et al., Supporting Information for Photonic transformer chip: interference is all you need, 38 pages, supplementary material 1",
+      "url": "https://static-content.springer.com/esm/art:10.1186/s43074-025-00182-7/MediaObjects/43074_2025_182_MOESM1_ESM.pdf",
+      "locator": "SI-3 KKA Chip test, pages 8-9; SI-4 Chip calibration; SI-6 Power efficiency estimation",
+      "observation": "Reports designed waveguide cross-section 450x220 nm², TiN heater dimensions 200x2x120 nm/µm units, approximately 1 kΩ measured heater resistance, approximately 20 mW typical phase shift, voltage sweep and chip phase-error statistics. It does not provide waveguide effective/group index or propagation loss in the inspected text.",
+      "evidence_class": "SOURCE_REPORTED",
+      "applicability": "TARGET_DEVICE_REPORTED_DATA_NOT_COMPLETE_FOUNDRY_PDK"
+    },
+    {
+      "source_id": "T1-MAIN",
       "citation": "Tian et al., PhotoniX 6, 45 (2025), DOI 10.1186/s43074-025-00182-7",
       "url": "https://link.springer.com/article/10.1186/s43074-025-00182-7",
-      "locator": "Methods > Chip fabrication and package",
-      "observation": "Identifies CUMEC CSiP-180AL as the fabrication platform; the accessible article text does not disclose the required straight-waveguide cross-section or modal/loss parameter set.",
+      "locator": "Methods > Chip fabrication and package; Experimental measurements",
+      "observation": "Identifies CUMEC CSiP-180AL and provides device architecture, heater and operating-condition context. Not a complete foundry PDK or straight-waveguide optical parameter specification.",
       "evidence_class": "SOURCE_REPORTED",
-      "applicability": "PROCESS_CONTEXT_ONLY_NOT_WAVEGUIDE_PARAMETER_DATA"
+      "applicability": "TARGET_DEVICE_PROCESS_CONTEXT_ONLY"
     },
     {
       "source_id": "S2",
@@ -47,7 +117,91 @@
   ],
   "model_enablement": {
     "source_backed_waveguide_transfer_enabled": false,
-    "block_reason": "No complete target-process geometry, mode, wavelength/temperature conditions, propagation constant, and loss data with uncertainty.",
+    "block_reason": "Tian supplementary information now reports a 450x220 nm² designed waveguide cross-section, but exact etch/cross-section class, BOX/cladding, wavelength-resolved complex effective index, group index/dispersion, propagation loss and uncertainties remain unavailable in the inspected sources.",
     "f1_assumed_fixtures_may_be_reused_as_device_parameters": false
-  }
+  },
+  "source_reported_tian_device_data": [
+    {
+      "parameter": "waveguide_cross_section",
+      "value": {
+        "width_nm": 450,
+        "height_nm": 220
+      },
+      "unit": "nm",
+      "evidence_class": "SOURCE_REPORTED",
+      "applicability": "Tian_PTC_device_reported_not_foundry_PDK_rule",
+      "source_id": "T1-SI",
+      "locator": "Supplementary Information, SI-3 KKA Chip test, page 8, lines 245-249",
+      "conditions": "Tian PTC chip; cross-section described as designed waveguide; strip/rib and etch profile not specified in this statement"
+    },
+    {
+      "parameter": "heater_dimensions",
+      "value": {
+        "length_um": 200,
+        "width_um": 2,
+        "thickness_nm": 120
+      },
+      "unit": "mixed",
+      "evidence_class": "SOURCE_REPORTED",
+      "applicability": "Tian_PTC_device_reported_not_foundry_PDK_rule",
+      "source_id": "T1-SI",
+      "locator": "Supplementary Information, SI-3 KKA Chip test, page 8, lines 247-249"
+    },
+    {
+      "parameter": "heater_resistance",
+      "value": 1000,
+      "unit": "ohm_approx",
+      "evidence_class": "MEASURED_SOURCE_REPORTED",
+      "applicability": "Tian_PTC_chip_measurement_not_process_sheet_resistance",
+      "source_id": "T1-SI",
+      "locator": "Supplementary Information, SI-3 KKA Chip test, page 8, lines 248-249",
+      "uncertainty": "not reported; described as around 1 kΩ"
+    },
+    {
+      "parameter": "typical_thermal_phase_shift_power",
+      "value": 20,
+      "unit": "mW",
+      "evidence_class": "MEASURED_SOURCE_REPORTED",
+      "applicability": "Tian_PTC_chip_measurement_not universal process parameter",
+      "source_id": "T1-SI",
+      "locator": "Supplementary Information, SI-3 KKA Chip test, page 8, lines 258-262"
+    },
+    {
+      "parameter": "heater_voltage_sweep",
+      "value": {
+        "min_V": 0,
+        "max_V": 7,
+        "step_mV": 5
+      },
+      "unit": "V,mV",
+      "evidence_class": "SOURCE_REPORTED",
+      "applicability": "Tian_PTC_chip_characterization_condition",
+      "source_id": "T1-SI",
+      "locator": "Supplementary Information, SI-3 KKA Chip test, page 8, lines 249-255"
+    },
+    {
+      "parameter": "phase_error_statistics",
+      "value": {
+        "mean": 0.0017,
+        "variance": 0.0295
+      },
+      "unit": "radian_for_mean_and_reported_variance_units_not_fully_specified",
+      "evidence_class": "MEASURED_SOURCE_REPORTED",
+      "applicability": "Tian_PTC_chip_calibration_statistics",
+      "source_id": "T1-SI",
+      "locator": "Supplementary Information, SI-3 KKA Chip test, page 9, lines 269-276"
+    },
+    {
+      "parameter": "chip_temperature",
+      "value": {
+        "nominal_C": 25,
+        "tolerance_C": 0.2
+      },
+      "unit": "degC",
+      "evidence_class": "SOURCE_REPORTED",
+      "applicability": "Tian_PTC_experimental_condition",
+      "source_id": "T1-MAIN",
+      "locator": "Methods > Experimental measurements"
+    }
+  ]
 }
