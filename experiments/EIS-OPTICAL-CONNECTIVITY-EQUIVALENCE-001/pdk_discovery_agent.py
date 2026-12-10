@@ -6,7 +6,7 @@ try:
  import yaml
 except ImportError:
  yaml = None
-KEYS = ('thick','width','height','depth','etch','radius','bend','wavelength','loss','atten','refractive','index','group','dispersion','rough','pitch','spacing','gap','clad','box','oxide','sheet','heater','metal','implant','junction','voltage','power','current','thermal','phase','mmi','split','coupl','bandwidth','temperature','polar')
+KEYS = ('thick','width','height','depth','etch','radius','bend','wavelength','loss','atten','refractive','index','neff','n_eff','group','dispersion','rough','pitch','spacing','gap','clad','box','oxide','sheet','heater','metal','implant','junction','voltage','power','current','thermal','phase','mmi','split','coupl','bandwidth','temperature','polar')
 def git(args, cwd):
  p = subprocess.run(['git'] + args, cwd=cwd, check=True, text=True, capture_output=True)
  return p.stdout.strip()
