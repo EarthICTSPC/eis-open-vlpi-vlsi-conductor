@@ -38,7 +38,7 @@ def topology_svg(mapping, ports):
     for name in instances:
         x,y=x_positions[name],y_positions[name]
         out.append(f'<rect x="{x-72}" y="{y-32}" width="144" height="64" rx="9" fill="#eef4f8" stroke="#31566b" stroke-width="2"/>')
-        lines=labels.get(name,name).split("\\n")
+        lines=labels.get(name,name).split("\n")
         for i,line in enumerate(lines):
             out.append(f'<text x="{x}" y="{y+(i-(len(lines)-1)/2)*16+4}" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold">{esc(line)}</text>')
     out += ['<text x="30" y="520" font-family="sans-serif" font-size="12" fill="#8a3b24">DECLARATION VIEW ONLY — not an independently exported Lean graph or optical-function proof</text>', '</svg>']
