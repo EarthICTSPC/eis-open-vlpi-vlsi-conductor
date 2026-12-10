@@ -17,7 +17,7 @@ This is an EIS-generated candidate. It is not a reproduction of the Tian et al. 
 - Constraint lowering: implemented as deterministic Python/YAML → JSON transformation; preserves evidence labels and identifies constraints not enforced by the initial backend.
 - First gdsfactory candidate: implemented; GitHub Actions execution pending.
 - GDS export/reopen: implemented; prior CI run passed.
-- KLayout independent inspection: batch-mode parser and report validator added to CI; result pending.
+- KLayout independent inspection: batch-mode parser and report validator added to CI; KLayout cell inventory uses the supported `each_cell()` iterator; result pending.
 - PhotonForge comparison: deliberately deferred until the KLayout baseline is green.
 
 ## Scope
