@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0",
+  "agent_id": "EIS-PDK-DISCOVERY-AGENT-001",
+  "target_process": "CUMEC CSiP-180AL / Tian reference; NDA evidence must be supplied through an authorized private channel",
+  "sources": [
+    {
+      "id": "cornerstone-pdk",
+      "repository": "https://github.com/cornerstone-uos/cornerstone-pdk.git",
+      "commit": "5ec39c6d679509a47766c0d3b75c3df68e52ded8"
+    },
+    {
+      "id": "gdsfactory-cspdk",
+      "repository": "https://github.com/gdsfactory/cspdk.git",
+      "commit": "79ae614d17469fc8ee81ef5e39672a44edd08ffa"
+    },
+    {
+      "id": "SiEPIC_EBeam_PDK",
+      "repository": "https://github.com/SiEPIC/SiEPIC_EBeam_PDK.git",
+      "commit": "363fbb52eefa8669100499ab531d3fe7befc4867"
+    },
+    {
+      "id": "openEBL-2026-05",
+      "repository": "https://github.com/SiEPIC/openEBL-2026-05.git",
+      "commit": "1635e8ddf2c4239d45360b0c4583f81a7cb3b634"
+    }
+  ]
+}
