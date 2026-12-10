@@ -56,3 +56,25 @@ A passing schema test is only a provenance/guardrail result. It is not a source-
 To unblock device parameterization, obtain a versioned target SOI PDK/process reference or an authoritative source package that specifies the target waveguide geometry and wavelength/temperature/mode-dependent optical properties. If the intended reference is Tian's CSiP-180AL device, obtain the relevant supplementary material or author/foundry documentation rather than substituting generic SOI review values.
 
 No paid solver, cloud simulation, or FlexCredits are used in F2.
+
+## 6. Update — Tian supplementary information located and reviewed
+
+The 38-page Supporting Information PDF is publicly available at [Supplementary Material 1](https://static-content.springer.com/esm/art:10.1186/s43074-025-00182-7/MediaObjects/43074_2025_182_MOESM1_ESM.pdf). This changes the evidence status: some target-device geometry and electrothermal behavior are now source-reported.
+
+### T1-SI — SI-3 KKA Chip test
+- The designed waveguide cross-section is reported as 450 × 220 nm² (SI-3, p.8). This is a device-level reported geometry; the SI statement does not define the complete foundry cross-section, rib/strip etch profile, or process tolerances.
+- TiN heater dimensions are reported as 200 µm length × 2 µm width × 120 nm thickness (SI-3, p.8).
+- Heater resistance is reported as around 1 kΩ; the voltage sweep is 0–7 V in 5 mV increments.
+- Typical thermal phase-shift efficiency is reported as approximately 20 mW.
+- The reported phase-error statistics are mean 0.0017 and variance 0.0295; preserve the authors' stated statistics and do not silently reinterpret the variance as a standard deviation.
+
+### T1-MAIN — operating conditions
+- The main paper identifies CUMEC CSiP-180AL and describes the 11-MZI / 33-phase-shifter PTC.
+- Experimental measurements use a C-band tunable laser and stabilize chip temperature at 25 ± 0.2 °C.
+
+### What remains missing for F2 waveguide propagation
+The supplementary information does not provide (in the inspected text) the waveguide effective index, group index/dispersion, propagation loss, uncertainty, BOX/cladding stack, sidewall profile/roughness, etch depth, or a complete foundry layer-stack definition. The source-backed waveguide transfer model therefore remains disabled. The newly reported geometry is not to be confused with a complete CSiP-180AL PDK design rule.
+
+### New co-design relevance
+SI-4 explicitly discusses calibration against fabrication imperfection and thermal crosstalk; SI-6 decomposes the estimated system power into laser, data-loading modulators, receivers and ADCs. This is strong motivation for a coupled VLPI–VLSI search: optical geometry, phase-shifter geometry, electrical drive, thermal coupling, conversion and control costs must be evaluated together. The paper's projected scaling estimates remain `SOURCE_REPORTED` projections, not measured large-scale system results.
+
