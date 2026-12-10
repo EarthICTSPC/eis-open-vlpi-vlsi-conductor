@@ -32,7 +32,9 @@ polygons=list(region.each())
 endpoint_polygon={}
 for name in expected:
     if name not in labels: continue
-    pt=pya.Point(round(labels[name][0]/layout.dbu),round(labels[name][1]/layout.dbu))
+    # GDS text transform coordinates are already integer database units (dbu).
+    # Do not divide by layout.dbu a second time.
+    pt=pya.Point(labels[name][0],labels[name][1])
     hits=[i for i,poly in enumerate(polygons) if poly.inside(pt) or poly.bbox().contains(pt)]
     endpoint_polygon[name]=hits[0] if len(hits)==1 else None
 edge_results=[]
