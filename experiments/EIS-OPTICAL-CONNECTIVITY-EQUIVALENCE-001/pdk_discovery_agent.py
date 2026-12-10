@@ -58,10 +58,15 @@ def main():
    try:
     raw=p.read_text(encoding='utf-8'); data=json.loads(raw) if p.suffix.lower()=='.json' else yaml.safe_load(raw)
     sh=digest(p); structured.append({'path':rel,'sha256':sh,'status':'PARSED'})
-    for key,val in flatten(data): candidates.append({'source_id':src['id'],'commit':actual,'file':rel,'file_sha256':sh,'key_path':key,'raw_value':val,'evidence_class':'SOURCE_REPORTED_CANDIDATE','applicability':'COMPARATOR_ONLY_PENDING_REVIEW','target_process_assignment':None,'tian_geometry_comparison':compare_to_tian(key,val,reference)})
+    for key,val in flatten(data): candidates.append({'source_id':src['id'],'repository':src['repository'],'commit':actual,'file':rel,'file_sha256':sh,'key_path':key,'raw_value':val,'evidence_class':'SOURCE_REPORTED_CANDIDATE','applicability':'COMPARATOR_ONLY_PENDING_REVIEW','target_process_assignment':None,'tian_geometry_comparison':compare_to_tian(key,val,reference)})
    except Exception as e: structured.append({'path':rel,'status':'PARSE_ERROR','error':str(e)})
   reports.append({'id':src['id'],'repository':src['repository'],'commit':actual,'license_files':licenses,'structured_files':structured,'candidates':candidates})
- out={'agent':'EIS-PDK-DISCOVERY-AGENT-001','status':'DISCOVERY_INVENTORY_COMPLETE_NOT_PDK_QUALIFICATION','target_process':cat['target_process'],'tian_reference':reference,'comparator_values_promoted_to_tian':False,'nda_inputs_accessed':False,'sources':reports,'candidate_count':sum(len(x['candidates']) for x in reports)}
+ all_candidates=[c for r in reports for c in r['candidates']]
+ comparison_counts={}
+ for c in all_candidates:
+  status=c['tian_geometry_comparison']['status']
+  comparison_counts[status]=comparison_counts.get(status,0)+1
+ out={'agent':'EIS-PDK-DISCOVERY-AGENT-001','status':'DISCOVERY_INVENTORY_COMPLETE_NOT_PDK_QUALIFICATION','target_process':cat['target_process'],'tian_reference':reference,'comparator_values_promoted_to_tian':False,'nda_inputs_accessed':False,'sources':reports,'candidate_count':len(all_candidates),'tian_geometry_comparison_counts':comparison_counts,'parse_error_count':sum(1 for r in reports for f in r['structured_files'] if f['status']=='PARSE_ERROR')}
  (a.output_dir/'pdk_discovery_report.json').write_text(json.dumps(out,indent=2,sort_keys=True)+'\n')
  lines=['# PDK Discovery Run','', '**Status:** '+out['status'],'','| Source | Commit | Structured files | Candidate fields | License files |','|---|---|---:|---:|---|']
  for r in reports: lines.append('| '+r['id']+' | `'+r['commit'][:12]+'` | '+str(len(r['structured_files']))+' | '+str(len(r['candidates']))+' | '+(', '.join(r['license_files']) or 'not found')+' |')
