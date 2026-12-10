@@ -1,0 +1,204 @@
+{
+  "schema_version": "eis.component-port-manifest.v0.1",
+  "artifact_id": "EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001",
+  "candidate_id": "EIS-DECOMPOSED-MZI-CONNECTIVITY-001",
+  "coordinate_unit": "um",
+  "orientation_convention": "Port orientation is the outward normal in degrees: 0=+x, 90=+y, 180=-x, 270=-y. For each directed edge, the source port outward normal must align with edge travel and the target port outward normal must oppose edge travel.",
+  "instances": [
+    {
+      "instance": "$top",
+      "component_type": "top_io",
+      "ports": [
+        {
+          "name": "optical_in",
+          "center_um": [
+            0,
+            4
+          ],
+          "orientation_deg": 0
+        },
+        {
+          "name": "optical_out",
+          "center_um": [
+            90,
+            6
+          ],
+          "orientation_deg": 180
+        },
+        {
+          "name": "optical_aux",
+          "center_um": [
+            90,
+            2
+          ],
+          "orientation_deg": 180
+        }
+      ]
+    },
+    {
+      "instance": "splitter",
+      "component_type": "mmi_1x2_placeholder",
+      "bbox_um": [
+        20,
+        1,
+        30,
+        7
+      ],
+      "ports": [
+        {
+          "name": "optical_in",
+          "center_um": [
+            20,
+            4
+          ],
+          "orientation_deg": 180
+        },
+        {
+          "name": "arm_1",
+          "center_um": [
+            30,
+            6
+          ],
+          "orientation_deg": 0
+        },
+        {
+          "name": "arm_2",
+          "center_um": [
+            30,
+            2
+          ],
+          "orientation_deg": 0
+        }
+      ]
+    },
+    {
+      "instance": "upper_arm",
+      "component_type": "waveguide",
+      "bbox_um": [
+        40,
+        5.775,
+        60,
+        6.225
+      ],
+      "ports": [
+        {
+          "name": "in",
+          "center_um": [
+            40,
+            6
+          ],
+          "orientation_deg": 180
+        },
+        {
+          "name": "out",
+          "center_um": [
+            60,
+            6
+          ],
+          "orientation_deg": 0
+        }
+      ]
+    },
+    {
+      "instance": "lower_arm",
+      "component_type": "waveguide",
+      "bbox_um": [
+        40,
+        1.775,
+        50,
+        2.225
+      ],
+      "ports": [
+        {
+          "name": "in",
+          "center_um": [
+            40,
+            2
+          ],
+          "orientation_deg": 180
+        },
+        {
+          "name": "out",
+          "center_um": [
+            50,
+            2
+          ],
+          "orientation_deg": 0
+        }
+      ]
+    },
+    {
+      "instance": "phase_shifter",
+      "component_type": "phase_shifter_placeholder",
+      "bbox_um": [
+        55,
+        1.5,
+        65,
+        2.5
+      ],
+      "ports": [
+        {
+          "name": "in",
+          "center_um": [
+            55,
+            2
+          ],
+          "orientation_deg": 180
+        },
+        {
+          "name": "out",
+          "center_um": [
+            65,
+            2
+          ],
+          "orientation_deg": 0
+        }
+      ]
+    },
+    {
+      "instance": "combiner",
+      "component_type": "mmi_2x2_placeholder",
+      "bbox_um": [
+        70,
+        1,
+        80,
+        7
+      ],
+      "ports": [
+        {
+          "name": "arm_1",
+          "center_um": [
+            70,
+            6
+          ],
+          "orientation_deg": 180
+        },
+        {
+          "name": "arm_2",
+          "center_um": [
+            70,
+            2
+          ],
+          "orientation_deg": 180
+        },
+        {
+          "name": "output_1",
+          "center_um": [
+            80,
+            6
+          ],
+          "orientation_deg": 0
+        },
+        {
+          "name": "output_2",
+          "center_um": [
+            80,
+            2
+          ],
+          "orientation_deg": 0
+        }
+      ]
+    }
+  ],
+  "claim_boundary": "This manifest defines explicit named port identities, center coordinates, outward orientations, and placeholder component bounds. It does not establish optical MMI behavior, phase shift, performance, foundry rules, or qualification."
+}
