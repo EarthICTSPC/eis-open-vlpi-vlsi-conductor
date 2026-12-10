@@ -55,6 +55,7 @@ jobs:
           if-no-files-found: error
 
   physical-candidate:
+    needs: lean-logical-netlist
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
