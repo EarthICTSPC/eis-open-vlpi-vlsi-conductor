@@ -5,6 +5,7 @@ on:
     branches:
       - feat/eis-physical-layout-optimizer-001
       - feat/eis-component-port-semantics-001
+      - feat/eis-gds-component-port-binding-001
     paths:
       - "experiments/EIS-LOGICAL-TO-PHYSICAL-001/**"
       - "experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/**"
