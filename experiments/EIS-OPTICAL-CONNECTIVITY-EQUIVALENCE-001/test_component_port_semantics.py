@@ -19,7 +19,7 @@ assert any("source endpoint does not match" in e for e in validate(mapping,bad))
 bad=copy.deepcopy(manifest)
 upper=next(x for x in bad["instances"] if x["instance"]=="upper_arm")
 next(p for p in upper["ports"] if p["name"]=="in")["center_um"]=[41,6]
-assert any("source endpoint does not match" in e for e in validate(mapping,bad))
+assert any("target endpoint does not match" in e for e in validate(mapping,bad))
 
 # Adversarial 3: disconnect the mapped corridor endpoint from its declared port.
 bad_mapping=copy.deepcopy(mapping)
