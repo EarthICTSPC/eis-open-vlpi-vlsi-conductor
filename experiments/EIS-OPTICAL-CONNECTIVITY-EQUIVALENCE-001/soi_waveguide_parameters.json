@@ -94,7 +94,7 @@
       "locator": "SI-3 KKA Chip test, pages 8-9; SI-4 Chip calibration; SI-6 Power efficiency estimation",
       "observation": "Reports designed waveguide cross-section 450x220 nm², TiN heater dimensions 200x2x120 nm/µm units, approximately 1 kΩ measured heater resistance, approximately 20 mW typical phase shift, voltage sweep and chip phase-error statistics. It does not provide waveguide effective/group index or propagation loss in the inspected text.",
       "evidence_class": "SOURCE_REPORTED",
-      "applicability": "TARGET_DEVICE_REPORTED_DATA_NOT_COMPLETE_FOUNDRY_PDK"
+      "applicability": "TARGET_DEVICE_REPORTED_DATA_ONLY_NOT_COMPLETE_FOUNDRY_PDK"
     },
     {
       "source_id": "T1-MAIN",
