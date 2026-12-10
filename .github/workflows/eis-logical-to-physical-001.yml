@@ -37,3 +37,35 @@ jobs:
           lake-package-directory: experiments/EIS-LOGICAL-TO-PHYSICAL-001
       - name: Build Lean logical netlist
         run: lake build
+
+  physical-candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: experiments/EIS-LOGICAL-TO-PHYSICAL-001
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install local layout dependencies
+        run: python -m pip install "gdsfactory==9.45.0" "PyYAML>=6,<7"
+      - name: Test deterministic constraint lowering
+        run: python test_constraint_lowering.py
+      - name: Lower backend-neutral constraints
+        run: python lower_constraints.py --input constraints.yaml --output build/physical_constraints.json
+      - name: Build and round-trip generic MZI GDS candidate
+        run: python build_gdsfactory_candidate.py --constraints build/physical_constraints.json --source-constraints constraints.yaml --output-dir build
+      - name: Validate candidate evidence manifest
+        run: python test_candidate_manifest.py
+      - name: Upload candidate and evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-logical-to-physical-001-gdsfactory-candidate
+          path: |
+            experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/eis_generic_mzi_candidate.gds
+            experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/physical_constraints.json
+            experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/candidate_manifest.json
+            experiments/EIS-LOGICAL-TO-PHYSICAL-001/constraints.yaml
+          if-no-files-found: error
