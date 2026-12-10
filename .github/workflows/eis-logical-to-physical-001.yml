@@ -59,6 +59,14 @@ jobs:
         run: python build_gdsfactory_candidate.py --constraints build/physical_constraints.json --source-constraints constraints.yaml --output-dir build
       - name: Validate candidate evidence manifest
         run: python test_candidate_manifest.py
+      - name: Install independent KLayout inspector
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes klayout
+      - name: Inspect GDS independently with KLayout
+        run: klayout -b -r inspect_gds_klayout.py -rd input=build/eis_generic_mzi_candidate.gds -rd report=build/klayout_inspection.json
+      - name: Validate independent KLayout inspection
+        run: python test_klayout_inspection.py
       - name: Upload candidate and evidence
         uses: actions/upload-artifact@v4
         with:
@@ -67,5 +75,6 @@ jobs:
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/eis_generic_mzi_candidate.gds
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/physical_constraints.json
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/candidate_manifest.json
+            experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/klayout_inspection.json
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/constraints.yaml
           if-no-files-found: error
