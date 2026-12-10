@@ -114,6 +114,8 @@ jobs:
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/eis_decomposed_mzi_connectivity.gds
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/decomposed_candidate_manifest.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/connectivity_equivalence.json
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutation_marker_report.json
+            experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/build/mutation_label_report.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/endpoint_mapping.yaml
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json
