@@ -27,10 +27,10 @@ def main() -> int:
     assert data["resource_policy"]["flexcredits_authorized"] == 0
     assert data["data_plane_requirements"]["minimum_independent_runs"] >= 3
 
-    # SST-2 is selected at the task-definition level. Keep model/runtime
-    # choices and derived performance budgets unresolved until explicitly reviewed.
+    # SST-2 task and model/tokenizer artifacts are selected. Keep runtime
+    # policy, measured workload, and derived performance budgets unresolved.
     sst2 = next(item for item in data["workload_references"] if item["id"] == "EIS_SST2_TEXT_KKA")
-    assert sst2["status"] == "SELECTED_WORKLOAD_SEMANTICS_FROZEN_EXECUTION_PROFILE_PENDING"
+    assert sst2["status"] == "MODEL_TOKENIZER_PINNED_MEASURED_EXECUTION_PROFILE_PENDING"
     assert sst2["profile"] == "workload_profile_sst2.yaml"
     profile = yaml.safe_load(PROFILE.read_text(encoding="utf-8"))
     assert profile["profile_id"] == "EIS-SST2-CONTROLLER-WORKLOAD-001"
@@ -44,7 +44,21 @@ def main() -> int:
     assert profile["execution"]["correctness"]["required_prediction_count"] == 872
     assert profile["execution"]["correctness"]["accuracy_threshold"] is None
     assert profile["dataset"]["source_revision"] is None
-    assert profile["execution"]["model_architecture"] is None
+    pinned_hf_revision = "1152b0bf3149609f501de68c9b40550676279c20"
+    expected_model_id = "distilbert/distilbert-base-uncased-finetuned-sst-2-english"
+    assert profile["dataset"]["tokenizer"] == expected_model_id
+    assert profile["dataset"]["tokenizer_revision"] == pinned_hf_revision
+    assert profile["execution"]["model_id"] == expected_model_id
+    assert profile["execution"]["model_revision"] == pinned_hf_revision
+    assert profile["execution"]["model_architecture"] == "DistilBertForSequenceClassification"
+    assert profile["execution"]["model_config_dimensions"]["transformer_layers"] == 6
+    assert profile["execution"]["model_config_dimensions"]["hidden_size"] == 768
+    assert profile["execution"]["model_config_dimensions"]["attention_heads"] == 12
+    assert profile["execution"]["model_config_dimensions"]["intermediate_size"] == 3072
+    assert profile["execution"]["model_config_dimensions"]["vocabulary_size"] == 30522
+    assert profile["execution"]["model_config_dimensions"]["maximum_position_embeddings"] == 512
+    assert profile["dataset"]["maximum_sequence_length_tokens"] is None
+    assert profile["execution"]["inference_batch_size"] is None
     assert profile["controller_requirements"]["required_control_transactions_per_second"] is None
     assert profile["streaming_requirements"]["required_payload_bits_per_second"] is None
 
@@ -64,7 +78,7 @@ def main() -> int:
         "Unapproved performance assumptions detected; keep these fields null "
         "or introduce an explicitly reviewed platform/workload profile."
     )
-    print("SST-2 workload profile structure: PASS (execution and budgets remain unresolved)")
+    print("SST-2 workload profile structure: PASS (model/tokenizer pinned; measured execution and budgets remain unresolved)")
     print("EIS-CONTROLLER-THROUGHPUT-001 contract structure: PASS")
     print("Performance qualification: NOT_READY (platform/workload budgets unresolved)")
     return 0
