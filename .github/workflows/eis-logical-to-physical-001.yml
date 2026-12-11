@@ -11,6 +11,7 @@ on:
     paths:
       - "experiments/EIS-LOGICAL-TO-PHYSICAL-001/**"
       - "experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/**"
+      - "experiments/EIS-CONTROLLER-THROUGHPUT-001/**"
       - ".github/workflows/eis-logical-to-physical-001.yml"
       - "docs/architecture/EIS-PHYSICAL-LAYOUT-OPTIMIZER-001.md"
   pull_request:
@@ -73,6 +74,8 @@ jobs:
           python-version: "3.12"
       - name: Install local layout dependencies
         run: python -m pip install "gdsfactory==9.45.0" "PyYAML>=6,<7"
+      - name: Validate EIS controller throughput contract (performance remains NOT READY)
+        run: python ../EIS-CONTROLLER-THROUGHPUT-001/test_contract.py
       - name: Test synthetic complex optical models (ASSUMED fixtures only)
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_analytic_optical_models.py
       - name: Validate F2 SOI waveguide source register guardrails
@@ -185,4 +188,8 @@ jobs:
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/physical_endpoint_mapping.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/component_port_manifest.json
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/README.md
+            experiments/EIS-CONTROLLER-THROUGHPUT-001/CONTRACT.md
+            experiments/EIS-CONTROLLER-THROUGHPUT-001/contract.yaml
+            experiments/EIS-CONTROLLER-THROUGHPUT-001/validate_contract.py
+            experiments/EIS-CONTROLLER-THROUGHPUT-001/test_contract.py
           if-no-files-found: error
