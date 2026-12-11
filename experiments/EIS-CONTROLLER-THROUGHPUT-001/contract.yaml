@@ -1,23 +1,25 @@
 schema_version: eis.controller-throughput.v0.1
 contract_id: EIS-CONTROLLER-THROUGHPUT-001
 contract_version: 0.1.0
-status: DRAFT_MEASUREMENT_CONTRACT
+status: DRAFT_RTL_SIMULATION_ADAPTER
 qualification_status: NOT_READY
 evidence_policy: measured_results_only
 
 architecture:
   supervisory_cpu:
     candidate: PicoRV32
-    selection_status: CANDIDATE_NOT_FROZEN
-    rtl_revision: null
+    selection_status: PINNED_RTL_SIMULATION_TARGET; FPGA_BOARD_NOT_SELECTED
+    rtl_repository: https://github.com/YosysHQ/picorv32
+    rtl_revision: ef203c2b0a3fb793280f5114941416c425c5b461
+    simulation_engine: Icarus Verilog
     clock_hz: null
   platform:
     fpga_or_asic: null
     board_or_device: null
     toolchain_versions: null
   data_plane:
-    implementation: null
-    interface_width_bits: null
+    implementation: SYNTHETIC_TESTBENCH_FIFO_LOOPBACK_NOT_FPGA_DMA_IP
+    interface_width_bits: 32
     clock_hz: null
     dma: null
     fifo_depth_words: null
@@ -85,11 +87,9 @@ gates:
     expected: PASS
   measurement_readiness:
     required_inputs:
-      - architecture.supervisory_cpu.rtl_revision
       - architecture.supervisory_cpu.clock_hz
       - architecture.platform.fpga_or_asic
       - architecture.platform.board_or_device
-      - architecture.data_plane.implementation
       - control_plane_requirements.required_transactions_per_second
       - control_plane_requirements.max_p99_latency_us
       - control_plane_requirements.max_worst_case_latency_us
