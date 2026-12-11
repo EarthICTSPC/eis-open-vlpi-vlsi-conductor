@@ -66,7 +66,8 @@ def main() -> int:
                 "simulated_cycles_to_control_done": cycles,
                 "retired_instructions": retired,
                 "cycles_per_retired_instruction": cycles / retired,
-                "memory_mapped_io_transactions": measured["mmio_transactions"]
+                "memory_mapped_io_transactions": measured["mmio_transactions"],
+                "memory_mapped_io_transactions_per_simulated_cycle": measured["mmio_transactions"] / cycles
             },
             "deadline_misses": 0
         },
