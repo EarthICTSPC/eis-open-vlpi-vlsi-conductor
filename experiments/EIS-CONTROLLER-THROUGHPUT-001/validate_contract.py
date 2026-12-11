@@ -6,6 +6,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent
 CONTRACT = ROOT / "contract.yaml"
+PROFILE = ROOT / "workload_profile_sst2.yaml"
 
 def main() -> int:
     data = yaml.safe_load(CONTRACT.read_text(encoding="utf-8"))
@@ -26,6 +27,27 @@ def main() -> int:
     assert data["resource_policy"]["flexcredits_authorized"] == 0
     assert data["data_plane_requirements"]["minimum_independent_runs"] >= 3
 
+    # SST-2 is selected at the task-definition level. Keep model/runtime
+    # choices and derived performance budgets unresolved until explicitly reviewed.
+    sst2 = next(item for item in data["workload_references"] if item["id"] == "EIS_SST2_TEXT_KKA")
+    assert sst2["status"] == "SELECTED_WORKLOAD_SEMANTICS_FROZEN_EXECUTION_PROFILE_PENDING"
+    assert sst2["profile"] == "workload_profile_sst2.yaml"
+    profile = yaml.safe_load(PROFILE.read_text(encoding="utf-8"))
+    assert profile["profile_id"] == "EIS-SST2-CONTROLLER-WORKLOAD-001"
+    assert profile["status"] == "WORKLOAD_SEMANTICS_SELECTED_EXECUTION_PROFILE_INCOMPLETE"
+    assert profile["task"]["task_type"] == "single-sentence binary classification"
+    assert profile["task"]["labels"] == {"0": "negative", "1": "positive"}
+    assert profile["dataset"]["split_counts"] == {
+        "train": 67349, "validation": 872, "test": 1821
+    }
+    assert profile["dataset"]["initial_labeled_evaluation_split"] == "validation"
+    assert profile["execution"]["correctness"]["required_prediction_count"] == 872
+    assert profile["execution"]["correctness"]["accuracy_threshold"] is None
+    assert profile["dataset"]["source_revision"] is None
+    assert profile["execution"]["model_architecture"] is None
+    assert profile["controller_requirements"]["required_control_transactions_per_second"] is None
+    assert profile["streaming_requirements"]["required_payload_bits_per_second"] is None
+
     # Unresolved numerical requirements must remain explicit nulls until supplied
     # by an approved platform/workload profile.
     required_unresolved = [
@@ -42,6 +64,7 @@ def main() -> int:
         "Unapproved performance assumptions detected; keep these fields null "
         "or introduce an explicitly reviewed platform/workload profile."
     )
+    print("SST-2 workload profile structure: PASS (execution and budgets remain unresolved)")
     print("EIS-CONTROLLER-THROUGHPUT-001 contract structure: PASS")
     print("Performance qualification: NOT_READY (platform/workload budgets unresolved)")
     return 0
