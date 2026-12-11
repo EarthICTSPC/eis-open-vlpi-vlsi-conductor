@@ -13,7 +13,10 @@ def main() -> int:
     assert data["contract_id"] == "EIS-CONTROLLER-THROUGHPUT-001"
     assert data["qualification_status"] == "NOT_READY"
     assert data["architecture"]["supervisory_cpu"]["candidate"] == "PicoRV32"
-    assert data["architecture"]["supervisory_cpu"]["selection_status"] == "CANDIDATE_NOT_FROZEN"
+    assert data["architecture"]["supervisory_cpu"]["selection_status"] == "PINNED_RTL_SIMULATION_TARGET; FPGA_BOARD_NOT_SELECTED"
+    assert data["architecture"]["supervisory_cpu"]["rtl_revision"] == "ef203c2b0a3fb793280f5114941416c425c5b461"
+    assert data["architecture"]["supervisory_cpu"]["simulation_engine"] == "Icarus Verilog"
+    assert data["architecture"]["data_plane"]["implementation"] == "SYNTHETIC_TESTBENCH_FIFO_LOOPBACK_NOT_FPGA_DMA_IP"
     assert data["architecture"]["cpu_in_per_sample_path"] is False
     assert data["workload_references"][-1]["symbol_rate_baud"] == 5_000_000_000
     assert data["workload_references"][-1]["status"] == "SIGNAL_PATH_REFERENCE_ONLY"
@@ -27,9 +30,7 @@ def main() -> int:
     # by an approved platform/workload profile.
     required_unresolved = [
         data["architecture"]["supervisory_cpu"]["clock_hz"],
-        data["architecture"]["supervisory_cpu"]["rtl_revision"],
         data["architecture"]["platform"]["fpga_or_asic"],
-        data["architecture"]["data_plane"]["implementation"],
         data["control_plane_requirements"]["required_transactions_per_second"],
         data["control_plane_requirements"]["max_p99_latency_us"],
         data["control_plane_requirements"]["max_worst_case_latency_us"],
