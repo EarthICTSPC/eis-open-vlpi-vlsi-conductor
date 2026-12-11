@@ -83,6 +83,12 @@ jobs:
         run: python ../EIS-CONTROLLER-THROUGHPUT-001/test_contract.py
       - name: Run PicoRV32 RTL control and synthetic FIFO loopback benchmark
         run: python ../EIS-CONTROLLER-THROUGHPUT-001/test_benchmark.py
+      - name: Stage controller throughput report in shared workflow artifact directory
+        run: |
+          mkdir -p build/controller-throughput
+          cp ../EIS-CONTROLLER-THROUGHPUT-001/build/report.json build/controller-throughput/report.json
+          cp ../EIS-CONTROLLER-THROUGHPUT-001/build/simulator.log build/controller-throughput/simulator.log
+          cp ../EIS-CONTROLLER-THROUGHPUT-001/build/controller_tb.vvp build/controller-throughput/controller_tb.vvp
       - name: Test synthetic complex optical models (ASSUMED fixtures only)
         run: python ../EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/test_analytic_optical_models.py
       - name: Validate F2 SOI waveguide source register guardrails
@@ -159,6 +165,9 @@ jobs:
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/physical_constraints.json
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/candidate_manifest.json
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/klayout_inspection.json
+            experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/controller-throughput/report.json
+            experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/controller-throughput/simulator.log
+            experiments/EIS-LOGICAL-TO-PHYSICAL-001/build/controller-throughput/controller_tb.vvp
             experiments/EIS-LOGICAL-TO-PHYSICAL-001/constraints.yaml
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/FUNCTIONAL_COMPONENT_CONTRACT.md
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/analytic_optical_models.py
