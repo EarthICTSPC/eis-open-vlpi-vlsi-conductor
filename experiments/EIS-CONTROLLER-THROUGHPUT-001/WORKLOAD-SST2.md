@@ -17,6 +17,8 @@ The canonical split cardinalities recorded in this profile are:
 
 The data fields are `idx`, `sentence`, and `label`.
 
+The Hugging Face dataset repository is pinned to immutable revision `8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb`. The validation Parquet file is `data/validation-00000-of-00001.parquet`; its downloaded-file SHA-256 is calculated by the CI experiment and will be captured in the evidence artifact.
+
 ## Selected digital reference model/tokenizer
 
 **Selected pair:** Hugging Face `distilbert/distilbert-base-uncased-finetuned-sst-2-english`
@@ -45,6 +47,22 @@ Pinned sources:
 - [Pinned model configuration](https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english/blob/1152b0bf3149609f501de68c9b40550676279c20/config.json)
 - [Pinned revision history](https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english/commits/1152b0bf3149609f501de68c9b40550676279c20)
 
+
+## Tokenization characterization experiment
+
+A deterministic, headless experiment is now wired into the existing GitHub Actions workflow. It downloads only the pinned validation Parquet file and pinned tokenizer assets; it does not download/load model weights or perform inference.
+
+The experiment records:
+
+- Validation Parquet SHA-256 and row-order/cardinality checks.
+- Per-sentence token counts including special tokens, with a sentence hash rather than copying sentence text into the report.
+- Token-length min/mean/standard deviation and p50/p90/p95/p99/max.
+- Truncation incidence at candidate lengths 64, 96, 128, 256, and 512.
+- Dynamic-padding tensor sequence widths for candidate batch sizes 1, 8, 16, and 32, including the final partial batch.
+- Exact Python and tokenizer/library versions and tokenizer special-token IDs.
+
+Candidate lengths and batch sizes are diagnostic points only. The experiment deliberately does not select a production sequence length or batch policy.
+
 ## What this freezes—and what it does not
 
 This freezes the selected classifier/tokenizer repository and exact immutable revision, and records the architecture dimensions exposed by its configuration. It does **not** yet freeze or measure an executable inference workload.
@@ -69,14 +87,13 @@ Consequently, no sentence count is converted into a token rate, no token rate in
 
 ## Next derivation sequence
 
-1. Pin the canonical SST-2 dataset artifact and checksum.
-2. Pin the software/runtime environment used to load this exact model/tokenizer revision.
-3. Run deterministic tokenization over the 872-example validation split; record per-sentence token counts, distribution summaries, special-token behavior, and truncation incidence.
-4. Freeze the sequence-length, padding, batching, and concurrency policies from those observations.
-5. Run the conventional digital reference inference; record actual tensor shapes/dtypes, operator dimensions, predictions, accuracy, runtime, and repeatability.
-6. Instrument the workload to count controller operations and streamed payload units.
-7. Derive numerical control deadlines/rates and streaming payload rates from measured workload plus an explicit application service target.
-8. Review and update the controller contract only after those derivations.
+1. Run the committed deterministic tokenization characterization on the pinned 872-example validation split; capture the Parquet checksum and tokenization report.
+2. Review the measured token-length distribution and candidate padding shapes; explicitly approve sequence length, padding, and batch policy.
+3. Pin the digital inference runtime/device environment.
+4. Run the conventional digital reference inference; record actual tensor shapes/dtypes, operator dimensions, predictions, accuracy, runtime, and repeatability.
+5. Instrument the workload to count controller operations and streamed payload units.
+6. Derive numerical control deadlines/rates and streaming payload rates from measured workload plus an explicit application service target.
+7. Review and update the controller contract only after those derivations.
 
 Until those steps are complete, `EIS-CONTROLLER-THROUGHPUT-001` remains `NOT_READY`. No FPGA board, paid runner, cloud solver, or FlexCredits are authorized by this model selection.
 
