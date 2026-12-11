@@ -61,7 +61,11 @@ jobs:
         run: |
           set -o pipefail
           bash setup.sh 2>&1 | tee "$GITHUB_WORKSPACE/build/kimina/setup.log"
+          # GITHUB_PATH affects subsequent steps only; export it here as well.
+          export PATH="$HOME/.elan/bin:$PATH"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          command -v lean
+          command -v lake
           echo "KIMINA_REPL_COMMIT=$(git -C repl rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "KIMINA_MATHLIB_COMMIT=$(git -C mathlib4 rev-parse HEAD)" >> "$GITHUB_ENV"
           lean --version | tee "$GITHUB_WORKSPACE/build/kimina/lean-version.txt"
