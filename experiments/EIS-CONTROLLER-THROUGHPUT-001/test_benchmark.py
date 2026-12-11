@@ -21,6 +21,10 @@ def test_picorv32_rtl_benchmark():
         f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
     )
     report = json.loads(report_path.read_text())
+    simulator_log_path = ROOT / "build" / "simulator.log"
+    assert simulator_log_path.is_file(), f"Missing simulator log: {simulator_log_path}"
+    simulator_log = simulator_log_path.read_text()
+    assert "Not enough words in the file" not in simulator_log, simulator_log
     assert report["status"] == "NOT_READY"
     assert report["platform"]["cpu_core"] == "PicoRV32"
     assert report["control_plane"]["metrics"]["retired_instructions"] > 0
