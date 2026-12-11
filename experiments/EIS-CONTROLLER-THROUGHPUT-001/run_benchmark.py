@@ -80,8 +80,7 @@ def main() -> int:
                 "fifo_high_watermark_words": measured["fifo_high_watermark_words"],
                 "fifo_full_stall_cycles": measured["fifo_full_stall_cycles"],
                 "fifo_empty_stall_cycles": measured["fifo_empty_stall_cycles"],
-                "fifo_full_stall_cycles": measured["fifo_full_stall_cycles"],
-                "fifo_empty_stall_cycles": measured["fifo_empty_stall_cycles"]
+                "stream_cycles": measured["stream_cycles"]
             },
             "duration_seconds": 0
         },
