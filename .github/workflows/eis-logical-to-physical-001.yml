@@ -81,6 +81,10 @@ jobs:
           sudo apt-get install --yes iverilog
       - name: Validate EIS controller throughput contract (performance remains NOT READY)
         run: python ../EIS-CONTROLLER-THROUGHPUT-001/test_contract.py
+      - name: Install pinned SST-2 tokenization dependencies
+        run: python -m pip install -r ../EIS-CONTROLLER-THROUGHPUT-001/requirements-sst2-tokenization.txt
+      - name: Characterize pinned SST-2 validation tokenization (no inference)
+        run: python ../EIS-CONTROLLER-THROUGHPUT-001/tokenize_sst2_validation.py
       - name: Run PicoRV32 RTL control and synthetic FIFO loopback benchmark
         run: python ../EIS-CONTROLLER-THROUGHPUT-001/test_benchmark.py
       - name: Stage controller throughput report in shared workflow artifact directory
@@ -219,4 +223,6 @@ jobs:
             experiments/EIS-CONTROLLER-THROUGHPUT-001/build/report.json
             experiments/EIS-CONTROLLER-THROUGHPUT-001/build/simulator.log
             experiments/EIS-CONTROLLER-THROUGHPUT-001/build/controller_tb.vvp
+            experiments/EIS-CONTROLLER-THROUGHPUT-001/build/sst2_tokenization/summary.json
+            experiments/EIS-CONTROLLER-THROUGHPUT-001/build/sst2_tokenization/per_example_token_counts.json
           if-no-files-found: error
