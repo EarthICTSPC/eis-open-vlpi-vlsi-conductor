@@ -1,0 +1,80 @@
+{
+  "contract_id": "EIS-CONTROLLER-THROUGHPUT-001",
+  "contract_version": "0.1.0",
+  "contract_sha256": "42e4732106d159e13c5444965713a4ec76dfb6bed2c82662cb6a01e5ef829388",
+  "run_id": "48715894833-1",
+  "status": "NOT_READY",
+  "platform": {
+    "cpu_core": "PicoRV32",
+    "rtl_revision": "ef203c2b0a3fb793280f5114941416c425c5b461",
+    "clock_hz": null,
+    "target": "Icarus Verilog RTL simulation; not an FPGA board measurement",
+    "firmware_revision": "committed firmware.hex",
+    "toolchain": {
+      "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+      "simulator": "vvp"
+    }
+  },
+  "workload_profile": {
+    "profile_id": "synthetic_control_plus_fifo_loopback_v0.1",
+    "requirements": {
+      "required_control_transactions_per_second": null,
+      "required_stream_payload_bits_per_second": null,
+      "note": "No approved application-derived performance budgets yet."
+    }
+  },
+  "control_plane": {
+    "metrics": {
+      "simulated_cycles_to_control_done": 357,
+      "retired_instructions": 108,
+      "cycles_per_retired_instruction": 3.3055555555555554,
+      "memory_mapped_io_transactions": 36,
+      "memory_mapped_io_transactions_per_simulated_cycle": 0.10084033613445378
+    },
+    "deadline_misses": 0
+  },
+  "data_plane": {
+    "metrics": {
+      "stream_words": 256,
+      "stream_words_per_simulated_cycle": 0.797508,
+      "payload_bytes": 1024,
+      "payload_bytes_per_simulated_cycle": 3.190032,
+      "fifo_depth_words": 16,
+      "fifo_high_watermark_words": 16,
+      "fifo_full_stall_cycles": 46,
+      "fifo_empty_stall_cycles": 1,
+      "stream_cycles": 321
+    },
+    "duration_seconds": 0
+  },
+  "integrity": {
+    "overflow": 0,
+    "underflow": 0,
+    "dropped": 0,
+    "duplicated": 0,
+    "reordered": 0,
+    "corrupted": 0
+  },
+  "evidence": {
+    "measurement_method": "Cycle-counted Icarus Verilog RTL simulation with PicoRV32 trace retirement and deterministic FIFO loopback",
+    "sample_count": 256,
+    "raw_artifacts": [
+      "build/simulator.log",
+      "build/controller_tb.vvp"
+    ]
+  },
+  "missing_inputs": [
+    "physical FPGA board and clock constraints",
+    "application-derived control deadlines and transaction-rate budget",
+    "application-derived streaming payload/sample/symbol-rate budget",
+    "physical DMA/FIFO implementation and interface configuration"
+  ],
+  "notes": [
+    "PicoRV32 RTL is pinned and vendored unmodified.",
+    "The FIFO loopback is a synthetic testbench model, not a selected FPGA DMA IP.",
+    "Simulation cycles and words-per-simulated-cycle are not physical throughput or timing closure.",
+    "Interrupt response, SPI, ADC/DAC, and board I/O are not exercised by this first adapter.",
+    "Performance qualification remains NOT_READY.",
+    "This is the preserved run-108 baseline report; its simulator log contains the original readmemh short-range warning, addressed in the subsequent testbench cleanup commit."
+  ]
+}
