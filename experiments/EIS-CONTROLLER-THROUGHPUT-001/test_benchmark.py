@@ -17,3 +17,5 @@ def test_picorv32_rtl_benchmark():
     assert report["data_plane"]["metrics"]["stream_words"] == 256
     assert report["integrity"]["corrupted"] == 0
     assert report["data_plane"]["metrics"]["fifo_high_watermark_words"] <= 16
+    assert report["data_plane"]["metrics"]["stream_words_per_simulated_cycle"] > 0
+    assert report["data_plane"]["metrics"]["stream_cycles"] > 0
