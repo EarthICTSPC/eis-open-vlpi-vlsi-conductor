@@ -20,8 +20,10 @@ dataset:
   canonical_task: glue/sst2
   source_url: https://huggingface.co/datasets/stanfordnlp/sst2
   upstream_benchmark_url: https://gluebenchmark.com/
-  source_revision: null
-  source_revision_status: MUST_PIN_BEFORE_REPRODUCIBLE_RUN
+  source_revision: 8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb
+  source_revision_status: IMMUTABLE_HUGGING_FACE_COMMIT
+  validation_artifact: data/validation-00000-of-00001.parquet
+  validation_artifact_sha256: PENDING_CI_MEASUREMENT
   fields:
     - idx
     - sentence
@@ -96,10 +98,11 @@ freeze_boundary:
     - Label mapping is 0=negative and 1=positive.
     - Canonical split cardinalities are recorded as source-reported.
     - The 872-example validation split is the initial labeled evaluation set.
+    - SST-2 dataset repository is pinned to commit 8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb.
     - DistilBERT SST-2 classifier and tokenizer repository are pinned to commit 1152b0bf3149609f501de68c9b40550676279c20.
     - Model configuration dimensions are recorded as source-reported.
   unresolved:
-    - Immutable dataset revision and artifact checksum.
+    - Validation Parquet artifact SHA-256, to be recorded from the downloaded pinned file.
     - Tokenization behavior, special-token handling, maximum sequence length, truncation/padding policy.
     - Measured token-length distribution and actual input tensor dimensions.
     - Runtime/model-library versions, numeric precision, and exact inference execution policy.
@@ -116,5 +119,7 @@ freeze_boundary:
 provenance:
   dataset_task_description: SOURCE_REPORTED
   split_cardinalities: SOURCE_REPORTED
+  dataset_repository_revision: SOURCE_REPORTED
+  validation_artifact_sha256: PENDING_MEASUREMENT
   execution_parameters: UNKNOWN
   controller_budgets: UNKNOWN
