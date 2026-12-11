@@ -32,16 +32,30 @@ dataset:
     test: 1821
   initial_labeled_evaluation_split: validation
   test_label_policy: TEST_LABELS_HIDDEN; DO_NOT_USE_FOR_LOCAL_SUPERVISED_SCORING
-  preprocessing_status: NOT_FROZEN
-  tokenizer: null
-  tokenizer_revision: null
+  preprocessing_status: TOKENIZER_ARTIFACT_PINNED_POLICY_NOT_FROZEN
+  tokenizer: distilbert/distilbert-base-uncased-finetuned-sst-2-english
+  tokenizer_revision: 1152b0bf3149609f501de68c9b40550676279c20
+  tokenizer_revision_status: IMMUTABLE_HUGGING_FACE_COMMIT
+  tokenizer_source: SAME_REPOSITORY_AND_REVISION_AS_SELECTED_CLASSIFIER
   maximum_sequence_length_tokens: null
   truncation_policy: null
   padding_policy: null
 
 execution:
-  model_architecture: null
-  model_revision: null
+  model_architecture: DistilBertForSequenceClassification
+  model_id: distilbert/distilbert-base-uncased-finetuned-sst-2-english
+  model_revision: 1152b0bf3149609f501de68c9b40550676279c20
+  model_revision_status: IMMUTABLE_HUGGING_FACE_COMMIT
+  model_config_source: https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english/blob/1152b0bf3149609f501de68c9b40550676279c20/config.json
+  model_config_dimensions:
+    transformer_layers: 6
+    hidden_size: 768
+    attention_heads: 12
+    intermediate_size: 3072
+    vocabulary_size: 30522
+    maximum_position_embeddings: 512
+    classification_labels: 2
+    evidence_class: SOURCE_REPORTED
   optical_digital_partition: null
   inference_batch_size: null
   concurrency: null
@@ -84,8 +98,9 @@ freeze_boundary:
     - The 872-example validation split is the initial labeled evaluation set.
   unresolved:
     - Immutable dataset revision and artifact checksum.
-    - Tokenizer, tokenizer revision, tokenization and sequence-length policy.
-    - Model architecture and exact model revision.
+    - Tokenization behavior, special-token handling, maximum sequence length, truncation/padding policy.
+    - Measured token-length distribution and actual input tensor dimensions.
+    - Runtime/model-library versions, numeric precision, and exact inference execution policy.
     - Optical/digital partition and tensor/operator workload.
     - Batch size, concurrency, warmup, repetitions, and inference execution policy.
     - Accuracy acceptance threshold.
