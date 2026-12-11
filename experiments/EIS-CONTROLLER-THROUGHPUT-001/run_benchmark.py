@@ -77,7 +77,9 @@ def main() -> int:
                 "payload_bytes": measured["stream_words"] * 4,
                 "payload_bytes_per_simulated_cycle": measured["stream_words_per_simulated_cycle"] * 4,
                 "fifo_depth_words": measured["fifo_depth_words"],
-                "fifo_high_watermark_words": measured["fifo_high_watermark_words"]
+                "fifo_high_watermark_words": measured["fifo_high_watermark_words"],
+                "fifo_full_stall_cycles": measured["fifo_full_stall_cycles"],
+                "fifo_empty_stall_cycles": measured["fifo_empty_stall_cycles"]
             },
             "duration_seconds": 0
         },
