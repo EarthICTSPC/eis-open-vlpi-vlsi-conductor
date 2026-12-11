@@ -75,6 +75,10 @@ jobs:
           python-version: "3.12"
       - name: Install local layout dependencies
         run: python -m pip install "gdsfactory==9.45.0" "PyYAML>=6,<7"
+      - name: Install Icarus Verilog simulator
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes iverilog
       - name: Validate EIS controller throughput contract (performance remains NOT READY)
         run: python ../EIS-CONTROLLER-THROUGHPUT-001/test_contract.py
       - name: Run PicoRV32 RTL control and synthetic FIFO loopback benchmark
@@ -100,7 +104,7 @@ jobs:
       - name: Install independent KLayout inspector
         run: |
           sudo apt-get update
-          sudo apt-get install --yes klayout iverilog
+          sudo apt-get install --yes klayout
       - name: Inspect GDS independently with KLayout
         run: klayout -b -r inspect_gds_klayout.py -rd input=build/eis_generic_mzi_candidate.gds -rd report=build/klayout_inspection.json
       - name: Validate independent KLayout inspection
