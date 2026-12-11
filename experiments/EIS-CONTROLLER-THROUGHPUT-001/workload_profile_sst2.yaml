@@ -96,6 +96,8 @@ freeze_boundary:
     - Label mapping is 0=negative and 1=positive.
     - Canonical split cardinalities are recorded as source-reported.
     - The 872-example validation split is the initial labeled evaluation set.
+    - DistilBERT SST-2 classifier and tokenizer repository are pinned to commit 1152b0bf3149609f501de68c9b40550676279c20.
+    - Model configuration dimensions are recorded as source-reported.
   unresolved:
     - Immutable dataset revision and artifact checksum.
     - Tokenization behavior, special-token handling, maximum sequence length, truncation/padding policy.
