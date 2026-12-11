@@ -3,6 +3,7 @@
 from __future__ import annotations
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -42,7 +43,7 @@ def main() -> int:
         "contract_id": "EIS-CONTROLLER-THROUGHPUT-001",
         "contract_version": "0.1.0",
         "contract_sha256": contract_sha,
-        "run_id": "github-actions-or-local-" + str(BUILD.name),
+        "run_id": os.environ.get("GITHUB_RUN_ID", "local") + "-" + os.environ.get("GITHUB_RUN_ATTEMPT", "1"),
         "status": "NOT_READY",
         "platform": {
             "cpu_core": "PicoRV32",
