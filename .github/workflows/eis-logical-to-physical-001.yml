@@ -190,6 +190,7 @@ jobs:
             experiments/EIS-OPTICAL-CONNECTIVITY-EQUIVALENCE-001/README.md
             experiments/EIS-CONTROLLER-THROUGHPUT-001/CONTRACT.md
             experiments/EIS-CONTROLLER-THROUGHPUT-001/contract.yaml
+            experiments/EIS-CONTROLLER-THROUGHPUT-001/report.schema.json
             experiments/EIS-CONTROLLER-THROUGHPUT-001/validate_contract.py
             experiments/EIS-CONTROLLER-THROUGHPUT-001/test_contract.py
           if-no-files-found: error
