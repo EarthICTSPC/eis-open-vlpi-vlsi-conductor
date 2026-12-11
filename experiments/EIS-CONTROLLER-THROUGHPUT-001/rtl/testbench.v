@@ -34,6 +34,8 @@ module testbench;
   integer wr_ptr = 0;
   integer rd_ptr = 0;
   integer fifo_high_watermark = 0;
+  integer fifo_full_stall_cycles = 0;
+  integer fifo_empty_stall_cycles = 0;
   integer integrity_errors = 0;
   integer mmio_transactions = 0;
   integer cycle_count = 0;
@@ -102,6 +104,8 @@ module testbench;
           wr_ptr <= 0;
           rd_ptr <= 0;
           fifo_high_watermark <= 0;
+          fifo_full_stall_cycles <= 0;
+          fifo_empty_stall_cycles <= 0;
           integrity_errors <= 0;
           stream_start_cycle <= cycle_count;
           mmio_transactions <= mmio_transactions + 1;
@@ -140,8 +144,12 @@ module testbench;
           2'b01: fifo_count <= fifo_count - 1;
           default: fifo_count <= fifo_count;
         endcase
-        if (fifo_count > fifo_high_watermark)
-          fifo_high_watermark <= fifo_count;
+        if (stream_active && producer_count < transfer_words && fifo_count >= FIFO_DEPTH)
+          fifo_full_stall_cycles <= fifo_full_stall_cycles + 1;
+        if (stream_active && consumed_count < transfer_words && fifo_count == 0)
+          fifo_empty_stall_cycles <= fifo_empty_stall_cycles + 1;
+        if (fifo_count + ((push_word && !pop_word) ? 1 : 0) > fifo_high_watermark)
+          fifo_high_watermark <= fifo_count + ((push_word && !pop_word) ? 1 : 0);
       end
 
       if (trap) begin
@@ -157,7 +165,7 @@ module testbench;
           $display("SIMULATION_FAIL: stream integrity or count mismatch");
           $fatal(1);
         end
-        $display("RESULT_JSON={\"cycles_to_control_done\":%0d,\"retired_instructions\":%0d,\"mmio_transactions\":%0d,\"stream_words\":%0d,\"stream_cycles\":%0d,\"stream_words_per_simulated_cycle\":%0.6f,\"fifo_depth_words\":%0d,\"fifo_high_watermark_words\":%0d,\"integrity_errors\":%0d}",
+        $display("RESULT_JSON={\"cycles_to_control_done\":%0d,\"retired_instructions\":%0d,\"mmio_transactions\":%0d,\"stream_words\":%0d,\"stream_cycles\":%0d,\"stream_words_per_simulated_cycle\":%0.6f,\"fifo_depth_words\":%0d,\"fifo_high_watermark_words\":%0d,\"fifo_full_stall_cycles\":%0d,\"fifo_empty_stall_cycles\":%0d,\"integrity_errors\":%0d}",
           control_done_cycle,
           retired_instructions,
           mmio_transactions,
@@ -166,6 +174,8 @@ module testbench;
           consumed_count * 1.0 / stream_elapsed_cycles,
           FIFO_DEPTH,
           fifo_high_watermark,
+          fifo_full_stall_cycles,
+          fifo_empty_stall_cycles,
           integrity_errors);
         $finish;
       end
