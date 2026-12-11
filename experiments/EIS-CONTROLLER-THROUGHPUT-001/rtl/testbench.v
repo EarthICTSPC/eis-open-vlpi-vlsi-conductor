@@ -136,7 +136,7 @@ module testbench;
           if (consumed_count + 1 >= transfer_words) begin
             stream_done <= 1'b1;
             stream_active <= 1'b0;
-            stream_elapsed_cycles <= cycle_count - stream_start_cycle + 1;
+            stream_elapsed_cycles <= cycle_count - stream_start_cycle;
           end
         end
         case ({push_word, pop_word})
