@@ -43,7 +43,9 @@ def main() -> int:
     assert profile["dataset"]["initial_labeled_evaluation_split"] == "validation"
     assert profile["execution"]["correctness"]["required_prediction_count"] == 872
     assert profile["execution"]["correctness"]["accuracy_threshold"] is None
-    assert profile["dataset"]["source_revision"] is None
+    assert profile["dataset"]["source_revision"] == "8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb"
+    assert profile["dataset"]["validation_artifact"] == "data/validation-00000-of-00001.parquet"
+    assert profile["dataset"]["validation_artifact_sha256"] == "PENDING_CI_MEASUREMENT"
     pinned_hf_revision = "1152b0bf3149609f501de68c9b40550676279c20"
     expected_model_id = "distilbert/distilbert-base-uncased-finetuned-sst-2-english"
     assert profile["dataset"]["tokenizer"] == expected_model_id
