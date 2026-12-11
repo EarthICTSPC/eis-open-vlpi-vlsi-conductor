@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import math
 import platform
 import statistics
 from pathlib import Path
@@ -20,13 +19,14 @@ import transformers
 import tokenizers
 import huggingface_hub
 from huggingface_hub import hf_hub_download
-from transformers import AutoTokenizer
+from transformers import DistilBertTokenizerFast
 
 DATASET_ID = "stanfordnlp/sst2"
 DATASET_REVISION = "8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb"
 DATASET_FILE = "data/validation-00000-of-00001.parquet"
 MODEL_ID = "distilbert/distilbert-base-uncased-finetuned-sst-2-english"
 MODEL_REVISION = "1152b0bf3149609f501de68c9b40550676279c20"
+TOKENIZER_VOCAB_FILE = "vocab.txt"
 EXPECTED_ROWS = 872
 CANDIDATE_MAX_LENGTHS = [64, 96, 128, 256, 512]
 CANDIDATE_BATCH_SIZES = [1, 8, 16, 32]
@@ -63,9 +63,25 @@ def main() -> None:
     if len({row["idx"] for row in rows}) != EXPECTED_ROWS:
         raise RuntimeError("Validation split has duplicate idx values")
 
-    tokenizer = AutoTokenizer.from_pretrained(
-        MODEL_ID, revision=MODEL_REVISION, use_fast=True
+    # Load the tokenizer vocabulary directly from the same immutable model
+    # revision. This avoids AutoTokenizer's tokenizer_config.json discovery
+    # path while retaining the model's DistilBERT/WordPiece tokenizer.
+    vocab_path = Path(hf_hub_download(
+        repo_id=MODEL_ID,
+        filename=TOKENIZER_VOCAB_FILE,
+        revision=MODEL_REVISION,
+    ))
+    vocab_sha256 = sha256_file(vocab_path)
+    tokenizer = DistilBertTokenizerFast(
+        vocab_file=str(vocab_path),
+        do_lower_case=True,
+        model_max_length=512,
     )
+    if tokenizer.vocab_size != 30522:
+        raise RuntimeError(f"Unexpected tokenizer vocabulary size: {tokenizer.vocab_size}")
+    if (tokenizer.pad_token_id, tokenizer.cls_token_id, tokenizer.sep_token_id) != (0, 101, 102):
+        raise RuntimeError("Tokenizer special-token IDs do not match the pinned DistilBERT vocabulary")
+
     sentences = [row["sentence"] for row in rows]
     encoded = tokenizer(
         sentences,
@@ -143,6 +159,8 @@ def main() -> None:
         "tokenizer": {
             "repo_id": MODEL_ID,
             "revision": MODEL_REVISION,
+            "vocab_file": TOKENIZER_VOCAB_FILE,
+            "vocab_file_sha256": vocab_sha256,
             "class": tokenizer.__class__.__name__,
             "is_fast": bool(tokenizer.is_fast),
             "vocab_size": int(tokenizer.vocab_size),
@@ -197,6 +215,7 @@ def main() -> None:
         "status": summary["status"],
         "rows": len(rows),
         "dataset_sha256": dataset_sha256,
+        "tokenizer_vocab_sha256": vocab_sha256,
         "token_count_min": min(token_counts),
         "token_count_p50": percentile(token_counts, 50),
         "token_count_p95": percentile(token_counts, 95),
