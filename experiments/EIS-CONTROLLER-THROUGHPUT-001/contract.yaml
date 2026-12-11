@@ -1,0 +1,110 @@
+schema_version: eis.controller-throughput.v0.1
+contract_id: EIS-CONTROLLER-THROUGHPUT-001
+contract_version: 0.1.0
+status: DRAFT_MEASUREMENT_CONTRACT
+qualification_status: NOT_READY
+evidence_policy: measured_results_only
+
+architecture:
+  supervisory_cpu:
+    candidate: PicoRV32
+    selection_status: CANDIDATE_NOT_FROZEN
+    rtl_revision: null
+    clock_hz: null
+  platform:
+    fpga_or_asic: null
+    board_or_device: null
+    toolchain_versions: null
+  data_plane:
+    implementation: null
+    interface_width_bits: null
+    clock_hz: null
+    dma: null
+    fifo_depth_words: null
+  cpu_in_per_sample_path: false
+
+workload_references:
+  - id: TIAN_MNIST_VIT_KKA
+    status: REFERENCE_NOT_FROZEN
+  - id: TIAN_CIFAR10_VIT_KKA
+    status: REFERENCE_NOT_FROZEN
+  - id: EIS_SST2_TEXT_KKA
+    status: PROPOSED_NOT_FROZEN
+  - id: TIAN_5_GBAUD_SIGNAL_DEMONSTRATION
+    status: SIGNAL_PATH_REFERENCE_ONLY
+    symbol_rate_baud: 5000000000
+    note: Not a controller throughput requirement; modulation, lanes, framing, and encoding are unspecified.
+
+control_plane_requirements:
+  required_transactions_per_second: null
+  max_p99_latency_us: null
+  max_worst_case_latency_us: null
+  max_control_loop_jitter_us: null
+  allowed_deadline_misses: 0
+  benchmark_operations:
+    - register_read_write
+    - spi_transfer
+    - dac_adc_command_if_present
+    - interrupt_response
+    - timer_control_loop
+    - dma_setup
+  report_percentiles: [50, 95, 99, 100]
+
+data_plane_requirements:
+  required_payload_bits_per_second: null
+  required_samples_per_second: null
+  required_symbols_per_second: null
+  sustained_duration_seconds: null
+  minimum_independent_runs: 3
+  allowed_overflow: 0
+  allowed_underflow: 0
+  allowed_dropped_units: 0
+  allowed_duplicated_units: 0
+  allowed_reordered_units: 0
+  allowed_corrupted_units: 0
+  concurrent_control_deadlines_must_pass: true
+
+measurement_requirements:
+  raw_counters_required: true
+  units_required: true
+  sample_count_required: true
+  exact_revisions_required: true
+  environment_must_be_labelled: true
+  theoretical_rate_is_measurement: false
+  mips_alone_is_acceptance: false
+
+resource_policy:
+  paid_simulation_authorized: false
+  flexcredits_authorized: 0
+  cloud_solver_authorized: false
+  paid_hardware_runner_authorized: false
+
+gates:
+  contract_validation:
+    required: true
+    expected: PASS
+  measurement_readiness:
+    required_inputs:
+      - architecture.supervisory_cpu.rtl_revision
+      - architecture.supervisory_cpu.clock_hz
+      - architecture.platform.fpga_or_asic
+      - architecture.platform.board_or_device
+      - architecture.data_plane.implementation
+      - control_plane_requirements.required_transactions_per_second
+      - control_plane_requirements.max_p99_latency_us
+      - control_plane_requirements.max_worst_case_latency_us
+      - control_plane_requirements.max_control_loop_jitter_us
+      - data_plane_requirements.required_payload_bits_per_second
+      - data_plane_requirements.sustained_duration_seconds
+    expected_current_status: NOT_READY
+  measured_performance:
+    pass_conditions:
+      - control_throughput_gte_required_rate
+      - p99_and_worst_case_latency_within_deadlines
+      - control_loop_jitter_within_budget
+      - zero_control_deadline_misses
+      - sustained_data_rate_gte_required_rate
+      - zero_stream_integrity_errors
+      - concurrent_streaming_preserves_control_deadlines
+      - all_independent_runs_pass
+    expected_current_status: NOT_READY
