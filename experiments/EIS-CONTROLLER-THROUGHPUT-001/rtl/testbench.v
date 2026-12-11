@@ -2,6 +2,7 @@
 
 module testbench;
   localparam integer FIFO_DEPTH = 16;
+  localparam integer FIRMWARE_WORDS = 10;
   localparam [31:0] MMIO_BASE = 32'h1000_0000;
   localparam [31:0] REG_CONTROL = MMIO_BASE + 0;
   localparam [31:0] REG_LENGTH  = MMIO_BASE + 4;
@@ -43,6 +44,7 @@ module testbench;
   integer stream_start_cycle = 0;
   integer stream_elapsed_cycles = 0;
   integer control_done_cycle = 0;
+  integer firmware_init_index;
 
   wire push_word = stream_active &&
                    (producer_count < transfer_words) &&
@@ -78,7 +80,12 @@ module testbench;
   );
 
   initial begin
-    $readmemh("firmware.hex", firmware);
+    // Initialize the full modeled memory, then load only the ten committed
+    // firmware words. The explicit read range avoids a misleading short-file
+    // warning while keeping all out-of-image instruction reads deterministic.
+    for (firmware_init_index = 0; firmware_init_index < 256; firmware_init_index = firmware_init_index + 1)
+      firmware[firmware_init_index] = 32'b0;
+    $readmemh("firmware.hex", firmware, 0, FIRMWARE_WORDS - 1);
     repeat (5) @(posedge clk);
     resetn <= 1'b1;
   end
