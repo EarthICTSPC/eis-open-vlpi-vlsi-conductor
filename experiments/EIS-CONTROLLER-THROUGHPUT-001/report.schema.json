@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.com/schemas/eis.controller-throughput.report.v0.1.json",
+  "title": "EIS Controller Throughput Measurement Report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_id",
+    "contract_version",
+    "contract_sha256",
+    "run_id",
+    "status",
+    "platform",
+    "workload_profile",
+    "control_plane",
+    "data_plane",
+    "integrity",
+    "evidence"
+  ],
+  "properties": {
+    "contract_id": {
+      "const": "EIS-CONTROLLER-THROUGHPUT-001"
+    },
+    "contract_version": {
+      "const": "0.1.0"
+    },
+    "contract_sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "MEASURED_PASS",
+        "MEASURED_FAIL",
+        "NOT_READY"
+      ]
+    },
+    "platform": {
+      "type": "object",
+      "required": [
+        "cpu_core",
+        "rtl_revision",
+        "clock_hz",
+        "target",
+        "firmware_revision",
+        "toolchain"
+      ],
+      "properties": {
+        "cpu_core": {
+          "type": "string"
+        },
+        "rtl_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clock_hz": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "target": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "firmware_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "toolchain": {
+          "type": "object"
+        }
+      }
+    },
+    "workload_profile": {
+      "type": "object",
+      "required": [
+        "profile_id",
+        "requirements"
+      ],
+      "properties": {
+        "profile_id": {
+          "type": "string"
+        },
+        "requirements": {
+          "type": "object"
+        }
+      }
+    },
+    "control_plane": {
+      "type": "object",
+      "required": [
+        "metrics",
+        "deadline_misses"
+      ],
+      "properties": {
+        "metrics": {
+          "type": "object"
+        },
+        "deadline_misses": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "data_plane": {
+      "type": "object",
+      "required": [
+        "metrics",
+        "duration_seconds"
+      ],
+      "properties": {
+        "metrics": {
+          "type": "object"
+        },
+        "duration_seconds": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "integrity": {
+      "type": "object",
+      "required": [
+        "overflow",
+        "underflow",
+        "dropped",
+        "duplicated",
+        "reordered",
+        "corrupted"
+      ],
+      "properties": {
+        "overflow": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "underflow": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dropped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reordered": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "corrupted": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "measurement_method",
+        "sample_count",
+        "raw_artifacts"
+      ],
+      "properties": {
+        "measurement_method": {
+          "type": "string"
+        },
+        "sample_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "raw_artifacts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "missing_inputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
