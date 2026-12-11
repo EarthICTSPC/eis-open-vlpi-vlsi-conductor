@@ -1,0 +1,103 @@
+schema_version: eis.controller-workload-profile.v0.1
+profile_id: EIS-SST2-CONTROLLER-WORKLOAD-001
+profile_version: 0.1.0
+status: WORKLOAD_SEMANTICS_SELECTED_EXECUTION_PROFILE_INCOMPLETE
+selected_for: EIS-CONTROLLER-THROUGHPUT-001
+
+task:
+  name: SST-2 sentence-level sentiment classification
+  benchmark_family: GLUE / Stanford Sentiment Treebank
+  input_unit: one English movie-review sentence
+  output_unit: one binary sentiment prediction
+  labels:
+    "0": negative
+    "1": positive
+  task_type: single-sentence binary classification
+  evaluation_metric: accuracy
+  evidence_class: SOURCE_REPORTED
+
+dataset:
+  canonical_task: glue/sst2
+  source_url: https://huggingface.co/datasets/stanfordnlp/sst2
+  upstream_benchmark_url: https://gluebenchmark.com/
+  source_revision: null
+  source_revision_status: MUST_PIN_BEFORE_REPRODUCIBLE_RUN
+  fields:
+    - idx
+    - sentence
+    - label
+  split_counts:
+    train: 67349
+    validation: 872
+    test: 1821
+  initial_labeled_evaluation_split: validation
+  test_label_policy: TEST_LABELS_HIDDEN; DO_NOT_USE_FOR_LOCAL_SUPERVISED_SCORING
+  preprocessing_status: NOT_FROZEN
+  tokenizer: null
+  tokenizer_revision: null
+  maximum_sequence_length_tokens: null
+  truncation_policy: null
+  padding_policy: null
+
+execution:
+  model_architecture: null
+  model_revision: null
+  optical_digital_partition: null
+  inference_batch_size: null
+  concurrency: null
+  warmup_policy: null
+  repeat_count: null
+  input_order_policy: PRESERVE_CANONICAL_SPLIT_ORDER
+  output_record: "idx, predicted_label, optional_score"
+  correctness:
+    required_prediction_count: 872
+    missing_predictions_allowed: 0
+    duplicate_predictions_allowed: 0
+    label_domain: [0, 1]
+    accuracy_threshold: null
+    threshold_status: NOT_APPROVED
+
+controller_requirements:
+  control_transactions_per_sentence: null
+  maximum_control_latency_us: null
+  p99_control_latency_us: null
+  maximum_control_loop_jitter_us: null
+  deadline_misses_allowed: 0
+  required_control_transactions_per_second: null
+  status: NOT_DERIVED
+
+streaming_requirements:
+  tokens_per_sentence_distribution: null
+  token_representation_bits: null
+  required_tokens_per_second: null
+  required_payload_bits_per_second: null
+  sustained_duration_seconds: null
+  concurrency_with_control: REQUIRED_FOR_LATER_MEASUREMENT
+  status: NOT_DERIVED
+
+freeze_boundary:
+  frozen:
+    - SST-2 is the first selected application workload family.
+    - Task is English, sentence-level, binary movie-review sentiment classification.
+    - Label mapping is 0=negative and 1=positive.
+    - Canonical split cardinalities are recorded as source-reported.
+    - The 872-example validation split is the initial labeled evaluation set.
+  unresolved:
+    - Immutable dataset revision and artifact checksum.
+    - Tokenizer, tokenizer revision, tokenization and sequence-length policy.
+    - Model architecture and exact model revision.
+    - Optical/digital partition and tensor/operator workload.
+    - Batch size, concurrency, warmup, repetitions, and inference execution policy.
+    - Accuracy acceptance threshold.
+    - Controller transaction count, deadlines, latency/jitter budgets, and transaction rate.
+    - Token-rate, payload-rate, and sustained-duration budgets.
+  rule: >
+    Do not infer controller timing or streaming requirements from dataset cardinality.
+    Derive them only after tokenizer, model, execution partition, and runtime policy
+    are frozen and instrumented. Keep controller performance qualification NOT_READY.
+
+provenance:
+  dataset_task_description: SOURCE_REPORTED
+  split_cardinalities: SOURCE_REPORTED
+  execution_parameters: UNKNOWN
+  controller_budgets: UNKNOWN
