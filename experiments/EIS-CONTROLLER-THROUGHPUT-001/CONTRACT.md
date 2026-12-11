@@ -2,7 +2,7 @@
 ## Controller control-plane and streaming data-plane benchmark contract
 
 **Version:** 0.1.0  
-**Status:** DRAFT — measurement contract; platform profile and workload budgets remain unresolved  
+**Status:** DRAFT — pinned PicoRV32 RTL simulation adapter; FPGA board and workload budgets remain unresolved  
 **Evidence policy:** No throughput, latency, energy, or hardware capability claim is accepted without a reproducible measurement artifact.
 
 ## 1. Purpose
@@ -28,7 +28,10 @@ Not established by this experiment:
 
 ## 3. Candidate architecture
 
-- **Supervisory CPU:** PicoRV32 is the current candidate, not a frozen selection.
+- **Supervisory CPU:** PicoRV32 RTL is pinned for the first simulation target at `ef203c2b0a3fb793280f5114941416c425c5b461` (upstream source vendored unmodified under ISC license).
+- **Simulation target:** Icarus Verilog + `vvp`; this is a cycle-counted RTL simulation, not an FPGA board measurement.
+- **FPGA target:** board/device, synthesis toolchain, physical clock constraints and timing closure remain unselected.
+- **Streaming model:** deterministic synthetic FIFO loopback in the testbench; it is not a selected FPGA DMA/FIFO IP implementation.
 - **Control plane:** firmware and memory-mapped peripherals for configuration, phase-control sequencing, temperature/feedback, status, interrupts, and telemetry.
 - **Streaming data plane:** hardware FIFO/DMA and interface logic; CPU is not in the per-sample/per-symbol path.
 - **Evidence path:** deterministic test vectors, hardware/RTL counters, timestamps, raw run metadata, and JSON report.
@@ -118,7 +121,7 @@ A report marked `NOT_READY` must list each missing platform, workload, or measur
 ## 8. CI implementation sequence
 
 1. Validate the contract YAML, required metric definitions, units, and explicit unresolved gates.
-2. Add a target-specific benchmark adapter only after the actual controller/RTL/board target is identified.
+2. The first adapter now targets the pinned PicoRV32 RTL in Icarus Verilog. Add an FPGA-specific adapter after a board and its clock constraints are selected.
 3. Run deterministic control-plane microbenchmarks and streaming loopback tests on a suitable simulator, FPGA runner, or hardware runner; label the execution environment.
 4. Archive raw counters and the JSON report as workflow artifacts.
 5. Evaluate Gate A and Gate B separately. A schema/contract CI pass is not a controller performance pass.
@@ -131,4 +134,4 @@ A report marked `NOT_READY` must list each missing platform, workload, or measur
 
 ## 10. Current disposition
 
-**DRAFT / NOT READY FOR PERFORMANCE QUALIFICATION.** The contract and CI guardrails can be validated now. Actual throughput measurement requires the selected RISC-V implementation, target platform, clock configuration, peripheral/data-plane architecture, and numerical workload budgets.
+**DRAFT / NOT READY FOR PERFORMANCE QUALIFICATION.** The first RTL simulation target is selected and pinned. The adapter measures simulated cycles, retired instructions, MMIO transactions, and synthetic FIFO loopback throughput. Physical FPGA throughput still requires a selected board, clock constraints, real DMA/FIFO implementation, and numerical workload budgets.
