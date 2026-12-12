@@ -24,7 +24,8 @@ def crossTerm (a b : Field2) : ℝ :=
 
 theorem crossTerm_symm (a b : Field2) :
     crossTerm a b = crossTerm b a := by
-  simp [crossTerm, mul_comm, add_comm]
+  unfold crossTerm
+  ring
 
 theorem crossTerm_conjugate_invariant (a b : Field2) :
     crossTerm (conjugateField a) (conjugateField b) =
