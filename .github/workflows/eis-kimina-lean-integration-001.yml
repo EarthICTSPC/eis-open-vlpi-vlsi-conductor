@@ -79,10 +79,12 @@ jobs:
         run: |
           set -euo pipefail
           ulimit -v 12582912
-          printf '%s\\n\\n' '{"cmd":"theorem eis_repl_preflight : (1 : Nat) = 1 := by rfl"}' \
-            | timeout 90s lake env ../repl/.lake/build/bin/repl \
-                > "$GITHUB_WORKSPACE/build/kimina/repl-preflight.json" \
-                2> "$GITHUB_WORKSPACE/build/kimina/repl-preflight.stderr"
+          timeout 90s lake env ../repl/.lake/build/bin/repl \
+            > "$GITHUB_WORKSPACE/build/kimina/repl-preflight.json" \
+            2> "$GITHUB_WORKSPACE/build/kimina/repl-preflight.stderr" <<'LEAN_REPL_INPUT'
+          {"cmd":"theorem eis_repl_preflight : (1 : Nat) = 1 := by rfl"}
+
+          LEAN_REPL_INPUT
           python - <<'PY'
           import json
           from pathlib import Path
