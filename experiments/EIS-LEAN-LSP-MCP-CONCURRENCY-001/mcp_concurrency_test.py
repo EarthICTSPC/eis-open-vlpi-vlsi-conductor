@@ -133,7 +133,7 @@ async def main() -> None:
         "mcp_responses": responses,
     }
     REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2, sort_keys=True))
 
 
@@ -148,5 +148,5 @@ if __name__ == "__main__":
             "failure_message": str(exc),
         }
         REPORT.parent.mkdir(parents=True, exist_ok=True)
-        REPORT.write_text(json.dumps(failure, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        REPORT.write_text(json.dumps(failure, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         raise
