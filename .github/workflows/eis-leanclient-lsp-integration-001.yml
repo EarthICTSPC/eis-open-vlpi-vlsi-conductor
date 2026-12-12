@@ -14,7 +14,7 @@ permissions:
 
 concurrency:
   group: eis-leanclient-lsp-integration-001-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   leanclient-smoke:
