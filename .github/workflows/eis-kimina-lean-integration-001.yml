@@ -31,7 +31,7 @@ jobs:
       LEAN_SERVER_ENVIRONMENT: prod
       LEAN_SERVER_MAX_REPLS: "2"
       LEAN_SERVER_MAX_REPL_USES: "-1"
-      LEAN_SERVER_MAX_REPL_MEM: 4G
+      LEAN_SERVER_MAX_REPL_MEM: 12G
       LEAN_SERVER_MAX_WAIT: "120"
       PYTHONUNBUFFERED: "1"
     steps:
@@ -72,6 +72,26 @@ jobs:
           lake --version | tee "$GITHUB_WORKSPACE/build/kimina/lake-version.txt"
           test "$(cat mathlib4/lean-toolchain)" = "leanprover/lean4:v4.36.0"
           test "$(cat repl/lean-toolchain)" = "leanprover/lean4:v4.36.0"
+
+
+      - name: Probe pinned REPL directly under the configured memory ceiling
+        working-directory: /tmp/kimina-lean-server/mathlib4
+        run: |
+          set -euo pipefail
+          ulimit -v 12582912
+          printf '%s\\n\\n' '{"cmd":"theorem eis_repl_preflight : (1 : Nat) = 1 := by rfl"}' \
+            | timeout 90s lake env ../repl/.lake/build/bin/repl \
+                > "$GITHUB_WORKSPACE/build/kimina/repl-preflight.json" \
+                2> "$GITHUB_WORKSPACE/build/kimina/repl-preflight.stderr"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          raw = Path("build/kimina/repl-preflight.json").read_text().strip()
+          assert raw, "REPL emitted no stdout; inspect repl-preflight.stderr"
+          result = json.loads(raw)
+          assert not any(m.get("severity") == "error" for m in result.get("messages", [])), result
+          print(json.dumps(result, indent=2))
+          PY
 
       - name: Install Kimina server dependencies
         working-directory: /tmp/kimina-lean-server
