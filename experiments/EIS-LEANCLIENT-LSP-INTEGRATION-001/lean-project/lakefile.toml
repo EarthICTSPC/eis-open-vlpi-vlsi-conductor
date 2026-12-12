@@ -1,0 +1,6 @@
+name = "EISLeanclientSmoke"
+version = "0.1.0"
+defaultTargets = ["EISLeanclientSmoke"]
+
+[[lean_lib]]
+name = "EISLeanclientSmoke"
