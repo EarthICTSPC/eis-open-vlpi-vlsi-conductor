@@ -17,7 +17,7 @@ PROJECT = Path(os.environ["EIS_LEANCLIENT_PROJECT"]).resolve()
 REPORT_PATH = Path(os.environ.get("EIS_LEANCLIENT_REPORT", "leanclient-smoke-report.json"))
 GOOD = "EISLeanclientSmoke/Good.lean"
 GOOD_TWO = "EISLeanclientSmoke/GoodTwo.lean"
-BAD = "EISLeanclientSmoke/Bad.lean"
+BAD = "LSPFixtures/Bad.lean"
 
 report: dict = {
     "experiment": "EIS-LEANCLIENT-LSP-INTEGRATION-001",
