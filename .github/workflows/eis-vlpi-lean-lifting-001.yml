@@ -1,0 +1,64 @@
+name: EIS VLPI Lean Lifting 001
+
+on:
+  push:
+    branches:
+      - exp/eis-vlpi-lean-lifting-001
+    paths:
+      - "experiments/EIS-VLPI-LEAN-LIFTING-001/**"
+      - "docs/experiments/EIS-VLPI-LEAN-LIFTING-001.md"
+      - ".github/workflows/eis-vlpi-lean-lifting-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean-lifting-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install leanprover/lean4:v4.36.0
+          lean --version
+          lake --version
+
+      - name: Resolve Mathlib and download cache
+        working-directory: experiments/EIS-VLPI-LEAN-LIFTING-001
+        run: |
+          set -euo pipefail
+          lake update
+          lake exe cache get
+
+      - name: Build formal model
+        working-directory: experiments/EIS-VLPI-LEAN-LIFTING-001
+        run: lake build
+
+      - name: Install pinned leanclient
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "leanclient==0.13.2"
+
+      - name: Exercise Lean LSP diagnostics and two-worker pool
+        run: |
+          python experiments/EIS-VLPI-LEAN-LIFTING-001/leanclient_smoke.py
+
+      - name: Upload smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-vlpi-lean-lifting-001-evidence
+          path: |
+            experiments/EIS-VLPI-LEAN-LIFTING-001/leanclient-smoke-result.json
+          if-no-files-found: warn
+          retention-days: 30
