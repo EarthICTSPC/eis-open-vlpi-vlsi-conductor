@@ -37,3 +37,7 @@ A successful MCP tool response alone does not satisfy the concurrency test. Clie
 A pass demonstrates process-isolated concurrency for this two-server stdio configuration on the GitHub Actions runner. It does not establish one MCP server's internal multi-request scaling, large-workload throughput, production reliability, or formal/physical qualification.
 
 No GUI, paid simulation, Physlib changes, or Kimina changes.
+
+### Evidence serialization repair
+
+The server-side JSONL trace writer and final report writer must emit an actual newline delimiter (`\n`), not the two-character backslash-plus-`n` sequence. The acceptance harness reads one JSON object per line; this delimiter is part of the evidence format.
