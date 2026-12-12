@@ -12,10 +12,7 @@ FILES = [
 
 
 def symbol_task(file_client):
-    return {
-        "path": str(file_client.file_path),
-        "symbols": file_client.get_document_symbols(),
-    }
+    return {"symbol_count": len(file_client.get_document_symbols())}
 
 
 def main():
@@ -52,7 +49,7 @@ def main():
             )
 
     assert len(symbol_results) == 2, symbol_results
-    assert all(item["symbols"] for item in symbol_results), symbol_results
+    assert all(item["symbol_count"] > 0 for item in symbol_results), symbol_results
     print(json.dumps(result, indent=2, default=str))
 
 
