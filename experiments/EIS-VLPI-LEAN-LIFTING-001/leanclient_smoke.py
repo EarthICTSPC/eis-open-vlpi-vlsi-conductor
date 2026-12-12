@@ -35,7 +35,7 @@ def main():
         "symbol_results": symbol_results,
     }
     out = ROOT / "leanclient-smoke-result.json"
-    out.write_text(json.dumps(result, indent=2, default=str) + "\\n")
+    out.write_text(json.dumps(result, indent=2, default=str))
 
     # LSP uses Diagnostic.severity = 1 for Error.
     for path, diagnostics in diagnostics_by_file.items():
