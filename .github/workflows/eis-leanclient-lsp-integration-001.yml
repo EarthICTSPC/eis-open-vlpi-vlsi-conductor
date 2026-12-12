@@ -1,0 +1,71 @@
+name: EIS Leanclient LSP Integration 001
+
+on:
+  push:
+    branches:
+      - exp/eis-leanclient-lsp-integration-001
+    paths:
+      - ".github/workflows/eis-leanclient-lsp-integration-001.yml"
+      - "experiments/EIS-LEANCLIENT-LSP-INTEGRATION-001/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eis-leanclient-lsp-integration-001-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  leanclient-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated experiment
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install elan and pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd experiments/EIS-LEANCLIENT-LSP-INTEGRATION-001/lean-project
+          elan toolchain install v4.36.0
+          lean --version
+          lake --version
+
+      - name: Build minimal Lean 4.36.0 fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$HOME/.elan/bin:$PATH"
+          cd experiments/EIS-LEANCLIENT-LSP-INTEGRATION-001/lean-project
+          lake build
+
+      - name: Install pinned leanclient
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "leanclient==0.13.2" "psutil>=5.9"
+
+      - name: Run LSP, edit, diagnostics, and worker-pool smoke tests
+        env:
+          EIS_LEANCLIENT_PROJECT: ${{ github.workspace }}/experiments/EIS-LEANCLIENT-LSP-INTEGRATION-001/lean-project
+          EIS_LEANCLIENT_REPORT: ${{ github.workspace }}/leanclient-smoke-report.json
+        run: python experiments/EIS-LEANCLIENT-LSP-INTEGRATION-001/smoke_test.py
+
+      - name: Upload machine-readable evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-leanclient-lsp-integration-001-evidence
+          path: leanclient-smoke-report.json
+          if-no-files-found: warn
+          retention-days: 30
