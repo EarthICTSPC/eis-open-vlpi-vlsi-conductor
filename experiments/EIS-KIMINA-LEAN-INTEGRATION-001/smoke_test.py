@@ -39,7 +39,8 @@ async def check_one(client: httpx.AsyncClient, snippet_id: str, code: str) -> di
             "reuse": False,
         },
     )
-    response.raise_for_status()
+    if response.is_error:
+        raise RuntimeError(f'{snippet_id}: HTTP {response.status_code}: {response.text}')
     payload = response.json()
     assert len(payload.get("results", [])) == 1, payload
     return payload["results"][0]
