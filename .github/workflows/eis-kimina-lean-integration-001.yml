@@ -88,7 +88,7 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          raw = Path("build/kimina/repl-preflight.json").read_text().strip()
+          raw = Path(Path(__import__("os").environ["GITHUB_WORKSPACE"]) / "build/kimina/repl-preflight.json").read_text().strip()
           assert raw, "REPL emitted no stdout; inspect repl-preflight.stderr"
           result = json.loads(raw)
           assert not any(m.get("severity") == "error" for m in result.get("messages", [])), result
