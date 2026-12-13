@@ -1,0 +1,42 @@
+name: EIS Tian End-to-End Compile 001
+
+on:
+  push:
+    branches:
+      - exp/eis-tian-end-to-end-compile-001
+    paths:
+      - "experiments/EIS-TIAN-END-TO-END-COMPILE-001/**"
+      - ".github/workflows/eis-tian-end-to-end-compile-001.yml"
+  pull_request:
+    paths:
+      - "experiments/EIS-TIAN-END-TO-END-COMPILE-001/**"
+      - ".github/workflows/eis-tian-end-to-end-compile-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  g0-toolchain-and-compile:
+    name: G0 — pinned Lean/Mathlib project compile
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: experiments/EIS-TIAN-END-TO-END-COMPILE-001
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Lean and Lake
+        uses: leanprover/lean-action@v1
+
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+
+      - name: Compile isolated project
+        run: lake build
+
+      - name: Record toolchain
+        run: |
+          lean --version
+          lake --version
