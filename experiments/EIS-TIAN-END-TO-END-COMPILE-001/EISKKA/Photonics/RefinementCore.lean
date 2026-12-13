@@ -15,7 +15,7 @@ Consolidated netlist semantics, unitarity certificates, and routing primitives.
 The PhysLib optical bridge (Layer P) is deferred to a separate module so that
 the netlist layer compiles independently.
 
-Lean pin: v4.15.0. Mathlib lemma names verified against the v4.15.0 source.
+Lean pin for this isolated EIS compile experiment: v4.36.0 (Mathlib v4.36.0).
 -/
 
 namespace EISKKA
