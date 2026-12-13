@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.com/schemas/eis-conductor-capability-registry-001.json",
+  "title": "EIS Conductor Capability Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["registry_id", "version", "policy", "capabilities"],
+  "properties": {
+    "registry_id": {"const": "EIS-CONDUCTOR-CAPABILITY-REGISTRY-001"},
+    "version": {"type": "string", "pattern": "^0\\.[0-9]+\\.[0-9]+$"},
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["listing_grants_execution", "paid_compute_requires_approval", "self_certification_allowed"],
+      "properties": {
+        "listing_grants_execution": {"const": false},
+        "paid_compute_requires_approval": {"const": true},
+        "self_certification_allowed": {"const": false}
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/capability"},
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "kind", "purpose", "stage", "status", "versions", "interface", "environment", "permissions", "cost", "failure_modes", "validation", "evidence", "owner", "execution_authority"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]+$"},
+        "name": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["compiler", "orchestrator", "mcp-server", "test-harness", "validator", "pdk", "agent", "simulator"]},
+        "purpose": {"type": "string", "minLength": 1},
+        "stage": {"type": "string", "minLength": 1},
+        "status": {"enum": ["verified-limited-scope", "configured-not-verified", "experimental", "planned", "unavailable", "not-authorized"]},
+        "versions": {"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
+        "interface": {
+          "type": "object", "additionalProperties": false,
+          "required": ["inputs", "outputs"],
+          "properties": {"inputs": {"type": "array", "items": {"type": "string"}}, "outputs": {"type": "array", "items": {"type": "string"}}}
+        },
+        "environment": {"type": "array", "items": {"type": "string"}},
+        "permissions": {"type": "array", "items": {"type": "string"}},
+        "cost": {
+          "type": "object", "additionalProperties": false,
+          "required": ["class", "approval_required"],
+          "properties": {"class": {"enum": ["ci-standard", "local", "free-tier", "paid", "unknown"]}, "approval_required": {"type": "boolean"}, "notes": {"type": "string"}}
+        },
+        "failure_modes": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "validation": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "evidence": {"type": "array", "items": {"type": "string"}},
+        "owner": {"type": "string", "minLength": 1},
+        "execution_authority": {"const": "not-granted"}
+      }
+    }
+  }
+}
