@@ -90,3 +90,12 @@ the complete `lake build EISKKA` gate. Do not advance to G2 until G1 is green.
 - Commit `5257b0a1d9a7af85db21de698ee2342b15df64c2` now explicitly proves `(Real.sqrt 2)⁻¹ ^ 2 * 2 = 1`, reassociates multiplication with `simp_rw [mul_assoc, hcoef]`, then closes the polynomial identity with `ring`. This is a proof repair, not a weakened theorem.
 - A fresh CI run for this source commit must pass the complete `lake build EISKKA` before G1 can be marked green.
 - **Current status: G1 NOT PASSED; G2 BLOCKED.** No Tian end-to-end certificate or physical/energy/CO2e qualification is established.
+
+
+## Follow-up: run #24 and multiplication association
+
+- Run [#24](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49156367005) completed **FAILED** against source commit `5257b0a1d9a7af85db21de698ee2342b15df64c2`.
+- Toolchain installation, Lake dependency resolution, and Mathlib cache all passed. The full `lake build EISKKA` stopped at `RefinementCore.lean:155:13`, where `simp` made no progress.
+- The failure is in the rewrite application, not the mathematical coefficient lemma: the expression is left-associated as `(x * ((sqrt 2)⁻¹)^2) * 2`, while the lemma is stated for `((sqrt 2)⁻¹)^2 * 2`.
+- Commit `06408e838036aabcca7f6f8c7c60e2c179069101` changes the rewrite direction to `simp_rw [← mul_assoc, hcoef]`, so the coefficient is grouped before rewriting. This is a targeted tactic repair; theorem statement unchanged.
+- A new CI run is required. **G1 NOT PASSED; G2 BLOCKED.**
