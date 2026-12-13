@@ -142,6 +142,8 @@ theorem coupler50_refines_unitary :
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
     simp only [Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one, Complex.normSq_div,
       Complex.normSq_ofReal, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    -- Diagnostic only: expose the exact post-rewrite goal before repairing the algebra.
+    trace_state
     -- expand normSq of the two output components
     simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im,
       Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]
