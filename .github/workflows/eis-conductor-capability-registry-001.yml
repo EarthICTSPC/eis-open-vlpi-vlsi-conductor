@@ -1,0 +1,28 @@
+name: EIS Conductor Capability Registry 001
+
+on:
+  pull_request:
+    paths:
+      - 'conductor/capabilities/**'
+      - '.github/workflows/eis-conductor-capability-registry-001.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'conductor/capabilities/**'
+      - '.github/workflows/eis-conductor-capability-registry-001.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate capability registry
+        run: python conductor/capabilities/validate_registry.py
