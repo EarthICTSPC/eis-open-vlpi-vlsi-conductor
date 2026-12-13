@@ -152,7 +152,7 @@ theorem coupler50_refines_unitary :
     have hcoef : (Real.sqrt 2 : ℝ)⁻¹ ^ 2 * 2 = 1 := by
       rw [inv_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
       norm_num
-    simp_rw [mul_assoc, hcoef]
+    simp_rw [← mul_assoc, hcoef]
     ring
   nlinarith [norm_nonneg p,
     norm_nonneg ((WithLp.toLp 2 (fun i : Fin 2 =>
