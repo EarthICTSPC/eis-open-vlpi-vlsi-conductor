@@ -120,7 +120,7 @@ async def main() -> None:
         "mcp_responses": responses,
     }
     REPORT.parent.mkdir(parents=True, exist_ok=True)
-    REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    REPORT.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2, sort_keys=True))
 
 
@@ -136,5 +136,5 @@ if __name__ == "__main__":
         }
         report_path = Path(os.environ.get("EIS_MCP_REPORT", "mcp-single-server-report.json"))
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        report_path.write_text(json.dumps(failure, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        report_path.write_text(json.dumps(failure, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         raise
