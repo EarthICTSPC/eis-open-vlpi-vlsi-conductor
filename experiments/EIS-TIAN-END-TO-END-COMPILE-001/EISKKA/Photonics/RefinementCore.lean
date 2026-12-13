@@ -81,40 +81,35 @@ theorem seq_preserves_unitary {n : ℕ}
     (h₁ : refines N₁ (unitarySpec n))
     (h₂ : refines N₂ (unitarySpec n)) :
     refines (PhotonicNetlist.seq N₁ N₂) (unitarySpec n) := by
-  unfold refines unitarySpec PhotonicNetlist.semantics at *
+  change ∀ p : Port n, ‖N₂.semantics (N₁.semantics p)‖ = ‖p‖
   intro p
-  rw [h₂ (N₁.semantics p)]
-  exact h₁ p
+  rw [h₂ (N₁.semantics p), h₁ p]
 
 theorem par_preserves_unitary {m₁ m₂ : ℕ}
     (N₁ : PhotonicNetlist m₁ m₁) (N₂ : PhotonicNetlist m₂ m₂)
     (h₁ : refines N₁ (unitarySpec m₁))
     (h₂ : refines N₂ (unitarySpec m₂)) :
     refines (PhotonicNetlist.par N₁ N₂) (unitarySpec (m₁ + m₂)) := by
-  unfold refines unitarySpec PhotonicNetlist.semantics at *
+  change ∀ p : Port (m₁ + m₂),
+    ‖Port.append (N₁.semantics (Port.splitLeft p))
+      (N₂.semantics (Port.splitRight p))‖ = ‖p‖
   intro p
-  -- squared-norm decomposition; the proof is the sprint's `par_preserves_norm`
-  -- skeleton. The key Mathlib lemmas are `Fin.sum_univ_add` and
-  -- `EuclideanSpace.norm_sq_eq`.
-  have h_sq : ‖Port.append (N₁.semantics (Port.splitLeft p)) (N₂.semantics (Port.splitRight p))‖ ^ 2
-            = ‖p‖ ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Fin.sum_univ_add]
-    simp only [Port.append, Fin.addCases_left, Fin.addCases_right]
-    -- split input sum too
-    have h_in : ∑ i : Fin (m₁ + m₂), ‖p i‖ ^ 2
-              = ∑ i : Fin m₁, ‖p (Fin.castAdd m₂ i)‖ ^ 2
-              + ∑ j : Fin m₂, ‖p (Fin.natAdd m₁ j)‖ ^ 2 := by
-      rw [Fin.sum_univ_add]
-    rw [h_in]
-    have h₁' := h₁ (Port.splitLeft p)
-    have h₂' := h₂ (Port.splitRight p)
-    rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq] at h₁' h₂'
-    rw [h₁', h₂']
-  -- convert squared equality to norm equality
-  have h_nn : 0 ≤ ‖Port.append (N₁.semantics (Port.splitLeft p)) (N₂.semantics (Port.splitRight p))‖ := norm_nonneg _
+  let x : Port m₁ := N₁.semantics (Port.splitLeft p)
+  let y : Port m₂ := N₂.semantics (Port.splitRight p)
+  have h_append : ‖Port.append x y‖ ^ 2 = ‖x‖ ^ 2 + ‖y‖ ^ 2 := by
+    simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_add]
+    simp [Port.append, Fin.addCases_left, Fin.addCases_right]
+  have h_input : ‖p‖ ^ 2 =
+      ‖Port.splitLeft p‖ ^ 2 + ‖Port.splitRight p‖ ^ 2 := by
+    simp only [EuclideanSpace.norm_sq_eq, Fin.sum_univ_add]
+    simp [Port.splitLeft, Port.splitRight]
+  have h₁' : ‖x‖ = ‖Port.splitLeft p‖ := h₁ (Port.splitLeft p)
+  have h₂' : ‖y‖ = ‖Port.splitRight p‖ := h₂ (Port.splitRight p)
+  have h_sq : ‖Port.append x y‖ ^ 2 = ‖p‖ ^ 2 := by
+    rw [h_append, h₁', h₂', h_input]
+  have h_nn : 0 ≤ ‖Port.append x y‖ := norm_nonneg _
   have h_nn' : 0 ≤ ‖p‖ := norm_nonneg _
-  nlinarith [h_sq, h_nn, h_nn', sq_nonneg (‖Port.append (N₁.semantics (Port.splitLeft p)) (N₂.semantics (Port.splitRight p))‖ - ‖p‖)]
-
+  nlinarith
 -- ---------------------------------------------------------------------------
 -- 4. Concrete components: 50/50 coupler, phase shifter, MZI, routing
 -- ---------------------------------------------------------------------------
@@ -140,10 +135,10 @@ theorem coupler50_refines_unitary :
   have h_sqrt2_ne : (Real.sqrt 2 : ℂ) ≠ 0 := by
     have h_pos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
     exact_mod_cast ne_of_gt h_pos
-  have h_sq : ‖(fun i : Fin 2 =>
+  have h_sq : ‖(WithLp.toLp 2 (fun i : Fin 2 =>
       match i with
       | ⟨0, _⟩ => (p 0 + Complex.I * p 1) / (Real.sqrt 2 : ℂ)
-      | ⟨1, _⟩ => (Complex.I * p 0 + p 1) / (Real.sqrt 2 : ℂ))‖ ^ 2 = ‖p‖ ^ 2 := by
+      | ⟨1, _⟩ => (Complex.I * p 0 + p 1) / (Real.sqrt 2 : ℂ) : Port 2))‖ ^ 2 = ‖p‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
     simp only [Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one, Complex.normSq_div,
       Complex.normSq_ofReal, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
@@ -152,10 +147,10 @@ theorem coupler50_refines_unitary :
       Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]
     ring
   nlinarith [norm_nonneg p,
-    norm_nonneg (fun i : Fin 2 =>
+    norm_nonneg (WithLp.toLp 2 (fun i : Fin 2 =>
       match i with
       | ⟨0, _⟩ => (p 0 + Complex.I * p 1) / (Real.sqrt 2 : ℂ)
-      | ⟨1, _⟩ => (Complex.I * p 0 + p 1) / (Real.sqrt 2 : ℂ))]
+      | ⟨1, _⟩ => (Complex.I * p 0 + p 1) / (Real.sqrt 2 : ℂ) : Port 2))]
 
 noncomputable def phaseShifterComponent (angle : ℝ) : PhotonicComponent 2 2 where
   name := "PhaseShifter2"
@@ -178,17 +173,17 @@ theorem phaseShifter_refines_unitary (angle : ℝ) :
   have h_exp_norm : ‖Complex.exp (Complex.I * (angle : ℂ))‖ = 1 := by
     rw [mul_comm]
     exact Complex.norm_exp_ofReal_mul_I angle
-  have h_sq : ‖(fun i : Fin 2 =>
+  have h_sq : ‖(WithLp.toLp 2 (fun i : Fin 2 =>
       match i with
       | ⟨0, _⟩ => Complex.exp (Complex.I * (angle : ℂ)) * p 0
-      | ⟨1, _⟩ => p 1)‖ ^ 2 = ‖p‖ ^ 2 := by
+      | ⟨1, _⟩ => p 1 : Port 2))‖ ^ 2 = ‖p‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
     simp only [Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one, norm_mul, h_exp_norm, one_mul]
   nlinarith [norm_nonneg p,
-    norm_nonneg (fun i : Fin 2 =>
+    norm_nonneg (WithLp.toLp 2 (fun i : Fin 2 =>
       match i with
       | ⟨0, _⟩ => Complex.exp (Complex.I * (angle : ℂ)) * p 0
-      | ⟨1, _⟩ => p 1)]
+      | ⟨1, _⟩ => p 1 : Port 2))]
 
 noncomputable def mziBlockNetlist (theta phi : ℝ) : PhotonicNetlist 2 2 :=
   PhotonicNetlist.seq
@@ -240,18 +235,18 @@ theorem swap_refines_unitary :
     refines swapNetlist (unitarySpec 2) := by
   unfold refines unitarySpec swapNetlist PhotonicNetlist.semantics swapComponent
   intro p
-  have h_sq : ‖(fun i : Fin 2 =>
+  have h_sq : ‖(WithLp.toLp 2 (fun i : Fin 2 =>
       match i with
       | ⟨0, _⟩ => p 1
-      | ⟨1, _⟩ => p 0)‖ ^ 2 = ‖p‖ ^ 2 := by
+      | ⟨1, _⟩ => p 0 : Port 2))‖ ^ 2 = ‖p‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
     simp only [Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one]
     ring
   nlinarith [norm_nonneg p,
-    norm_nonneg (fun i : Fin 2 =>
+    norm_nonneg (WithLp.toLp 2 (fun i : Fin 2 =>
       match i with
       | ⟨0, _⟩ => p 1
-      | ⟨1, _⟩ => p 0)]
+      | ⟨1, _⟩ => p 0 : Port 2))]
 
 def crossing4x4Component : PhotonicComponent 4 4 where
   name := "Crossing4x4"
@@ -274,12 +269,12 @@ theorem crossing4x4_refines_unitary :
   unfold refines unitarySpec crossing4x4Netlist PhotonicNetlist.semantics crossing4x4Component
   intro p
   -- squared-norm is invariant under the permutation (0,1,2,3) ↦ (0,2,1,3)
-  have h_sq : ‖(fun i : Fin 4 =>
+  have h_sq : ‖(WithLp.toLp 2 (fun i : Fin 4 =>
       match i with
       | ⟨0, _⟩ => p 0
       | ⟨1, _⟩ => p 2
       | ⟨2, _⟩ => p 1
-      | ⟨3, _⟩ => p 3)‖ ^ 2 = ‖p‖ ^ 2 := by
+      | ⟨3, _⟩ => p 3 : Port 4))‖ ^ 2 = ‖p‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
     apply Finset.sum_bij (fun i _ =>
       match i with
@@ -296,12 +291,12 @@ theorem crossing4x4_refines_unitary :
         | ⟨3, _⟩ => (3 : Fin 4)); fin_cases b <;> simp
     · intro i _; fin_cases i <;> simp
   nlinarith [norm_nonneg p,
-    norm_nonneg (fun i : Fin 4 =>
+    norm_nonneg (WithLp.toLp 2 (fun i : Fin 4 =>
       match i with
       | ⟨0, _⟩ => p 0
       | ⟨1, _⟩ => p 2
       | ⟨2, _⟩ => p 1
-      | ⟨3, _⟩ => p 3)]
+      | ⟨3, _⟩ => p 3 : Port 4))]
 
 -- ---------------------------------------------------------------------------
 -- 5. 4×4 Clements mesh (unitarity only; universality NOT claimed)
@@ -386,7 +381,7 @@ theorem extractShapes2_total
       rcases h with ⟨h_layer, h_dtype, h_rest⟩
       have h_rest_total := ih h_rest
       rcases h_rest_total with ⟨N, hN⟩
+      refine ⟨PhotonicNetlist.seq coupler50Netlist N, ?_⟩
       simp [extractShapes2, h_layer, h_dtype, hN]
-      exact ⟨PhotonicNetlist.seq coupler50Netlist N, rfl⟩
 
 end EISKKA
