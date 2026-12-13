@@ -148,10 +148,8 @@ theorem coupler50_refines_unitary :
     -- Expand the two complex normSq expressions into real and imaginary parts.
     simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im,
       Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]
-    have hcoef : (Real.sqrt 2 : ℝ)⁻¹ ^ 2 * 2 = 1 := by
-      rw [inv_pow, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-      norm_num
-    simp_rw [hcoef]
+    -- The denominator normSq has already reduced to 2 above.
+    -- Let ring normalize the resulting rational polynomial identity.
     ring
   nlinarith [norm_nonneg p,
     norm_nonneg ((WithLp.toLp 2 (fun i : Fin 2 =>
