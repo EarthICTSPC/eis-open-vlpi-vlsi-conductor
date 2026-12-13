@@ -47,3 +47,19 @@ be described as compiled.
 
 Repair the coupler norm identity with a minimal Lean 4.36.0 proof, then rerun
 the complete `lake build EISKKA` gate. Do not advance to G2 until G1 is green.
+
+
+## Follow-up: run #18 and coefficient normalization
+
+- Run [#18](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49145779230)
+  tested commit `2f13e597e5197ef815fdb7d887f77eb73deafef2` and FAILED.
+- The explicit conversion to `Complex.normSq` succeeded in exposing the
+  remaining real-coordinate identity. The compiler diagnostic reduced the
+  goal to equality of the four input/output real and imaginary square terms,
+  with coefficient `2 * (Real.sqrt 2)⁻¹ ^ 2`.
+- Follow-up commit `d7bf884c81558765bfe443fce5ea2c6b6e411b66`
+  adds the explicit coefficient lemma
+  `(Real.sqrt 2)⁻¹ ^ 2 * 2 = 1`, proved from
+  `Real.sq_sqrt`, before closing the polynomial identity.
+- The new source revision has been pushed. A fresh CI result has not yet been
+  confirmed. G1 remains **NOT PASSED**; G2 remains blocked.
