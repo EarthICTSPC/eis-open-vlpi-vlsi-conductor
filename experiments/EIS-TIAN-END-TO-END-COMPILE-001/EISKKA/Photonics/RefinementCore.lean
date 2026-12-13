@@ -159,7 +159,7 @@ theorem coupler50_refines_unitary :
 
 noncomputable def phaseShifterComponent (angle : ℝ) : PhotonicComponent 2 2 where
   name := "PhaseShifter2"
-  scattering := fun p => fun i =>
+  scattering := fun p => WithLp.toLp 2 (fun i =>
     match i with
     | ⟨0, _⟩ => Complex.exp (Complex.I * (angle : ℂ)) * p 0
     | ⟨1, _⟩ => p 1)
@@ -224,7 +224,7 @@ theorem waveguideId1_refines_unitary :
 
 def swapComponent : PhotonicComponent 2 2 where
   name := "Swap2"
-  scattering := fun p => fun i =>
+  scattering := fun p => WithLp.toLp 2 (fun i =>
     match i with
     | ⟨0, _⟩ => p 1
     | ⟨1, _⟩ => p 0)
@@ -255,7 +255,7 @@ theorem swap_refines_unitary :
 
 def crossing4x4Component : PhotonicComponent 4 4 where
   name := "Crossing4x4"
-  scattering := fun p => fun i =>
+  scattering := fun p => WithLp.toLp 2 (fun i =>
     match i with
     | ⟨0, _⟩ => p 0
     | ⟨1, _⟩ => p 2
