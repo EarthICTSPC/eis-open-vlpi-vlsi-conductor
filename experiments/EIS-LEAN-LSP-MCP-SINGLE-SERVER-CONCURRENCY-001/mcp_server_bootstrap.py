@@ -29,7 +29,7 @@ async def _traced_diagnostics(self, path, *args, **kwargs):
         trace_path = Path(os.environ["EIS_MCP_TRACE_FILE"])
         trace_path.parent.mkdir(parents=True, exist_ok=True)
         with trace_path.open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(record, sort_keys=True) + "\\n")
+            stream.write(json.dumps(record, sort_keys=True) + "\n")
 
 
 AsyncLeanLSPClient.diagnostics = _traced_diagnostics
