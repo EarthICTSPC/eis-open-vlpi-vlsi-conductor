@@ -80,3 +80,13 @@ the complete `lake build EISKKA` gate. Do not advance to G2 until G1 is green.
   is running against that commit. Its compile result is pending.
 - G1 remains **NOT PASSED** until the complete `lake build EISKKA` succeeds.
   G2 remains blocked; no end-to-end or physical qualification claim is made.
+
+
+## Follow-up: run #22 and association-aware coefficient rewrite
+
+- Run [#22](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49154199432) completed **FAILED** against `e3b638d26b0af911bcc53a6d2bb1d60c1dca1590`.
+- Lean 4.36.0, Lake dependency resolution, Mathlib cache, and the small `EISKKA.CompileGate` target succeeded. The full build failed only at the coupler norm identity in `RefinementCore.lean`.
+- `ring_nf` did not normalize the shared coefficient because the expression was associated as `x² * ((sqrt 2)⁻¹ ^ 2) * 2`. The diagnostic confirms the remaining goal is exactly the real-coordinate power identity.
+- Commit `5257b0a1d9a7af85db21de698ee2342b15df64c2` now explicitly proves `(Real.sqrt 2)⁻¹ ^ 2 * 2 = 1`, reassociates multiplication with `simp_rw [mul_assoc, hcoef]`, then closes the polynomial identity with `ring`. This is a proof repair, not a weakened theorem.
+- A fresh CI run for this source commit must pass the complete `lake build EISKKA` before G1 can be marked green.
+- **Current status: G1 NOT PASSED; G2 BLOCKED.** No Tian end-to-end certificate or physical/energy/CO2e qualification is established.
