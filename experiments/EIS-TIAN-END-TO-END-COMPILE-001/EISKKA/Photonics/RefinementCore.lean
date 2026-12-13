@@ -148,9 +148,8 @@ theorem coupler50_refines_unitary :
     -- Expand the two complex normSq expressions into real and imaginary parts.
     simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im,
       Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]
-    -- The denominator normSq has already reduced to 2 above.
-    -- Let ring normalize the resulting rational polynomial identity.
-    ring
+    -- Normalize the rational polynomial and inverse-square coefficient.
+    ring_nf
   nlinarith [norm_nonneg p,
     norm_nonneg ((WithLp.toLp 2 (fun i : Fin 2 =>
       match i with
