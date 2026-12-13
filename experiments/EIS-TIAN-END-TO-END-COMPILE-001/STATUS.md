@@ -63,3 +63,20 @@ the complete `lake build EISKKA` gate. Do not advance to G2 until G1 is green.
   `Real.sq_sqrt`, before closing the polynomial identity.
 - The new source revision has been pushed. A fresh CI result has not yet been
   confirmed. G1 remains **NOT PASSED**; G2 remains blocked.
+
+
+## Follow-up: run #21 and ring normalization
+
+- Run [#21](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49153908557)
+  tested commit `811ba028b9b8ffddb5ed53f185ea5e5a4a7e0f4c` and FAILED.
+- The coupler proof reached the final real-coordinate polynomial identity.
+  The remaining coefficient was displayed as
+  `(Real.sqrt 2)⁻¹ ^ 2 * 2`; the `ring` tactic did not normalize the
+  inverse-square coefficient. This is a narrower blocker than the previous
+  rewrite failure, not a successful proof.
+- Follow-up commit `e3b638d26b0af911bcc53a6d2bb1d60c1dca1590`
+  replaces `ring` with Lean's suggested `ring_nf` normalization.
+- Run [#22](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49154199432)
+  is running against that commit. Its compile result is pending.
+- G1 remains **NOT PASSED** until the complete `lake build EISKKA` succeeds.
+  G2 remains blocked; no end-to-end or physical qualification claim is made.
