@@ -11,7 +11,7 @@ the pinned toolchain before imported proof modules are introduced.
 namespace EISKKA.CompileGate
 
 #check Real.sqrt
-#check Complex.norm
+#check Complex.normSq
 #check Fin.sum_univ_add
 
 theorem norm_nonneg_probe (z : ℂ) : 0 ≤ ‖z‖ := norm_nonneg z
