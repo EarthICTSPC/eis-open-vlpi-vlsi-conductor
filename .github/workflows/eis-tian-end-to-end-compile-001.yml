@@ -42,7 +42,7 @@ jobs:
         run: lake exe cache get
 
       - name: Compile isolated project
-        run: lake build
+        run: lake build EISKKA
 
       - name: Record toolchain
         run: |
