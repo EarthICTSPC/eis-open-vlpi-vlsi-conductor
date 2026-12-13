@@ -140,11 +140,12 @@ theorem coupler50_refines_unitary :
       | ⟨0, _⟩ => (p 0 + Complex.I * p 1) / (Real.sqrt 2 : ℂ)
       | ⟨1, _⟩ => (Complex.I * p 0 + p 1) / (Real.sqrt 2 : ℂ) )) : Port 2)‖ ^ 2 = ‖p‖ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+    -- The Euclidean norm expansion produces squared complex norms, not normSq.
+    -- Convert them explicitly before applying the complex normSq algebra.
+    simp_rw [← Complex.normSq_eq_norm_sq]
     simp only [Fin.sum_univ_two, Fin.zero_eta, Fin.mk_one, Complex.normSq_div,
       Complex.normSq_ofReal, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
-    -- Diagnostic only: expose the exact post-rewrite goal before repairing the algebra.
-    trace_state
-    -- expand normSq of the two output components
+    -- Expand the two complex normSq expressions into real and imaginary parts.
     simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im,
       Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]
     ring
