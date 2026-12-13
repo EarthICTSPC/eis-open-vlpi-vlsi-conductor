@@ -27,8 +27,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Lean and Lake
+      - name: Set up Lean and Lake for the nested experiment project
         uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: experiments/EIS-TIAN-END-TO-END-COMPILE-001
 
       - name: Fetch Mathlib cache
         run: lake exe cache get
