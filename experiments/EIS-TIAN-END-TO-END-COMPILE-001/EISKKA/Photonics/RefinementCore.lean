@@ -52,13 +52,13 @@ inductive PhotonicNetlist : ℕ → ℕ → Type where
       PhotonicNetlist (m₁ + m₂) (n₁ + n₂)
 
 def Port.splitLeft {m₁ m₂ : ℕ} (p : Port (m₁ + m₂)) : Port m₁ :=
-  fun i => p (Fin.castAdd m₂ i)
+  WithLp.toLp 2 (fun i => p (Fin.castAdd m₂ i))
 
 def Port.splitRight {m₁ m₂ : ℕ} (p : Port (m₁ + m₂)) : Port m₂ :=
-  fun j => p (Fin.natAdd m₁ j)
+  WithLp.toLp 2 (fun j => p (Fin.natAdd m₁ j))
 
 def Port.append {n₁ n₂ : ℕ} (p₁ : Port n₁) (p₂ : Port n₂) : Port (n₁ + n₂) :=
-  Fin.addCases p₁ p₂
+  WithLp.toLp 2 (Fin.addCases p₁ p₂)
 
 def PhotonicNetlist.semantics {m n : ℕ} :
     PhotonicNetlist m n → (Port m → Port n)
@@ -121,10 +121,10 @@ theorem par_preserves_unitary {m₁ m₂ : ℕ}
 
 noncomputable def coupler50Component : PhotonicComponent 2 2 where
   name := "DirectionalCoupler50_50"
-  scattering := fun p => fun i =>
+  scattering := fun p => WithLp.toLp 2 (fun i =>
     match i with
     | ⟨0, _⟩ => (p 0 + Complex.I * p 1) / (Real.sqrt 2 : ℂ)
-    | ⟨1, _⟩ => (Complex.I * p 0 + p 1) / (Real.sqrt 2 : ℂ)
+    | ⟨1, _⟩ => (Complex.I * p 0 + p 1) / (Real.sqrt 2 : ℂ))
   linear := by
     intro a b c
     ext i
@@ -162,7 +162,7 @@ noncomputable def phaseShifterComponent (angle : ℝ) : PhotonicComponent 2 2 wh
   scattering := fun p => fun i =>
     match i with
     | ⟨0, _⟩ => Complex.exp (Complex.I * (angle : ℂ)) * p 0
-    | ⟨1, _⟩ => p 1
+    | ⟨1, _⟩ => p 1)
   linear := by
     intro a b c
     ext i
@@ -227,7 +227,7 @@ def swapComponent : PhotonicComponent 2 2 where
   scattering := fun p => fun i =>
     match i with
     | ⟨0, _⟩ => p 1
-    | ⟨1, _⟩ => p 0
+    | ⟨1, _⟩ => p 0)
   linear := by
     intro a b c
     ext i
@@ -260,7 +260,7 @@ def crossing4x4Component : PhotonicComponent 4 4 where
     | ⟨0, _⟩ => p 0
     | ⟨1, _⟩ => p 2
     | ⟨2, _⟩ => p 1
-    | ⟨3, _⟩ => p 3
+    | ⟨3, _⟩ => p 3)
   linear := by
     intro a b c
     ext i
