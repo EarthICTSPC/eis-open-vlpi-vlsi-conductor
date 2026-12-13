@@ -79,10 +79,14 @@ async def main() -> None:
 
         for level in LEVELS:
             for repetition in range(1, REPETITIONS + 1):
+                batch_started = time.monotonic_ns()
                 batch = [request(FILES[i % len(FILES)], level, repetition) for i in range(level)]
                 batch_results = await asyncio.gather(*batch)
+                batch_ended = time.monotonic_ns()
                 all_responses.extend(batch_results)
                 results.append({"concurrency": level, "repetition": repetition,
+                                "batch_started_monotonic_ns": batch_started,
+                                "batch_ended_monotonic_ns": batch_ended,
                                 "calls": len(batch_results),
                                 "successes": sum(not x["is_error"] for x in batch_results),
                                 "errors": sum(x["is_error"] for x in batch_results),
@@ -95,12 +99,18 @@ async def main() -> None:
     rows = [json.loads(line) for line in TRACE.read_text(encoding="utf-8").splitlines() if line.strip()]
     summaries = []
     for level in LEVELS:
-        selected = [x for x in rows if x.get("load_level") == level]
-        # Bootstrap records are associated with each request via the active batch
-        # marker written by the harness through an environment-independent trace.
-        summaries.append({"concurrency": level, "server_diagnostic_records": len(selected),
-                          "peak_server_side_overlap": peak_concurrency(selected) if selected else 0,
-                          "server_diagnostic_duration_ms": [x["duration_ns"]/1_000_000 for x in selected]})
+        trials = []
+        for trial in [x for x in results if x["concurrency"] == level]:
+            selected = [x for x in rows
+                        if x["started_monotonic_ns"] >= trial["batch_started_monotonic_ns"]
+                        and x["ended_monotonic_ns"] <= trial["batch_ended_monotonic_ns"]]
+            trials.append({"repetition": trial["repetition"],
+                           "server_diagnostic_records": len(selected),
+                           "peak_server_side_overlap": peak_concurrency(selected) if selected else 0,
+                           "server_diagnostic_duration_ms": [x["duration_ns"]/1_000_000 for x in selected]})
+        summaries.append({"concurrency": level, "trials": trials,
+                          "total_server_diagnostic_records": sum(x["server_diagnostic_records"] for x in trials),
+                          "max_observed_server_side_overlap": max((x["peak_server_side_overlap"] for x in trials), default=0)})
     failures = sum(x["is_error"] for x in all_responses)
     report = {"experiment": "EIS-LEAN-LSP-MCP-CONCURRENCY-SCALE-001",
               "started_utc": started_utc, "finished_utc": datetime.now(timezone.utc).isoformat(),
