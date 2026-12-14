@@ -240,3 +240,14 @@ separate G3 obligation.
 and finite-sum interchange remain open. No Tian end-to-end witness, video
 architecture validation, simulation, physical qualification, energy advantage,
 or CO2e reduction is established.
+
+
+## G2 repair branch: run #44 and next proof diagnosis
+
+- Run [#44](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49317758360) completed **FAILED** against commit `67b6a5156926c240a22d50f4628ecee0c56d815c`.
+- The pinned Lean/Mathlib project build completed successfully (18,254 build jobs). The direct command `lake env lean EISKKA/Contracts/VLPIContract.lean` then failed. This confirms that the environment/dependency build is operational while the contract source still does not compile.
+- The distance-fiber coordinate-bound attempt did **not** resolve the blocker. The log still reports `omega` failure at line 152 and downstream unsolved injection/cardinality goals. The supplied syntax `omega [hN_sub_add, hdiff1]` also triggers a parser error at line 168; Lean tactic syntax must be repaired before the intended arithmetic proof can be evaluated.
+- The matrix residual still fails to elaborate at line 242: Lean cannot synthesize subtraction between `Coupling N` and the inferred raw function type. The next repair should explicitly type the matrix-valued right-hand side or define the residual entrywise, then compile that lemma independently.
+- The Frobenius proof still has a finite-sum order mismatch at line 338. The remaining goal is equality of the nested sums over `Fin d` and `Fin N`; establish the index swap explicitly rather than assuming `rw [Finset.sum_comm]` has discharged it.
+- No theorem statement was weakened and no `sorry` or new axiom was introduced.
+- **Current status:** pinned project build PASS; VLPI contract direct compile FAIL; G2 is not green. This run establishes no physical, video-task, energy, or CO₂e qualification.
