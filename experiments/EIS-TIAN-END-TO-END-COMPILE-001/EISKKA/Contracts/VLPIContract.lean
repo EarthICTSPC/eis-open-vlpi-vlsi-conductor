@@ -151,6 +151,7 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
     simp only [S_le, S_gt, Finset.mem_union, Finset.mem_filter]
     omega
   have h_modulus_pos : 0 < N - r := by omega
+  have hN_sub_add : N - r + r = N := Nat.sub_add_cancel (Nat.le_of_lt hr)
   have h_le_card : S_le.card ≤ N - r := by
     let encode : Fin N × Fin N → Fin (N - r) :=
       fun p => ⟨p.1.val % (N - r), Nat.mod_lt _ h_modulus_pos⟩
@@ -164,7 +165,7 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
         exact hdist1
       have hbound1 : p1.1.val < N - r := by
         have := p1.2.isLt
-        omega
+        omega [hN_sub_add, hdiff1]
       have hmem2 := Finset.mem_filter.mp hp2
       have hdist2 := (Finset.mem_filter.mp hmem2.1).2
       have hle2 := hmem2.2
@@ -173,7 +174,7 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
         exact hdist2
       have hbound2 : p2.1.val < N - r := by
         have := p2.2.isLt
-        omega
+        omega [hN_sub_add, hdiff2]
       have heq_val := congrArg Fin.val heq
       change p1.1.val % (N - r) = p2.1.val % (N - r) at heq_val
       rw [Nat.mod_eq_of_lt hbound1, Nat.mod_eq_of_lt hbound2] at heq_val
@@ -199,7 +200,7 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
         exact hdist1
       have hbound1 : p1.2.val < N - r := by
         have := p1.1.isLt
-        omega
+        omega [hN_sub_add, hdiff1]
       have hmem2 := Finset.mem_filter.mp hp2
       have hdist2 := (Finset.mem_filter.mp hmem2.1).2
       have hgt2 := hmem2.2
@@ -209,7 +210,7 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
         exact hdist2
       have hbound2 : p2.2.val < N - r := by
         have := p2.1.isLt
-        omega
+        omega [hN_sub_add, hdiff2]
       have heq_val := congrArg Fin.val heq
       change p1.2.val % (N - r) = p2.2.val % (N - r) at heq_val
       rw [Nat.mod_eq_of_lt hbound1, Nat.mod_eq_of_lt hbound2] at heq_val
