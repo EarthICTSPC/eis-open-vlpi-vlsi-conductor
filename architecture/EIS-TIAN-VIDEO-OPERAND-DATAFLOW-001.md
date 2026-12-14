@@ -145,3 +145,11 @@ This document does not claim:
 - Patent source: pending exact identifier recovery from Art's referenced Tian patent. Do not treat unrelated PTC patent publications as the source until inventor/assignee and document identity are verified.
 
 **Current decision:** adopt “Tian PTV” only as a provisional EIS research label; keep VSR4 as a candidate workload; do not inherit PTC's M=10 topology; recover patent identity and embodiments; trace the real electronic model before defining an optical schedule.
+
+
+## 11. Patent landscape knowledge-base link
+
+The source-checked patent register is maintained separately at:
+[knowledge/patents/EIS-TIAN-PHOTONIC-PATENT-LANDSCAPE-001.md](../knowledge/patents/EIS-TIAN-PHOTONIC-PATENT-LANDSCAPE-001.md).
+
+That register identifies US12530425B2 and US12387095B2 as verified US grants at the bibliographic level in the 14 December 2026 review, records the CN112232503B / WO2021248810A1 family, CN112232504B and CN110956259B, and marks CN120671752A and CN119937993A as unresolved leads. It explicitly distinguishes patent disclosures from the 2025 PTC paper and does not make a freedom-to-operate conclusion.
