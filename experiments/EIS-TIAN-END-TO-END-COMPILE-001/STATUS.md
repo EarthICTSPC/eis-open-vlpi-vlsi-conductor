@@ -99,3 +99,27 @@ the complete `lake build EISKKA` gate. Do not advance to G2 until G1 is green.
 - The failure is in the rewrite application, not the mathematical coefficient lemma: the expression is left-associated as `(x * ((sqrt 2)⁻¹)^2) * 2`, while the lemma is stated for `((sqrt 2)⁻¹)^2 * 2`.
 - Commit `06408e838036aabcca7f6f8c7c60e2c179069101` changes the rewrite direction to `simp_rw [← mul_assoc, hcoef]`, so the coefficient is grouped before rewriting. This is a targeted tactic repair; theorem statement unchanged.
 - A new CI run is required. **G1 NOT PASSED; G2 BLOCKED.**
+
+
+## Follow-up: run #26 and coefficient rewrite diagnostic
+
+- Run [#26](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49164392951)
+  completed **FAILED** against source commit
+  `06408e838036aabcca7f6f8c7c60e2c179069101`.
+- Lean `v4.36.0` installation, Lake dependency resolution, Mathlib cache,
+  and `EISKKA.CompileGate` succeeded. The complete build still fails in
+  `EISKKA.Photonics.RefinementCore`.
+- The sole hard compiler error is at
+  `RefinementCore.lean:155:13`: `simp made no progress` in the
+  coefficient-normalization step of the 50/50 coupler squared-norm proof.
+  This confirms that the current rewrite tactic does not match the
+  elaborated expression; it does not invalidate the underlying power
+  conservation identity.
+- The next repair must inspect the exact elaborated goal at this point and
+  normalize the denominator/coefficient with a matching typed lemma. Do not
+  replace the theorem with a weaker statement or introduce `sorry`/axioms.
+- **G1 remains NOT PASSED; G2 remains BLOCKED.** No Tian end-to-end witness,
+  simulation, physical qualification, measured ENOB, video-admissibility,
+  energy-advantage, or CO2e-reduction claim is established.
+- The documentation learning path was merged separately in PR #114; this
+  formal experiment remains on its isolated branch.
