@@ -10,6 +10,19 @@ It is deliberately organized differently from a research article. The **Research
 
 It is not itself a patent and does not provide legal advice.
 
+
+## Tian learning path: from PIC to VLPI–VLSI co-design
+
+The [Tian Learning Path](docs/learning-path/tian/README.md) is a staged technical introduction to the photonic-computing research lineage and the EIS programme built around it. It separates published source results, mathematical reconstruction, EIS hypotheses, computational evidence, and physical measurements.
+
+The chapters are:
+
+- [Tian 101 — PIC Foundations](docs/learning-path/tian/TIAN-101-PIC-FOUNDATIONS.md)
+- [Tian 201 — PTC: Photonic Tensor Computing](docs/learning-path/tian/TIAN-201-PHOTONIC-TENSOR-COMPUTING.md)
+- [Tian 401 — VLPI Video Inference](docs/learning-path/tian/TIAN-401-VLPI-VIDEO-INFERENCE.md)
+- [Tian 451 — Interference Is All You Need](docs/learning-path/tian/TIAN-451-INTERFERENCE-IS-ALL-YOU-NEED.md)
+- [Tian 501 — Postgraduate VLPI–VLSI Co-design](docs/learning-path/tian/TIAN-501-VLPI-VLSI-CODESIGN.md)
+
 ## What is being disclosed?
 
 EIS is developing an open framework for physical computation in which the primary object is a **Replicable Unit (RU)**: a bounded, composable physical transformation with an explicit state model, contract, physical realization, verification path, and replication evidence.
