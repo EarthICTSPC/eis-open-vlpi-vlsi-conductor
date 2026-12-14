@@ -41,8 +41,11 @@ jobs:
       - name: Fetch Mathlib cache
         run: lake exe cache get
 
-      - name: Compile isolated project
+      - name: G1 — compile refinement core and EISKKA roots
         run: lake build EISKKA
+
+      - name: G2 — compile supplied VLPIContract unchanged
+        run: lake build EISKKA.Contracts.VLPIContract
 
       - name: Record toolchain
         run: |
