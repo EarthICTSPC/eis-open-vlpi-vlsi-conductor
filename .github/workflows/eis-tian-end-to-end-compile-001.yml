@@ -45,7 +45,7 @@ jobs:
         run: lake build EISKKA
 
       - name: G2 — compile supplied VLPIContract unchanged
-        run: lake build EISKKA.Contracts.VLPIContract
+        run: lake env lean EISKKA/Contracts/VLPIContract.lean
 
       - name: Record toolchain
         run: |
