@@ -164,8 +164,11 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
         rw [EISKKA.natDistance_eq_sub_of_le hle1] at hdist1
         exact hdist1
       have hbound1 : p1.1.val < N - r := by
-        have := p1.2.isLt
-        omega [hN_sub_add, hdiff1]
+        have hsub := Nat.sub_add_cancel hle1
+        rw [hdiff1] at hsub
+        have hsum : p1.1.val + r = p1.2.val := by omega
+        have hlt : p1.1.val + r < N := by simpa [hsum] using p1.2.isLt
+        omega
       have hmem2 := Finset.mem_filter.mp hp2
       have hdist2 := (Finset.mem_filter.mp hmem2.1).2
       have hle2 := hmem2.2
@@ -173,8 +176,11 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
         rw [EISKKA.natDistance_eq_sub_of_le hle2] at hdist2
         exact hdist2
       have hbound2 : p2.1.val < N - r := by
-        have := p2.2.isLt
-        omega [hN_sub_add, hdiff2]
+        have hsub := Nat.sub_add_cancel hle2
+        rw [hdiff2] at hsub
+        have hsum : p2.1.val + r = p2.2.val := by omega
+        have hlt : p2.1.val + r < N := by simpa [hsum] using p2.2.isLt
+        omega
       have heq_val := congrArg Fin.val heq
       change p1.1.val % (N - r) = p2.1.val % (N - r) at heq_val
       rw [Nat.mod_eq_of_lt hbound1, Nat.mod_eq_of_lt hbound2] at heq_val
@@ -199,8 +205,11 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
           EISKKA.natDistance_eq_sub_of_le (le_of_lt hgt1)] at hdist1
         exact hdist1
       have hbound1 : p1.2.val < N - r := by
-        have := p1.1.isLt
-        omega [hN_sub_add, hdiff1]
+        have hsub := Nat.sub_add_cancel (le_of_lt hgt1)
+        rw [hdiff1] at hsub
+        have hsum : p1.2.val + r = p1.1.val := by omega
+        have hlt : p1.2.val + r < N := by simpa [hsum] using p1.1.isLt
+        omega
       have hmem2 := Finset.mem_filter.mp hp2
       have hdist2 := (Finset.mem_filter.mp hmem2.1).2
       have hgt2 := hmem2.2
@@ -209,8 +218,11 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
           EISKKA.natDistance_eq_sub_of_le (le_of_lt hgt2)] at hdist2
         exact hdist2
       have hbound2 : p2.2.val < N - r := by
-        have := p2.1.isLt
-        omega [hN_sub_add, hdiff2]
+        have hsub := Nat.sub_add_cancel (le_of_lt hgt2)
+        rw [hdiff2] at hsub
+        have hsum : p2.2.val + r = p2.1.val := by omega
+        have hlt : p2.2.val + r < N := by simpa [hsum] using p2.1.isLt
+        omega
       have heq_val := congrArg Fin.val heq
       change p1.2.val % (N - r) = p2.2.val % (N - r) at heq_val
       rw [Nat.mod_eq_of_lt hbound1, Nat.mod_eq_of_lt hbound2] at heq_val
