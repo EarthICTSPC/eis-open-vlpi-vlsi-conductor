@@ -164,3 +164,21 @@ A source-grounded comparison of CN112232504B's independent/dependent claim group
 The comparison's key result is deliberately bounded: the patent describes a broader set of amplitude–phase-coupled photonic nonlinear-processing embodiments; the PTC paper reports an MZI-based 10×1 prototype and MNIST experiment. Component/function-level overlap is supported, but exact embodiment identity is not established. Microring, SOA, high-pass receiver and recurrent variants are patent disclosures, not demonstrated PTC features in the cited paper.
 
 **Next gate remains G1:** freeze one exact VSR model/checkpoint/protocol and trace one actual operator block. Derive A/B operands only from its tensors and data dependencies. No architecture selection and no paid photonic simulation yet.
+
+
+## 12. G1 electronic workload trace: VRT / REDS4
+
+The first source-derived workload/operator trace is now recorded:
+
+- [EIS-VRT-REDS4-G1-ELECTRONIC-TRACE-001.md](traces/EIS-VRT-REDS4-G1-ELECTRONIC-TRACE-001.md)
+- [Machine-readable operator trace](traces/EIS-VRT-REDS4-G1-OPERATOR-TRACE-001.json)
+- Source trace commit: `a544aebffc941342716f10e287b6a0c7b8c85a5a`
+- JSON commit: `c854e79cafeee893ba415af8800fa09a4a22c3e8`
+
+Pinned upstream VRT source: `JingyunLiang/VRT@ed9498a9de21d80cde744b9ab5d3986e1a3bac83`, task `001_VRT_videosr_bi_REDS_6frames`, benchmark REDS4, ×4 bicubic video SR.
+
+**Important source-level finding:** task 001's `pa_frames=2`, despite its six-frame task/window label. The model uses a six-frame temporal self-attention window and a separate two-frame flow-guided alignment path. Its official test harness processes 40-frame temporal tiles with overlap 2. These are three different dimensions and must not be conflated.
+
+The primary traced operation is Stage 1's first temporal mutual-attention block: Q/K/V projections, self-attention, two directional cross-group QKᵀ score calculations, softmax and V aggregation. A companion trace records the six-frame self-attention window. Derived tensor shapes are documented, but no runtime activation values are claimed.
+
+**G1 is not fully closed:** checkpoint SHA-256, REDS4 sample hashes, actual Q/K/V activation capture, and official full REDS4 PSNR/SSIM run remain pending. No optical topology is selected; no six-frames-to-six-paths mapping; no paid photonic simulation.
