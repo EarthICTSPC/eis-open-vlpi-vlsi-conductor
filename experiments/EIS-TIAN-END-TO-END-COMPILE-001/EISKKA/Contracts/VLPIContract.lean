@@ -34,6 +34,26 @@ abbrev EISKKA.Coupling (N : ℕ) := Matrix (Fin N) (Fin N) ℂ
 /-- Real error perturbation matrix of shape `N × d`. -/
 abbrev EISKKA.RealMatrix (N d : ℕ) := Matrix (Fin N) (Fin d) ℝ
 
+/--
+Natural-number distance used by the VLPI contract. This explicit definition
+avoids relying on a distance instance or a library-specific `EISKKA.natDistance` name.
+-/
+def EISKKA.natDistance (a b : ℕ) : ℕ :=
+  if a ≤ b then b - a else a - b
+
+lemma EISKKA.natDistance_eq_sub_of_le {a b : ℕ} (h : a ≤ b) :
+    EISKKA.natDistance a b = b - a := by
+  simp [EISKKA.natDistance, h]
+
+lemma EISKKA.natDistance_comm (a b : ℕ) :
+    EISKKA.natDistance a b = EISKKA.natDistance b a := by
+  by_cases hab : a ≤ b <;> by_cases hba : b ≤ a
+  · have : a = b := Nat.le_antisymm hab hba
+    simp [EISKKA.natDistance, hab, hba, this]
+  · simp [EISKKA.natDistance, hab, hba]
+  · simp [EISKKA.natDistance, hab, hba]
+  · omega
+
 /-- Squared Frobenius norm of a real matrix `M : Fin N → Fin d → ℝ`. -/
 def EISKKA.frobSq {N d : ℕ} (M : EISKKA.RealMatrix N d) : ℝ :=
   ∑ i : Fin N, ∑ j : Fin d, (M i j) ^ 2
@@ -109,14 +129,14 @@ lemma EISKKA.frobSq_add_le {N d : ℕ} (A B : EISKKA.RealMatrix N d) :
 
 /--
 Combinatorial pair-counting bound: for any distance `r < N`, the number of index
-pairs `(i, j) ∈ Fin N × Fin N` with `Nat.dist i.val j.val = r` is at most `2 * (N - r)`.
+pairs `(i, j) ∈ Fin N × Fin N` with `EISKKA.natDistance i.val j.val = r` is at most `2 * (N - r)`.
 -/
 lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
     ((Finset.univ ×ˢ Finset.univ).filter
-      (fun p : Fin N × Fin N => Nat.dist p.1.val p.2.val = r)).card
+      (fun p : Fin N × Fin N => EISKKA.natDistance p.1.val p.2.val = r)).card
     ≤ 2 * (N - r) := by
   let S := (Finset.univ ×ˢ Finset.univ).filter
-    (fun p : Fin N × Fin N => Nat.dist p.1.val p.2.val = r)
+    (fun p : Fin N × Fin N => EISKKA.natDistance p.1.val p.2.val = r)
   let S_le := S.filter (fun p => p.1.val ≤ p.2.val)
   let S_gt := S.filter (fun p => p.2.val < p.1.val)
   have h_union : S = S_le ∪ S_gt := by
@@ -130,7 +150,7 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
         have hd := (Finset.mem_filter.mp hmem.1).2
         have hle := hmem.2
         have hdist : p.2.val - p.1.val = r := by
-          rw [Nat.dist_eq_sub_of_le hle] at hd
+          rw [EISKKA.natDistance_eq_sub_of_le hle] at hd
           exact hd
         omega⟩ : Fin (N - r))) S_le := by
       intro p1 hp1 p2 hp2 heq
@@ -139,8 +159,8 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
       have hle1 := (Finset.mem_filter.mp hp1).2
       have hd2 := (Finset.mem_filter.mp (Finset.mem_filter.mp hp2).1).2
       have hle2 := (Finset.mem_filter.mp hp2).2
-      rw [Nat.dist_eq_sub_of_le hle1] at hd1
-      rw [Nat.dist_eq_sub_of_le hle2] at hd2
+      rw [EISKKA.natDistance_eq_sub_of_le hle1] at hd1
+      rw [EISKKA.natDistance_eq_sub_of_le hle2] at hd2
       ext
       · exact heq
       · omega
@@ -155,7 +175,7 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
         have hd := (Finset.mem_filter.mp hmem.1).2
         have hgt := hmem.2
         have hdist : p.1.val - p.2.val = r := by
-          rw [Nat.dist_comm, Nat.dist_eq_sub_of_le (le_of_lt hgt)] at hd
+          rw [EISKKA.natDistance_comm, EISKKA.natDistance_eq_sub_of_le (le_of_lt hgt)] at hd
           exact hd
         omega⟩ : Fin (N - r))) S_gt := by
       intro p1 hp1 p2 hp2 heq
@@ -164,8 +184,8 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
       have hgt1 := (Finset.mem_filter.mp hp1).2
       have hd2 := (Finset.mem_filter.mp (Finset.mem_filter.mp hp2).1).2
       have hgt2 := (Finset.mem_filter.mp hp2).2
-      rw [Nat.dist_comm, Nat.dist_eq_sub_of_le (le_of_lt hgt1)] at hd1
-      rw [Nat.dist_comm, Nat.dist_eq_sub_of_le (le_of_lt hgt2)] at hd2
+      rw [EISKKA.natDistance_comm, EISKKA.natDistance_eq_sub_of_le (le_of_lt hgt1)] at hd1
+      rw [EISKKA.natDistance_comm, EISKKA.natDistance_eq_sub_of_le (le_of_lt hgt2)] at hd2
       ext
       · omega
       · exact heq
@@ -186,16 +206,16 @@ The squared Frobenius norm of the off-block residual `W - W_B` is bounded by
 -/
 theorem EISKKA.tiling_relation {N B : ℕ} (P : EISKKA.BlockPartition N B)
     (W : EISKKA.Coupling N) (f : ℕ → ℝ) (hf_nonneg : ∀ r, 0 ≤ f r)
-    (hdecay : ∀ i j : Fin N, ‖W i j‖ ≤ f (Nat.dist i.val j.val)) :
+    (hdecay : ∀ i j : Fin N, ‖W i j‖ ≤ f (EISKKA.natDistance i.val j.val)) :
     EISKKA.complexFrobSq (EISKKA.offBlock P W) ≤ EISKKA.tilingErrorBound f N := by
   unfold EISKKA.complexFrobSq EISKKA.offBlock EISKKA.blockDiag EISKKA.tilingErrorBound
   have h_entry : ∀ i j : Fin N,
       ‖(W - fun i' j' => if P.blockOf i' = P.blockOf j' then W i' j' else 0) i j‖ ^ 2
-      ≤ (f (Nat.dist i.val j.val)) ^ 2 := by
+      ≤ (f (EISKKA.natDistance i.val j.val)) ^ 2 := by
     intro i j
     simp only [Matrix.sub_apply]
     split_ifs with h_same
-    · simp [sq_nonneg (f (Nat.dist i.val j.val))]
+    · simp [sq_nonneg (f (EISKKA.natDistance i.val j.val))]
     · rw [sub_zero]
       exact sq_le_sq.mpr (by
         rw [abs_norm, abs_of_nonneg (hf_nonneg _)]
@@ -203,34 +223,34 @@ theorem EISKKA.tiling_relation {N B : ℕ} (P : EISKKA.BlockPartition N B)
   calc
     ∑ i : Fin N, ∑ j : Fin N,
       ‖(W - fun i' j' => if P.blockOf i' = P.blockOf j' then W i' j' else 0) i j‖ ^ 2
-      ≤ ∑ i : Fin N, ∑ j : Fin N, (f (Nat.dist i.val j.val)) ^ 2 := by
+      ≤ ∑ i : Fin N, ∑ j : Fin N, (f (EISKKA.natDistance i.val j.val)) ^ 2 := by
         apply Finset.sum_le_sum
         intro i _
         apply Finset.sum_le_sum
         intro j _
         exact h_entry i j
     _ = ∑ p ∈ (Finset.univ ×ˢ Finset.univ : Finset (Fin N × Fin N)),
-          (f (Nat.dist p.1.val p.2.val)) ^ 2 := by
+          (f (EISKKA.natDistance p.1.val p.2.val)) ^ 2 := by
         rw [Finset.sum_product]
     _ = ∑ r ∈ Finset.range N,
           ∑ p ∈ (Finset.univ ×ˢ Finset.univ).filter
-            (fun p : Fin N × Fin N => Nat.dist p.1.val p.2.val = r),
-            (f (Nat.dist p.1.val p.2.val)) ^ 2 := by
+            (fun p : Fin N × Fin N => EISKKA.natDistance p.1.val p.2.val = r),
+            (f (EISKKA.natDistance p.1.val p.2.val)) ^ 2 := by
         rw [← Finset.sum_fiberwise_of_maps_to]
         intro p _
         rw [Finset.mem_range]
         have h1 := p.1.isLt
         have h2 := p.2.isLt
-        unfold Nat.dist
+        unfold EISKKA.natDistance
         omega
     _ = ∑ r ∈ Finset.range N,
           (((Finset.univ ×ˢ Finset.univ).filter
-            (fun p : Fin N × Fin N => Nat.dist p.1.val p.2.val = r)).card : ℝ) * (f r) ^ 2 := by
+            (fun p : Fin N × Fin N => EISKKA.natDistance p.1.val p.2.val = r)).card : ℝ) * (f r) ^ 2 := by
         apply Finset.sum_congr rfl
         intro r _
         have h_const : ∀ p ∈ (Finset.univ ×ˢ Finset.univ).filter
-            (fun p : Fin N × Fin N => Nat.dist p.1.val p.2.val = r),
-            (f (Nat.dist p.1.val p.2.val)) ^ 2 = (f r) ^ 2 := by
+            (fun p : Fin N × Fin N => EISKKA.natDistance p.1.val p.2.val = r),
+            (f (EISKKA.natDistance p.1.val p.2.val)) ^ 2 = (f r) ^ 2 := by
           intro p hp
           rw [(Finset.mem_filter.mp hp).2]
         rw [Finset.sum_congr rfl h_const, Finset.sum_const, nsmul_eq_mul]
@@ -239,7 +259,7 @@ theorem EISKKA.tiling_relation {N B : ℕ} (P : EISKKA.BlockPartition N B)
         intro r hr
         have hcard := EISKKA.dist_fiber_card_le N r (Finset.mem_range.mp hr)
         have hcard_real : (((Finset.univ ×ˢ Finset.univ).filter
-            (fun p : Fin N × Fin N => Nat.dist p.1.val p.2.val = r)).card : ℝ)
+            (fun p : Fin N × Fin N => EISKKA.natDistance p.1.val p.2.val = r)).card : ℝ)
             ≤ (2 * (N - r) : ℕ) := Nat.cast_le.mpr hcard
         push_cast at hcard_real
         exact mul_le_mul_of_nonneg_right hcard_real (sq_nonneg (f r))
@@ -302,7 +322,7 @@ theorem EISKKA.total_error_bound {N d B : ℕ} (P : EISKKA.BlockPartition N B)
     (W : EISKKA.Coupling N) (X : EISKKA.TokenMatrix N d)
     (quantNoise : EISKKA.RealMatrix N d)
     (f : ℕ → ℝ) (hf_nonneg : ∀ r, 0 ≤ f r)
-    (hdecay : ∀ i j : Fin N, ‖W i j‖ ≤ f (Nat.dist i.val j.val))
+    (hdecay : ∀ i j : Fin N, ‖W i j‖ ≤ f (EISKKA.natDistance i.val j.val))
     (enob : ℕ)
     (hquant : EISKKA.frobSq quantNoise ≤ (EISKKA.quantErrorBound N d enob) ^ 2 * EISKKA.tokenEnergySq X) :
     EISKKA.frobSq (EISKKA.outputError P W X quantNoise)
@@ -441,7 +461,7 @@ theorem EISKKA.vlpi_contract_evidence_gated {d : ℕ}
     (P : EISKKA.BlockPartition V.token_count Φ.max_block_size)
     (W : EISKKA.Coupling V.token_count) (X : EISKKA.TokenMatrix V.token_count d)
     (quantNoise : EISKKA.RealMatrix V.token_count d)
-    (hdecay : ∀ i j, ‖W i j‖ ≤ V.decay_function (Nat.dist i.val j.val))
+    (hdecay : ∀ i j, ‖W i j‖ ≤ V.decay_function (EISKKA.natDistance i.val j.val))
     (hquant : EISKKA.frobSq quantNoise
               ≤ (EISKKA.quantErrorBound V.token_count d Φ.enob) ^ 2 * EISKKA.tokenEnergySq X)
     (hε : 2 * EISKKA.tilingErrorBound V.decay_function V.token_count
@@ -568,7 +588,7 @@ theorem EISKKA.vlpi_contract_full {d : ℕ}
     (P : EISKKA.BlockPartition V.token_count Φ.max_block_size)
     (W : EISKKA.Coupling V.token_count) (X : EISKKA.TokenMatrix V.token_count d)
     (quantNoise : EISKKA.RealMatrix V.token_count d)
-    (hdecay : ∀ i j, ‖W i j‖ ≤ V.decay_function (Nat.dist i.val j.val))
+    (hdecay : ∀ i j, ‖W i j‖ ≤ V.decay_function (EISKKA.natDistance i.val j.val))
     (hquant : EISKKA.frobSq quantNoise
               ≤ (EISKKA.quantErrorBound V.token_count d Φ.enob) ^ 2 * EISKKA.tokenEnergySq X)
     (h_quality : 2 * EISKKA.tilingErrorBound V.decay_function V.token_count
