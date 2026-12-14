@@ -5,6 +5,9 @@ import Mathlib.Data.Matrix.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
+noncomputable section
+
+
 /-!
 # EISKKA VLPI Operational & Quality Contract (`VLPIContract.lean`)
 
@@ -597,3 +600,4 @@ theorem EISKKA.vlpi_contract_full {d : ℕ}
   · exact h_longform
   · exact EISKKA.co2e_down E V.token_count Φ.max_block_size carbon_intensity_g_per_kwh h_ci h_energy
 
+end
