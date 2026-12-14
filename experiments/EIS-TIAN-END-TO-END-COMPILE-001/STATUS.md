@@ -194,3 +194,49 @@ first; then address matrix subtraction, finite-sum interchange, and the full
 G2 file in separate, evidence-backed steps. Semantic review of the block
 partition, ENOB derivation, CO2e units, and long-form assumptions remains a
 separate G3 obligation.
+
+## G2 repair branch: run #43 and separation of architecture work
+
+- Run [#43](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49313703110)
+  tested source commit `ecce7b50db8703ec51216a80b56d72eb0ba17e94` and
+  completed **FAILED**.
+- Lean 4.36.0 installation, Lake dependency resolution, Mathlib cache, and
+  G1 `lake build EISKKA`: **PASS** (18,254 jobs).
+- G2 `lake env lean EISKKA/Contracts/VLPIContract.lean`: **FAIL**.
+- G2R.1 distance-fiber repair is **not accepted**. At line 152, `omega`
+  cannot prove the coordinate bound needed to show modulo is the identity.
+  The next proof repair must expose the exact finite-index bounds and distance
+  equation in a form the arithmetic solver can use; do not assume this lemma
+  passed merely because the injection map now elaborates.
+- Independent remaining G2 blockers:
+  - line 241: subtraction is not elaborating for `Coupling N` minus the
+    matrix-valued off-block function; make the intended function/matrix
+    subtraction explicit or define the residual entrywise, preserving the
+    theorem statement;
+  - line 337: finite-sum reordering still leaves an equality between
+    `(∑ y, ∑ x, ...)` and `(∑ k, ∑ j, ...)`; prove the index swap explicitly.
+- Job log: [run #43 G2 diagnostics](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49313703110/job/151737833150).
+- The repair PR description records the exact outcome and keeps G2 proof
+  work isolated: [PR #115](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/pull/115).
+
+### Architecture work is separate
+
+- Opened [Issue #116 — Architecture decision: video spatiotemporal photonic
+  operator](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/issues/116).
+- The issue owns video workload coordinates, required interactions,
+  candidate photonic operator families, physical cost/error assumptions,
+  provenance, and architecture comparison criteria.
+- PR #115 owns only the Lean proof repair. No architecture choice is inferred
+  from proof compilation, and no architecture change is to be mixed into
+  that PR.
+- `BlockPartition` remains a conditional abstract grouping model. It does
+  not prove contiguous ranges, maximum occupancy, video locality, or optical
+  routing. A physical block/locality assumption requires independent workload
+  and photonic mapping evidence.
+- No paid simulation is authorized by this issue; source recovery and
+  evidence/accounting gates remain prerequisites.
+
+**Current status:** G1 PASS; G2 FAIL; G2R.1 NOT ACCEPTED; matrix subtraction
+and finite-sum interchange remain open. No Tian end-to-end witness, video
+architecture validation, simulation, physical qualification, energy advantage,
+or CO2e reduction is established.
