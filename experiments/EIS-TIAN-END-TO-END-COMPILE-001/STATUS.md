@@ -154,3 +154,17 @@ the complete `lake build EISKKA` gate. Do not advance to G2 until G1 is green.
 - G2 is **PENDING** until that separate target compiles under the pinned
   toolchain. In particular, this gate tests the supplied source as written;
   any compiler failure will be recorded rather than patched in-place.
+
+
+## G2 baseline result: run #34
+
+- Run [#34](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49299311470) tested commit `406a499950de41d6891718ecd8d781716bcd1316`.
+- Lean 4.36.0 installation: PASS; Lake dependency resolution: PASS; Mathlib cache: PASS.
+- G1 `lake build EISKKA`: PASS again (18,254 Lake jobs; the log reports the refinement core and compile probe built successfully).
+- G2 invoked the supplied contract unchanged with `lake env lean EISKKA/Contracts/VLPIContract.lean`: FAIL. This is now a genuine Lean source/typechecking failure, not a missing Lake target.
+- Diagnostics include noncomputable definitions depending on `Complex.instNorm` and `Real.sqrt`; unresolved `Nat.dist` / related distance lemmas; downstream proof failures in the distance-fiber/cardinality argument and matrix-sum rearrangement; and a matrix subtraction elaboration issue.
+- The source remains unchanged. No `sorry`, axiom, theorem weakening, or in-place source repair was introduced.
+
+## Interpretation and next action
+
+The project/toolchain path is working reproducibly in a fresh GitHub-hosted runner. G1 is a real successful Lean build, not merely configuration. G2 is also a real Lean invocation, and it has exposed multiple source-level blockers in the supplied contract. The next step is a separate repair branch with small, independently compiled changes: first establish the module's noncomputable boundary and an explicit natural-number distance definition, then repair the dependent proofs one diagnostic at a time. Preserve this unchanged G2 baseline for comparison. Do not treat a successful compile as validation of the contract's physical assumptions, provenance, temporal workload model, or dimensionally correct CO2e calculation.
