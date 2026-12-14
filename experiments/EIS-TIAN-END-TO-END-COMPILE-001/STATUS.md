@@ -1,11 +1,13 @@
 # EIS-TIAN-END-TO-END-COMPILE-001 — Status
 
-Updated: 2026-12-13
+Updated: 2026-12-14
 
 ## Current gate
 
-**G1: NOT PASSED.** The isolated Lean project setup is operational, but
-`EISKKA.Photonics.RefinementCore` does not yet compile.
+**G1: PASSED.** GitHub Actions run #30 completed `lake build EISKKA`
+successfully under Lean/Mathlib 4.36.0. The supplied unchanged
+`EISKKA.Contracts.VLPIContract` is now staged as the separate G2 compile gate;
+its result is pending.
 
 ## Latest observed run
 
@@ -123,3 +125,32 @@ the complete `lake build EISKKA` gate. Do not advance to G2 until G1 is green.
   energy-advantage, or CO2e-reduction claim is established.
 - The documentation learning path was merged separately in PR #114; this
   formal experiment remains on its isolated branch.
+
+
+## G1 acceptance: run #30
+
+- Run [#30](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49231923069)
+  completed **SUCCESS** against commit
+  `9ad5fc2023349ae1296b0618ef3e964f906e77db`.
+- Pinned Lean `v4.36.0`, Lake dependency resolution, and Mathlib cache all
+  passed. The log confirms `lake build EISKKA` completed successfully
+  (18,254 jobs), including `EISKKA.Photonics.RefinementCore`.
+- The coupler 50/50 squared-norm proof now compiles using the direct
+  denominator identity `sqrt 2 * sqrt 2 = 2`; no theorem was weakened and
+  no `sorry` or axiom was introduced.
+- This is a formal compilation result for the isolated EISKKA refinement
+  project only. It is not a Tian device reproduction, simulation, physical
+  qualification, measured ENOB, video-admissibility, energy advantage, or
+  CO2e reduction.
+
+## G2 staging: supplied VLPI contract
+
+- The supplied `EISKKA/Contracts/VLPIContract.lean` has been added byte-for-byte
+  from the canonical uploaded source as
+  `experiments/EIS-TIAN-END-TO-END-COMPILE-001/EISKKA/Contracts/VLPIContract.lean`.
+- The workflow now runs G1 first, then separately invokes
+  `lake build EISKKA.Contracts.VLPIContract` as G2. No edits to the contract
+  theorem statements or declarations were made.
+- G2 is **PENDING** until that separate target compiles under the pinned
+  toolchain. In particular, this gate tests the supplied source as written;
+  any compiler failure will be recorded rather than patched in-place.
