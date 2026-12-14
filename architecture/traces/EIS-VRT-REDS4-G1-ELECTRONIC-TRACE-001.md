@@ -219,3 +219,25 @@ All line references refer to pinned upstream commit `ed9498a9de21d80cde744b9ab5d
 - `data/dataset_video_test.py` lines 18–137: REDS4 sequence loading and tensor construction.
 
 **Current decision:** VRT task 001 / REDS4 is the frozen G1 candidate. Primary first operator: Stage 1 first two-frame-window mutual-attention block. Companion: six-frame-window self-attention block. Source trace complete; actual activation capture and official baseline execution pending.
+
+
+### Runtime capture harness
+
+A CUDA diagnostic harness is now committed at:
+[`scripts/video_g1/trace_vrt_g1.py`](../../scripts/video_g1/trace_vrt_g1.py)
+
+It loads the official task-001 configuration and checkpoint strictly, obtains a six-frame crop through the upstream `VideoRecurrentTestDataset` loader, hashes the checkpoint/input/frame files, instruments the primary mutual-attention and six-frame self-attention modules, records runtime Q/K/V, raw QKᵀ, post-bias logits, softmax and attention×V summaries, and stops after Stage 1's first six-frame self-attention block. Optional `--save-tensors` preserves the captured tensors.
+
+Run from the pinned VRT checkout after installing its requirements:
+
+```bash
+python /path/to/eis-open-vlpi-vlsi-conductor/scripts/video_g1/trace_vrt_g1.py \
+  --lq-root testsets/REDS4/sharp_bicubic \
+  --gt-root testsets/REDS4/GT \
+  --checkpoint model_zoo/vrt/001_VRT_videosr_bi_REDS_6frames.pth \
+  --sequence 000 \
+  --output-dir g1_vrt_trace \
+  --save-tensors
+```
+
+The harness is committed but has **not** been executed in this session. Its runtime results must be retained as a separate artifact; the source-derived shapes above are not substitutes for measured activation statistics.
