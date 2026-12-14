@@ -1,0 +1,280 @@
+{
+  "contract_id": "EIS-VRT-REDS4-G1-OPERATOR-TRACE-001",
+  "status": "SOURCE_TRACE_COMPLETE_RUNTIME_CAPTURE_PENDING",
+  "date": "2026-12-14",
+  "upstream": {
+    "repository": "JingyunLiang/VRT",
+    "commit": "ed9498a9de21d80cde744b9ab5d3986e1a3bac83",
+    "files": {
+      "README.md": "49a569ee7a2a7cb7d7d47ba830549fa4e57fa77f",
+      "main_test_vrt.py": "ebf7d8699ddd9aa5b7a93dd98f8ea36d28b8b19d",
+      "models/network_vrt.py": "18280b6a6e69c56632dc147b19ecac7f4a02fb30",
+      "data/dataset_video_test.py": "c8c11aa1359d915466d9927a60cae46a0052432b"
+    }
+  },
+  "workload": {
+    "task": "001_VRT_videosr_bi_REDS_6frames",
+    "dataset": "REDS4",
+    "sequences": [
+      "000",
+      "011",
+      "015",
+      "020"
+    ],
+    "frames_total": 400,
+    "scale": 4,
+    "degradation": "BI",
+    "official_test_temporal_tile": 40,
+    "official_test_temporal_overlap": 2,
+    "official_test_spatial_tile": [
+      128,
+      128
+    ],
+    "official_test_spatial_overlap": [
+      20,
+      20
+    ],
+    "trace_input": {
+      "batch": 1,
+      "frames": 6,
+      "channels": 3,
+      "height": 64,
+      "width": 64,
+      "sequence": "000",
+      "frame_selection": "first six lexicographically sorted LQ frames",
+      "crop": "top-left 64x64",
+      "note": "diagnostic trace only; not official benchmark input"
+    },
+    "checkpoint": {
+      "path": "model_zoo/vrt/001_VRT_videosr_bi_REDS_6frames.pth",
+      "release": "v0.0",
+      "sha256": "UNKNOWN_PENDING_RUNTIME_HASH"
+    },
+    "dataset_hashes": "UNKNOWN_PENDING_MATERIALIZATION"
+  },
+  "model_config": {
+    "upscale": 4,
+    "img_size": [
+      6,
+      64,
+      64
+    ],
+    "window_size": [
+      6,
+      8,
+      8
+    ],
+    "depths": [
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "indep_reconsts": [
+      11,
+      12
+    ],
+    "embed_dims": [
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      120,
+      180,
+      180,
+      180,
+      180,
+      180,
+      180
+    ],
+    "num_heads": [
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6,
+      6
+    ],
+    "pa_frames": 2,
+    "deformable_groups": 12
+  },
+  "source_derived": {
+    "stage1": {
+      "feature_shape_BDHWC": [
+        1,
+        6,
+        64,
+        64,
+        120
+      ],
+      "mutual_group": {
+        "module": "model.stage1.residual_group1.blocks[0].attn",
+        "depth": 6,
+        "window": [
+          2,
+          8,
+          8
+        ],
+        "shifted_first_block": false,
+        "windows": 192,
+        "tokens_per_window": 128,
+        "heads": 6,
+        "head_width": 20,
+        "qkv_projection_shape": [
+          192,
+          128,
+          360
+        ],
+        "qkv_shape": [
+          192,
+          6,
+          128,
+          20
+        ],
+        "self_attention_scores": [
+          192,
+          6,
+          128,
+          128
+        ],
+        "mutual_halves": 64,
+        "mutual_attention_scores_each": [
+          192,
+          6,
+          64,
+          64
+        ],
+        "mutual_directions": 2,
+        "output_projection_input": [
+          192,
+          128,
+          240
+        ],
+        "output_projection_output": [
+          192,
+          128,
+          120
+        ]
+      },
+      "six_frame_self_group": {
+        "module": "model.stage1.residual_group2.blocks[0].attn",
+        "depth": 2,
+        "window": [
+          6,
+          8,
+          8
+        ],
+        "windows": 64,
+        "tokens_per_window": 384,
+        "heads": 6,
+        "head_width": 20,
+        "qkv_shape": [
+          64,
+          6,
+          384,
+          20
+        ],
+        "attention_scores": [
+          64,
+          6,
+          384,
+          384
+        ]
+      }
+    },
+    "operations": [
+      "qkv_self",
+      "scaled_QK_transpose",
+      "relative_position_bias",
+      "softmax",
+      "attention_times_V",
+      "qkv_mut",
+      "two_directional_cross_attention",
+      "output_projection",
+      "GEGLU_MLP"
+    ]
+  },
+  "operand_classification": {
+    "runtime_dynamic": [
+      "Q",
+      "K",
+      "V",
+      "attention_logits",
+      "softmax_weights"
+    ],
+    "learned_parameters": [
+      "qkv_self_weights",
+      "qkv_mut_weights",
+      "output_projection_weights",
+      "relative_position_bias",
+      "MLP_weights"
+    ],
+    "candidate_for_interference": [
+      "QK_transpose_score"
+    ],
+    "not_yet_mapped": [
+      "softmax_or_KKA_replacement",
+      "attention_weights_times_V",
+      "buffering",
+      "projection",
+      "flow_warp",
+      "SpyNet",
+      "deformable_alignment"
+    ]
+  },
+  "provenance": {
+    "source_reported": [
+      "task identity",
+      "model config",
+      "source code structure",
+      "official benchmark protocol"
+    ],
+    "derived": [
+      "attention window counts",
+      "token counts",
+      "head widths",
+      "QKV and score tensor shapes"
+    ],
+    "unknown": [
+      "checkpoint SHA256",
+      "dataset hashes",
+      "runtime activation values",
+      "measured latency",
+      "peak memory",
+      "official PSNR",
+      "official SSIM",
+      "LPIPS"
+    ]
+  },
+  "next_gates": [
+    "download and hash official checkpoint",
+    "materialize and hash REDS4 sample",
+    "capture real Q/K/V and attention statistics",
+    "run official full REDS4 electronic baseline",
+    "compare any KKA mapping only after equation-level derivation"
+  ],
+  "non_claims": [
+    "No photonic mapping selected",
+    "Six input frames do not imply six optical paths",
+    "VRT task 001 is not demonstrated on a photonic processor",
+    "No paid Tidy3D/FlexCompute simulation authorized"
+  ]
+}
