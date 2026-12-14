@@ -1,0 +1,50 @@
+name: EIS IR Validator 001 — v0.3.0 baseline
+
+on:
+  push:
+    branches:
+      - eis-ir-validator-001-v030-baseline
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "ir-validator-v030/**"
+      - ".github/workflows/eis-ir-validator-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-v030-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run original v0.3.0 test harness
+        working-directory: ir-validator-v030
+        run: |
+          set -o pipefail
+          python3 test_conductor.py 2>&1 | tee test-report.txt
+
+      - name: Run reconstructed v0.2.0 suite with documented v0.3.0 corrections
+        working-directory: ir-validator-v030
+        run: |
+          set -o pipefail
+          python3 test_conductor_v020_reconstruction.py 2>&1 | tee test-report-v020-reconstruction.txt
+
+      - name: Upload baseline test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-ir-validator-001-baseline-test-reports
+          path: |
+            ir-validator-v030/test-report.txt
+            ir-validator-v030/test-report-v020-reconstruction.txt
+          if-no-files-found: warn
