@@ -153,3 +153,14 @@ The source-checked patent register is maintained separately at:
 [knowledge/patents/EIS-TIAN-PHOTONIC-PATENT-LANDSCAPE-001.md](../knowledge/patents/EIS-TIAN-PHOTONIC-PATENT-LANDSCAPE-001.md).
 
 That register identifies US12530425B2 and US12387095B2 as verified US grants at the bibliographic level in the 14 December 2026 review, records the CN112232503B / WO2021248810A1 family, CN112232504B and CN110956259B, and marks CN120671752A and CN119937993A as unresolved leads. It explicitly distinguishes patent disclosures from the 2025 PTC paper and does not make a freedom-to-operate conclusion.
+
+
+## 12. Patent embodiment-to-PTC comparison
+
+A source-grounded comparison of CN112232504B's independent/dependent claim groups and disclosed MZI, microring, SOA, projection/readout, cascade and recurrent embodiments against the 2025 PTC paper is maintained at:
+
+[knowledge/patents/EIS-TIAN-PATENT-EMBODIMENT-PTC-COMPARISON-001.md](../knowledge/patents/EIS-TIAN-PATENT-EMBODIMENT-PTC-COMPARISON-001.md)
+
+The comparison's key result is deliberately bounded: the patent describes a broader set of amplitude–phase-coupled photonic nonlinear-processing embodiments; the PTC paper reports an MZI-based 10×1 prototype and MNIST experiment. Component/function-level overlap is supported, but exact embodiment identity is not established. Microring, SOA, high-pass receiver and recurrent variants are patent disclosures, not demonstrated PTC features in the cited paper.
+
+**Next gate remains G1:** freeze one exact VSR model/checkpoint/protocol and trace one actual operator block. Derive A/B operands only from its tensors and data dependencies. No architecture selection and no paid photonic simulation yet.
