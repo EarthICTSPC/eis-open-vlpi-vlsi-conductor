@@ -129,7 +129,14 @@ lemma EISKKA.frobSq_add_le {N d : ℕ} (A B : EISKKA.RealMatrix N d) :
 
 /--
 Combinatorial pair-counting bound: for any distance `r < N`, the number of index
-pairs `(i, j) ∈ Fin N × Fin N` with `EISKKA.natDistance i.val j.val = r` is at most `2 * (N - r)`.
+pairs `(i, j) ∈ Fin N × Fin N` with `EISKKA.natDistance i.val j.val = r`
+is at most `2 * (N - r)`.
+
+The injection maps below are total functions, using reduction modulo `N-r`.
+On the corresponding distance fiber, the selected coordinate is already
+strictly below `N-r`, so the modulo operation is the identity. This avoids
+trying to construct a bounded `Fin (N-r)` value before the fiber-membership
+proof is available.
 -/
 lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
     ((Finset.univ ×ˢ Finset.univ).filter
@@ -143,52 +150,73 @@ lemma EISKKA.dist_fiber_card_le (N r : ℕ) (hr : r < N) :
     ext p
     simp only [S_le, S_gt, Finset.mem_union, Finset.mem_filter]
     omega
+  have h_modulus_pos : 0 < N - r := by omega
   have h_le_card : S_le.card ≤ N - r := by
-    have h_inj : Set.InjOn (fun p : Fin N × Fin N => (⟨p.1.val, by
-        intro hp
-        have hmem := Finset.mem_filter.mp hp
-        have hd := (Finset.mem_filter.mp hmem.1).2
-        have hle := hmem.2
-        have hdist : p.2.val - p.1.val = r := by
-          rw [EISKKA.natDistance_eq_sub_of_le hle] at hd
-          exact hd
-        omega⟩ : Fin (N - r))) S_le := by
+    let encode : Fin N × Fin N → Fin (N - r) :=
+      fun p => ⟨p.1.val % (N - r), Nat.mod_lt _ h_modulus_pos⟩
+    have h_inj : Set.InjOn encode S_le := by
       intro p1 hp1 p2 hp2 heq
-      simp only [Fin.mk.injEq] at heq
-      have hd1 := (Finset.mem_filter.mp (Finset.mem_filter.mp hp1).1).2
-      have hle1 := (Finset.mem_filter.mp hp1).2
-      have hd2 := (Finset.mem_filter.mp (Finset.mem_filter.mp hp2).1).2
-      have hle2 := (Finset.mem_filter.mp hp2).2
-      rw [EISKKA.natDistance_eq_sub_of_le hle1] at hd1
-      rw [EISKKA.natDistance_eq_sub_of_le hle2] at hd2
-      ext
-      · exact heq
-      · omega
+      have hmem1 := Finset.mem_filter.mp hp1
+      have hdist1 := (Finset.mem_filter.mp hmem1.1).2
+      have hle1 := hmem1.2
+      have hdiff1 : p1.2.val - p1.1.val = r := by
+        rw [EISKKA.natDistance_eq_sub_of_le hle1] at hdist1
+        exact hdist1
+      have hbound1 : p1.1.val < N - r := by
+        have := p1.2.isLt
+        omega
+      have hmem2 := Finset.mem_filter.mp hp2
+      have hdist2 := (Finset.mem_filter.mp hmem2.1).2
+      have hle2 := hmem2.2
+      have hdiff2 : p2.2.val - p2.1.val = r := by
+        rw [EISKKA.natDistance_eq_sub_of_le hle2] at hdist2
+        exact hdist2
+      have hbound2 : p2.1.val < N - r := by
+        have := p2.2.isLt
+        omega
+      have heq_val := congrArg Fin.val heq
+      change p1.1.val % (N - r) = p2.1.val % (N - r) at heq_val
+      rw [Nat.mod_eq_of_lt hbound1, Nat.mod_eq_of_lt hbound2] at heq_val
+      apply Prod.ext
+      · exact Fin.ext heq_val
+      · apply Fin.ext
+        omega
     calc
       S_le.card ≤ (Finset.univ : Finset (Fin (N - r))).card :=
         Finset.card_le_card_of_injOn _ (fun _ _ => Finset.mem_univ _) h_inj
       _ = N - r := Fintype.card_fin (N - r)
   have h_gt_card : S_gt.card ≤ N - r := by
-    have h_inj : Set.InjOn (fun p : Fin N × Fin N => (⟨p.2.val, by
-        intro hp
-        have hmem := Finset.mem_filter.mp hp
-        have hd := (Finset.mem_filter.mp hmem.1).2
-        have hgt := hmem.2
-        have hdist : p.1.val - p.2.val = r := by
-          rw [EISKKA.natDistance_comm, EISKKA.natDistance_eq_sub_of_le (le_of_lt hgt)] at hd
-          exact hd
-        omega⟩ : Fin (N - r))) S_gt := by
+    let encode : Fin N × Fin N → Fin (N - r) :=
+      fun p => ⟨p.2.val % (N - r), Nat.mod_lt _ h_modulus_pos⟩
+    have h_inj : Set.InjOn encode S_gt := by
       intro p1 hp1 p2 hp2 heq
-      simp only [Fin.mk.injEq] at heq
-      have hd1 := (Finset.mem_filter.mp (Finset.mem_filter.mp hp1).1).2
-      have hgt1 := (Finset.mem_filter.mp hp1).2
-      have hd2 := (Finset.mem_filter.mp (Finset.mem_filter.mp hp2).1).2
-      have hgt2 := (Finset.mem_filter.mp hp2).2
-      rw [EISKKA.natDistance_comm, EISKKA.natDistance_eq_sub_of_le (le_of_lt hgt1)] at hd1
-      rw [EISKKA.natDistance_comm, EISKKA.natDistance_eq_sub_of_le (le_of_lt hgt2)] at hd2
-      ext
-      · omega
-      · exact heq
+      have hmem1 := Finset.mem_filter.mp hp1
+      have hdist1 := (Finset.mem_filter.mp hmem1.1).2
+      have hgt1 := hmem1.2
+      have hdiff1 : p1.1.val - p1.2.val = r := by
+        rw [EISKKA.natDistance_comm,
+          EISKKA.natDistance_eq_sub_of_le (le_of_lt hgt1)] at hdist1
+        exact hdist1
+      have hbound1 : p1.2.val < N - r := by
+        have := p1.1.isLt
+        omega
+      have hmem2 := Finset.mem_filter.mp hp2
+      have hdist2 := (Finset.mem_filter.mp hmem2.1).2
+      have hgt2 := hmem2.2
+      have hdiff2 : p2.1.val - p2.2.val = r := by
+        rw [EISKKA.natDistance_comm,
+          EISKKA.natDistance_eq_sub_of_le (le_of_lt hgt2)] at hdist2
+        exact hdist2
+      have hbound2 : p2.2.val < N - r := by
+        have := p2.1.isLt
+        omega
+      have heq_val := congrArg Fin.val heq
+      change p1.2.val % (N - r) = p2.2.val % (N - r) at heq_val
+      rw [Nat.mod_eq_of_lt hbound1, Nat.mod_eq_of_lt hbound2] at heq_val
+      apply Prod.ext
+      · apply Fin.ext
+        omega
+      · exact Fin.ext heq_val
     calc
       S_gt.card ≤ (Finset.univ : Finset (Fin (N - r))).card :=
         Finset.card_le_card_of_injOn _ (fun _ _ => Finset.mem_univ _) h_inj
