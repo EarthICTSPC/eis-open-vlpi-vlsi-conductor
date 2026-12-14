@@ -168,3 +168,96 @@ the complete `lake build EISKKA` gate. Do not advance to G2 until G1 is green.
 ## Interpretation and next action
 
 The project/toolchain path is working reproducibly in a fresh GitHub-hosted runner. G1 is a real successful Lean build, not merely configuration. G2 is also a real Lean invocation, and it has exposed multiple source-level blockers in the supplied contract. The next step is a separate repair branch with small, independently compiled changes: first establish the module's noncomputable boundary and an explicit natural-number distance definition, then repair the dependent proofs one diagnostic at a time. Preserve this unchanged G2 baseline for comparison. Do not treat a successful compile as validation of the contract's physical assumptions, provenance, temporal workload model, or dimensionally correct CO2e calculation.
+
+
+## G2 repair branch: run #39
+
+- Run [#39](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49306852406)
+  completed **FAILED** against repair-branch source commit
+  `b47473d96e83dc2e85d56b3ee4651fd529ba681c`.
+- Lean 4.36.0 installation, Lake dependency resolution, Mathlib cache, and
+  G1 `lake build EISKKA`: **PASS**.
+- G2 `lake env lean EISKKA/Contracts/VLPIContract.lean`: **FAIL**.
+- The source-level diagnostics are now classified in
+  [G2-RUN-39-REPAIR-PLAN.md](G2-RUN-39-REPAIR-PLAN.md): (1) the distance-fiber
+  injection attempts to construct a bounded `Fin (N-r)` value using
+  membership evidence unavailable to its total map; (2) off-block matrix
+  subtraction needs an explicit typing/elaboration repair; and (3) the
+  Frobenius proof needs an explicitly instantiated finite-sum interchange.
+- No theorem statement was weakened, no `sorry` or axiom was added, and no
+  source proof repair is claimed by this documentation commit.
+- The original G2 baseline branch remains unchanged. G2R remains **NOT
+  PASSED** until a subsequent source revision compiles the full contract.
+
+**Next action:** repair and compile the distance-fiber lemma in isolation
+first; then address matrix subtraction, finite-sum interchange, and the full
+G2 file in separate, evidence-backed steps. Semantic review of the block
+partition, ENOB derivation, CO2e units, and long-form assumptions remains a
+separate G3 obligation.
+
+## G2 repair branch: run #43 and separation of architecture work
+
+- Run [#43](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49313703110)
+  tested source commit `ecce7b50db8703ec51216a80b56d72eb0ba17e94` and
+  completed **FAILED**.
+- Lean 4.36.0 installation, Lake dependency resolution, Mathlib cache, and
+  G1 `lake build EISKKA`: **PASS** (18,254 jobs).
+- G2 `lake env lean EISKKA/Contracts/VLPIContract.lean`: **FAIL**.
+- G2R.1 distance-fiber repair is **not accepted**. At line 152, `omega`
+  cannot prove the coordinate bound needed to show modulo is the identity.
+  The next proof repair must expose the exact finite-index bounds and distance
+  equation in a form the arithmetic solver can use; do not assume this lemma
+  passed merely because the injection map now elaborates.
+- Independent remaining G2 blockers:
+  - line 241: subtraction is not elaborating for `Coupling N` minus the
+    matrix-valued off-block function; make the intended function/matrix
+    subtraction explicit or define the residual entrywise, preserving the
+    theorem statement;
+  - line 337: finite-sum reordering still leaves an equality between
+    `(∑ y, ∑ x, ...)` and `(∑ k, ∑ j, ...)`; prove the index swap explicitly.
+- Job log: [run #43 G2 diagnostics](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49313703110/job/151737833150).
+- The repair PR description records the exact outcome and keeps G2 proof
+  work isolated: [PR #115](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/pull/115).
+
+### Architecture work is separate
+
+- Opened [Issue #116 — Architecture decision: video spatiotemporal photonic
+  operator](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/issues/116).
+- The issue owns video workload coordinates, required interactions,
+  candidate photonic operator families, physical cost/error assumptions,
+  provenance, and architecture comparison criteria.
+- PR #115 owns only the Lean proof repair. No architecture choice is inferred
+  from proof compilation, and no architecture change is to be mixed into
+  that PR.
+- `BlockPartition` remains a conditional abstract grouping model. It does
+  not prove contiguous ranges, maximum occupancy, video locality, or optical
+  routing. A physical block/locality assumption requires independent workload
+  and photonic mapping evidence.
+- No paid simulation is authorized by this issue; source recovery and
+  evidence/accounting gates remain prerequisites.
+
+**Current status:** G1 PASS; G2 FAIL; G2R.1 NOT ACCEPTED; matrix subtraction
+and finite-sum interchange remain open. No Tian end-to-end witness, video
+architecture validation, simulation, physical qualification, energy advantage,
+or CO2e reduction is established.
+
+
+## G2 repair branch: run #44 and next proof diagnosis
+
+- Run [#44](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49317758360) completed **FAILED** against commit `67b6a5156926c240a22d50f4628ecee0c56d815c`.
+- The pinned Lean/Mathlib project build completed successfully (18,254 build jobs). The direct command `lake env lean EISKKA/Contracts/VLPIContract.lean` then failed. This confirms that the environment/dependency build is operational while the contract source still does not compile.
+- The distance-fiber coordinate-bound attempt did **not** resolve the blocker. The log still reports `omega` failure at line 152 and downstream unsolved injection/cardinality goals. The supplied syntax `omega [hN_sub_add, hdiff1]` also triggers a parser error at line 168; Lean tactic syntax must be repaired before the intended arithmetic proof can be evaluated.
+- The matrix residual still fails to elaborate at line 242: Lean cannot synthesize subtraction between `Coupling N` and the inferred raw function type. The next repair should explicitly type the matrix-valued right-hand side or define the residual entrywise, then compile that lemma independently.
+- The Frobenius proof still has a finite-sum order mismatch at line 338. The remaining goal is equality of the nested sums over `Fin d` and `Fin N`; establish the index swap explicitly rather than assuming `rw [Finset.sum_comm]` has discharged it.
+- No theorem statement was weakened and no `sorry` or new axiom was introduced.
+- **Current status:** pinned project build PASS; VLPI contract direct compile FAIL; G2 is not green. This run establishes no physical, video-task, energy, or CO₂e qualification.
+
+
+## G2 repair branch: run #45
+
+- Run [#45](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49320764989) completed **FAILED** against commit `28d65ac181592713a98dd08541958d7fe9e36c21`.
+- The pinned Lean/Mathlib project build passed (18,254 jobs). Direct compilation of `VLPIContract.lean` failed.
+- The distance-fiber arithmetic is still not established: Lean reports an `omega` failure at line 152. The four local coordinate-bound subgoals are no longer the main diagnostics, but the cardinality proof still does not close.
+- Matrix subtraction remains a typeclass/elaboration failure (now reported at line 254): `HSub (Coupling N) (Fin N → Fin N → ℂ)` cannot be synthesized. The right-hand side needs an explicitly typed matrix value or an entrywise residual definition.
+- Finite-sum interchange remains unresolved (line 350): after the attempted `sum_comm`, the two sides differ in the order of summation over `Fin N` and `Fin d`. The exact index swap must be shown.
+- **Current gate:** G1 project build PASS; G2 contract compile FAIL. No theorem statement weakened, no `sorry` or axiom added, and no physical or video-system qualification follows from this run.
