@@ -251,3 +251,13 @@ or CO2e reduction is established.
 - The Frobenius proof still has a finite-sum order mismatch at line 338. The remaining goal is equality of the nested sums over `Fin d` and `Fin N`; establish the index swap explicitly rather than assuming `rw [Finset.sum_comm]` has discharged it.
 - No theorem statement was weakened and no `sorry` or new axiom was introduced.
 - **Current status:** pinned project build PASS; VLPI contract direct compile FAIL; G2 is not green. This run establishes no physical, video-task, energy, or CO₂e qualification.
+
+
+## G2 repair branch: run #45
+
+- Run [#45](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49320764989) completed **FAILED** against commit `28d65ac181592713a98dd08541958d7fe9e36c21`.
+- The pinned Lean/Mathlib project build passed (18,254 jobs). Direct compilation of `VLPIContract.lean` failed.
+- The distance-fiber arithmetic is still not established: Lean reports an `omega` failure at line 152. The four local coordinate-bound subgoals are no longer the main diagnostics, but the cardinality proof still does not close.
+- Matrix subtraction remains a typeclass/elaboration failure (now reported at line 254): `HSub (Coupling N) (Fin N → Fin N → ℂ)` cannot be synthesized. The right-hand side needs an explicitly typed matrix value or an entrywise residual definition.
+- Finite-sum interchange remains unresolved (line 350): after the attempted `sum_comm`, the two sides differ in the order of summation over `Fin N` and `Fin d`. The exact index swap must be shown.
+- **Current gate:** G1 project build PASS; G2 contract compile FAIL. No theorem statement weakened, no `sorry` or axiom added, and no physical or video-system qualification follows from this run.
