@@ -168,3 +168,29 @@ the complete `lake build EISKKA` gate. Do not advance to G2 until G1 is green.
 ## Interpretation and next action
 
 The project/toolchain path is working reproducibly in a fresh GitHub-hosted runner. G1 is a real successful Lean build, not merely configuration. G2 is also a real Lean invocation, and it has exposed multiple source-level blockers in the supplied contract. The next step is a separate repair branch with small, independently compiled changes: first establish the module's noncomputable boundary and an explicit natural-number distance definition, then repair the dependent proofs one diagnostic at a time. Preserve this unchanged G2 baseline for comparison. Do not treat a successful compile as validation of the contract's physical assumptions, provenance, temporal workload model, or dimensionally correct CO2e calculation.
+
+
+## G2 repair branch: run #39
+
+- Run [#39](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49306852406)
+  completed **FAILED** against repair-branch source commit
+  `b47473d96e83dc2e85d56b3ee4651fd529ba681c`.
+- Lean 4.36.0 installation, Lake dependency resolution, Mathlib cache, and
+  G1 `lake build EISKKA`: **PASS**.
+- G2 `lake env lean EISKKA/Contracts/VLPIContract.lean`: **FAIL**.
+- The source-level diagnostics are now classified in
+  [G2-RUN-39-REPAIR-PLAN.md](G2-RUN-39-REPAIR-PLAN.md): (1) the distance-fiber
+  injection attempts to construct a bounded `Fin (N-r)` value using
+  membership evidence unavailable to its total map; (2) off-block matrix
+  subtraction needs an explicit typing/elaboration repair; and (3) the
+  Frobenius proof needs an explicitly instantiated finite-sum interchange.
+- No theorem statement was weakened, no `sorry` or axiom was added, and no
+  source proof repair is claimed by this documentation commit.
+- The original G2 baseline branch remains unchanged. G2R remains **NOT
+  PASSED** until a subsequent source revision compiles the full contract.
+
+**Next action:** repair and compile the distance-fiber lemma in isolation
+first; then address matrix subtraction, finite-sum interchange, and the full
+G2 file in separate, evidence-backed steps. Semantic review of the block
+partition, ENOB derivation, CO2e units, and long-form assumptions remains a
+separate G3 obligation.
