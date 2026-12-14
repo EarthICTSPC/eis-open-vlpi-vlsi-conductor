@@ -11,6 +11,12 @@
 4. Identify normalization, loss, noise, precision, and calibration obligations.
 5. Distinguish paper-reported results from EIS mathematical reconstruction and new hypotheses.
 
+## Primary research reference
+
+Tian et al., *PhotoniX* **6**, 45 (2025), DOI: [10.1186/s43074-025-00182-7](https://doi.org/10.1186/s43074-025-00182-7).
+
+Use the publication as the source for paper-reported device details and results. Cite the relevant page, figure, equation, or supplementary section for each extracted claim. This chapter's explanations and exercises are educational material; EIS reconstructions and formal results must be labeled separately.
+
 ## 1. The computational role of interference
 
 For complex fields (A) and (B), an ideal two-output balanced-interference arrangement can be normalized so that the detector difference is proportional to
