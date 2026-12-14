@@ -36,7 +36,7 @@ abbrev EISKKA.RealMatrix (N d : ℕ) := Matrix (Fin N) (Fin d) ℝ
 
 /--
 Natural-number distance used by the VLPI contract. This explicit definition
-avoids relying on a distance instance or a library-specific `EISKKA.natDistance` name.
+avoids relying on a `Nat.dist` declaration unavailable in this pinned Mathlib build.
 -/
 def EISKKA.natDistance (a b : ℕ) : ℕ :=
   if a ≤ b then b - a else a - b
