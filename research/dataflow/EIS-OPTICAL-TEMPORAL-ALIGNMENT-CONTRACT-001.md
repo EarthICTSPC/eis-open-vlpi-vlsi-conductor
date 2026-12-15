@@ -16,6 +16,26 @@ Logical identity and physical alignment are separate obligations:
 
 A matching operation key is necessary for correct pairing but is not evidence of optical arrival-time alignment.
 
+## 2A. Tian source-recovery baseline (bounded)
+
+The published PhotoniX article and its PDF provide the following source-reported facts relevant to this contract:
+
+| Item | Source-reported detail | EIS interpretation / limit |
+|---|---|---|
+| PIC phase shifters | 11 MZI cells; each has one external and two internal thermal phase shifters; TiN heaters are reported as 200 µm × 2 µm, 12 Ω/sq | Configuration elements are thermal. The article does not give a settling-time distribution or a per-epoch calibration-validity interval. |
+| Interference components | Each MZI uses one 1×2 and one 2×2 MMI as 50/50 splitters | Does not disclose a complete per-path length/skew table for the broadcast network. |
+| Thermal environment | TEC/thermistor feedback stabilizes chip temperature at 25 ± 0.2 °C | Temperature stabilization is reported; this is not a measurement of A/B arrival skew or phase drift under all operating conditions. |
+| High-speed demonstration | The text says an external LiNbO₃ modulator drives light at 5 Gbaud; the figure caption describes the eye-diagram signal as 5 GHz | Preserve this wording discrepancy. Do not silently equate symbol rate and clock frequency. |
+| High-speed optical distribution | The modulated light is injected into the PTC and broadcast to all Aᵢ and Bᵢ ports to emulate high-speed modulated inputs | This demonstrates a high-speed modulated waveform through the chip/broadcast structure. It does not, by itself, document independently driven A and B data streams with a measured relative-skew sweep. |
+| High-speed readout | PD photoelectric conversion followed by a high-speed oscilloscope eye diagram | The article does not state a detector bandwidth, numerical integration window, A/B timing budget, or path-delay tolerance in the cited passage. |
+| Passive prototype BPD | The article says the passive prototype's balanced detection is implemented by paired power meters at two grating couplers; integrated balanced photodiodes are described as a practical active implementation | Do not attribute an integrated BPD measurement to the passive prototype. |
+
+These facts support a two-plane *modeling distinction*: thermal phase shifters program/configure the interference state, while an external electro-optic modulator supplies the cited high-speed waveform for the eye-diagram experiment. They do **not** establish the settling time, maximum reconfiguration rate, fixed-configuration throughput limit, or a numerical optical alignment envelope.
+
+The article's statement that phase shifters may support frequent long-term updates is not a measured settling-time specification. Likewise, the 5 Gbaud/5 GHz passage is not a timing-closure report. EIS should describe the “clock tyranny is relocated” proposition as a useful architectural hypothesis: configuration changes have a settling/calibration constraint, while fixed-configuration operation has data-modulation, broadcast-skew, propagation, and detector constraints. Which one dominates depends on the device and workload and remains to be measured.
+
+**Source:** Tian et al., “Photonic transformer chip: interference is all you need,” *PhotoniX* 6, 45 (2025), DOI 10.1186/s43074-025-00182-7. See the article's hardware architecture, experimental measurements, high-speed setup, and chip-fabrication/package sections.
+
 ## 2. Explicit non-claims
 
 This draft does not claim that:
@@ -87,7 +107,7 @@ No numerical envelope is assigned in this draft.
 
 ## 6. Experimental sequence
 
-1. Recover source-level details for the specific Tian experiment or EIS candidate: modulation, framing, optical path/fanout, detector, integration, and calibration.
+1. Recover any remaining source-level details for the specific Tian experiment or EIS candidate: exact high-speed waveform/framing, independent A/B drive conditions (if any), optical path/fanout lengths, detector response, integration, and calibration. The article-level facts in §2A are not a substitute for supplementary/raw setup data.
 2. Establish the measurement reference planes and a traceable timing/phase calibration.
 3. Characterize configuration settling separately from data modulation.
 4. Recover or design the relevant path-length differences first, then characterize detector/readout response as a function of ΔL and Δφ over a declared test domain. Convert ΔL to Δt using the appropriate group velocity (Δt ≈ ΔL/v_g only within the validated propagation model); include dispersion and wavelength dependence where material.
@@ -120,6 +140,6 @@ This contract may advance from draft only when:
 
 - Logical token identity conservation: implementation in progress in the separate Lean protocol project; CI result required before claiming proof. A/B ID namespaces are independent because the token types are distinct.
 - Physical temporal alignment: contract drafted; no numeric tolerance or physical result claimed.
-- Tian source recovery: required before assigning Tian-specific numerical requirements.
+- Tian source recovery: article-level baseline recorded in §2A; path lengths, broadcast skew, detector bandwidth/integration, independent A/B high-speed drive, and thermal settling remain unresolved.
 - Topology selection: none.
 - Physical qualification: none.
