@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.com/schemas/EIS-AGENT-RESULT-001.schema.json",
+  "title": "EIS Agent Result Envelope",
+  "description": "Machine-readable v0.1 result envelope. Passing schema validation checks structure only; it does not verify claims, artifacts, provenance, authorization, or acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "attempt_id", "worker_id", "worker_version", "status", "started_at", "finished_at", "outputs", "evidence", "provenance", "assumptions", "uncertainties", "resource_usage", "unresolved_obligations"],
+  "properties": {
+    "task_id": { "$ref": "#/$defs/id" },
+    "attempt_id": { "$ref": "#/$defs/id" },
+    "worker_id": { "type": "string", "minLength": 1 },
+    "worker_version": { "type": "string", "minLength": 1 },
+    "status": { "enum": ["SUCCEEDED", "FAILED", "BLOCKED", "INCONCLUSIVE", "CANCELLED"] },
+    "started_at": { "type": "string", "format": "date-time" },
+    "finished_at": { "type": "string", "format": "date-time" },
+    "outputs": { "type": "array", "items": { "$ref": "#/$defs/artifactRef" } },
+    "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+    "provenance": {
+      "type": "object",
+      "required": ["input_hashes", "source_revisions", "environment"],
+      "properties": {
+        "input_hashes": { "type": "array", "items": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" } },
+        "source_revisions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "environment": { "type": "object" },
+        "transformations": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "assumptions": { "type": "array", "items": { "type": "string" } },
+    "uncertainties": { "type": "array", "items": { "type": "string" } },
+    "resource_usage": {
+      "type": "object",
+      "required": ["elapsed_time", "compute", "memory", "cost"],
+      "properties": {
+        "elapsed_time": { "$ref": "#/$defs/measurement" },
+        "compute": { "$ref": "#/$defs/measurement" },
+        "memory": { "$ref": "#/$defs/measurement" },
+        "cost": { "$ref": "#/$defs/measurement" },
+        "other": { "type": "object", "additionalProperties": { "$ref": "#/$defs/measurement" } }
+      }
+    },
+    "unresolved_obligations": { "type": "array", "items": { "type": "string" } },
+    "failure": {
+      "type": "object",
+      "required": ["error_class", "message", "retryable"],
+      "properties": {
+        "error_class": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "logs": { "type": "array", "items": { "$ref": "#/$defs/artifactRef" } },
+        "retryable": { "type": "boolean" },
+        "partial_work_disposition": { "type": "string" }
+      }
+    },
+    "recommendation": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "enum": ["FAILED", "BLOCKED"] } }, "required": ["status"] },
+      "then": { "required": ["failure"] }
+    },
+    {
+      "if": { "properties": { "status": { "const": "SUCCEEDED" } }, "required": ["status"] },
+      "then": { "not": { "required": ["failure"] } }
+    }
+  ],
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+    "artifactRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["uri", "media_type"],
+      "properties": {
+        "uri": { "type": "string", "minLength": 1 },
+        "media_type": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "role": { "type": "string" }
+      }
+    },
+    "measurement": {
+      "type": "object", "additionalProperties": false,
+      "required": ["value", "unit"],
+      "properties": {
+        "value": { "type": "number", "minimum": 0 },
+        "unit": { "type": "string", "minLength": 1 },
+        "uncertainty": { "type": "number", "minimum": 0 }
+      }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["evidence_id", "evidence_type", "claim", "classification", "source", "artifact", "tool", "input_hashes", "timestamp", "limitations"],
+      "properties": {
+        "evidence_id": { "$ref": "#/$defs/id" },
+        "evidence_type": { "type": "string", "minLength": 1 },
+        "claim": { "type": "string", "minLength": 1 },
+        "classification": { "enum": ["SOURCE_REPORTED", "ASSUMED", "DERIVED", "FORMALLY_PROVED", "SIMULATED", "MEASURED", "QUALIFIED", "UNKNOWN"] },
+        "source": { "type": "string", "minLength": 1 },
+        "task_id": { "$ref": "#/$defs/id" },
+        "attempt_id": { "$ref": "#/$defs/id" },
+        "artifact": { "$ref": "#/$defs/artifactRef" },
+        "tool": { "type": "string", "minLength": 1 },
+        "tool_version": { "type": "string" },
+        "configuration": { "type": "object" },
+        "environment": { "type": "object" },
+        "input_hashes": { "type": "array", "items": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" } },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "clock_basis": { "type": "string" },
+        "units": { "type": "string" },
+        "reference_planes": { "type": "array", "items": { "type": "string" } },
+        "uncertainty": { "type": "string" },
+        "operating_domain": { "type": "string" },
+        "validator": { "type": "string" },
+        "validation_result": { "type": "string" },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}
