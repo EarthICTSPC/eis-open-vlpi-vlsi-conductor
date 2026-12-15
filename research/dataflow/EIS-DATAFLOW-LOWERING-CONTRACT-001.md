@@ -85,7 +85,40 @@ Do not infer physical port mappings from row-major/column-major storage conventi
 
 The EIS detector convention Y=2R Re(AB*) must not be silently replaced with an imaginary cross-term. Derive the exact equation from the selected readout circuit and declare normalization.
 
-## 7. Verification obligations
+## 7. Attention and nonlinear-operator constraint — KKA path
+
+For an EIS attention path adopting Tian-style Kramers–Kronig attention (KKA),
+there is **no explicit electronic SoftMax operation** in the lowered operator
+sequence. Do not insert a conventional transformer SoftMax node, SoftMax
+token, electronic normalization stage, or mandatory SoftMax post-op between
+photonic interference and downstream consumption. This is an architecture
+constraint for the KKA path, not a claim that the generic scheduler itself
+implements attention arithmetic.
+
+The KKA operator must carry its own explicit mathematical/operator contract:
+operand roles and shapes; amplitude/phase encoding; the specified
+amplitude–phase-coupling nonlinearity; interference/readout observable;
+normalization or scaling if required by the selected formulation; output
+semantics; approximation relation to the chosen reference; and numerical
+error/quality criteria. Do not silently substitute conventional
+`softmax(QKᵀ/√d)V` semantics for the KKA operator, or claim exact numerical
+equivalence merely because both are called attention.
+
+The scheduler remains attention-implementation agnostic. Its Lean protocol
+may prove token identity, pairing, epoch association, resource bounds and
+completion without introducing a SoftMax event. A generic electronic
+post-operation may exist only when independently required by the selected
+workload/operator contract; it must not be a default SoftMax stage.
+
+For VRT/REDS4, the fact that Tian's KKA removes explicit SoftMax from its
+attention mechanism does **not** establish that replacing VRT attention with
+KKA preserves reconstruction quality. That is a separate semantic and
+empirical validation obligation: evaluate the complete reconstruction using
+the declared REDS4 protocol and report PSNR/SSIM (and any separately declared
+perceptual metric). Do not infer video-quality preservation from the local
+optical interference equation alone.
+
+## 8. Verification obligations
 
 Separate claims:
 - semantic preservation within stated tolerance;
