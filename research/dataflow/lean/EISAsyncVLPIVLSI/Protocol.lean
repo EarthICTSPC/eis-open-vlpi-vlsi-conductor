@@ -10,8 +10,8 @@ finite ingress queues, a single outstanding-operation slot, matching-pair
 acceptance, completion, and count-conservation invariants.
 
 The accounting theorem counts each A and B token as queued, in-flight, or
-represented by a completed operation. It does NOT yet prove token-ID
-uniqueness, multiset conservation, payload correctness, physical timing,
+represented by a completed operation. Token IDs are retained in records, but
+uniqueness and multiset conservation are not yet proved. Payload correctness, physical timing,
 optical behavior, CDC, or hardware refinement.
 -/
 
@@ -27,12 +27,14 @@ structure OperationKey where
 
 /-- A-side token. The payload is abstract and intentionally uninterpreted. -/
 structure AToken where
+  tokenId : Nat
   key : OperationKey
   payload : Nat
   deriving DecidableEq, Repr
 
 /-- B-side token. A separate type prevents accidental role interchange. -/
 structure BToken where
+  tokenId : Nat
   key : OperationKey
   payload : Nat
   deriving DecidableEq, Repr
@@ -265,6 +267,30 @@ theorem step_preserves_token_accounting
         omega
       · simp [TokenAccounting, inFlightCount, active] at *
         omega
+
+
+/--
+Completion is a lossless record transfer at the abstract state level:
+the exact in-flight operation, including both operand-token IDs and payloads,
+is appended to the completed ledger, and the active slot is cleared.
+-/
+theorem completion_preserves_exact_token_records
+    {s s' : ProtocolState}
+    (op : InFlight)
+    (active : s.inFlight = some op)
+    (hStep : Step s s') :
+    s'.inFlight = none ∧ s'.completed = s.completed ++ [op] := by
+  cases hStep with
+  | complete op' hActive =>
+      simp_all
+  | enqueueA a room =>
+      simp_all
+  | enqueueB b room =>
+      simp_all
+  | acceptPair accepted =>
+      cases accepted with
+      | mk idle aHead bHead matching =>
+          simp_all
 
 /-- Every finitely reachable state satisfies both capacity and accounting. -/
 inductive Reachable (config : ProtocolConfig) : ProtocolState → Prop where
