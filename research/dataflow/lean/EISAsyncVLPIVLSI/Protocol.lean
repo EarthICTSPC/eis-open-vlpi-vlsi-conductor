@@ -114,6 +114,18 @@ inductive PairAcceptance : ProtocolState → ProtocolState → Prop where
           inFlight := some ⟨a.key, a, b⟩ }
 
 /--
+Completion is isolated as its own transition relation so completion-specific
+identity claims cannot accidentally quantify over enqueue or acceptance.
+-/
+inductive Completion : ProtocolState → ProtocolState → Prop where
+  | mk
+      {s : ProtocolState}
+      (op : InFlight)
+      (active : s.inFlight = some op) :
+      Completion s
+        { s with inFlight := none, completed := s.completed ++ [op] }
+
+/--
 Legal protocol transitions. Enqueue is permitted only when the corresponding
 finite queue has room. Pair acceptance consumes exactly the matching heads.
 Completion retires the retained pair into the completed-operation ledger.
@@ -134,11 +146,9 @@ inductive Step : ProtocolState → ProtocolState → Prop where
       (accepted : PairAcceptance s s') :
       Step s s'
   | complete
-      {s : ProtocolState}
-      (op : InFlight)
-      (active : s.inFlight = some op) :
-      Step s
-        { s with inFlight := none, completed := s.completed ++ [op] }
+      {s s' : ProtocolState}
+      (completed : Completion s s') :
+      Step s s'
 
 /--
 Pair-identity theorem: every pair-acceptance transition consumes matching
@@ -228,8 +238,10 @@ theorem step_preserves_capacity
             exact Nat.le_trans (Nat.le_succ _) ha
           · rw [bHead] at hb
             exact Nat.le_trans (Nat.le_succ _) hb
-  | complete op active =>
-      exact hCapacity
+  | complete completed =>
+      cases completed with
+      | mk op active =>
+          exact hCapacity
 
 /--
 Each transition preserves count-level token accounting:
@@ -260,13 +272,15 @@ theorem step_preserves_token_accounting
             omega
           · simp [TokenAccounting, inFlightCount, idle, bHead] at *
             omega
-  | complete op active =>
-      rcases hAccounting with ⟨ha, hb⟩
-      constructor
-      · simp [TokenAccounting, inFlightCount, active] at *
-        omega
-      · simp [TokenAccounting, inFlightCount, active] at *
-        omega
+  | complete completed =>
+      cases completed with
+      | mk op active =>
+          rcases hAccounting with ⟨ha, hb⟩
+          constructor
+          · simp [TokenAccounting, inFlightCount, active] at *
+            omega
+          · simp [TokenAccounting, inFlightCount, active] at *
+            omega
 
 
 /--
@@ -276,21 +290,14 @@ is appended to the completed ledger, and the active slot is cleared.
 -/
 theorem completion_preserves_exact_token_records
     {s s' : ProtocolState}
-    (op : InFlight)
-    (active : s.inFlight = some op)
-    (hStep : Step s s') :
-    s'.inFlight = none ∧ s'.completed = s.completed ++ [op] := by
-  cases hStep with
-  | complete op' hActive =>
-      simp_all
-  | enqueueA a room =>
-      simp_all
-  | enqueueB b room =>
-      simp_all
-  | acceptPair accepted =>
-      cases accepted with
-      | mk idle aHead bHead matching =>
-          simp_all
+    (hComplete : Completion s s') :
+    ∃ op : InFlight,
+      s.inFlight = some op ∧
+      s'.inFlight = none ∧
+      s'.completed = s.completed ++ [op] := by
+  cases hComplete with
+  | mk op active =>
+      exact ⟨op, active, rfl, rfl⟩
 
 /-- Every finitely reachable state satisfies both capacity and accounting. -/
 inductive Reachable (config : ProtocolConfig) : ProtocolState → Prop where
