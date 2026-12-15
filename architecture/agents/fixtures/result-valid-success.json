@@ -1,0 +1,53 @@
+{
+  "task_id": "EIS-DEMO-TASK-001",
+  "attempt_id": "EIS-DEMO-TASK-001-ATTEMPT-001",
+  "worker_id": "fixture-worker",
+  "worker_version": "fixture-1.0.0",
+  "status": "SUCCEEDED",
+  "started_at": "2026-12-15T12:00:01Z",
+  "finished_at": "2026-12-15T12:00:02Z",
+  "outputs": [
+    {
+      "uri": "artifact://fixtures/inspection-summary.txt",
+      "media_type": "text/plain",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "role": "inspection-summary"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "EIS-DEMO-EVIDENCE-001",
+      "evidence_type": "schema-fixture",
+      "claim": "The example result envelope conforms structurally to the result schema.",
+      "classification": "DERIVED",
+      "source": "EIS-AGENT-RESULT-001.schema.json",
+      "task_id": "EIS-DEMO-TASK-001",
+      "attempt_id": "EIS-DEMO-TASK-001-ATTEMPT-001",
+      "artifact": {
+        "uri": "artifact://fixtures/inspection-summary.txt",
+        "media_type": "text/plain",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "tool": "jsonschema",
+      "tool_version": "4.24.0",
+      "input_hashes": [],
+      "timestamp": "2026-12-15T12:00:02Z",
+      "limitations": ["Illustrative fixture only; does not establish runtime acceptance."]
+    }
+  ],
+  "provenance": {
+    "input_hashes": [],
+    "source_revisions": ["fixture-only"],
+    "environment": { "purpose": "schema-known-answer-fixture" },
+    "transformations": []
+  },
+  "assumptions": [],
+  "uncertainties": ["Fixture demonstrates schema shape only."],
+  "resource_usage": {
+    "elapsed_time": { "value": 1, "unit": "s" },
+    "compute": { "value": 0, "unit": "vCPU-s" },
+    "memory": { "value": 0, "unit": "MiB" },
+    "cost": { "value": 0, "unit": "USD" }
+  },
+  "unresolved_obligations": ["Implement and test runtime idempotency and concurrency semantics."]
+}
