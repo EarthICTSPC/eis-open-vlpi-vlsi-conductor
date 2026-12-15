@@ -3,16 +3,14 @@ import Std
 /-!
 # EIS-ASYNC-VLPI-VLSI-INTERFACE-001
 
-M0 abstract protocol model.
+M0/M1 abstract protocol model.
 
-This module defines typed A/B operand tokens, explicit operation identity,
-finite queue state with configured capacities, a single outstanding-operation
-slot, and the first legal transition: accepting a matching A/B head pair.
+The model defines typed A/B operand tokens, explicit operation identity,
+finite ingress queues, a single outstanding-operation slot, capacity-guarded
+enqueue transitions, and matching-pair acceptance.
 
 No optical payload semantics, physical timing, CDC, or hardware refinement
-is modeled here. Queue capacity is represented in the state; enqueue and
-capacity-preservation transitions are deliberately deferred to the next
-proof increment.
+is modeled here.
 -/
 
 namespace EISAsyncVLPIVLSI
@@ -65,12 +63,30 @@ def WithinCapacity (s : ProtocolState) : Prop :=
 def initialState (config : ProtocolConfig) : ProtocolState :=
   { config := config, aQueue := [], bQueue := [], inFlight := none }
 
+/-- The initial state respects every natural-number queue capacity. -/
+theorem initial_state_within_capacity (config : ProtocolConfig) :
+    WithinCapacity (initialState config) := by
+  simp [WithinCapacity, initialState]
+
 /--
-The first protocol transition: consume exactly the two queue heads, provided
-their full operation keys agree and the single outstanding slot is idle.
-No arrival-order pairing is permitted when keys differ.
+Legal protocol transitions.
+
+Enqueue is permitted only when the corresponding finite queue has room.
+Pair acceptance consumes exactly the two matching queue heads and requires
+the single outstanding slot to be idle. No arrival-order pairing is allowed
+when operation keys differ.
 -/
 inductive Step : ProtocolState → ProtocolState → Prop where
+  | enqueueA
+      {s : ProtocolState}
+      (a : AToken)
+      (room : s.aQueue.length < s.config.aCapacity) :
+      Step s { s with aQueue := s.aQueue ++ [a] }
+  | enqueueB
+      {s : ProtocolState}
+      (b : BToken)
+      (room : s.bQueue.length < s.config.bCapacity) :
+      Step s { s with bQueue := s.bQueue ++ [b] }
   | acceptPair
       {s : ProtocolState}
       {a : AToken}
@@ -88,9 +104,8 @@ inductive Step : ProtocolState → ProtocolState → Prop where
           inFlight := some ⟨a.key⟩ }
 
 /--
-Pair-identity theorem: every legal transition in this M0 model is an accepted
-pair; the exact A and B heads have equal keys, and the resulting in-flight
-operation carries that same key.
+Pair-identity theorem: every legal pair-acceptance transition consumes
+matching A/B heads and assigns their common key to the in-flight operation.
 -/
 theorem accepted_pair_identity
     {s s' : ProtocolState}
@@ -102,10 +117,14 @@ theorem accepted_pair_identity
       a.key = b.key ∧
       s'.inFlight = some ⟨a.key⟩ := by
   cases hStep with
+  | enqueueA a room =>
+      simp
+  | enqueueB b room =>
+      simp
   | acceptPair idle aHead bHead matching =>
       exact ⟨_, _, _, _, aHead, bHead, matching, rfl⟩
 
-/-- A useful corollary exposing the accepted key without payload assumptions. -/
+/-- Accepted A/B operands necessarily belong to the same configuration epoch. -/
 theorem accepted_pair_epoch_matches
     {s s' : ProtocolState}
     (hStep : Step s s') :
@@ -115,9 +134,60 @@ theorem accepted_pair_epoch_matches
       s.bQueue = b :: bTail ∧
       a.key.configEpoch = b.key.configEpoch ∧
       s'.inFlight = some ⟨a.key⟩ := by
-  obtain ⟨a, aTail, b, bTail, ha, hb, hkeys, hout⟩ :=
-    accepted_pair_identity hStep
-  exact ⟨a, aTail, b, bTail, ha, hb,
-    congrArg OperationKey.configEpoch hkeys, hout⟩
+  cases hStep with
+  | enqueueA a room =>
+      simp
+  | enqueueB b room =>
+      simp
+  | acceptPair idle aHead bHead matching =>
+      exact ⟨_, _, _, _, aHead, bHead,
+        congrArg OperationKey.configEpoch matching, rfl⟩
+
+/--
+Every legal transition preserves both finite queue-capacity bounds.
+This is the inductive no-overflow invariant for the M1 transition system.
+-/
+theorem step_preserves_capacity
+    {s s' : ProtocolState}
+    (hCapacity : WithinCapacity s)
+    (hStep : Step s s') :
+    WithinCapacity s' := by
+  cases hStep with
+  | enqueueA a room =>
+      rcases hCapacity with ⟨ha, hb⟩
+      constructor
+      · simpa using Nat.succ_le_of_lt room
+      · exact hb
+  | enqueueB b room =>
+      rcases hCapacity with ⟨ha, hb⟩
+      constructor
+      · exact ha
+      · simpa using Nat.succ_le_of_lt room
+  | acceptPair idle aHead bHead matching =>
+      rcases hCapacity with ⟨ha, hb⟩
+      constructor
+      · rw [aHead] at ha
+        exact Nat.le_trans (Nat.le_succ _) ha
+      · rw [bHead] at hb
+        exact Nat.le_trans (Nat.le_succ _) hb
+
+/-- Every state reachable by finitely many legal steps remains within capacity. -/
+inductive Reachable (config : ProtocolConfig) : ProtocolState → Prop where
+  | initial : Reachable config (initialState config)
+  | step {s s' : ProtocolState}
+      (hReach : Reachable config s)
+      (hStep : Step s s') :
+      Reachable config s'
+
+theorem reachable_states_within_capacity
+    {config : ProtocolConfig}
+    {s : ProtocolState}
+    (hReach : Reachable config s) :
+    WithinCapacity s := by
+  induction hReach with
+  | initial =>
+      exact initial_state_within_capacity config
+  | step hReach hStep ih =>
+      exact step_preserves_capacity ih hStep
 
 end EISAsyncVLPIVLSI
