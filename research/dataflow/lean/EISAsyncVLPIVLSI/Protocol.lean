@@ -162,15 +162,13 @@ inductive Step : ProtocolState → ProtocolState → Prop where
       (a : AToken)
       (room : s.aQueue.length < s.config.aCapacity)
       (fresh : a.tokenId ∉ s.admittedAIds) :
-      Step s { s with aQueue := s.aQueue ++ [a], aAdmitted := s.aAdmitted + 1,
-        admittedAIds := s.admittedAIds ++ [a.tokenId] }
+      Step s { s with aQueue := s.aQueue ++ [a], aAdmitted := s.aAdmitted + 1, admittedAIds := s.admittedAIds ++ [a.tokenId] }
   | enqueueB
       {s : ProtocolState}
       (b : BToken)
       (room : s.bQueue.length < s.config.bCapacity)
       (fresh : b.tokenId ∉ s.admittedBIds) :
-      Step s { s with bQueue := s.bQueue ++ [b], bAdmitted := s.bAdmitted + 1,
-        admittedBIds := s.admittedBIds ++ [b.tokenId] }
+      Step s { s with bQueue := s.bQueue ++ [b], bAdmitted := s.bAdmitted + 1, admittedBIds := s.admittedBIds ++ [b.tokenId] }
   | acceptPair
       {s s' : ProtocolState}
       (accepted : PairAcceptance s s') :
@@ -344,8 +342,9 @@ theorem step_preserves_token_id_accounting
   cases hStep with
   | enqueueA a room fresh =>
       rcases hIds with ⟨ha, hb⟩
-      constructor <;>
-        simp [TokenIdAccounting, AInventory, BInventory] at *
+      constructor
+      · simpa [AInventory, ha]
+      · simpa [BInventory, hb]
   | enqueueB b room fresh =>
       rcases hIds with ⟨ha, hb⟩
       constructor <;>
@@ -354,14 +353,16 @@ theorem step_preserves_token_id_accounting
       cases accepted with
       | mk idle aHead bHead matching =>
           rcases hIds with ⟨ha, hb⟩
-          constructor <;>
-            simp [TokenIdAccounting, AInventory, BInventory, idle, aHead, bHead] at *
+          constructor
+          · simpa [AInventory, idle, aHead] using ha
+          · simpa [BInventory, idle, bHead] using hb
   | complete completed =>
       cases completed with
       | mk op active =>
           rcases hIds with ⟨ha, hb⟩
-          constructor <;>
-            simp [TokenIdAccounting, AInventory, BInventory, active] at *
+          constructor
+          · simpa [AInventory, active] using ha
+          · simpa [BInventory, active] using hb
 
 /-- Every finitely reachable state preserves every admitted A/B token ID. -/
 theorem reachable_states_preserve_token_id_accounting
@@ -382,6 +383,18 @@ inductive Reachable (config : ProtocolConfig) : ProtocolState → Prop where
       (hReach : Reachable config s)
       (hStep : Step s s') :
       Reachable config s'
+
+ /-- Every finitely reachable state preserves every admitted A/B token ID. -/
+theorem reachable_states_preserve_token_id_accounting
+    {config : ProtocolConfig}
+    {s : ProtocolState}
+    (hReach : Reachable config s) :
+    TokenIdAccounting s := by
+  induction hReach with
+  | initial =>
+      simp [TokenIdAccounting, AInventory, BInventory, initialState]
+  | step hReach hStep ih =>
+      exact step_preserves_token_id_accounting ih hStep
 
 theorem reachable_states_within_capacity
     {config : ProtocolConfig}
