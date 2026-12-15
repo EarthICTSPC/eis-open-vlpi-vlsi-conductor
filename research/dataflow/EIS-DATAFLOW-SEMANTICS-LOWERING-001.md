@@ -68,6 +68,25 @@ Compare matrix/block, tree reduction/aggregation, graph interaction, or composit
 - VRT application uses measured G1 evidence before architecture-specific mapping.
 - No topology or photonic advantage is selected by this charter.
 
+## KKA / no-electronic-SoftMax architecture rule
+
+For an EIS attention operator that adopts Tian-style Kramers–Kronig attention
+(KKA), the lowered path contains **no explicit electronic SoftMax operation**.
+The Conductor must not synthesize a conventional SoftMax node, SoftMax token,
+or mandatory electronic SoftMax post-op into that path. The optical KKA
+operator is a distinct mathematical operator whose amplitude–phase coupling,
+interference/readout, output semantics and approximation relation must be
+specified explicitly. Do not assume exact equivalence to conventional
+SoftMax attention.
+
+This rule does not make the generic scheduler responsible for attention
+arithmetic: Lean scheduler proofs govern operand identity, matching, epoch,
+credits, occupancy and completion, not SoftMax or KKA numerical behavior.
+Generic post-ops remain workload-contract driven and must not silently
+reintroduce SoftMax. Any VRT/REDS4 replacement of conventional attention by
+KKA requires separate end-to-end reconstruction-quality validation; removal
+of SoftMax alone is not evidence of preserved PSNR/SSIM.
+
 ## Evidence discipline
 
 Use EIS tags: SOURCE_REPORTED, ASSUMED, DERIVED, FORMALLY_PROVED, SIMULATED, MEASURED, QUALIFIED, UNKNOWN. Literature results are not EIS measurements. Compiler success is not physical correctness. Simulation is not physical qualification.
