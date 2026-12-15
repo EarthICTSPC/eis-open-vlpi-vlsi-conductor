@@ -61,11 +61,36 @@ structure ProtocolState where
   completed : List InFlight
   aAdmitted : Nat
   bAdmitted : Nat
+  /-- Append-only history of admitted A-token identities. -/
+  admittedAIds : List Nat
+  /-- Append-only history of admitted B-token identities. -/
+  admittedBIds : List Nat
   deriving Repr
 
 /-- The number of accepted operations currently occupying the in-flight slot. -/
 def inFlightCount (s : ProtocolState) : Nat :=
   if s.inFlight.isSome then 1 else 0
+
+/--
+A-token identities in lifecycle order: completed operations, the active
+operation (if any), then queued tokens. This ordering makes every legal
+transfer an exact list-preserving move rather than merely a count update.
+-/
+def AInventory (s : ProtocolState) : List Nat :=
+  s.completed.map (fun op => op.aToken.tokenId) ++
+    s.inFlight.toList.map (fun op => op.aToken.tokenId) ++
+    s.aQueue.map (fun token => token.tokenId)
+
+/-- B-token identities in the same lifecycle order as AInventory. -/
+def BInventory (s : ProtocolState) : List Nat :=
+  s.completed.map (fun op => op.bToken.tokenId) ++
+    s.inFlight.toList.map (fun op => op.bToken.tokenId) ++
+    s.bQueue.map (fun token => token.tokenId)
+
+/-- Exact identity conservation, independently for the two operand streams. -/
+def TokenIdAccounting (s : ProtocolState) : Prop :=
+  AInventory s = s.admittedAIds ∧
+  BInventory s = s.admittedBIds
 
 /-- Count conservation for A and B independently across the lifecycle. -/
 def TokenAccounting (s : ProtocolState) : Prop :=
@@ -80,7 +105,8 @@ def WithinCapacity (s : ProtocolState) : Prop :=
 /-- Empty initial state for a selected queue-capacity configuration. -/
 def initialState (config : ProtocolConfig) : ProtocolState :=
   { config := config, aQueue := [], bQueue := [], inFlight := none,
-    completed := [], aAdmitted := 0, bAdmitted := 0 }
+    completed := [], aAdmitted := 0, bAdmitted := 0,
+    admittedAIds := [], admittedBIds := [] }
 
 /-- The initial state respects every natural-number queue capacity. -/
 theorem initial_state_within_capacity (config : ProtocolConfig) :
@@ -134,13 +160,17 @@ inductive Step : ProtocolState → ProtocolState → Prop where
   | enqueueA
       {s : ProtocolState}
       (a : AToken)
-      (room : s.aQueue.length < s.config.aCapacity) :
-      Step s { s with aQueue := s.aQueue ++ [a], aAdmitted := s.aAdmitted + 1 }
+      (room : s.aQueue.length < s.config.aCapacity)
+      (fresh : a.tokenId ∉ s.admittedAIds) :
+      Step s { s with aQueue := s.aQueue ++ [a], aAdmitted := s.aAdmitted + 1,
+        admittedAIds := s.admittedAIds ++ [a.tokenId] }
   | enqueueB
       {s : ProtocolState}
       (b : BToken)
-      (room : s.bQueue.length < s.config.bCapacity) :
-      Step s { s with bQueue := s.bQueue ++ [b], bAdmitted := s.bAdmitted + 1 }
+      (room : s.bQueue.length < s.config.bCapacity)
+      (fresh : b.tokenId ∉ s.admittedBIds) :
+      Step s { s with bQueue := s.bQueue ++ [b], bAdmitted := s.bAdmitted + 1,
+        admittedBIds := s.admittedBIds ++ [b.tokenId] }
   | acceptPair
       {s s' : ProtocolState}
       (accepted : PairAcceptance s s') :
@@ -298,6 +328,52 @@ theorem completion_preserves_exact_token_records
   cases hComplete with
   | mk op active =>
       exact ⟨op, active, rfl, rfl⟩
+
+
+/--
+Every transition preserves the complete ordered identity ledger. Enqueue
+extends both the live inventory and admission history; acceptance moves the
+same head identity into the in-flight slot; completion moves that identity
+into the completed ledger. No transition creates or discards an identity.
+-/
+theorem step_preserves_token_id_accounting
+    {s s' : ProtocolState}
+    (hIds : TokenIdAccounting s)
+    (hStep : Step s s') :
+    TokenIdAccounting s' := by
+  cases hStep with
+  | enqueueA a room fresh =>
+      rcases hIds with ⟨ha, hb⟩
+      constructor <;>
+        simp [TokenIdAccounting, AInventory, BInventory] at *
+  | enqueueB b room fresh =>
+      rcases hIds with ⟨ha, hb⟩
+      constructor <;>
+        simp [TokenIdAccounting, AInventory, BInventory] at *
+  | acceptPair accepted =>
+      cases accepted with
+      | mk idle aHead bHead matching =>
+          rcases hIds with ⟨ha, hb⟩
+          constructor <;>
+            simp [TokenIdAccounting, AInventory, BInventory, idle, aHead, bHead] at *
+  | complete completed =>
+      cases completed with
+      | mk op active =>
+          rcases hIds with ⟨ha, hb⟩
+          constructor <;>
+            simp [TokenIdAccounting, AInventory, BInventory, active] at *
+
+/-- Every finitely reachable state preserves every admitted A/B token ID. -/
+theorem reachable_states_preserve_token_id_accounting
+    {config : ProtocolConfig}
+    {s : ProtocolState}
+    (hReach : Reachable config s) :
+    TokenIdAccounting s := by
+  induction hReach with
+  | initial =>
+      simp [TokenIdAccounting, AInventory, BInventory, initialState]
+  | step hReach hStep ih =>
+      exact step_preserves_token_id_accounting ih hStep
 
 /-- Every finitely reachable state satisfies both capacity and accounting. -/
 inductive Reachable (config : ProtocolConfig) : ProtocolState → Prop where
