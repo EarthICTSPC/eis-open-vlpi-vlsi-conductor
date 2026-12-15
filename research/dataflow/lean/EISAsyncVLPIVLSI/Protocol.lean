@@ -343,13 +343,15 @@ theorem step_preserves_token_id_accounting
   | enqueueA a room fresh =>
       rcases hIds with ⟨ha, hb⟩
       constructor
-      · simpa [AInventory, List.append_assoc, ha]
-      · simpa [BInventory, hb]
+      · simpa [AInventory, List.append_assoc] using
+          congrArg (fun xs : List Nat => xs ++ [a.tokenId]) ha
+      · simpa [BInventory] using hb
   | enqueueB b room fresh =>
       rcases hIds with ⟨ha, hb⟩
       constructor
-      · simpa [AInventory, ha]
-      · simpa [BInventory, List.append_assoc, hb]
+      · simpa [AInventory] using ha
+      · simpa [BInventory, List.append_assoc] using
+          congrArg (fun xs : List Nat => xs ++ [b.tokenId]) hb
   | acceptPair accepted =>
       cases accepted with
       | mk idle aHead bHead matching =>
