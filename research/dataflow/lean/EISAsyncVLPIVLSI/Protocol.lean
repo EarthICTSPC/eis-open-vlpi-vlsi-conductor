@@ -17,6 +17,28 @@ optical behavior, CDC, or hardware refinement.
 
 namespace EISAsyncVLPIVLSI
 
+/-- Appending a fresh identity preserves list uniqueness. -/
+theorem nodup_append_singleton {α : Type} [DecidableEq α]
+    {xs : List α} {x : α}
+    (hxs : xs.Nodup) (hfresh : x ∉ xs) :
+    (xs ++ [x]).Nodup := by
+  induction xs with
+  | nil =>
+      simp
+  | cons y ys ih =>
+      simp only [List.nodup_cons] at hxs ⊢
+      rcases hxs with ⟨hy, hys⟩
+      constructor
+      · intro hmem
+        rcases List.mem_append.mp hmem with hmem | hmem
+        · exact hy hmem
+        · have hEq : y = x := List.mem_singleton.mp hmem
+          subst x
+          exact hfresh (by simp)
+      · apply ih hys
+        intro hx
+        exact hfresh (List.mem_cons_of_mem y hx)
+
 /-- Stable identity for one logical operation at the VLPI/VLSI boundary. -/
 structure OperationKey where
   workloadId : Nat
@@ -91,6 +113,10 @@ def BInventory (s : ProtocolState) : List Nat :=
 def TokenIdAccounting (s : ProtocolState) : Prop :=
   AInventory s = s.admittedAIds ∧
   BInventory s = s.admittedBIds
+
+/-- Each operand stream has its own numeric token-ID namespace. -/
+def AdmittedIdsUnique (s : ProtocolState) : Prop :=
+  s.admittedAIds.Nodup ∧ s.admittedBIds.Nodup
 
 /-- Count conservation for A and B independently across the lifecycle. -/
 def TokenAccounting (s : ProtocolState) : Prop :=
@@ -367,6 +393,18 @@ theorem step_preserves_token_id_accounting
           · simpa [AInventory, active] using ha
           · simpa [BInventory, active] using hb
 
+/-- Every reachable state has unique admitted IDs within each stream. -/
+theorem reachable_states_preserve_admitted_id_uniqueness
+    {config : ProtocolConfig}
+    {s : ProtocolState}
+    (hReach : Reachable config s) :
+    AdmittedIdsUnique s := by
+  induction hReach with
+  | initial =>
+      simp [AdmittedIdsUnique, initialState]
+  | step hReach hStep ih =>
+      exact step_preserves_admitted_id_uniqueness ih hStep
+
 /-- Every finitely reachable state satisfies both capacity and accounting. -/
 inductive Reachable (config : ProtocolConfig) : ProtocolState → Prop where
   | initial : Reachable config (initialState config)
@@ -374,6 +412,24 @@ inductive Reachable (config : ProtocolConfig) : ProtocolState → Prop where
       (hReach : Reachable config s)
       (hStep : Step s s') :
       Reachable config s'
+
+/-- Admission freshness preserves uniqueness of both ID ledgers. -/
+theorem step_preserves_admitted_id_uniqueness
+    {s s' : ProtocolState}
+    (hUnique : AdmittedIdsUnique s)
+    (hStep : Step s s') :
+    AdmittedIdsUnique s' := by
+  cases hStep with
+  | enqueueA a room fresh =>
+      rcases hUnique with ⟨ha, hb⟩
+      exact ⟨nodup_append_singleton ha fresh, hb⟩
+  | enqueueB b room fresh =>
+      rcases hUnique with ⟨ha, hb⟩
+      exact ⟨ha, nodup_append_singleton hb fresh⟩
+  | acceptPair accepted =>
+      exact hUnique
+  | complete completed =>
+      exact hUnique
 
 /-- Every finitely reachable state preserves every admitted A/B token ID. -/
 theorem reachable_states_preserve_token_id_accounting
