@@ -1,0 +1,22 @@
+{
+  "task_id": "EIS-DEMO-TASK-001",
+  "attempt_id": "EIS-DEMO-TASK-001-ATTEMPT-002",
+  "worker_id": "fixture-worker",
+  "worker_version": "fixture-1.0.0",
+  "status": "SUCCEEDED",
+  "started_at": "2026-12-15T12:00:01Z",
+  "finished_at": "2026-12-15T12:00:02Z",
+  "outputs": [],
+  "evidence": [],
+  "provenance": { "input_hashes": [], "source_revisions": [], "environment": {} },
+  "assumptions": [],
+  "uncertainties": [],
+  "resource_usage": {
+    "elapsed_time": { "value": 1, "unit": "s" },
+    "compute": { "value": 0, "unit": "vCPU-s" },
+    "memory": { "value": 0, "unit": "MiB" },
+    "cost": { "value": 0, "unit": "USD" }
+  },
+  "unresolved_obligations": [],
+  "failure": { "error_class": "contradiction", "message": "A SUCCEEDED result must not include failure.", "retryable": false }
+}
