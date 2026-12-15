@@ -148,11 +148,15 @@ def main():
     parser.add_argument("--crop-x", type=int, default=0)
     parser.add_argument("--output-dir", type=Path, default=Path("g1_vrt_trace"))
     parser.add_argument("--save-tensors", action="store_true")
+    parser.add_argument(
+        "--device", choices=("cuda", "cpu"), default="cuda",
+        help="Execution device. CPU is diagnostic-only and is not a GPU performance baseline.",
+    )
     args = parser.parse_args()
 
-    if not torch.cuda.is_available():
-        raise RuntimeError("A CUDA device is required for this diagnostic; no CPU fallback is claimed.")
-    device = torch.device("cuda")
+    if args.device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA was requested but is unavailable. Use --device cpu for a diagnostic trace.")
+    device = torch.device(args.device)
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     dataset = VideoRecurrentTestDataset(
@@ -218,7 +222,9 @@ def main():
             "python": platform.python_version(),
             "pytorch": torch.__version__,
             "cuda_runtime": torch.version.cuda,
-            "device": torch.cuda.get_device_name(0),
+            "device_type": device.type,
+            "device_name": torch.cuda.get_device_name(0) if device.type == "cuda" else platform.processor() or "CPU",
+            "execution_class": "GPU_RUNTIME_DIAGNOSTIC" if device.type == "cuda" else "CPU_DIAGNOSTIC_NOT_PERFORMANCE_BASELINE",
         },
         "checkpoint": {
             "path": str(args.checkpoint),
@@ -240,6 +246,7 @@ def main():
             "Diagnostic crop only; not an official REDS4 benchmark result.",
             "The original upstream attention method's output is returned.",
             "Q/K/V and score summaries are measured runtime values.",
+            "CPU execution is diagnostic-only and must not be represented as a GPU performance or energy baseline.",
             "The diagnostic stops after Stage 1 residual_group2 block 0.",
         ],
     }
