@@ -1,0 +1,41 @@
+name: EIS Async VLPI-VLSI Interface 001
+
+on:
+  push:
+    branches:
+      - research/eis-dataflow-semantics-lowering-001
+    paths:
+      - "research/dataflow/lean/**"
+      - ".github/workflows/eis-async-vlpi-vlsi-interface-001.yml"
+  pull_request:
+    paths:
+      - "research/dataflow/lean/**"
+      - ".github/workflows/eis-async-vlpi-vlsi-interface-001.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  m0-lean-protocol:
+    name: M0 — compile abstract async protocol and identity proofs
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/dataflow/lean
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Build standalone protocol project
+        run: lake build
+
+      - name: Record toolchain
+        run: lean --version
