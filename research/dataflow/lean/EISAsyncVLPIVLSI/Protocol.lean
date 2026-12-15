@@ -69,12 +69,29 @@ theorem initial_state_within_capacity (config : ProtocolConfig) :
   simp [WithinCapacity, initialState]
 
 /--
-Legal protocol transitions.
+The pair-acceptance relation is kept separate from ordinary queue movement so
+its identity theorem cannot accidentally quantify over enqueue transitions.
+-/
+inductive PairAcceptance : ProtocolState → ProtocolState → Prop where
+  | mk
+      {s : ProtocolState}
+      {a : AToken}
+      {aTail : List AToken}
+      {b : BToken}
+      {bTail : List BToken}
+      (idle : s.inFlight = none)
+      (aHead : s.aQueue = a :: aTail)
+      (bHead : s.bQueue = b :: bTail)
+      (matching : a.key = b.key) :
+      PairAcceptance s
+        { s with
+          aQueue := aTail
+          bQueue := bTail
+          inFlight := some ⟨a.key⟩ }
 
-Enqueue is permitted only when the corresponding finite queue has room.
-Pair acceptance consumes exactly the two matching queue heads and requires
-the single outstanding slot to be idle. No arrival-order pairing is allowed
-when operation keys differ.
+/--
+Legal protocol transitions. Enqueue is permitted only when the corresponding
+finite queue has room. Pair acceptance consumes exactly the matching heads.
 -/
 inductive Step : ProtocolState → ProtocolState → Prop where
   | enqueueA
@@ -88,58 +105,39 @@ inductive Step : ProtocolState → ProtocolState → Prop where
       (room : s.bQueue.length < s.config.bCapacity) :
       Step s { s with bQueue := s.bQueue ++ [b] }
   | acceptPair
-      {s : ProtocolState}
-      {a : AToken}
-      {aTail : List AToken}
-      {b : BToken}
-      {bTail : List BToken}
-      (idle : s.inFlight = none)
-      (aHead : s.aQueue = a :: aTail)
-      (bHead : s.bQueue = b :: bTail)
-      (matching : a.key = b.key) :
-      Step s
-        { s with
-          aQueue := aTail
-          bQueue := bTail
-          inFlight := some ⟨a.key⟩ }
+      {s s' : ProtocolState}
+      (accepted : PairAcceptance s s') :
+      Step s s'
 
 /--
-Pair-identity theorem: every legal pair-acceptance transition consumes
-matching A/B heads and assigns their common key to the in-flight operation.
+Pair-identity theorem: every pair-acceptance transition consumes matching
+A/B heads and assigns their common key to the in-flight operation.
 -/
 theorem accepted_pair_identity
     {s s' : ProtocolState}
-    (hStep : Step s s') :
+    (hAccept : PairAcceptance s s') :
     ∃ (a : AToken) (aTail : List AToken)
       (b : BToken) (bTail : List BToken),
       s.aQueue = a :: aTail ∧
       s.bQueue = b :: bTail ∧
       a.key = b.key ∧
       s'.inFlight = some ⟨a.key⟩ := by
-  cases hStep with
-  | enqueueA a room =>
-      simp
-  | enqueueB b room =>
-      simp
-  | acceptPair idle aHead bHead matching =>
+  cases hAccept with
+  | mk idle aHead bHead matching =>
       exact ⟨_, _, _, _, aHead, bHead, matching, rfl⟩
 
 /-- Accepted A/B operands necessarily belong to the same configuration epoch. -/
 theorem accepted_pair_epoch_matches
     {s s' : ProtocolState}
-    (hStep : Step s s') :
+    (hAccept : PairAcceptance s s') :
     ∃ (a : AToken) (aTail : List AToken)
       (b : BToken) (bTail : List BToken),
       s.aQueue = a :: aTail ∧
       s.bQueue = b :: bTail ∧
       a.key.configEpoch = b.key.configEpoch ∧
       s'.inFlight = some ⟨a.key⟩ := by
-  cases hStep with
-  | enqueueA a room =>
-      simp
-  | enqueueB b room =>
-      simp
-  | acceptPair idle aHead bHead matching =>
+  cases hAccept with
+  | mk idle aHead bHead matching =>
       exact ⟨_, _, _, _, aHead, bHead,
         congrArg OperationKey.configEpoch matching, rfl⟩
 
@@ -163,13 +161,15 @@ theorem step_preserves_capacity
       constructor
       · exact ha
       · simpa using Nat.succ_le_of_lt room
-  | acceptPair idle aHead bHead matching =>
-      rcases hCapacity with ⟨ha, hb⟩
-      constructor
-      · rw [aHead] at ha
-        exact Nat.le_trans (Nat.le_succ _) ha
-      · rw [bHead] at hb
-        exact Nat.le_trans (Nat.le_succ _) hb
+  | acceptPair accepted =>
+      cases accepted with
+      | mk idle aHead bHead matching =>
+          rcases hCapacity with ⟨ha, hb⟩
+          constructor
+          · rw [aHead] at ha
+            exact Nat.le_trans (Nat.le_succ _) ha
+          · rw [bHead] at hb
+            exact Nat.le_trans (Nat.le_succ _) hb
 
 /-- Every state reachable by finitely many legal steps remains within capacity. -/
 inductive Reachable (config : ProtocolConfig) : ProtocolState → Prop where
