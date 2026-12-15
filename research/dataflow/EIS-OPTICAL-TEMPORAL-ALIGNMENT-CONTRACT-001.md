@@ -1,6 +1,6 @@
 # EIS-OPTICAL-TEMPORAL-ALIGNMENT-CONTRACT-001
 
-**Status:** Draft research contract; requirements and evidence plan, not a qualified device specification.  
+**Status:** Draft research contract; requirements and evidence plan, not a qualified device specification.**Namespace decision:** A-token IDs and B-token IDs use separate namespaces because they are distinct typed operand streams; equal numeric IDs across A and B are permitted and do not identify the same token.  
 **Scope:** Physical temporal alignment of paired optical operands at a photonic compute/readout boundary.  
 **Related logical contract:** `EIS-ASYNC-VLPI-VLSI-INTERFACE-001` (Lean model in `research/dataflow/lean/EISAsyncVLPIVLSI/Protocol.lean`).  
 **Authority boundary:** This contract does not select a PIC topology, assert a Tian implementation detail not recovered from source, or establish a numerical timing tolerance.
@@ -30,7 +30,7 @@ The source-reported operating conditions and device details must be recovered an
 
 ## 3. Timing domains to keep separate
 
-1. **Configuration plane:** programming, heater/phase-shifter settling, calibration, drift compensation, and configuration-epoch changes.
+1. **Configuration plane:** programming, heater/phase-shifter settling, calibration, drift compensation, and configuration-epoch changes. The worst-case constraint is relocated, not abolished: reconfiguration is gated by configuration settling and calibration validity; fixed-configuration data operation is constrained by modulation, broadcast skew, propagation, and detector/readout response. The exact dominant limit is device- and operating-point-specific and must be measured or recovered from source.
 2. **Electrical data plane:** token presentation, DAC/driver timing, modulator drive, launch reference, and any electrical clock or framing.
 3. **Optical propagation plane:** path delay, path-to-path skew, dispersion, wavelength dependence, phase evolution, and coherence.
 4. **Detection plane:** photodetector/BPD response, integration window, TIA bandwidth and settling, sampling aperture, ADC timing, and downstream accumulation.
@@ -46,7 +46,7 @@ For each tested configuration and operating point, record the following where ap
 |---|---|
 | A/B launch reference | Electrical or optical reference event used to define each operand's launch time |
 | A/B arrival time | Measured or validated estimate at the relevant interference/readout plane |
-| Relative delay | Δt = t_B,arrival - t_A,arrival, with sign convention fixed |
+| Relative delay | Δt = t_B,arrival - t_A,arrival, with sign convention fixed; derive from measured/design path-length difference ΔL and group velocity where that approximation is valid || Path-length difference | ΔL between corresponding A/B optical paths at defined reference planes; record path definition, wavelength, group index/group velocity, and uncertainty |
 | Broadcast skew | Distribution of relative arrival offsets across all relevant fanout branches |
 | Modulator response | Drive-to-optical response, bandwidth, transition behavior, and measured timing uncertainty |
 | Jitter | Source, driver, modulator, and sampling contributions, reported separately and in combination where justified |
@@ -77,7 +77,7 @@ The equation identifies variables to characterize; it does not supply an EIS tol
 The acceptance envelope must state:
 - the operating domain over which the result is valid;
 - the allowed error metric and reference result;
-- how Δt and Δφ affect that error;
+- how ΔL (and its derived Δt) and Δφ affect that error;
 - the detector integration/sampling conditions;
 - uncertainty and repeatability;
 - calibration and recalibration conditions;
@@ -90,7 +90,7 @@ No numerical envelope is assigned in this draft.
 1. Recover source-level details for the specific Tian experiment or EIS candidate: modulation, framing, optical path/fanout, detector, integration, and calibration.
 2. Establish the measurement reference planes and a traceable timing/phase calibration.
 3. Characterize configuration settling separately from data modulation.
-4. Measure the detector/readout response while sweeping relative delay and relative phase over a declared test domain.
+4. Recover or design the relevant path-length differences first, then characterize detector/readout response as a function of ΔL and Δφ over a declared test domain. Convert ΔL to Δt using the appropriate group velocity (Δt ≈ ΔL/v_g only within the validated propagation model); include dispersion and wavelength dependence where material.
 5. Repeat across relevant paths, fanout branches, wavelengths, temperatures, optical powers, and configurations as justified by the candidate.
 6. Quantify uncertainty, repeatability, drift, and calibration lifetime.
 7. Produce an alignment envelope with raw data, analysis scripts, instrument metadata, and provenance.
@@ -104,7 +104,7 @@ The Lean protocol currently models abstract A/B tokens, complete operation keys,
 
 The next refinement boundary is an explicit interface obligation connecting an accepted operation to a physical launch/readout record. The logical model must not pretend to prove analog timing. Conversely, a measured alignment envelope does not prove that the controller paired the correct tokens or configuration epoch.
 
-A future refinement may carry a characterized alignment-profile identifier and configuration epoch with each operation. The profile's numeric limits remain externally evidenced parameters; they must not be invented as Lean constants before measurement and review.
+A future refinement should make `configEpoch` an index into an immutable calibration registry. A calibration record should identify the epoch, programmed phase/weight settings (or their versioned digest), alignment-envelope profile, calibration/provenance record, operating domain, and validity/recalibration conditions. The envelope should include maximum relative delay, phase-error bound, jitter bound, and detector integration/readout conditions, each with explicit units and uncertainty. Do not store free-form numeric values without units, reference planes, and provenance.The bridge obligation is conditional: the logical protocol proves that an accepted A/B pair has one complete key and one `configEpoch`; an independently evidenced calibration record for that epoch supplies the physical alignment assumptions. A future refinement theorem may state that, *assuming* the calibration record is valid and the physical alignment predicate holds for the operation, the readout is attributable to that operation. Lean can prove the key/epoch linkage and conditional implication structure; it cannot prove the measured physical antecedent. Do not introduce a theorem with `sorry` and present it as a completed bridge proof.For a video workload, the allowed computational error must be allocated at the operation/system level and checked against the declared VSR evaluation protocol (including PSNR/SSIM and any separately reported perceptual metric). Do not infer a direct conversion from local optical ΔY error to PSNR/SSIM without propagating the error through the reconstruction pipeline and evaluating the benchmark.
 
 ## 8. Exit criteria
 
@@ -118,7 +118,7 @@ This contract may advance from draft only when:
 
 ## 9. Current status
 
-- Logical token identity conservation: implementation in progress in the separate Lean protocol project; CI result required before claiming proof.
+- Logical token identity conservation: implementation in progress in the separate Lean protocol project; CI result required before claiming proof. A/B ID namespaces are independent because the token types are distinct.
 - Physical temporal alignment: contract drafted; no numeric tolerance or physical result claimed.
 - Tian source recovery: required before assigning Tian-specific numerical requirements.
 - Topology selection: none.
