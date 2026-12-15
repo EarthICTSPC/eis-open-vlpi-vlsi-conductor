@@ -27,11 +27,11 @@ theorem nodup_append_singleton {α : Type} [DecidableEq α]
       simp only [List.nodup_cons] at hxs ⊢
       rcases hxs with ⟨hy, hys⟩
       constructor
-      · intro z hz
-        rcases List.mem_append.mp hz with hz | hz
-        · exact hy z hz
-        · have hzx : z = x := List.mem_singleton.mp hz
-          subst z
+      · intro hmem
+        rcases List.mem_append.mp hmem with hmem | hmem
+        · exact hy hmem
+        · have hyx : y = x := List.mem_singleton.mp hmem
+          subst x
           exact hfresh (by simp)
       · apply ih hys
         intro hx
