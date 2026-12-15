@@ -1,0 +1,6 @@
+name = "eis-async-vlpi-vlsi-interface"
+version = "0.1.0"
+defaultTargets = ["EISAsyncVLPIVLSI"]
+
+[[lean_lib]]
+name = "EISAsyncVLPIVLSI"
