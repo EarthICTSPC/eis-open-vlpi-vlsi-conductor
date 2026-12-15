@@ -1,16 +1,19 @@
 import Std
+import Std.Tactic.Omega
 
 /-!
 # EIS-ASYNC-VLPI-VLSI-INTERFACE-001
 
-M0/M1 abstract protocol model.
+M0/M1 abstract protocol model, extended with token lifecycle accounting.
 
 The model defines typed A/B operand tokens, explicit operation identity,
-finite ingress queues, a single outstanding-operation slot, capacity-guarded
-enqueue transitions, and matching-pair acceptance.
+finite ingress queues, a single outstanding-operation slot, matching-pair
+acceptance, completion, and count-conservation invariants.
 
-No optical payload semantics, physical timing, CDC, or hardware refinement
-is modeled here.
+The accounting theorem counts each A and B token as queued, in-flight, or
+represented by a completed operation. It does NOT yet prove token-ID
+uniqueness, multiset conservation, payload correctness, physical timing,
+optical behavior, CDC, or hardware refinement.
 -/
 
 namespace EISAsyncVLPIVLSI
@@ -41,9 +44,11 @@ structure ProtocolConfig where
   bCapacity : Nat
   deriving DecidableEq, Repr
 
-/-- One accepted operation, retaining the identity shared by A and B. -/
+/-- One accepted operation retains both exact operand-token records. -/
 structure InFlight where
   key : OperationKey
+  aToken : AToken
+  bToken : BToken
   deriving DecidableEq, Repr
 
 /-- Abstract interface state. Lists model queue order, head first. -/
@@ -52,7 +57,19 @@ structure ProtocolState where
   aQueue : List AToken
   bQueue : List BToken
   inFlight : Option InFlight
+  completed : List InFlight
+  aAdmitted : Nat
+  bAdmitted : Nat
   deriving Repr
+
+/-- The number of accepted operations currently occupying the in-flight slot. -/
+def inFlightCount (s : ProtocolState) : Nat :=
+  if s.inFlight.isSome then 1 else 0
+
+/-- Count conservation for A and B independently across the lifecycle. -/
+def TokenAccounting (s : ProtocolState) : Prop :=
+  s.aQueue.length + s.completed.length + inFlightCount s = s.aAdmitted ∧
+  s.bQueue.length + s.completed.length + inFlightCount s = s.bAdmitted
 
 /-- The state satisfies the configured finite queue bounds. -/
 def WithinCapacity (s : ProtocolState) : Prop :=
@@ -61,12 +78,18 @@ def WithinCapacity (s : ProtocolState) : Prop :=
 
 /-- Empty initial state for a selected queue-capacity configuration. -/
 def initialState (config : ProtocolConfig) : ProtocolState :=
-  { config := config, aQueue := [], bQueue := [], inFlight := none }
+  { config := config, aQueue := [], bQueue := [], inFlight := none,
+    completed := [], aAdmitted := 0, bAdmitted := 0 }
 
 /-- The initial state respects every natural-number queue capacity. -/
 theorem initial_state_within_capacity (config : ProtocolConfig) :
     WithinCapacity (initialState config) := by
   simp [WithinCapacity, initialState]
+
+/-- The empty initial state satisfies both operand accounting equations. -/
+theorem initial_state_token_accounting (config : ProtocolConfig) :
+    TokenAccounting (initialState config) := by
+  simp [TokenAccounting, inFlightCount, initialState]
 
 /--
 The pair-acceptance relation is kept separate from ordinary queue movement so
@@ -87,31 +110,38 @@ inductive PairAcceptance : ProtocolState → ProtocolState → Prop where
         { s with
           aQueue := aTail
           bQueue := bTail
-          inFlight := some ⟨a.key⟩ }
+          inFlight := some ⟨a.key, a, b⟩ }
 
 /--
 Legal protocol transitions. Enqueue is permitted only when the corresponding
 finite queue has room. Pair acceptance consumes exactly the matching heads.
+Completion retires the retained pair into the completed-operation ledger.
 -/
 inductive Step : ProtocolState → ProtocolState → Prop where
   | enqueueA
       {s : ProtocolState}
       (a : AToken)
       (room : s.aQueue.length < s.config.aCapacity) :
-      Step s { s with aQueue := s.aQueue ++ [a] }
+      Step s { s with aQueue := s.aQueue ++ [a], aAdmitted := s.aAdmitted + 1 }
   | enqueueB
       {s : ProtocolState}
       (b : BToken)
       (room : s.bQueue.length < s.config.bCapacity) :
-      Step s { s with bQueue := s.bQueue ++ [b] }
+      Step s { s with bQueue := s.bQueue ++ [b], bAdmitted := s.bAdmitted + 1 }
   | acceptPair
       {s s' : ProtocolState}
       (accepted : PairAcceptance s s') :
       Step s s'
+  | complete
+      {s : ProtocolState}
+      (op : InFlight)
+      (active : s.inFlight = some op) :
+      Step s
+        { s with inFlight := none, completed := s.completed ++ [op] }
 
 /--
 Pair-identity theorem: every pair-acceptance transition consumes matching
-A/B heads and assigns their common key to the in-flight operation.
+A/B heads, retains those exact records, and assigns their common key in-flight.
 -/
 theorem accepted_pair_identity
     {s s' : ProtocolState}
@@ -121,10 +151,24 @@ theorem accepted_pair_identity
       s.aQueue = a :: aTail ∧
       s.bQueue = b :: bTail ∧
       a.key = b.key ∧
-      s'.inFlight = some ⟨a.key⟩ := by
+      s'.inFlight = some ⟨a.key, a, b⟩ := by
   cases hAccept with
   | mk idle aHead bHead matching =>
       exact ⟨_, _, _, _, aHead, bHead, matching, rfl⟩
+
+/-- The in-flight record preserves both operands and their full operation key. -/
+theorem accepted_pair_retains_exact_tokens
+    {s s' : ProtocolState}
+    (hAccept : PairAcceptance s s') :
+    ∃ (a : AToken) (aTail : List AToken)
+      (b : BToken) (bTail : List BToken),
+      s.aQueue = a :: aTail ∧
+      s.bQueue = b :: bTail ∧
+      s'.inFlight = some ⟨a.key, a, b⟩ ∧
+      a.key = b.key := by
+  cases hAccept with
+  | mk idle aHead bHead matching =>
+      exact ⟨_, _, _, _, aHead, bHead, rfl, matching⟩
 
 /-- Accepted A/B operands necessarily belong to the same configuration epoch. -/
 theorem accepted_pair_epoch_matches
@@ -135,7 +179,7 @@ theorem accepted_pair_epoch_matches
       s.aQueue = a :: aTail ∧
       s.bQueue = b :: bTail ∧
       a.key.configEpoch = b.key.configEpoch ∧
-      s'.inFlight = some ⟨a.key⟩ := by
+      s'.inFlight = some ⟨a.key, a, b⟩ := by
   cases hAccept with
   | mk idle aHead bHead matching =>
       exact ⟨_, _, _, _, aHead, bHead,
@@ -157,10 +201,7 @@ theorem pair_acceptance_requires_nonempty_queues
       · rw [bHead]
         simp
 
-/--
-Every legal transition preserves both finite queue-capacity bounds.
-This is the inductive no-overflow invariant for the M1 transition system.
--/
+/-- Every legal transition preserves both finite queue-capacity bounds. -/
 theorem step_preserves_capacity
     {s s' : ProtocolState}
     (hCapacity : WithinCapacity s)
@@ -186,8 +227,47 @@ theorem step_preserves_capacity
             exact Nat.le_trans (Nat.le_succ _) ha
           · rw [bHead] at hb
             exact Nat.le_trans (Nat.le_succ _) hb
+  | complete op active =>
+      exact hCapacity
 
-/-- Every state reachable by finitely many legal steps remains within capacity. -/
+/--
+Each transition preserves count-level token accounting:
+queued A + completed pairs + in-flight pair = admitted A, and likewise B.
+-/
+theorem step_preserves_token_accounting
+    {s s' : ProtocolState}
+    (hAccounting : TokenAccounting s)
+    (hStep : Step s s') :
+    TokenAccounting s' := by
+  cases hStep with
+  | enqueueA a room =>
+      rcases hAccounting with ⟨ha, hb⟩
+      constructor <;> simp [TokenAccounting, inFlightCount] at *
+      · omega
+      · omega
+  | enqueueB b room =>
+      rcases hAccounting with ⟨ha, hb⟩
+      constructor <;> simp [TokenAccounting, inFlightCount] at *
+      · omega
+      · omega
+  | acceptPair accepted =>
+      cases accepted with
+      | mk idle aHead bHead matching =>
+          rcases hAccounting with ⟨ha, hb⟩
+          constructor
+          · simp [TokenAccounting, inFlightCount, idle, aHead] at *
+            omega
+          · simp [TokenAccounting, inFlightCount, idle, bHead] at *
+            omega
+  | complete op active =>
+      rcases hAccounting with ⟨ha, hb⟩
+      constructor
+      · simp [TokenAccounting, inFlightCount, active] at *
+        omega
+      · simp [TokenAccounting, inFlightCount, active] at *
+        omega
+
+/-- Every finitely reachable state satisfies both capacity and accounting. -/
 inductive Reachable (config : ProtocolConfig) : ProtocolState → Prop where
   | initial : Reachable config (initialState config)
   | step {s s' : ProtocolState}
@@ -205,5 +285,16 @@ theorem reachable_states_within_capacity
       exact initial_state_within_capacity config
   | step hReach hStep ih =>
       exact step_preserves_capacity ih hStep
+
+theorem reachable_states_preserve_token_accounting
+    {config : ProtocolConfig}
+    {s : ProtocolState}
+    (hReach : Reachable config s) :
+    TokenAccounting s := by
+  induction hReach with
+  | initial =>
+      exact initial_state_token_accounting config
+  | step hReach hStep ih =>
+      exact step_preserves_token_accounting ih hStep
 
 end EISAsyncVLPIVLSI
