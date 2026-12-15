@@ -9,8 +9,12 @@ The model defines typed A/B operand tokens with independent ID namespaces,
 explicit operation identity, finite ingress queues, a single outstanding-
 operation slot, matching-pair acceptance, completion, count conservation,
 exact ordered identity-ledger conservation, and per-stream admitted-ID
-uniqueness. It does not prove analog timing, optical behavior, CDC, payload
-semantics, or hardware refinement.
+uniqueness. This is a scheduler/protocol model, not an attention-arithmetic
+model: it has no SoftMax state, transition, token, or post-operation. The
+scheduler must not require an electronic SoftMax stage. The selected optical
+operator's mathematical semantics are specified separately by its workload
+and operator contract. This file does not prove analog timing, optical
+behavior, CDC, payload semantics, or hardware refinement.
 -/
 
 namespace EISAsyncVLPIVLSI
