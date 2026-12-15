@@ -3,16 +3,14 @@ import Std
 /-!
 # EIS-ASYNC-VLPI-VLSI-INTERFACE-001
 
-M0/M1 abstract protocol model, extended with token lifecycle accounting.
+M0/M1 abstract protocol model, extended with exact token identity accounting.
 
-The model defines typed A/B operand tokens, explicit operation identity,
-finite ingress queues, a single outstanding-operation slot, matching-pair
-acceptance, completion, and count-conservation invariants.
-
-The accounting theorem counts each A and B token as queued, in-flight, or
-represented by a completed operation. Token IDs are retained in records, but
-uniqueness and multiset conservation are not yet proved. Payload correctness, physical timing,
-optical behavior, CDC, or hardware refinement.
+The model defines typed A/B operand tokens with independent ID namespaces,
+explicit operation identity, finite ingress queues, a single outstanding-
+operation slot, matching-pair acceptance, completion, count conservation,
+exact ordered identity-ledger conservation, and per-stream admitted-ID
+uniqueness. It does not prove analog timing, optical behavior, CDC, payload
+semantics, or hardware refinement.
 -/
 
 namespace EISAsyncVLPIVLSI
