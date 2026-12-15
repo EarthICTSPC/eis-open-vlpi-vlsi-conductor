@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.com/schemas/EIS-AGENT-TASK-001.schema.json",
+  "title": "EIS Agent Task Envelope",
+  "description": "Machine-readable v0.1 task envelope. Human authorization is represented by explicit permission scopes and approval references; schema validation does not establish that an approval is genuine or sufficient.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["task_id", "task_type", "contract_id", "contract_version", "objective", "inputs", "required_capabilities", "acceptance_criteria", "dependencies", "assigned_worker", "authorization", "resource_budget", "deadline", "retry_policy", "priority", "created_by", "created_at"],
+  "properties": {
+    "task_id": { "$ref": "#/$defs/id" },
+    "task_type": { "type": "string", "minLength": 1 },
+    "contract_id": { "type": "string", "minLength": 1 },
+    "contract_version": { "type": "string", "minLength": 1 },
+    "objective": { "type": "string", "minLength": 1 },
+    "inputs": { "type": "array", "items": { "$ref": "#/$defs/artifactRef" } },
+    "required_capabilities": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+    "acceptance_criteria": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/criterion" } },
+    "dependencies": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+    "assigned_worker": { "type": "string", "minLength": 1 },
+    "authorization": { "$ref": "#/$defs/authorization" },
+    "resource_budget": { "$ref": "#/$defs/budget" },
+    "deadline": { "oneOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
+    "retry_policy": { "$ref": "#/$defs/retryPolicy" },
+    "priority": { "type": "integer", "minimum": 0 },
+    "created_by": { "type": "string", "minLength": 1 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "correlation_id": { "$ref": "#/$defs/id" },
+    "parent_task_id": { "$ref": "#/$defs/id" }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+    "artifactRef": {
+      "type": "object", "additionalProperties": false,
+      "required": ["uri", "media_type"],
+      "properties": {
+        "uri": { "type": "string", "minLength": 1 },
+        "media_type": { "type": "string", "minLength": 1 },
+        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "role": { "type": "string" }
+      }
+    },
+    "criterion": {
+      "type": "object", "additionalProperties": false,
+      "required": ["criterion_id", "description", "verification"],
+      "properties": {
+        "criterion_id": { "$ref": "#/$defs/id" },
+        "description": { "type": "string", "minLength": 1 },
+        "verification": { "enum": ["DETERMINISTIC", "HUMAN_REVIEW", "BOTH"] },
+        "evaluator": { "type": "string" }
+      }
+    },
+    "authorization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["permissions", "approval_refs"],
+      "properties": {
+        "permissions": {
+          "type": "array", "uniqueItems": true,
+          "items": { "enum": ["READ", "REPOSITORY_WRITE", "COMPUTE_EXECUTE", "PAID_COST", "PHYSICAL_OR_EXTERNAL_ACTION", "PUBLISH_MERGE_RELEASE_QUALIFY"] }
+        },
+        "approval_refs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+      }
+    },
+    "quantity": {
+      "type": "object", "additionalProperties": false,
+      "required": ["limit", "unit"],
+      "properties": {
+        "limit": { "type": "number", "minimum": 0 },
+        "unit": { "type": "string", "minLength": 1 }
+      }
+    },
+    "budget": {
+      "type": "object", "additionalProperties": false,
+      "required": ["wall_time", "compute", "memory", "cost", "max_concurrency"],
+      "properties": {
+        "wall_time": { "$ref": "#/$defs/quantity" },
+        "compute": { "$ref": "#/$defs/quantity" },
+        "memory": { "$ref": "#/$defs/quantity" },
+        "cost": { "$ref": "#/$defs/quantity" },
+        "max_concurrency": { "type": "integer", "minimum": 1 },
+        "other_limits": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } }
+      }
+    },
+    "retryPolicy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["max_attempts", "retryable_failure_classes", "backoff", "idempotency"],
+      "properties": {
+        "max_attempts": { "type": "integer", "minimum": 1 },
+        "retryable_failure_classes": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "backoff": { "type": "string", "minLength": 1 },
+        "idempotency": { "enum": ["IDEMPOTENCY_KEY", "RECONCILE_BEFORE_RETRY", "NO_SIDE_EFFECTS"] }
+      }
+    }
+  }
+}
