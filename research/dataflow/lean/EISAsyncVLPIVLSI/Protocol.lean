@@ -1,5 +1,4 @@
 import Std
-import Std.Tactic.Omega
 
 /-!
 # EIS-ASYNC-VLPI-VLSI-INTERFACE-001
