@@ -27,15 +27,15 @@ theorem nodup_append_singleton {α : Type} [DecidableEq α]
       simp only [List.nodup_cons] at hxs ⊢
       rcases hxs with ⟨hy, hys⟩
       constructor
-      · intro hmem
-        rcases List.mem_append.mp hmem with hmem | hmem
-        · exact hy hmem
-        · have hEq : y = x := List.mem_singleton.mp hmem
-          subst x
+      · intro z hz
+        rcases List.mem_append.mp hz with hz | hz
+        · exact hy z hz
+        · have hzx : z = x := List.mem_singleton.mp hz
+          subst z
           exact hfresh (by simp)
       · apply ih hys
         intro hx
-        exact hfresh (List.mem_cons_of_mem y hx)
+        exact hfresh (by simp [hx])
 
 /-- Stable identity for one logical operation at the VLPI/VLSI boundary. -/
 structure OperationKey where
@@ -391,18 +391,6 @@ theorem step_preserves_token_id_accounting
           · simpa [AInventory, active] using ha
           · simpa [BInventory, active] using hb
 
-/-- Every reachable state has unique admitted IDs within each stream. -/
-theorem reachable_states_preserve_admitted_id_uniqueness
-    {config : ProtocolConfig}
-    {s : ProtocolState}
-    (hReach : Reachable config s) :
-    AdmittedIdsUnique s := by
-  induction hReach with
-  | initial =>
-      simp [AdmittedIdsUnique, initialState]
-  | step hReach hStep ih =>
-      exact step_preserves_admitted_id_uniqueness ih hStep
-
 /-- Every finitely reachable state satisfies both capacity and accounting. -/
 inductive Reachable (config : ProtocolConfig) : ProtocolState → Prop where
   | initial : Reachable config (initialState config)
@@ -425,9 +413,25 @@ theorem step_preserves_admitted_id_uniqueness
       rcases hUnique with ⟨ha, hb⟩
       exact ⟨ha, nodup_append_singleton hb fresh⟩
   | acceptPair accepted =>
-      exact hUnique
+      cases accepted with
+      | mk idle aHead bHead matching =>
+          exact hUnique
   | complete completed =>
-      exact hUnique
+      cases completed with
+      | mk op active =>
+          exact hUnique
+
+/-- Every reachable state has unique admitted IDs within each stream. -/
+theorem reachable_states_preserve_admitted_id_uniqueness
+    {config : ProtocolConfig}
+    {s : ProtocolState}
+    (hReach : Reachable config s) :
+    AdmittedIdsUnique s := by
+  induction hReach with
+  | initial =>
+      simp [AdmittedIdsUnique, initialState]
+  | step hReach hStep ih =>
+      exact step_preserves_admitted_id_uniqueness ih hStep
 
 /-- Every finitely reachable state preserves every admitted A/B token ID. -/
 theorem reachable_states_preserve_token_id_accounting
