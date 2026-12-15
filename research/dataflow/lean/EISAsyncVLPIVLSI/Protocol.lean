@@ -142,6 +142,22 @@ theorem accepted_pair_epoch_matches
         congrArg OperationKey.configEpoch matching, rfl⟩
 
 /--
+No-underflow obligation: pair acceptance is impossible unless both ingress
+queues contain a head token. The transition consumes exactly one from each.
+-/
+theorem pair_acceptance_requires_nonempty_queues
+    {s s' : ProtocolState}
+    (hAccept : PairAcceptance s s') :
+    s.aQueue ≠ [] ∧ s.bQueue ≠ [] := by
+  cases hAccept with
+  | mk idle aHead bHead matching =>
+      constructor
+      · rw [aHead]
+        simp
+      · rw [bHead]
+        simp
+
+/--
 Every legal transition preserves both finite queue-capacity bounds.
 This is the inductive no-overflow invariant for the M1 transition system.
 -/
