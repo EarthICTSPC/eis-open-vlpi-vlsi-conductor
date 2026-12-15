@@ -1,0 +1,37 @@
+name: EIS Agent Contract Schema 001
+
+on:
+  push:
+    branches:
+      - research/eis-dataflow-semantics-lowering-001
+    paths:
+      - "architecture/agents/schema/**"
+      - "architecture/agents/fixtures/**"
+      - "scripts/agents/validate_agent_contract_fixtures.py"
+      - ".github/workflows/eis-agent-contract-schema-001.yml"
+  pull_request:
+    paths:
+      - "architecture/agents/schema/**"
+      - "architecture/agents/fixtures/**"
+      - "scripts/agents/validate_agent_contract_fixtures.py"
+      - ".github/workflows/eis-agent-contract-schema-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  schema-known-answer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned validator
+        run: python -m pip install jsonschema==4.24.0
+      - name: Validate positive and negative fixtures
+        run: python scripts/agents/validate_agent_contract_fixtures.py
