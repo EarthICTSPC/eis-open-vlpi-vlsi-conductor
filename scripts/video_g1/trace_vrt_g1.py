@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Capture real Q/K/V and attention statistics for the pinned VRT task-001 G1 crop.
+"""Capture real Q/K/V and attention statistics for a pinned VRT G1 crop.
 
 Run from the pinned JingyunLiang/VRT checkout, with its requirements installed.
-This diagnostic intentionally stops after Stage 1's first six-frame self-attention
-block; it does not produce a benchmark result or alter model weights/equations.
+This runs the complete model on the first six frames of one 64x64 REDS4 crop
+and instruments every WindowAttention module. It is a runtime diagnostic, not
+the 400-frame benchmark and not a performance/energy measurement.
 """
 from __future__ import annotations
 
@@ -21,10 +22,6 @@ from models.network_vrt import VRT
 
 TASK = "001_VRT_videosr_bi_REDS_6frames"
 UPSTREAM_COMMIT = "ed9498a9de21d80cde744b9ab5d3986e1a3bac83"
-
-
-class StopAfterTrace(RuntimeError):
-    pass
 
 
 def sha256_file(path: Path) -> str:
@@ -50,6 +47,8 @@ def summary(t: torch.Tensor) -> dict:
         "mean": float(x.mean().item()),
         "std": float(x.std(unbiased=False).item()),
         "finite": bool(torch.isfinite(x).all().item()),
+        "device": str(t.device),
+        "stride": list(t.stride()),
     }
 
 
@@ -72,12 +71,14 @@ def install_attention_trace(module: torch.nn.Module, label: str, records: list, 
             logits = logits + bias.permute(2, 0, 1).unsqueeze(0)
 
         if mask is None:
-            probabilities = module.softmax(logits)
+            attention_logits = logits
         else:
             nw = mask.shape[0]
             logits_view = logits.view(q.shape[0] // nw, nw, module.num_heads, n, n)
-            logits_view = logits_view + mask[:, :n, :n].unsqueeze(1).unsqueeze(0)
-            probabilities = module.softmax(logits_view.view(-1, module.num_heads, n, n))
+            attention_logits = (
+                logits_view + mask[:, :n, :n].unsqueeze(1).unsqueeze(0)
+            ).view(-1, module.num_heads, n, n)
+        probabilities = module.softmax(attention_logits)
 
         diagnostic_output = (probabilities @ v).transpose(1, 2).reshape(q.shape[0], n, x_shape[2])
         upstream_output = original(q, k, v, mask, x_shape, relative_position_encoding)
@@ -91,7 +92,7 @@ def install_attention_trace(module: torch.nn.Module, label: str, records: list, 
             "k": summary(k),
             "v": summary(v),
             "raw_qk_before_bias_mask": summary(raw_qk),
-            "logits_after_bias_mask": summary(logits),
+            "attention_logits_after_bias_and_mask": summary(attention_logits),
             "softmax_probabilities": summary(probabilities),
             "attention_times_v": summary(diagnostic_output),
             "diagnostic_vs_upstream_max_abs_diff": float(
@@ -107,7 +108,7 @@ def install_attention_trace(module: torch.nn.Module, label: str, records: list, 
                     "k": k.detach().cpu(),
                     "v": v.detach().cpu(),
                     "raw_qk_before_bias_mask": raw_qk.detach().cpu(),
-                    "logits_after_bias_mask": logits.detach().cpu(),
+                    "attention_logits_after_bias_and_mask": attention_logits.detach().cpu(),
                     "softmax_probabilities": probabilities.detach().cpu(),
                     "attention_times_v": diagnostic_output.detach().cpu(),
                 },
@@ -190,28 +191,19 @@ def main():
     clip = clip.to(device)
 
     records = []
-    mutual = model.stage1.residual_group1.blocks[0].attn
-    six_frame_self = model.stage1.residual_group2.blocks[0].attn
-    install_attention_trace(
-        mutual, "stage1.residual_group1.blocks[0].attn", records, args.output_dir, args.save_tensors
-    )
-    install_attention_trace(
-        six_frame_self, "stage1.residual_group2.blocks[0].attn", records, args.output_dir, args.save_tensors
-    )
-
-    # Stop after the first six-frame self-attention block. This preserves the
-    # upstream computation through that block and avoids running later stages.
-    def stop_hook(_module, _inputs, _output):
-        raise StopAfterTrace()
-
-    model.stage1.residual_group2.blocks[0].register_forward_hook(stop_hook)
+    attention_modules = [
+        (name, module)
+        for name, module in model.named_modules()
+        if name and hasattr(module, "qkv_self") and hasattr(module, "attention")
+    ]
+    if not attention_modules:
+        raise RuntimeError("No VRT WindowAttention modules found; model structure changed")
+    for name, module in attention_modules:
+        install_attention_trace(module, name, records, args.output_dir, args.save_tensors)
 
     torch.manual_seed(0)
-    try:
-        with torch.no_grad():
-            model(clip)
-    except StopAfterTrace:
-        pass
+    with torch.no_grad():
+        _ = model(clip)
 
     result = {
         "status": "RUNTIME_ACTIVATION_TRACE_CAPTURED",
@@ -243,11 +235,13 @@ def main():
         },
         "trace_records": records,
         "notes": [
-            "Diagnostic crop only; not an official REDS4 benchmark result.",
+            "Full VRT forward on a single six-frame 64x64 crop only; not the 400-frame REDS4 benchmark.",
+            "Every WindowAttention module in the model is instrumented for this crop.",
             "The original upstream attention method's output is returned.",
-            "Q/K/V and score summaries are measured runtime values.",
+            "The logged attention logits include the actual shifted-window mask when present.",
+            "Q/K/V, attention logits, SoftMax probabilities and attention-times-V summaries are runtime values for this crop.",
             "CPU execution is diagnostic-only and must not be represented as a GPU performance or energy baseline.",
-            "The diagnostic stops after Stage 1 residual_group2 block 0.",
+            "The trace does not establish full-dataset invocation counts, end-to-end quality, energy, or KKA equivalence.",
         ],
     }
     out = args.output_dir / "runtime_trace.json"

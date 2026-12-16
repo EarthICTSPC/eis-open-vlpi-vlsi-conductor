@@ -1,0 +1,34 @@
+name: EIS REDS4 G1 Input Custody
+
+on:
+  push:
+    branches:
+      - research/eis-reds4-g1-execution-001
+    paths:
+      - "scripts/video_g1/build_reds4_manifest.py"
+      - "scripts/video_g1/test_build_reds4_manifest.py"
+      - "scripts/video_g1/trace_vrt_g1.py"
+      - ".github/workflows/eis-reds4-g1-input-custody-001.yml"
+  pull_request:
+    paths:
+      - "scripts/video_g1/build_reds4_manifest.py"
+      - "scripts/video_g1/test_build_reds4_manifest.py"
+      - "scripts/video_g1/trace_vrt_g1.py"
+      - ".github/workflows/eis-reds4-g1-input-custody-001.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  manifest-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Syntax-check VRT runtime trace helper
+        run: python -m py_compile scripts/video_g1/trace_vrt_g1.py
+      - name: Test REDS4 input custody validator
+        run: python -m unittest -v scripts.video_g1.test_build_reds4_manifest
