@@ -48,8 +48,14 @@ class ConductorAcceptanceTests(unittest.IsolatedAsyncioTestCase):
         result = {"status": "SUCCEEDED", "acceptance_pass": True, "digest": "fixture"}
         first = await self.conductor.submit_result("T-IDEMPOTENT", "A1", result)
         second = await self.conductor.submit_result("T-IDEMPOTENT", "A1", result)
-        self.assertEqual(first, "ACCEPTED")
+        self.assertEqual(first, "RESULT_RECORDED")
         self.assertEqual(second, "DUPLICATE_NOOP")
+        state = await self.conductor.snapshot("T-IDEMPOTENT")
+        self.assertFalse(state["accepted"], "worker-reported success must not self-accept")
+        decision = await self.conductor.evaluate_acceptance(
+            "T-IDEMPOTENT", "A1", "deterministic-fixture-evaluator", True
+        )
+        self.assertEqual(decision, "ACCEPT")
         state = await self.conductor.snapshot("T-IDEMPOTENT")
         self.assertTrue(state["accepted"])
         self.assertEqual(state["result_attempts"], ["A1"])
