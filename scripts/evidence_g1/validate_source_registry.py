@@ -17,7 +17,8 @@ ALLOWED_STATUS = {
 }
 SOURCE_FIELDS = {
     "source_id", "title", "authors", "publication_year",
-    "source_type", "publisher", "url", "doi", "source_locator",\n    "verification_state", "claims",
+    "source_type", "publisher", "url", "doi", "source_locator",
+    "verification_state", "claims",
 }
 CLAIM_FIELDS = {
     "claim_id", "metric", "value", "uncertainty", "unit",
@@ -54,7 +55,11 @@ def validate(data: object) -> list[str]:
             if sid in source_ids:
                 errors.append(f"duplicate source_id: {sid}")
             source_ids.add(sid)
-        if source.get("verification_state") not in {"PENDING_ORIGINAL_SOURCE_CHECK", "VERIFIED_AGAINST_ORIGINAL"}:\n            errors.append(f"{prefix}.verification_state is invalid")\n        if not isinstance(source.get("source_locator"), str) or not source.get("source_locator", "").strip():\n            errors.append(f"{prefix}.source_locator must state a locator or pending status")\n        if not isinstance(source.get("publication_year"), int):
+        if source.get("verification_state") not in {"PENDING_ORIGINAL_SOURCE_CHECK", "VERIFIED_AGAINST_ORIGINAL"}:
+            errors.append(f"{prefix}.verification_state is invalid")
+        if not isinstance(source.get("source_locator"), str) or not source.get("source_locator", "").strip():
+            errors.append(f"{prefix}.source_locator must state a locator or pending status")
+        if not isinstance(source.get("publication_year"), int):
             errors.append(f"{prefix}.publication_year must be an integer")
         url = source.get("url")
         if not isinstance(url, str) or not url.startswith(("https://", "http://")):
