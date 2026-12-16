@@ -24,6 +24,14 @@ REQUIRED_RESULT_FIELDS = {
 }
 REQUIRED_PROVENANCE_FIELDS = {"input_hashes", "source_revisions", "environment"}
 ALLOWED_LEAN_KERNEL_AXIOMS = {"propext", "Quot.sound"}
+TASK_CONTRACTS = {
+    "formal_methods": ("EIS-LEAN-TOKEN-UNIQUENESS", "0.1.0"),
+    "workload_software": ("EIS-VRT-REDS4-KKA-OPERATOR", "0.1.0"),
+}
+REQUIRED_EVIDENCE_FIELDS = {
+    "evidence_id", "evidence_type", "claim", "classification", "source",
+    "artifact", "tool", "input_hashes", "timestamp", "limitations",
+}
 
 
 def _canonical_hash(value: str) -> str:
@@ -53,9 +61,9 @@ def _load_artifacts(result: dict[str, Any], root: Path):
     for item in outputs:
         if not isinstance(item, dict):
             return None, "output entry must be an object"
-        role, uri, expected = item.get("role"), item.get("uri"), item.get("sha256")
-        if not all(isinstance(v, str) and v for v in (role, uri, expected)):
-            return None, "every output requires role, relative uri, and sha256"
+        role, uri, expected, media_type = item.get("role"), item.get("uri"), item.get("sha256"), item.get("media_type")
+        if not all(isinstance(v, str) and v for v in (role, uri, expected, media_type)):
+            return None, "every output requires role, relative uri, media_type, and sha256"
         if role in artifacts:
             return None, f"duplicate output role: {role}"
         candidate = (root / uri).resolve()
@@ -85,6 +93,18 @@ def _required_envelope_error(task: dict[str, Any], result: dict[str, Any]) -> st
         return "task_id mismatch"
     if result.get("worker_id") != task.get("assigned_worker"):
         return "worker identity does not match task assignment"
+    agent_type = task.get("agent_type")
+    if agent_type not in TASK_CONTRACTS:
+        return "no versioned contract is registered for this agent_type"
+    expected_contract = TASK_CONTRACTS[agent_type]
+    if (task.get("contract_id"), task.get("contract_version")) != expected_contract:
+        return "stale or mismatched contract_id/contract_version"
+    evidence = result.get("evidence")
+    if not isinstance(evidence, list):
+        return "evidence must be an array"
+    for item in evidence:
+        if not isinstance(item, dict) or not REQUIRED_EVIDENCE_FIELDS.issubset(item):
+            return "evidence record is missing required EIS result-envelope fields"
     if result.get("status") != "SUCCEEDED":
         return None
     provenance = result.get("provenance")
@@ -113,6 +133,10 @@ def _formal_methods(task, result, artifacts, ci):
         return "REJECT", "CI attestation commit does not match declared task commit"
     if ci.get("conclusion") != "success":
         return "REJECT", "Lean CI is not green for the declared commit"
+
+    evidence_types = {item.get("evidence_type") for item in result.get("evidence", [])}
+    if not {"lean_build", "axiom_check", "ci_run"}.issubset(evidence_types):
+        return "REJECT", "Formal Methods result lacks required build, axiom, or CI evidence types"
 
     build_log = artifacts["lean_build_log"].read_text(encoding="utf-8", errors="replace")
     if re.search(r"(?im)^\s*error\s*:", build_log):
@@ -187,6 +211,7 @@ def _workload(task, result, artifacts):
             return "REJECT", f"{key.upper()} metric lacks unit or definition"
     if not any(
         isinstance(e, dict) and e.get("classification") == "MEASURED"
+        and e.get("evidence_type") == "metric_log"
         for e in result.get("evidence", [])
     ):
         return "INCONCLUSIVE", "workload metrics are not supported by MEASURED evidence"
