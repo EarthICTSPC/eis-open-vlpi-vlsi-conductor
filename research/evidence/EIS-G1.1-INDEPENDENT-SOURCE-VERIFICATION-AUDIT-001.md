@@ -23,7 +23,7 @@ Source-copy SHA-256 values are null because no source bytes were successfully do
 | Istrate et al., Nature Communications | Verified | Article 3724, Abstract (online p.1); Results, “Carbon footprint of digital content consumption” | Abstract rounds to ~40%; Results gives 41% under the specified equality-sharing/67%-likelihood 1.5°C budget scenario. Combined digital-content basket, not video alone. No single activity reference year asserted. |
 | Oviedo et al., Joule 2026 | Verified | Summary; Figs.1–2 captions and associated results | 0.31 Wh/query and 3.91 Wh/query are model estimates. Preserve 500 input tokens and output-token distributions; >200B model/H100-node scenario. |
 | Delavande et al., NeurIPS 2025 Workshop | Verified | Table 2, printed p.5; Table 4, printed p.8 | Table 4 component means are GPU 359.7, CPU 35.6, RAM 19.8 Wh with separate SDs. 415.1 Wh is the registry's arithmetic sum of means, not a paper-tabulated combined total; aggregate SD not calculated. |
-| Liang et al., VRT | Verified | IEEE TIP 33, abstract p.2171; Section II-B, Eq.(6), pp.2174–2175 | Confirms TRSA, reciprocal attention, MSA and MLP; no measured attention energy share or KKA equivalence implied. |
+| Liang et al., VRT | Architecture verified; commercial-use gate open | IEEE TIP 33, abstract p.2171; Section II-B, Eq.(6), pp.2174–2175; pinned repository LICENSE | Confirms TRSA, reciprocal attention, MSA and MLP. Pinned VRT repository is CC BY-NC 4.0; EIS commercial R&D use of code/checkpoint requires rights clearance or legal review. No measured attention energy share or KKA equivalence implied. |
 | Tian et al., PhotoniX PTC | Verified with boundary qualification | Results prototype paragraph; SI-6 “Power efficiency estimation”, SI PDF pp.14–15 | ~7 TOPS/W is an estimate from 450 GOPS and ~65 mW assumed source+modulator power. SI-6 explicitly neglects optical receiver and ADC power in its initial estimate. >500 TOPS/W is a separate scaled-core projection. |
 
 ## Corrections applied to registry
@@ -44,7 +44,8 @@ Source-copy SHA-256 values are null because no source bytes were successfully do
 - [ ] Source-copy hashes computed from lawfully acquired original bytes where permitted.
 - [ ] Resolve the publisher page's 'This article has been updated' indicator; no correction notice was located in the accessible page.
 - [x] Registry validator rerun on latest head; GitHub Actions run #12 completed successfully. Structural validation only.
-- [ ] REDS4 dataset and VRT checkpoint custody completed separately; no dataset or checkpoint bytes are claimed here.
+- [ ] REDS4 dataset archive bytes/hash and extracted-frame manifest acquired and verified separately.
+- [ ] VRT code/checkpoint commercial-use permission or legal clearance obtained before EIS use; checkpoint bytes/hash remain pending.
 
 ## Disposition
 
