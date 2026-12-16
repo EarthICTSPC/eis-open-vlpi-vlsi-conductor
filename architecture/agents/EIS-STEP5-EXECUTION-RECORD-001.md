@@ -3,7 +3,7 @@
 **Status:** Formal Methods helper verified; Workload runtime acceptance inconclusive  
 **Date:** 2026-12-16  
 **Branch:** `research/eis-step5-agent-acceptance-001`  
-**CI commit:** `5e548eb377a236e862d0440201a422a9d863073a`
+**CI-tested code commit:** `d32386657a3d51555db4b824dc400f92b3be0040`
 
 ## 1. Formal Methods task — FM-2026-001
 
@@ -15,9 +15,9 @@
 - Lean `#print axioms` reports `[propext, Quot.sound]`. The deterministic gate explicitly allows these two foundational Lean kernel axioms and rejects `sorryAx` or any additional axiom.
 - The task/result envelopes are validated against the existing EIS JSON Schemas.
 - The evaluator checks artifact SHA-256, task/worker identity, contract version, theorem header digest, axiom audit, and CI commit/conclusion.
-- The CI run passed all 16 tests and the actual Lean evidence evaluation.
+- The CI run passed all 18 tests and the actual Lean evidence evaluation. The added checks require local open-weight workers to report model ID, license, weight digest, prompt digest, energy estimate and transferred bytes; remote model workers must report provider and model version.
 
-CI: https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49815584566
+CI: https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/49815898612
 
 The result is `NEEDS_FOLLOWUP`, not full protocol acceptance, because global token-ID uniqueness and multiset conservation remain separate proof obligations. This is a verified helper repair, not completion of the whole token-accounting contract.
 
@@ -42,7 +42,7 @@ No values have been invented. No KKA equivalence or reconstruction-quality claim
 
 The evaluator is local Python standard-library code. It does not call an LLM, inspect model confidence, or trust a worker-supplied acceptance flag.
 
-The 16 tests cover:
+The 18 tests cover:
 - green/red Lean CI and commit matching;
 - baseline vs unexpected Lean axioms and `sorryAx`;
 - theorem-statement stability;
@@ -51,6 +51,7 @@ The 16 tests cover:
 - required EIS evidence fields;
 - worker self-acceptance rejection;
 - unresolved obligations;
+- model/license/prompt/weight provenance and energy/bandwidth reporting for LLM workers;
 - Workload no-SoftMax mapping requirements;
 - measured metric completeness and missing-runtime-evidence handling.
 
