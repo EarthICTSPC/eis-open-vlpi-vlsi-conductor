@@ -50,7 +50,9 @@
           "provenance_status": "SOURCE_REPORTED",
           "limitations": "Scenario-specific intensity; not interchangeable with Netflix or Carbon Trust estimates."
         }
-      ]
+      ],
+      "source_locator": "PENDING: add exact page, section, table or figure locator during independent source review",
+      "verification_state": "PENDING_ORIGINAL_SOURCE_CHECK"
     },
     {
       "source_id": "SRC-NETFLIX-ESG-2022",
@@ -76,7 +78,9 @@
           "provenance_status": "SOURCE_REPORTED",
           "limitations": "Emissions intensity, not electricity intensity. Not a universal factor. The 1%, 10%, 89% use-phase split is an emissions allocation and must not be treated as an energy split."
         }
-      ]
+      ],
+      "source_locator": "PENDING: add exact page, section, table or figure locator during independent source review",
+      "verification_state": "PENDING_ORIGINAL_SOURCE_CHECK"
     },
     {
       "source_id": "SRC-CARBONTRUST-DIMPACT-VIDEO",
@@ -102,7 +106,9 @@
           "provenance_status": "SOURCE_REPORTED",
           "limitations": "Keep separate from BBC and Netflix scenarios; assumptions and boundaries differ."
         }
-      ]
+      ],
+      "source_locator": "PENDING: add exact page, section, table or figure locator during independent source review",
+      "verification_state": "PENDING_ORIGINAL_SOURCE_CHECK"
     },
     {
       "source_id": "SRC-ISTRATE-NATURE-2024",
@@ -128,7 +134,9 @@
           "provenance_status": "SOURCE_REPORTED",
           "limitations": "Not a video-only share, global ICT electricity share, or global ICT emissions share. Do not relabel it as any of those."
         }
-      ]
+      ],
+      "source_locator": "PENDING: add exact page, section, table or figure locator during independent source review",
+      "verification_state": "PENDING_ORIGINAL_SOURCE_CHECK"
     },
     {
       "source_id": "SRC-OVIEDO-JOULE-2026",
@@ -168,7 +176,9 @@
           "provenance_status": "SOURCE_REPORTED",
           "limitations": "Scenario-specific; not directly comparable to the median baseline without preserving the changed inference regime."
         }
-      ]
+      ],
+      "source_locator": "PENDING: add exact page, section, table or figure locator during independent source review",
+      "verification_state": "PENDING_ORIGINAL_SOURCE_CHECK"
     },
     {
       "source_id": "SRC-DELVANDE-NEURIPS-WORKSHOP-2025",
@@ -194,7 +204,9 @@
           "provenance_status": "SOURCE_REPORTED",
           "limitations": "81 frames at 15 fps is about 5.4 seconds. Do not call this a generic five-second video or generalize across models/configurations."
         }
-      ]
+      ],
+      "source_locator": "PENDING: add exact page, section, table or figure locator during independent source review",
+      "verification_state": "PENDING_ORIGINAL_SOURCE_CHECK"
     },
     {
       "source_id": "SRC-LIANG-VRT-2024",
@@ -220,7 +232,9 @@
           "provenance_status": "SOURCE_REPORTED",
           "limitations": "Attention presence does not establish KKA substitutability or energy share. VRT also includes warping and other operations."
         }
-      ]
+      ],
+      "source_locator": "PENDING: add exact page, section, table or figure locator during independent source review",
+      "verification_state": "PENDING_ORIGINAL_SOURCE_CHECK"
     },
     {
       "source_id": "SRC-TIAN-PHOTONIX-2025",
@@ -246,7 +260,9 @@
           "provenance_status": "SOURCE_REPORTED",
           "limitations": "Do not conflate with the paper's projected large-scale efficiency or an EIS result. System comparison must include laser, coupling, modulation, tuning, detection, conversion, control and host overhead."
         }
-      ]
+      ],
+      "source_locator": "PENDING: add exact page, section, table or figure locator during independent source review",
+      "verification_state": "PENDING_ORIGINAL_SOURCE_CHECK"
     }
   ]
 }
