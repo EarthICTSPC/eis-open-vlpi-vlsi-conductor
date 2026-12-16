@@ -24,22 +24,13 @@ theorem nodup_append_singleton {α : Type} [DecidableEq α]
     {xs : List α} {x : α}
     (hxs : xs.Nodup) (hfresh : x ∉ xs) :
     (xs ++ [x]).Nodup := by
-  induction xs with
-  | nil =>
-      simp
-  | cons y ys ih =>
-      simp only [List.nodup_cons] at hxs ⊢
-      rcases hxs with ⟨hy, hys⟩
-      constructor
-      · intro hmem
-        rcases List.mem_append.mp hmem with hmem | hmem
-        · exact hy hmem
-        · have hyx : y = x := List.mem_singleton.mp hmem
-          subst x
-          exact hfresh (by simp)
-      · apply ih hys
-        intro hx
-        exact hfresh (by simp [hx])
+  rw [List.nodup_append]
+  refine ⟨hxs, by simp, ?_⟩
+  intro a ha b hb
+  simp only [List.mem_singleton] at hb
+  subst b
+  intro h
+  exact hfresh (by simpa [h] using ha)
 
 /-- Stable identity for one logical operation at the VLPI/VLSI boundary. -/
 structure OperationKey where
