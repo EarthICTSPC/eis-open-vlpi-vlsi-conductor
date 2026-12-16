@@ -350,7 +350,8 @@
       "verification_notes": "The main article reports ~7 TOPS/W. SI-6 shows this is an estimate: ~10 mW light source plus ~55 mW programming/modulation for 11 MZI cells; the initial estimate neglects optical receiver and ADC power. It derives 450 GOPS at 5 GHz and ~7 TOPS/W. Therefore this is not a complete measured system-efficiency result. SI-6 separately projects >500 TOPS/W for a scaled core; that projection is not the prototype result.",
       "source_copy_sha256": null,
       "source_copy_status": "NOT_DOWNLOADED_HASH_NOT_COMPUTED",
-      "source_copy_policy": "Open-access CC BY 4.0 article and supplementary information; no PDF bytes obtained in this audit, so SHA-256 remains null."
+      "source_copy_policy": "Open-access CC BY 4.0 article and supplementary information; no PDF bytes obtained in this audit, so SHA-256 remains null.",
+      "version_history_status": "Publisher article page displays 'This article has been updated'; no correction/update notice was located in the accessible article page during this audit. Recheck publisher version history before freezing the source baseline."
     }
   ]
 }
