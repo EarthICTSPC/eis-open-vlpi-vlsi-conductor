@@ -113,6 +113,9 @@ def _required_envelope_error(task: dict[str, Any], result: dict[str, Any]) -> st
     environment = provenance.get("environment")
     if not isinstance(environment, dict):
         return "provenance.environment must be an object"
+    usage = result.get("resource_usage")
+    if not isinstance(usage, dict) or not {"elapsed_time", "compute", "memory", "cost"}.issubset(usage):
+        return "resource_usage is incomplete"
     if environment.get("worker_kind") == "llm":
         common = {"compute_profile", "model_id", "model_license", "prompt_sha256"}
         if not common.issubset(environment) or not all(environment.get(key) for key in common):
@@ -128,7 +131,7 @@ def _required_envelope_error(task: dict[str, Any], result: dict[str, Any]) -> st
                 return "remote model workers must record provider and model_version"
         else:
             return "unsupported LLM compute_profile"
-        other = result.get("resource_usage", {}).get("other", {})
+        other = usage.get("other", {})
         for metric in ("energy_joules_estimate", "bytes_transferred"):
             item = other.get(metric) if isinstance(other, dict) else None
             if not isinstance(item, dict) or "value" not in item or not item.get("unit"):
@@ -139,9 +142,6 @@ def _required_envelope_error(task: dict[str, Any], result: dict[str, Any]) -> st
         return "uncertainties must be an array"
     if not isinstance(result.get("unresolved_obligations"), list):
         return "unresolved_obligations must be an array"
-    usage = result.get("resource_usage")
-    if not isinstance(usage, dict) or not {"elapsed_time", "compute", "memory", "cost"}.issubset(usage):
-        return "resource_usage is incomplete"
     return None
 
 
