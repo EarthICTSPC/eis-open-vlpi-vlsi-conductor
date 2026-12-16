@@ -61,7 +61,7 @@ def fm_task():
 def make_fm_artifacts(root: Path, result: dict, source=None):
     files = {
         "lean_build_log": "Build completed successfully.\n",
-        "lean_axiom_audit": "'EISAsyncVLPIVLSI.nodup_append_singleton' does not depend on any axioms\n",
+        "lean_axiom_audit": "'EISAsyncVLPIVLSI.nodup_append_singleton' depends on axioms: [propext, Quot.sound]\n",
         "lean_source": source or (
             "theorem nodup_append_singleton {α : Type} [DecidableEq α]\n"
             "    {xs : List α} {x : α}\n"
@@ -116,6 +116,15 @@ class AcceptanceGateTests(unittest.TestCase):
         result["outputs"][1]["sha256"] = hashlib.sha256(audit.read_bytes()).hexdigest()
         self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "REJECT")
 
+
+    def test_new_non_kernel_axiom_is_rejected(self):
+        result = base_result()
+        make_fm_artifacts(self.root, result)
+        audit = self.root / "lean_axiom_audit.txt"
+        audit.write_text("'EISAsyncVLPIVLSI.nodup_append_singleton' depends on axioms: [propext, Quot.sound, EIS.untrustedAxiom]\\n")
+        result["outputs"][1]["sha256"] = hashlib.sha256(audit.read_bytes()).hexdigest()
+        self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "REJECT")
+
     def test_changed_theorem_statement_is_rejected(self):
         result = base_result()
         changed = (
@@ -142,7 +151,7 @@ class AcceptanceGateTests(unittest.TestCase):
         result = base_result()
         result["acceptance_pass"] = True
         make_fm_artifacts(self.root, result)
-        self.assertEqual(evaluate(fm_task(), result, self.root)["decision"], "ACCEPT")
+        self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "ACCEPT")
         # The decision follows the independently verified evidence, not the flag.
         result["outputs"][1]["sha256"] = "0" * 64
         self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "REJECT")
