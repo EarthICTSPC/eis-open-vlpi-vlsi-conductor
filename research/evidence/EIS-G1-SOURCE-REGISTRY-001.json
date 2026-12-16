@@ -231,7 +231,7 @@
           "method": "Arithmetic sum of Table 4 component means (359.7 + 35.6 + 19.8 Wh); derived in this registry, not a directly tabulated combined total. Cross-model benchmark used CodeCarbon/NVML for GPU and CodeCarbon/pyRAPL for CPU; RAM energy was estimated with CodeCarbon's default heuristic.",
           "provenance_status": "INFERRED",
           "limitations": "Derived sum of the paper's reported component means. Do not call it a measured single run or generic five-second video. 81 frames at 15 fps corresponds to 5.4 seconds of nominal frame duration; settings and model-specific.",
-          "source_locator": "Table 4, printed p.8 (GPU/CPU/RAM mean ± SD); Table 2, printed p.5 (WAN2.1-T2V-14B default configuration)."
+          "source_locator": "Table 4, printed p.8 (GPU/CPU/RAM mean ± SD); Table 2, printed p.6 (WAN2.1-T2V-14B default configuration)."
         },
         {
           "claim_id": "CLM-WAN21-GPU-ENERGY",
@@ -246,7 +246,7 @@
           "method": "Author-reported mean ± standard deviation in Table 4. Cross-model benchmark used CodeCarbon/NVML for GPU and CodeCarbon/pyRAPL for CPU; RAM energy was estimated with CodeCarbon's default heuristic.",
           "provenance_status": "SOURCE_REPORTED",
           "limitations": "Model/configuration-specific average; not an EIS reproduction and not a deterministic single-run value.",
-          "source_locator": "Table 4, printed p.8; Table 2, printed p.5 for generation settings."
+          "source_locator": "Table 4, printed p.8; Table 2, printed p.6 for generation settings."
         },
         {
           "claim_id": "CLM-WAN21-CPU-ENERGY",
@@ -261,7 +261,7 @@
           "method": "Author-reported mean ± standard deviation in Table 4. Cross-model benchmark used CodeCarbon/NVML for GPU and CodeCarbon/pyRAPL for CPU; RAM energy was estimated with CodeCarbon's default heuristic.",
           "provenance_status": "SOURCE_REPORTED",
           "limitations": "Model/configuration-specific average; not an EIS reproduction and not a deterministic single-run value.",
-          "source_locator": "Table 4, printed p.8; Table 2, printed p.5 for generation settings."
+          "source_locator": "Table 4, printed p.8; Table 2, printed p.6 for generation settings."
         },
         {
           "claim_id": "CLM-WAN21-RAM-ENERGY",
@@ -276,7 +276,7 @@
           "method": "Author-reported mean ± standard deviation in Table 4. Cross-model benchmark used CodeCarbon/NVML for GPU and CodeCarbon/pyRAPL for CPU; RAM energy was estimated with CodeCarbon's default heuristic.",
           "provenance_status": "SOURCE_REPORTED",
           "limitations": "Model/configuration-specific average; not an EIS reproduction and not a deterministic single-run value.",
-          "source_locator": "Table 4, printed p.8; Table 2, printed p.5 for generation settings."
+          "source_locator": "Table 4, printed p.8; Table 2, printed p.6 for generation settings."
         }
       ],
       "source_locator": "arXiv:2509.19222v1 / NeurIPS 2025 Workshop paper. Table 2, default generation settings (printed p.5); Table 4, cross-model mean latency and energy (printed p.8).",
