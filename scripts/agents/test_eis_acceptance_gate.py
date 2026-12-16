@@ -8,32 +8,42 @@ from eis_acceptance_gate import evaluate, theorem_type_sha256
 
 COMMIT = "a" * 40
 TASK_ID = "FM-2026-001"
-
-
-def put(root: Path, name: str, content: str):
-    path = root / name
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
-    return {
-        "role": name.split("/")[-1].split(".")[0],
-        "uri": name,
-        "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
-    }
+STAMP = "2026-12-16T00:00:00Z"
 
 
 def base_result(task_id=TASK_ID, worker="formal_methods"):
+    evidence = []
+    for evidence_id, evidence_type, classification in (
+        ("E-BUILD", "lean_build", "FORMALLY_PROVED"),
+        ("E-AXIOMS", "axiom_check", "FORMALLY_PROVED"),
+        ("E-CI", "ci_run", "DERIVED"),
+    ):
+        evidence.append({
+            "evidence_id": evidence_id,
+            "evidence_type": evidence_type,
+            "claim": evidence_type + " evidence recorded",
+            "classification": classification,
+            "source": "EIS Step 5 CI fixture",
+            "artifact": {"uri": "fixture://evidence", "media_type": "text/plain"},
+            "tool": "known-answer-test",
+            "input_hashes": [],
+            "timestamp": STAMP,
+            "limitations": [],
+        })
     return {
         "task_id": task_id,
         "attempt_id": "A1",
         "worker_id": worker,
         "worker_version": "local-reference-001",
         "status": "SUCCEEDED",
+        "started_at": STAMP,
+        "finished_at": STAMP,
         "outputs": [],
-        "evidence": [{"evidence_id": "E1", "classification": "FORMALLY_PROVED"}],
+        "evidence": evidence,
         "provenance": {
             "input_hashes": [],
             "source_revisions": [COMMIT],
-            "environment": {},
+            "environment": {"worker_claimed_acceptance": True},
         },
         "assumptions": [],
         "uncertainties": [],
@@ -44,13 +54,14 @@ def base_result(task_id=TASK_ID, worker="formal_methods"):
             "cost": {"value": 0, "unit": "USD"},
         },
         "unresolved_obligations": [],
-        "acceptance_pass": True,
     }
 
 
 def fm_task():
     return {
         "task_id": TASK_ID,
+        "contract_id": "EIS-LEAN-TOKEN-UNIQUENESS",
+        "contract_version": "0.1.0",
         "assigned_worker": "formal_methods",
         "agent_type": "formal_methods",
         "declared_commit": COMMIT,
@@ -60,28 +71,60 @@ def fm_task():
 
 def make_fm_artifacts(root: Path, result: dict, source=None):
     files = {
-        "lean_build_log": "Build completed successfully.\n",
-        "lean_axiom_audit": "'EISAsyncVLPIVLSI.nodup_append_singleton' depends on axioms: [propext, Quot.sound]\n",
-        "lean_source": source or (
-            "theorem nodup_append_singleton {α : Type} [DecidableEq α]\n"
-            "    {xs : List α} {x : α}\n"
-            "    (hxs : xs.Nodup) (hfresh : x ∉ xs) :\n"
-            "    (xs ++ [x]).Nodup := by\n  exact hxs\n"
+        "lean_build_log": ("Build completed successfully.\n", "text/plain"),
+        "lean_axiom_audit": (
+            "'EISAsyncVLPIVLSI.nodup_append_singleton' depends on axioms: [propext, Quot.sound]\n",
+            "text/plain",
+        ),
+        "lean_source": (
+            source or (
+                "theorem nodup_append_singleton {α : Type} [DecidableEq α]\n"
+                "    {xs : List α} {x : α}\n"
+                "    (hxs : xs.Nodup) (hfresh : x ∉ xs) :\n"
+                "    (xs ++ [x]).Nodup := by\n  exact hxs\n"
+            ),
+            "text/plain",
         ),
     }
     result["outputs"] = []
-    for role, content in files.items():
+    for role, (content, media_type) in files.items():
         path = root / f"{role}.txt"
         path.write_text(content, encoding="utf-8")
         result["outputs"].append({
             "role": role,
             "uri": path.name,
+            "media_type": media_type,
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         })
 
 
 def ci(conclusion="success", commit=COMMIT):
     return {"run_id": "12345", "commit_sha": commit, "conclusion": conclusion, "workflow": "step5"}
+
+
+def workload_task():
+    return {
+        "task_id": "WL-2026-001",
+        "contract_id": "EIS-VRT-REDS4-KKA-OPERATOR",
+        "contract_version": "0.1.0",
+        "assigned_worker": "workload_software",
+        "agent_type": "workload_software",
+    }
+
+
+def workload_evidence(classification):
+    return [{
+        "evidence_id": "E-WORKLOAD",
+        "evidence_type": "metric_log" if classification == "MEASURED" else "source_trace",
+        "claim": "REDS4 workload evidence",
+        "classification": classification,
+        "source": "EIS VRT/REDS4 trace",
+        "artifact": {"uri": "fixture://workload", "media_type": "application/json"},
+        "tool": "workload-fixture",
+        "input_hashes": [],
+        "timestamp": STAMP,
+        "limitations": [],
+    }]
 
 
 class AcceptanceGateTests(unittest.TestCase):
@@ -95,8 +138,7 @@ class AcceptanceGateTests(unittest.TestCase):
     def test_formal_methods_accepts_only_verified_green_commit(self):
         result = base_result()
         make_fm_artifacts(self.root, result)
-        decision = evaluate(fm_task(), result, self.root, ci())
-        self.assertEqual(decision["decision"], "ACCEPT")
+        self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "ACCEPT")
 
     def test_red_lean_ci_is_rejected(self):
         result = base_result()
@@ -108,20 +150,19 @@ class AcceptanceGateTests(unittest.TestCase):
         make_fm_artifacts(self.root, result)
         self.assertEqual(evaluate(fm_task(), result, self.root, ci(commit="b" * 40))["decision"], "REJECT")
 
-    def test_unexpected_axiom_is_rejected(self):
+    def test_sorry_axiom_is_rejected(self):
         result = base_result()
         make_fm_artifacts(self.root, result)
         audit = self.root / "lean_axiom_audit.txt"
-        audit.write_text("'EISAsyncVLPIVLSI.nodup_append_singleton' depends on axioms: [sorryAx]\n")
+        audit.write_text("'EISAsyncVLPIVLSI.nodup_append_singleton' depends on axioms: [propext, Quot.sound, sorryAx]\n")
         result["outputs"][1]["sha256"] = hashlib.sha256(audit.read_bytes()).hexdigest()
         self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "REJECT")
-
 
     def test_new_non_kernel_axiom_is_rejected(self):
         result = base_result()
         make_fm_artifacts(self.root, result)
         audit = self.root / "lean_axiom_audit.txt"
-        audit.write_text("'EISAsyncVLPIVLSI.nodup_append_singleton' depends on axioms: [propext, Quot.sound, EIS.untrustedAxiom]\\n")
+        audit.write_text("'EISAsyncVLPIVLSI.nodup_append_singleton' depends on axioms: [propext, Quot.sound, EIS.untrustedAxiom]\n")
         result["outputs"][1]["sha256"] = hashlib.sha256(audit.read_bytes()).hexdigest()
         self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "REJECT")
 
@@ -147,12 +188,11 @@ class AcceptanceGateTests(unittest.TestCase):
         make_fm_artifacts(self.root, result)
         self.assertEqual(evaluate(fm_task(), result, self.root)["decision"], "INCONCLUSIVE")
 
-    def test_worker_acceptance_flag_has_no_authority(self):
+    def test_worker_acceptance_claim_has_no_authority(self):
         result = base_result()
-        result["acceptance_pass"] = True
+        result["provenance"]["environment"]["worker_claimed_acceptance"] = True
         make_fm_artifacts(self.root, result)
         self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "ACCEPT")
-        # The decision follows the independently verified evidence, not the flag.
         result["outputs"][1]["sha256"] = "0" * 64
         self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "REJECT")
 
@@ -162,6 +202,13 @@ class AcceptanceGateTests(unittest.TestCase):
         del result["provenance"]["environment"]
         self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "REJECT")
 
+    def test_stale_contract_version_is_rejected(self):
+        result = base_result()
+        make_fm_artifacts(self.root, result)
+        task = fm_task()
+        task["contract_version"] = "0.0.9"
+        self.assertEqual(evaluate(task, result, self.root, ci())["decision"], "REJECT")
+
     def test_unresolved_obligation_yields_needs_followup(self):
         result = base_result()
         result["unresolved_obligations"] = ["global token-ID uniqueness"]
@@ -169,23 +216,22 @@ class AcceptanceGateTests(unittest.TestCase):
         self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "NEEDS_FOLLOWUP")
 
     def test_workload_claim_without_softmax_map_is_rejected(self):
-        task = {"task_id": "WL-2026-001", "assigned_worker": "workload_software", "agent_type": "workload_software"}
+        task = workload_task()
         result = base_result("WL-2026-001", "workload_software")
         result["provenance"]["environment"]["claims_no_softmax_lowering"] = True
-        result["outputs"] = []
         self.assertEqual(evaluate(task, result, self.root)["decision"], "REJECT")
 
     def test_workload_without_runtime_baseline_is_inconclusive(self):
-        task = {"task_id": "WL-2026-001", "assigned_worker": "workload_software", "agent_type": "workload_software"}
+        task = workload_task()
         result = base_result("WL-2026-001", "workload_software")
         result["outputs"] = []
-        result["evidence"] = [{"evidence_id": "SRC1", "classification": "SOURCE_REPORTED"}]
+        result["evidence"] = workload_evidence("SOURCE_REPORTED")
         self.assertEqual(evaluate(task, result, self.root)["decision"], "INCONCLUSIVE")
 
     def test_workload_accepts_measured_complete_artifacts(self):
-        task = {"task_id": "WL-2026-001", "assigned_worker": "workload_software", "agent_type": "workload_software"}
+        task = workload_task()
         result = base_result("WL-2026-001", "workload_software")
-        result["evidence"] = [{"evidence_id": "M1", "classification": "MEASURED"}]
+        result["evidence"] = workload_evidence("MEASURED")
         payloads = {
             "operator_graph": {"nodes": ["QK-score"]},
             "softmax_sites": ["stage1.attention.softmax"],
@@ -204,12 +250,17 @@ class AcceptanceGateTests(unittest.TestCase):
         for role, payload in payloads.items():
             path = self.root / f"{role}.json"
             path.write_text(json.dumps(payload), encoding="utf-8")
-            result["outputs"].append({"role": role, "uri": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+            result["outputs"].append({
+                "role": role,
+                "uri": path.name,
+                "media_type": "application/json",
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+            })
         self.assertEqual(evaluate(task, result, self.root)["decision"], "ACCEPT")
 
     def test_artifact_path_traversal_is_rejected(self):
         result = base_result()
-        result["outputs"] = [{"role": "x", "uri": "../outside", "sha256": "0" * 64}]
+        result["outputs"] = [{"role": "x", "uri": "../outside", "media_type": "text/plain", "sha256": "0" * 64}]
         self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "REJECT")
 
 
