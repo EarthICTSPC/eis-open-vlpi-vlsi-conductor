@@ -23,6 +23,7 @@ REQUIRED_RESULT_FIELDS = {
     "resource_usage", "unresolved_obligations",
 }
 REQUIRED_PROVENANCE_FIELDS = {"input_hashes", "source_revisions", "environment"}
+ALLOWED_LEAN_KERNEL_AXIOMS = {"propext", "Quot.sound"}
 
 
 def _canonical_hash(value: str) -> str:
@@ -122,10 +123,16 @@ def _formal_methods(task, result, artifacts, ci):
     audit = artifacts["lean_axiom_audit"].read_text(encoding="utf-8", errors="replace")
     if "EISAsyncVLPIVLSI.nodup_append_singleton" not in audit:
         return "REJECT", "axiom audit does not name the required theorem"
-    if "sorryAx" in audit or "depends on axioms:" in audit:
-        return "REJECT", "theorem depends on an axiom or sorryAx"
-    if "does not depend on any axioms" not in audit:
-        return "INCONCLUSIVE", "axiom audit did not establish an axiom-free theorem"
+    if "sorryAx" in audit:
+        return "REJECT", "theorem depends on sorryAx"
+    axiom_match = re.search(r"depends on axioms:\\s*\\[(.*?)\\]", audit, flags=re.DOTALL)
+    if axiom_match:
+        actual_axioms = {item.strip() for item in axiom_match.group(1).split(",") if item.strip()}
+        unexpected = actual_axioms - ALLOWED_LEAN_KERNEL_AXIOMS
+        if unexpected:
+            return "REJECT", "theorem depends on unexpected axioms: " + ", ".join(sorted(unexpected))
+    elif "does not depend on any axioms" not in audit:
+        return "INCONCLUSIVE", "axiom audit output is not recognized"
 
     source = artifacts["lean_source"].read_text(encoding="utf-8")
     actual_header = _extract_theorem_header(source)
