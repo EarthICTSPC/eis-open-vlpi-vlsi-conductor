@@ -34,7 +34,7 @@ Still missing:
 - reproduced electronic baseline PSNR, SSIM and LPIPS with units and metric definitions;
 - explicit artifact-backed KKA substitution map with approximation and unresolved obligations.
 
-The deterministic gate has known-answer tests showing that a complete, measured Workload result can be accepted, that a no-SoftMax claim without the site inventory and substitution map is rejected, and that absent runtime baseline evidence remains inconclusive.
+The deterministic gate has known-answer tests showing that a complete, measured Workload result can be accepted, that a no-SoftMax claim without the site inventory and substitution map is rejected, and that absent runtime baseline evidence remains inconclusive. The complete-result test uses synthetic hashes and metric values solely as validator fixtures; they are not REDS4 measurements and are not reported as EIS results.
 
 No values have been invented. No KKA equivalence or reconstruction-quality claim is made.
 
