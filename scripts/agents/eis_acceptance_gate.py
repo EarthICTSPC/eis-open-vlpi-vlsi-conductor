@@ -125,7 +125,7 @@ def _formal_methods(task, result, artifacts, ci):
         return "REJECT", "axiom audit does not name the required theorem"
     if "sorryAx" in audit:
         return "REJECT", "theorem depends on sorryAx"
-    axiom_match = re.search(r"depends on axioms:\\s*\\[(.*?)\\]", audit, flags=re.DOTALL)
+    axiom_match = re.search(r"depends on axioms:\s*\[(.*?)\]", audit, flags=re.DOTALL)
     if axiom_match:
         actual_axioms = {item.strip() for item in axiom_match.group(1).split(",") if item.strip()}
         unexpected = actual_axioms - ALLOWED_LEAN_KERNEL_AXIOMS
