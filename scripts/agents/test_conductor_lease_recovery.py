@@ -1,5 +1,5 @@
 """Deterministic failure and authority tests for lease recovery."""
-import tempfile, unittest
+import multiprocessing as mp, os, tempfile, unittest
 from pathlib import Path
 from conductor_durable import ConductorError
 from conductor_lease_recovery import LeaseRecoveryConductor
@@ -8,6 +8,11 @@ class FakeClock:
     def __init__(self): self.now=1000.0
     def __call__(self): return self.now
     def advance(self,seconds): self.now+=seconds
+
+def acquire_then_crash(database):
+    store=LeaseRecoveryConductor(database,clock=lambda:1000.0)
+    store.acquire_lease('T-LEASE','A-CRASH','worker-crash',5)
+    os._exit(23)
 
 class LeaseRecoveryTests(unittest.TestCase):
     def setUp(self):
@@ -47,6 +52,7 @@ class LeaseRecoveryTests(unittest.TestCase):
         self.assertEqual(self.store.request_cancel('T-LEASE','A1'),'CANCEL_REQUESTED')
         with self.assertRaisesRegex(ConductorError,'expired, cancelled, or closed'):
             self.store.record_result_fenced('T-LEASE','A1',gen,{'status':'SUCCEEDED'})
+        self.assertEqual(self.store.request_cancel('T-LEASE','A1'),'DUPLICATE_NOOP')
         self.assertEqual(self.store.acknowledge_cancel('T-LEASE','A1',gen),'CANCELLED')
         self.assertEqual(self.store.acknowledge_cancel('T-LEASE','A1',gen),'DUPLICATE_NOOP')
 
@@ -63,6 +69,16 @@ class LeaseRecoveryTests(unittest.TestCase):
         self.assertEqual(reopened.recover_expired('T-LEASE')[0]['attempt_id'],'A1')
         self.assertEqual(reopened.lease_snapshot('T-LEASE')[0]['status'],'EXPIRED')
         self.assertEqual(len(reopened.lease_snapshot('T-LEASE')),1)
+
+    def test_worker_process_crash_leaves_recoverable_expiring_lease(self):
+        process=mp.Process(target=acquire_then_crash,args=(self.db,))
+        process.start(); process.join(timeout=10)
+        self.assertEqual(process.exitcode,23)
+        self.clock.advance(6)
+        reopened=LeaseRecoveryConductor(self.db,clock=self.clock)
+        recovered=reopened.recover_expired('T-LEASE')
+        self.assertEqual(recovered[0]['attempt_id'],'A-CRASH')
+        self.assertEqual(reopened.lease_snapshot('T-LEASE')[0]['status'],'EXPIRED')
 
     def test_transaction_failure_rolls_back_attempt_and_lease(self):
         original=self.store._event
