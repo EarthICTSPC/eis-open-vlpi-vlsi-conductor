@@ -65,6 +65,14 @@ class Reds4ManifestTests(unittest.TestCase):
         second = build_manifest(self.lq, self.gt, self.clips, 1)["manifest_sha256"]
         self.assertNotEqual(first, second)
 
+    def test_duplicate_frame_identifier_rejected(self):
+        for clip in self.clips:
+            self.add_pair(clip)
+        (self.lq / "000" / "00000000.jpg").write_bytes(b"duplicate format")
+        (self.gt / "000" / "00000000.jpg").write_bytes(b"duplicate format")
+        with self.assertRaisesRegex(ManifestError, "duplicate frame identifiers"):
+            build_manifest(self.lq, self.gt, self.clips, 1)
+
 
 if __name__ == "__main__":
     unittest.main()
