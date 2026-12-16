@@ -3,6 +3,7 @@
 from __future__ import annotations
 import hashlib
 import json
+from datetime import datetime, timezone
 import os
 import subprocess
 from pathlib import Path
@@ -43,19 +44,41 @@ for role, path in (
     outputs.append({
         "role": role,
         "uri": str(path.relative_to(ROOT)),
+        "media_type": "text/plain",
         "sha256": digest(path),
     })
+stamp = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+def evidence(evidence_id, evidence_type, claim, classification, artifact):
+    return {
+        "evidence_id": evidence_id,
+        "evidence_type": evidence_type,
+        "claim": claim,
+        "classification": classification,
+        "source": "EIS Step 5 GitHub Actions run",
+        "artifact": artifact,
+        "tool": "Lean 4.36.0 / Lake",
+        "tool_version": "leanprover/lean4:v4.36.0",
+        "input_hashes": [digest(SOURCE)],
+        "timestamp": stamp,
+        "clock_basis": "GitHub Actions UTC",
+        "limitations": ["Formal helper proof only; global token uniqueness remains open."],
+    }
 result = {
     "task_id": task["task_id"],
     "attempt_id": f"CI-{run_id}",
     "worker_id": "formal_methods",
     "worker_version": "Lean 4.36.0 / EIS CI harness",
     "status": "SUCCEEDED",
+    "started_at": stamp,
+    "finished_at": stamp,
     "outputs": outputs,
     "evidence": [
-        {"evidence_id": "LEAN-BUILD", "classification": "FORMALLY_PROVED"},
-        {"evidence_id": "LEAN-AXIOMS", "classification": "FORMALLY_PROVED"},
-        {"evidence_id": "GITHUB-CI", "classification": "DERIVED"},
+        evidence("LEAN-BUILD", "lean_build", "Standalone protocol project compiles", "FORMALLY_PROVED",
+                 {"uri": str(BUILD.relative_to(ROOT)), "media_type": "text/plain", "sha256": digest(BUILD)}),
+        evidence("LEAN-AXIOMS", "axiom_check", "Token uniqueness helper has no non-baseline axioms", "FORMALLY_PROVED",
+                 {"uri": str(AUDIT.relative_to(ROOT)), "media_type": "text/plain", "sha256": digest(AUDIT)}),
+        evidence("GITHUB-CI", "ci_run", "Pinned Lean build and gate workflow passed", "DERIVED",
+                 {"uri": f"https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/{run_id}", "media_type": "text/uri-list"}),
     ],
     "provenance": {
         "input_hashes": [digest(SOURCE)],
