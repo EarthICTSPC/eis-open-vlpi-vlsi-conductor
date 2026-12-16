@@ -110,6 +110,29 @@ def _required_envelope_error(task: dict[str, Any], result: dict[str, Any]) -> st
     provenance = result.get("provenance")
     if not isinstance(provenance, dict) or not REQUIRED_PROVENANCE_FIELDS.issubset(provenance):
         return "result provenance is incomplete"
+    environment = provenance.get("environment")
+    if not isinstance(environment, dict):
+        return "provenance.environment must be an object"
+    if environment.get("worker_kind") == "llm":
+        common = {"compute_profile", "model_id", "model_license", "prompt_sha256"}
+        if not common.issubset(environment) or not all(environment.get(key) for key in common):
+            return "LLM worker provenance requires compute_profile, model_id, model_license, and prompt_sha256"
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", str(environment.get("prompt_sha256", ""))):
+            return "LLM prompt_sha256 must be a SHA-256 digest"
+        profile = environment.get("compute_profile")
+        if profile == "local_open_weights":
+            if not re.fullmatch(r"[0-9a-fA-F]{64}", str(environment.get("model_weight_sha256", ""))):
+                return "local open-weight workers require model_weight_sha256"
+        elif profile in {"remote_low_cost", "remote_frontier"}:
+            if not environment.get("provider") or not environment.get("model_version"):
+                return "remote model workers must record provider and model_version"
+        else:
+            return "unsupported LLM compute_profile"
+        other = result.get("resource_usage", {}).get("other", {})
+        for metric in ("energy_joules_estimate", "bytes_transferred"):
+            item = other.get(metric) if isinstance(other, dict) else None
+            if not isinstance(item, dict) or "value" not in item or not item.get("unit"):
+                return f"LLM worker resource_usage.other.{metric} is required with units"
     if not isinstance(result.get("assumptions"), list):
         return "assumptions must be an array"
     if not isinstance(result.get("uncertainties"), list):
