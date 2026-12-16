@@ -105,6 +105,33 @@ Do not freeze a total optical-port or electrical-pad count until G1/G2 establish
 - clock, synchronization, calibration and test access;
 - optical routing, coupling and packaging topology.
 
-## 6. Next measurable exit criteria
+## 6. Executable preparation tools
+
+The branch now contains two preparation tools:
+
+- `scripts/video_g1/build_reds4_manifest.py`: hashes every paired input/GT frame, requires the four expected clips, verifies matching relative paths, exactly 100 pairs per clip (400 total by default), rejects unexpected image paths, symlinks and duplicate frame identifiers, and emits a deterministic JSON manifest with a SHA-256 digest.
+- `scripts/video_g1/trace_vrt_g1.py`: runs the complete official VRT model on a single six-frame 64×64 crop from one REDS4 sequence and instruments every `WindowAttention` module. It records runtime Q/K/V, QK logits, actual shifted-window mask application, SoftMax probabilities and attention-times-V summaries. It compares the diagnostic attention recomputation against the original upstream method.
+
+Example commands (run from the official VRT checkout, with the EIS repository available at the indicated path):
+
+```bash
+python /path/to/eis-open-vlpi-vlsi-conductor/scripts/video_g1/build_reds4_manifest.py \
+  --lq-root testsets/REDS4/sharp_bicubic \
+  --gt-root testsets/REDS4/GT \
+  --output /path/to/eis-artifacts/reds4-input-manifest.json
+
+python /path/to/eis-open-vlpi-vlsi-conductor/scripts/video_g1/trace_vrt_g1.py \
+  --lq-root testsets/REDS4/sharp_bicubic \
+  --gt-root testsets/REDS4/GT \
+  --checkpoint experiments/pretrained_models/001_VRT_videosr_bi_REDS_6frames.pth \
+  --sequence 000 --crop-y 0 --crop-x 0 --device cuda \
+  --output-dir /path/to/eis-artifacts/vrt-crop-trace
+```
+
+The trace is deliberately a diagnostic crop, not the full 400-frame workload, not a performance/energy benchmark, and not proof of KKA equivalence. It verifies the instrumented runtime path and provides an initial all-attention-module trace on one crop. Full-dataset invocation counts and full-run activation evidence remain required.
+
+Six deterministic unit tests for the input-manifest builder passed in the development container, including paired-path mismatch, missing-frame count, unexpected clip, duplicate frame identifier, content-change digest, and deterministic output. These are local unit-test results; the new GitHub Actions workflow is staged in this PR and has not yet produced a GitHub-hosted CI run.
+
+## 7. Next measurable exit criteria
 
 G1 exits only when the input-custody gate, bicubic baseline, electronic VRT baseline, runtime operator captures, and artifact-backed metric/evidence package are complete and accepted by the deterministic evaluator. Only then should G2 derive the measured operand schedule and compare candidate VLPI–VLSI mappings.
