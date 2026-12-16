@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - research/eis-reds4-g1-execution-001
+      - research/eis-reds4-vrt-custody-001
     paths:
       - "scripts/video_g1/build_reds4_manifest.py"
       - "scripts/video_g1/test_build_reds4_manifest.py"
@@ -17,6 +18,9 @@ on:
       - "scripts/video_g1/build_reds4_manifest.py"
       - "scripts/video_g1/test_build_reds4_manifest.py"
       - "scripts/video_g1/trace_vrt_g1.py"
+      - "scripts/video_g1/verify_reds4_artifact_custody.py"
+      - "scripts/video_g1/test_verify_reds4_artifact_custody.py"
+      - "research/workloads/EIS-REDS4-VRT-CUSTODY-001.json"
       - ".github/workflows/eis-reds4-g1-input-custody-001.yml"
 
 permissions:
