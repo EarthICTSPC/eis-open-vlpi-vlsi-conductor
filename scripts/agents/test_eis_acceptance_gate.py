@@ -196,6 +196,31 @@ class AcceptanceGateTests(unittest.TestCase):
         result["outputs"][1]["sha256"] = "0" * 64
         self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "REJECT")
 
+
+    def test_local_open_weight_worker_requires_and_accepts_model_provenance(self):
+        result = base_result()
+        make_fm_artifacts(self.root, result)
+        env = result["provenance"]["environment"]
+        env.update({
+            "worker_kind": "llm",
+            "compute_profile": "local_open_weights",
+            "model_id": "example-open-weight-model",
+            "model_license": "Apache-2.0",
+            "model_weight_sha256": "4" * 64,
+            "prompt_sha256": "3" * 64,
+        })
+        result["resource_usage"]["other"] = {
+            "energy_joules_estimate": {"value": 120.0, "unit": "J"},
+            "bytes_transferred": {"value": 4096, "unit": "bytes"},
+        }
+        self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "ACCEPT")
+
+    def test_llm_without_license_or_prompt_provenance_is_rejected(self):
+        result = base_result()
+        make_fm_artifacts(self.root, result)
+        result["provenance"]["environment"]["worker_kind"] = "llm"
+        self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "REJECT")
+
     def test_missing_provenance_is_rejected(self):
         result = base_result()
         make_fm_artifacts(self.root, result)
