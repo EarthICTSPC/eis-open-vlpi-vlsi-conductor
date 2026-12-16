@@ -1,0 +1,252 @@
+{
+  "schema_id": "EIS-G1-SOURCE-REGISTRY-001",
+  "schema_version": "1.0.0",
+  "status": "research_baseline_not_qualification",
+  "as_of": "2026-12-16",
+  "provenance_statuses": [
+    "SOURCE_REPORTED",
+    "REPRODUCED",
+    "MEASURED",
+    "SIMULATED",
+    "INFERRED",
+    "UNRESOLVED"
+  ],
+  "sources": [
+    {
+      "source_id": "SRC-BBC-WHP424-2025",
+      "title": "Revisiting the Energy Footprint of Broadcast and Streaming",
+      "authors": "Mohit Arora",
+      "publication_year": 2025,
+      "source_type": "technical_white_paper",
+      "publisher": "BBC Research & Development",
+      "url": "https://downloads.bbc.co.uk/rd/pubs/whp/whp-pdf-files/WHP424.pdf",
+      "doi": null,
+      "claims": [
+        {
+          "claim_id": "CLM-BBC-UK-VIDEO-2024-ENERGY",
+          "metric": "estimated_video_service_chain_electricity",
+          "value": 907,
+          "uncertainty": "±53.3",
+          "unit": "GWh/year",
+          "geography": "United Kingdom",
+          "reference_year": 2024,
+          "functional_unit": "BBC video service activity modelled for the UK",
+          "boundary": "BBC modelled preparation, distribution and consumption stages; production excluded",
+          "method": "BBC R&D model estimate; not a direct whole-sector meter reading",
+          "provenance_status": "SOURCE_REPORTED",
+          "limitations": "UK- and model-specific. Do not generalize globally or treat as an EIS measurement."
+        },
+        {
+          "claim_id": "CLM-BBC-STREAMING-ENERGY-INTENSITY",
+          "metric": "streaming_electricity_intensity",
+          "value": 65.7,
+          "uncertainty": null,
+          "unit": "Wh/viewing-hour",
+          "geography": "United Kingdom",
+          "reference_year": 2024,
+          "functional_unit": "one viewing-hour under the BBC study assumptions",
+          "boundary": "BBC modelled streaming service chain, including consumption-side equipment",
+          "method": "BBC R&D model estimate",
+          "provenance_status": "SOURCE_REPORTED",
+          "limitations": "Scenario-specific intensity; not interchangeable with Netflix or Carbon Trust estimates."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-NETFLIX-ESG-2022",
+      "title": "Netflix 2022 ESG Report",
+      "authors": "Netflix",
+      "publication_year": 2023,
+      "source_type": "corporate_esg_report",
+      "publisher": "Netflix",
+      "url": "https://s22.q4cdn.com/959853165/files/doc_downloads/2023/06/29/Netflix_2022-ESG-Report-FINAL.pdf",
+      "doi": null,
+      "claims": [
+        {
+          "claim_id": "CLM-NETFLIX-STREAMING-EMISSIONS",
+          "metric": "estimated_streaming_use_phase_emissions_intensity",
+          "value": 55,
+          "uncertainty": null,
+          "unit": "gCO2e/viewing-hour",
+          "geography": "study/model geography as defined in report",
+          "reference_year": 2022,
+          "functional_unit": "one streaming viewing-hour",
+          "boundary": "use-phase streaming emissions; data-centre operators, ISPs and user devices",
+          "method": "Netflix-reported estimate",
+          "provenance_status": "SOURCE_REPORTED",
+          "limitations": "Emissions intensity, not electricity intensity. Not a universal factor. The 1%, 10%, 89% use-phase split is an emissions allocation and must not be treated as an energy split."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-CARBONTRUST-DIMPACT-VIDEO",
+      "title": "The carbon impact of video streaming",
+      "authors": "Carbon Trust",
+      "publication_year": 2021,
+      "source_type": "methodology_and_summary",
+      "publisher": "Carbon Trust",
+      "url": "https://www.carbontrust.com/our-work-and-impact/guides-reports-and-tools/carbon-impact-of-video-streaming",
+      "doi": null,
+      "claims": [
+        {
+          "claim_id": "CLM-CARBONTRUST-EU-STREAMING",
+          "metric": "estimated_streaming_emissions_intensity",
+          "value": 55,
+          "uncertainty": null,
+          "unit": "gCO2e/viewing-hour",
+          "geography": "Europe",
+          "reference_year": 2020,
+          "functional_unit": "one video-streaming viewing-hour",
+          "boundary": "study-defined streaming lifecycle/use boundary; consult full methodology before comparison",
+          "method": "Carbon Trust/DIMPACT model",
+          "provenance_status": "SOURCE_REPORTED",
+          "limitations": "Keep separate from BBC and Netflix scenarios; assumptions and boundaries differ."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-ISTRATE-NATURE-2024",
+      "title": "The environmental sustainability of digital content consumption",
+      "authors": "Istrate et al.",
+      "publication_year": 2024,
+      "source_type": "peer_reviewed_article",
+      "publisher": "Nature Communications",
+      "url": "https://doi.org/10.1038/s41467-024-47621-w",
+      "doi": "10.1038/s41467-024-47621-w",
+      "claims": [
+        {
+          "claim_id": "CLM-ISTRATE-DIGITAL-CONTENT-BUDGET",
+          "metric": "share_of_per_capita_carbon_budget_for_combined_digital_content_basket",
+          "value": 40,
+          "uncertainty": null,
+          "unit": "percent",
+          "geography": "global-average scenario as defined by the study",
+          "reference_year": 2024,
+          "functional_unit": "combined basket of web surfing, social media, video/music streaming and video conferencing",
+          "boundary": "digital content consumption basket, not video alone and not total ICT-sector footprint",
+          "method": "study model and scenario analysis",
+          "provenance_status": "SOURCE_REPORTED",
+          "limitations": "Not a video-only share, global ICT electricity share, or global ICT emissions share. Do not relabel it as any of those."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-OVIEDO-JOULE-2026",
+      "title": "Energy use of AI inference, efficiency pathways, and test-time scaling",
+      "authors": "Oviedo et al.",
+      "publication_year": 2026,
+      "source_type": "peer_reviewed_article",
+      "publisher": "Joule",
+      "url": "https://doi.org/10.1016/j.joule.2026.102430",
+      "doi": "10.1016/j.joule.2026.102430",
+      "claims": [
+        {
+          "claim_id": "CLM-OVIEDO-FRONTIER-INFERENCE-MEDIAN",
+          "metric": "modelled_frontier_model_inference_energy_median",
+          "value": 0.31,
+          "uncertainty": "IQR 0.16–0.60",
+          "unit": "Wh/query",
+          "geography": "production-serving model scenario",
+          "reference_year": 2026,
+          "functional_unit": "one query under the paper's frontier-model serving assumptions",
+          "boundary": "modelled H100-node inference serving; not an EIS meter boundary",
+          "method": "bottom-up model-based estimate",
+          "provenance_status": "SOURCE_REPORTED",
+          "limitations": "Depends on model size, query lengths, batching, concurrency and serving assumptions. Not a universal query-energy constant."
+        },
+        {
+          "claim_id": "CLM-OVIEDO-TEST-TIME-SCALING-MEDIAN",
+          "metric": "modelled_frontier_model_test_time_scaled_inference_energy_median",
+          "value": 3.91,
+          "uncertainty": "IQR 2.15–7.05",
+          "unit": "Wh/query",
+          "geography": "production-serving model scenario",
+          "reference_year": 2026,
+          "functional_unit": "one query under the paper's 15x longer test-time-scaling scenario",
+          "boundary": "modelled H100-node inference serving; not an EIS meter boundary",
+          "method": "bottom-up model-based estimate",
+          "provenance_status": "SOURCE_REPORTED",
+          "limitations": "Scenario-specific; not directly comparable to the median baseline without preserving the changed inference regime."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-DELVANDE-NEURIPS-WORKSHOP-2025",
+      "title": "Video Killed the Energy Budget: Characterizing the Latency and Power Regimes of Open Text-to-Video Models",
+      "authors": "Delavande, Pierrard and Luccioni",
+      "publication_year": 2025,
+      "source_type": "workshop_paper",
+      "publisher": "NeurIPS 2025 Workshop",
+      "url": "https://what-makes-good-video.github.io/assets/16_Video_Killed_the_Energy_Bud.pdf",
+      "doi": null,
+      "claims": [
+        {
+          "claim_id": "CLM-WAN21-T2V-14B-ENERGY",
+          "metric": "reported_gpu_cpu_ram_energy_for_one_generation_run",
+          "value": 415.1,
+          "uncertainty": null,
+          "unit": "Wh/run",
+          "geography": "experimental hardware in paper",
+          "reference_year": 2025,
+          "functional_unit": "WAN2.1-T2V-14B generation configured for 720x1280, 81 frames, 15 fps and 50 denoising steps",
+          "boundary": "reported GPU 359.7 Wh + CPU 35.6 Wh + RAM 19.8 Wh; excludes any unreported infrastructure or embodied boundary",
+          "method": "instrumented experimental run as reported by authors",
+          "provenance_status": "SOURCE_REPORTED",
+          "limitations": "81 frames at 15 fps is about 5.4 seconds. Do not call this a generic five-second video or generalize across models/configurations."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-LIANG-VRT-2024",
+      "title": "VRT: A Video Restoration Transformer",
+      "authors": "Liang et al.",
+      "publication_year": 2024,
+      "source_type": "peer_reviewed_article_and_code",
+      "publisher": "IEEE Transactions on Image Processing; official project repository",
+      "url": "https://github.com/JingyunLiang/VRT",
+      "doi": "10.1109/TIP.2024.3372454",
+      "claims": [
+        {
+          "claim_id": "CLM-VRT-ARCHITECTURE-ATTENTION",
+          "metric": "architecture_contains_temporal_reciprocal_self_attention_and_self_attention",
+          "value": true,
+          "uncertainty": null,
+          "unit": "boolean",
+          "geography": "not_applicable",
+          "reference_year": 2024,
+          "functional_unit": "VRT architecture",
+          "boundary": "model architecture only; does not quantify fraction of runtime or energy attributable to attention",
+          "method": "inspection of paper and official implementation",
+          "provenance_status": "SOURCE_REPORTED",
+          "limitations": "Attention presence does not establish KKA substitutability or energy share. VRT also includes warping and other operations."
+        }
+      ]
+    },
+    {
+      "source_id": "SRC-TIAN-PHOTONIX-2025",
+      "title": "Photonic transformer chip: interference is all you need",
+      "authors": "Ye Tian et al.",
+      "publication_year": 2025,
+      "source_type": "peer_reviewed_article",
+      "publisher": "PhotoniX",
+      "url": "https://doi.org/10.1186/s43074-025-00182-7",
+      "doi": "10.1186/s43074-025-00182-7",
+      "claims": [
+        {
+          "claim_id": "CLM-TIAN-PROTOTYPE-EFFICIENCY",
+          "metric": "reported_prototype_computational_energy_efficiency",
+          "value": 7,
+          "uncertainty": null,
+          "unit": "TOPS/W",
+          "geography": "laboratory prototype",
+          "reference_year": 2025,
+          "functional_unit": "paper-defined PTC operation at reported 5 GHz",
+          "boundary": "paper-defined prototype computational efficiency; not a complete system Wh/query or Wh/frame boundary",
+          "method": "author-reported experimental result",
+          "provenance_status": "SOURCE_REPORTED",
+          "limitations": "Do not conflate with the paper's projected large-scale efficiency or an EIS result. System comparison must include laser, coupling, modulation, tuning, detection, conversion, control and host overhead."
+        }
+      ]
+    }
+  ]
+}
