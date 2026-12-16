@@ -314,10 +314,13 @@
       ],
       "source_locator": "IEEE Transactions on Image Processing, Vol.33, pp.2171–2182. Abstract, p.2171; Section II-B 'Temporal Reciprocal Self Attention', especially Eq. (6), pp.2174–2175.",
       "verification_state": "VERIFIED_AGAINST_ORIGINAL",
-      "verification_notes": "The abstract describes VRT as multi-scale modules comprising temporal reciprocal self-attention and parallel warping. Section II-B specifies reciprocal attention, multi-head self-attention (MSA), and MLP operations. This verifies architecture content only; it does not quantify attention's runtime/energy share or establish KKA substitutability.",
+      "verification_notes": "The abstract describes VRT as multi-scale modules comprising temporal reciprocal self-attention and parallel warping. Section II-B specifies reciprocal attention, multi-head self-attention (MSA), and MLP operations. This verifies architecture content only; it does not quantify attention's runtime/energy share or establish KKA substitutability. The pinned official VRT repository LICENSE is CC BY-NC 4.0. EIS commercial R&D must not assume this implementation or associated checkpoint may be used commercially without separate permission/legal review. The paper's architectural claims remain verified independently of code licensing.",
       "source_copy_sha256": null,
       "source_copy_status": "NOT_DOWNLOADED_HASH_NOT_COMPUTED",
-      "source_copy_policy": "IEEE publication; no source PDF redistributed or committed. Official project repository URL retained."
+      "source_copy_policy": "IEEE publication; no source PDF redistributed or committed. Official project repository URL retained.",
+      "implementation_license": "CC-BY-NC-4.0",
+      "implementation_license_url": "https://github.com/JingyunLiang/VRT/blob/ed9498a9de21d80cde744b9ab5d3986e1a3bac83/LICENSE",
+      "commercial_use_gate": "BLOCKED_PENDING_RIGHTSHOLDER_PERMISSION_OR_LEGAL_REVIEW"
     },
     {
       "source_id": "SRC-TIAN-PHOTONIX-2025",
