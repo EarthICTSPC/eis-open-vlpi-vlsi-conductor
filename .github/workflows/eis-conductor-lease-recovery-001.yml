@@ -1,0 +1,29 @@
+name: EIS Conductor Lease Recovery 001
+on:
+  push:
+    paths:
+      - 'scripts/agents/conductor_durable.py'
+      - 'scripts/agents/conductor_lease_recovery.py'
+      - 'scripts/agents/test_conductor_durable.py'
+      - 'scripts/agents/test_conductor_lease_recovery.py'
+      - '.github/workflows/eis-conductor-lease-recovery-001.yml'
+  pull_request:
+    paths:
+      - 'scripts/agents/conductor_durable.py'
+      - 'scripts/agents/conductor_lease_recovery.py'
+      - 'scripts/agents/test_conductor_durable.py'
+      - 'scripts/agents/test_conductor_lease_recovery.py'
+      - '.github/workflows/eis-conductor-lease-recovery-001.yml'
+  workflow_dispatch:
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run durable foundation and lease recovery tests
+        env:
+          PYTHONPATH: scripts/agents
+        run: python -m unittest -v test_conductor_durable test_conductor_lease_recovery
