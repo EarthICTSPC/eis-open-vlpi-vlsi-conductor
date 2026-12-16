@@ -1,0 +1,84 @@
+name: EIS Step 5 Agent Acceptance 001
+
+on:
+  push:
+    branches:
+      - research/eis-step5-agent-acceptance-001
+    paths:
+      - "research/dataflow/lean/**"
+      - "scripts/agents/eis_acceptance_gate.py"
+      - "scripts/agents/test_eis_acceptance_gate.py"
+      - "scripts/agents/run_step5_fm_gate.py"
+      - "architecture/agents/schema/**"
+      - "architecture/agents/fixtures/**"
+      - ".github/workflows/eis-step5-agent-acceptance-001.yml"
+  pull_request:
+    paths:
+      - "research/dataflow/lean/**"
+      - "scripts/agents/eis_acceptance_gate.py"
+      - "scripts/agents/test_eis_acceptance_gate.py"
+      - "scripts/agents/run_step5_fm_gate.py"
+      - "architecture/agents/schema/**"
+      - "architecture/agents/fixtures/**"
+      - ".github/workflows/eis-step5-agent-acceptance-001.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  formal-methods-and-gate:
+    name: Lean 4.36.0 + deterministic acceptance gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Build standalone protocol project
+        working-directory: research/dataflow/lean
+        run: |
+          mkdir -p ../../../artifacts/step5
+          lake build | tee ../../../artifacts/step5/lean_build.log
+
+      - name: Audit token uniqueness theorem axioms
+        working-directory: research/dataflow/lean
+        run: |
+          lake env lean EISAsyncVLPIVLSI/AxiomAudit.lean | tee ../../../artifacts/step5/lean_axiom_audit.log
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned JSON Schema validator
+        run: python -m pip install jsonschema==4.24.0
+
+      - name: Validate task/result schema fixtures
+        run: python scripts/agents/validate_agent_contract_fixtures.py
+
+      - name: Test deterministic acceptance decisions
+        env:
+          PYTHONPATH: scripts/agents
+        run: python -m unittest -v scripts.agents.test_eis_acceptance_gate
+
+      - name: Evaluate actual Lean evidence for this commit
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_WORKFLOW: ${{ github.workflow }}
+        run: python scripts/agents/run_step5_fm_gate.py
+
+      - name: Upload compact acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-step5-acceptance-evidence
+          path: artifacts/step5/
+          if-no-files-found: warn
