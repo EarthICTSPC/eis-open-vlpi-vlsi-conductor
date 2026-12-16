@@ -57,4 +57,4 @@ This makes access profile, license, prompt provenance, energy estimate and bandw
 
 ## Non-claims
 
-This implementation does not connect MCP servers or model agents, does not run the VRT/REDS4 workload, does not produce PSNR/SSIM/LPIPS measurements, and does not establish KKA equivalence or photonic performance. It establishes the deterministic acceptance boundary and its known-answer tests.
+This implementation does not connect MCP servers or model agents, does not run the VRT/REDS4 workload, does not produce PSNR/SSIM/LPIPS measurements, and does not establish KKA equivalence or photonic performance. Synthetic metric values and hashes in the positive Workload unit test exist only to exercise the evaluator; they are not EIS measurements. It establishes the deterministic acceptance boundary and its known-answer tests.
