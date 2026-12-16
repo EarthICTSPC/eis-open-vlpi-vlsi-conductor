@@ -1,6 +1,6 @@
 # EIS-AGENT-ACCEPTANCE-GATE-001
 
-**Status:** Experimental deterministic evaluator; CI acceptance pending  
+**Status:** Experimental deterministic evaluator; CI known-answer acceptance passed  
 **Version:** 0.1.0  
 **Scope:** Formal Methods and Workload result acceptance
 
@@ -42,9 +42,18 @@ For `WL-2026-001`, the evaluator requires independently hashed operator graph, S
 
 If the Workload result claims no electronic SoftMax but omits the SoftMax-site inventory or KKA substitution map, the evaluator rejects it. If runtime hashes or measured baseline metrics are not yet available, it returns `INCONCLUSIVE`; source-derived tensor shapes are not a substitute for runtime capture or measured quality.
 
-## Accessibility
+## Accessibility and model provenance
 
 The gate is local, open-source Python with no paid model/API dependency. Any local/open-weight or remote worker may submit the same result envelope. A self-hosted runner or local runner can execute the same tests; GitHub Actions is one CI provider, not the evaluator's authority.
+
+The evaluator does not prefer or reject a model vendor. When `provenance.environment.worker_kind` is `llm`, it requires auditable provenance:
+- `compute_profile`: `local_open_weights`, `remote_low_cost`, or `remote_frontier`;
+- `model_id`, `model_license`, and `prompt_sha256`;
+- local open-weight runs additionally provide `model_weight_sha256`;
+- remote runs provide `provider` and `model_version`;
+- `resource_usage.other` records `energy_joules_estimate` and `bytes_transferred`, each with units.
+
+This makes access profile, license, prompt provenance, energy estimate and bandwidth visible without making model identity part of the acceptance decision. Deterministic tools set `worker_kind=deterministic_tool` and do not need model fields.
 
 ## Non-claims
 
