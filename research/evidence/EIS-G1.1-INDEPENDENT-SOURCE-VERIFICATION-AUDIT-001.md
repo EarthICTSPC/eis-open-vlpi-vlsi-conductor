@@ -42,8 +42,8 @@ Source-copy SHA-256 values are null because no source bytes were successfully do
 - [x] Unit, geography, year, functional unit, boundary and method qualifications corrected where required.
 - [ ] Carbon Trust detailed methodology PDF reviewed; current result remains partial.
 - [ ] Source-copy hashes computed from lawfully acquired original bytes where permitted.
-- [ ] Source version/update history for the Tian article checked and recorded.
-- [ ] Registry validator rerun on the latest commit and latest GitHub Actions run confirmed.
+- [ ] Resolve the publisher page's 'This article has been updated' indicator; no correction notice was located in the accessible page.
+- [x] Registry validator rerun on latest head; GitHub Actions run #12 completed successfully. Structural validation only.
 - [ ] REDS4 dataset and VRT checkpoint custody completed separately; no dataset or checkpoint bytes are claimed here.
 
 ## Disposition
