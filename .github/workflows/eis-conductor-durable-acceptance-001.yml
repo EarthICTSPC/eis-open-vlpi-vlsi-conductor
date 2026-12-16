@@ -1,0 +1,32 @@
+name: EIS Conductor Durable Acceptance 001
+
+on:
+  push:
+    branches:
+      - research/eis-dataflow-semantics-lowering-001
+    paths:
+      - "scripts/agents/conductor_durable.py"
+      - "scripts/agents/test_conductor_durable.py"
+      - ".github/workflows/eis-conductor-durable-acceptance-001.yml"
+  pull_request:
+    paths:
+      - "scripts/agents/conductor_durable.py"
+      - "scripts/agents/test_conductor_durable.py"
+      - ".github/workflows/eis-conductor-durable-acceptance-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sqlite-durable-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test durable state, recovery, and multi-process idempotency
+        working-directory: scripts/agents
+        run: python -m unittest -v test_conductor_durable.py
