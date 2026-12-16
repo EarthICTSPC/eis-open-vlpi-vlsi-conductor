@@ -1,0 +1,34 @@
+name: EIS Conductor Runtime Acceptance 001
+
+on:
+  push:
+    branches:
+      - research/eis-dataflow-semantics-lowering-001
+    paths:
+      - "scripts/agents/conductor_reference.py"
+      - "scripts/agents/test_conductor_reference.py"
+      - ".github/workflows/eis-conductor-runtime-acceptance-001.yml"
+  pull_request:
+    paths:
+      - "scripts/agents/conductor_reference.py"
+      - "scripts/agents/test_conductor_reference.py"
+      - ".github/workflows/eis-conductor-runtime-acceptance-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reference-runtime-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run concurrency and idempotency acceptance tests
+        working-directory: scripts/agents
+        run: python -m unittest -v test_conductor_reference.py
