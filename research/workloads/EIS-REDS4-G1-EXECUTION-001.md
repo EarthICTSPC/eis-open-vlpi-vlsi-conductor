@@ -93,9 +93,17 @@ Keep these quantities separate in all design reviews:
 2. **Electrical bond pads:** modulator drive, heater tuning, monitor photodiode/TIA, bias, clocks/synchronization, and control/test access.
 3. **Package connections:** fiber array/edge couplers, electrical package pins, and any external laser connections.
 
-The Tian-style 10×1 operand arrangement is a useful reference: ten independently supplied A lanes and one broadcast B lane imply **11 optical operand input ports per such block**, if EIS retains that exact interface. This is not an electrical bond-pad count. Tian's reported 33 MZI control channels are a separate control-plane quantity and must not be conflated with the 11 operand optical inputs.
+The Tian 10×1 arrangement must be counted at three different levels:
 
-For EIS video, do not multiply 11 by the number of video frames or pixels: frames are a temporal workload, not automatically distinct physical ports. The actual port count depends on the measured runtime schedule, number of simultaneously resident operands, optical replication/tiling, and whether operands are spatially parallel, time-multiplexed, or wavelength-multiplexed.
+- **Logical operand/modulation channels:** ten independently modulated A signals, A_i, and one B(t) signal that is broadcast internally to the ten B_i paths. This is an 11-channel operand-generation arrangement; it does **not** imply eleven external optical fiber inputs.
+- **External optical package interface:** the paper describes light entering through an edge coupler, being split and routed internally, with the output received through a grating-coupler array/fiber array. The external optical port count is therefore a different quantity from the 10+1 internal operand channels.
+- **Electrical heater-control pads:** the reported chip has 11 MZI cells, each with one external and two internal thermal phase shifters. The paper states that each phase-shifter trace is routed to an individual edge pad, while grounds are shared by MZI column. This implies 33 individual heater signal pads plus shared ground pad(s); the paper text does not specify enough to assert a single exact total including grounds and all other package/test connections.
+
+Thus, if the phrase “10 pads plus 1 pad” means the ten A data/modulation channels plus the shared B data/modulation channel, it describes the logical operand interface, not the full physical bond-pad ring. If it means physical heater bond pads, it is not the complete Tian heater-pad count: each of the 11 MZIs has three separately driven phase shifters.
+
+For EIS, do not inherit Tian's thermal-heater pad count automatically. Our SOI VLPI–VLSI design may use a different modulator/control strategy. Keep separate counts for optical edge/fiber couplers, independent high-speed data-drive channels, thermal or electro-optic tuning/control pads, detector/monitor/TIA connections, grounds, bias, clock/synchronization, and test access.
+
+For EIS video, do not multiply 11 by the number of video frames or pixels: frames are a temporal workload, not automatically distinct physical ports. The actual channel and pad counts depend on the measured runtime schedule, number of simultaneously resident operands, optical replication/tiling, and whether operands are spatially parallel, time-multiplexed, or wavelength-multiplexed.
 
 Do not freeze a total optical-port or electrical-pad count until G1/G2 establish the real operand schedule and the VLPI–VLSI co-design specifies:
 - number of simultaneous optical lanes and replicated blocks;
