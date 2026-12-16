@@ -76,7 +76,7 @@
           "value": 55,
           "uncertainty": null,
           "unit": "gCO2e/viewing-hour",
-          "geography": "study/model geography as defined in report",
+          "geography": "UK emissions factors used for the one-hour streaming comparison; report otherwise covers global Netflix operations unless noted.",
           "reference_year": 2022,
           "functional_unit": "one streaming viewing-hour",
           "boundary": "use-phase streaming emissions; data-centre operators, ISPs and user devices",
