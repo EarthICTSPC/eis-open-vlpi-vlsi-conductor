@@ -134,6 +134,3 @@ def main() -> int:
     print("NOTE: source-byte hashes and G1 artifact custody remain separately gated")
     return 0
 
-
-if __await__:
-    pass
