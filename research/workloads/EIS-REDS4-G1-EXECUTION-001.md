@@ -34,7 +34,7 @@ No checkpoint or dataset hash is currently asserted by this document. Hashes mus
 5. Verify the four expected clip IDs and 400 input/GT frame pairs. Report missing, duplicate, unexpected, or mismatched frames as a hard failure.
 6. Preserve original files; do not silently resize, rename, reorder, or normalize source data.
 
-**Gate:** no inference until the checkpoint, source/configuration, input and GT manifests are complete and independently hash-verified.
+**Gate:** no inference until the checkpoint, source/configuration, input and GT manifests are complete and independently hash-verified. The upstream repository's reference command is:\n\n```bash\npython main_test_vrt.py \\\n  --task 001_VRT_videosr_bi_REDS_6frames \\\n  --folder_lq testsets/REDS4/sharp_bicubic \\\n  --folder_gt testsets/REDS4/GT \\\n  --tile 40 128 128 \\\n  --tile_overlap 2 20 20\n```
 
 ### G1.1 — Quality baselines
 
