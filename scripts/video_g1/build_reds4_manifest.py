@@ -77,14 +77,14 @@ def build_manifest(
         keys = sorted(k for k in lq_keys if k.split("/", 1)[0] == clip)
         count = len(keys)
         per_clip[clip] = count
+        frame_ids = [Path(key).stem for key in keys]
+        if len(set(frame_ids)) != len(frame_ids):
+            raise ManifestError(f"Clip {clip} contains duplicate frame identifiers")
         if count != expected_frames_per_clip:
             raise ManifestError(
                 f"Clip {clip} has {count} paired frames; expected "
                 f"{expected_frames_per_clip}"
             )
-        frame_ids = [Path(key).stem for key in keys]
-        if len(set(frame_ids)) != len(frame_ids):
-            raise ManifestError(f"Clip {clip} contains duplicate frame identifiers")
         for key in keys:
             lq_path, gt_path = lq[key], gt[key]
             records.append({
