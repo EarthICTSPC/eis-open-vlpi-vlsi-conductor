@@ -108,7 +108,7 @@ class LeaseRecoveryConductor(DurableConductor):
                 if row is None: raise ConductorError('unknown attempt lease')
                 if row['status']=='RESULT_RECEIVED':
                     raise ConductorError('result already committed; cancellation lost the race')
-                if row['status']=='CANCELLED': db.commit(); return 'DUPLICATE_NOOP'
+                if row['status'] in ('CANCEL_REQUESTED','CANCELLED'): db.commit(); return 'DUPLICATE_NOOP'
                 if row['status']!='ACTIVE' or row['expires_at']<=now:
                     if row['status']=='ACTIVE': self._expire_due(db,task_id,now); db.commit()
                     else: db.rollback()
