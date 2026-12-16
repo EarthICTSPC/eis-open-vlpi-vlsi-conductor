@@ -130,7 +130,7 @@ python /path/to/eis-open-vlpi-vlsi-conductor/scripts/video_g1/trace_vrt_g1.py \
 
 The trace is deliberately a diagnostic crop, not the full 400-frame workload, not a performance/energy benchmark, and not proof of KKA equivalence. It verifies the instrumented runtime path and provides an initial all-attention-module trace on one crop. Full-dataset invocation counts and full-run activation evidence remain required.
 
-Six deterministic unit tests for the input-manifest builder passed in the development container, including paired-path mismatch, missing-frame count, unexpected clip, duplicate frame identifier, content-change digest, and deterministic output. These are local unit-test results; the new GitHub Actions workflow is staged in this PR and has not yet produced a GitHub-hosted CI run.
+Six deterministic unit tests for the input-manifest builder passed in GitHub Actions run #11. The same run also passed `python -m py_compile scripts/video_g1/trace_vrt_g1.py`. The tests cover paired-path mismatch, missing-frame count, unexpected clip, duplicate frame identifier, content-change digest, and deterministic output. This verifies the preparation helper and trace-script syntax only; it does not execute PyTorch/VRT or REDS4 inference.
 
 ## 7. Next measurable exit criteria
 
