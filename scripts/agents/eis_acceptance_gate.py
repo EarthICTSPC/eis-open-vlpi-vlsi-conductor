@@ -13,6 +13,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from eis_task_input_custody import evaluate_task_input_custody
+
 EXPECTED_THEOREM_HEADER = (
     "theorem nodup_append_singleton {α : Type} [DecidableEq α] "
     "{xs : List α} {x : α} (hxs : xs.Nodup) (hfresh : x ∉ xs) : "
@@ -397,6 +399,14 @@ def _kka_workload(task, result, artifacts):
     auth_error = _kka_authorization(task)
     if auth_error:
         return "REJECT", auth_error
+
+    # New KKA Tasks opt into the PR #125 verifier bridge. Legacy synthetic
+    # fixtures without this field remain unit-test-only compatibility cases;
+    # the canonical Task schema requires the declaration for new KKA Tasks.
+    if "input_custody" in task_context:
+        custody_decision, custody_reason = evaluate_task_input_custody(task, result, Path("."))
+        if custody_decision != "ACCEPT":
+            return custody_decision, custody_reason
 
     softmax = result_context["softmax_policy"]
     if task_context["requested_gate"] == "G2_OPERATOR" and softmax["observed_in_kka_path"] is True:
