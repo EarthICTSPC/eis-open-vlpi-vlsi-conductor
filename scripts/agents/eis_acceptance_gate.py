@@ -227,8 +227,8 @@ def _kka_authorization(task):
         return "KKA runtime result lacks READ and COMPUTE_EXECUTE task permissions"
     if "PAID_COST" in permissions or task["resource_budget"]["cost"]["limit"] != 0:
         return "KKA task exceeds the no-paid-compute policy"
-    if not context["policy"]["forbid_paid_compute"] or not context["policy"]["forbid_simulation"]:
-        return "KKA task policy does not preserve no-spend/no-simulation constraints"
+    if not context["policy"]["forbid_paid_compute"] or not context["policy"]["forbid_simulation"] or not context["policy"]["forbid_hardware_selection"]:
+        return "KKA task policy does not preserve no-spend/no-simulation/no-hardware-selection constraints"
     approvals = set(task["authorization"]["approval_refs"])
     uncleared = []
     for right in context["rights_clearance"]:
@@ -280,10 +280,13 @@ def _validate_kka_g1_trace(task, result, artifacts):
         if role and digest:
             input_roles.setdefault(role, set()).add(digest.lower())
     checkpoint_hashes = input_roles.get("vrt_checkpoint", set())
+    spynet_hashes = input_roles.get("spynet_checkpoint", set())
     frame_hashes = input_roles.get("reds4_input_frame", set())
-    if checkpoint_hashes and checkpoint["sha256"].lower() not in checkpoint_hashes:
+    if not checkpoint_hashes or not spynet_hashes or len(frame_hashes) < 6:
+        return "INCONCLUSIVE", "Task must pin VRT, SpyNet, and six REDS4 input-frame digests"
+    if checkpoint["sha256"].lower() not in checkpoint_hashes:
         return "REJECT", "G1 trace checkpoint digest does not match the Task input"
-    if frame_hashes and not {str(value).lower() for value in input_data["frame_sha256"]}.issubset(frame_hashes):
+    if not {str(value).lower() for value in input_data["frame_sha256"]}.issubset(frame_hashes):
         return "REJECT", "G1 trace frame digests do not match the Task input manifest"
     required_input_hashes = {item["sha256"].lower() for item in task.get("inputs", []) if item.get("sha256")}
     result_input_hashes = {str(value).lower() for value in result["provenance"]["input_hashes"]}
@@ -362,13 +365,16 @@ def _kka_workload(task, result, artifacts):
     if auth_error:
         return "REJECT", auth_error
 
+    softmax = result_context["softmax_policy"]
+    if task_context["requested_gate"] == "G2_OPERATOR" and softmax["observed_in_kka_path"] is True:
+        return "REJECT", "conventional electronic SoftMax is present inside the claimed KKA path"
+
     trace_decision, trace_reason = _validate_kka_g1_trace(task, result, artifacts)
     if trace_decision != "ACCEPT":
         return trace_decision, trace_reason
     if task_context["requested_gate"] == "G1_TRACE":
         return "ACCEPT", trace_reason
 
-    softmax = result_context["softmax_policy"]
     if softmax["observed_in_kka_path"] is True:
         return "REJECT", "conventional electronic SoftMax is present inside the claimed KKA path"
     if softmax["observed_in_kka_path"] is not False:
