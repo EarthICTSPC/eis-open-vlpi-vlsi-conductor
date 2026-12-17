@@ -40,9 +40,10 @@ class TaskInputCustodyTests(unittest.TestCase):
         self.manifest = {"artifacts": manifest_items}
         manifest_bytes = json.dumps(self.manifest).encode()
         (self.root / "custody.json").write_bytes(manifest_bytes)
+        manifest_digest = hashlib.sha256(manifest_bytes).hexdigest()
         self.task_inputs.append({
             "uri": "custody.json", "media_type": "application/json",
-            "sha256": hashlib.sha256(manifest_bytes).hexdigest(), "role": "custody_manifest",
+            "sha256": manifest_digest, "role": "custody_manifest",
         })
         self.task = {
             "inputs": self.task_inputs,
@@ -51,7 +52,7 @@ class TaskInputCustodyTests(unittest.TestCase):
                 "required_artifact_ids": [item[0] for item in self.artifacts],
             }},
         }
-        self.result = {"provenance": {"input_hashes": hashes}}
+        self.result = {"provenance": {"input_hashes": [*hashes, manifest_digest]}}
         self.rows = [{
             "artifact_id": artifact_id, "observed_sha256": hashlib.sha256(payload).hexdigest(),
             "status": "VERIFIED",
