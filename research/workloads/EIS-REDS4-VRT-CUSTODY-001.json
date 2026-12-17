@@ -1,0 +1,100 @@
+{
+  "schema_id": "EIS-REDS4-VRT-CUSTODY-001",
+  "schema_version": "1.0.0",
+  "as_of": "2026-12-16",
+  "status": "BLOCKED_LICENSE_AND_ARTIFACT_CUSTODY",
+  "purpose": "Custody plan for the official VRT 001 six-frame REDS4 video-super-resolution baseline; no dataset/model bytes have been acquired or executed.",
+  "workload": {
+    "workload_id": "WL-2026-001",
+    "task": "001_VRT_videosr_bi_REDS_6frames",
+    "repository": "https://github.com/JingyunLiang/VRT",
+    "repository_commit": "ed9498a9de21d80cde744b9ab5d3986e1a3bac83",
+    "commit_date": "2026-09-08T16:45:49Z",
+    "main_test_script": "main_test_vrt.py",
+    "configuration": "upscale=4; img_size=[6,64,64]; window_size=[6,8,8]; num_frame_testing=40; spatial tile=128x128; tile_overlap=[2,20,20]",
+    "baseline_command": "python main_test_vrt.py --task 001_VRT_videosr_bi_REDS_6frames --folder_lq testsets/REDS4/sharp_bicubic --folder_gt testsets/REDS4/GT --tile 40 128 128 --tile_overlap 2 20 20",
+    "expected_dataset_inventory": {
+      "sequences": [
+        "000",
+        "011",
+        "015",
+        "020"
+      ],
+      "frames_per_sequence": 100,
+      "expected_lq_frames": 400,
+      "expected_gt_frames": 400,
+      "resolution": "720x1280 source HR; x4 bicubic LR input",
+      "pairing_rule": "sequence ID + frame ID exact pairing; verify actual archive inventory before asserting"
+    }
+  },
+  "source_code": {
+    "repository": "https://github.com/JingyunLiang/VRT",
+    "commit": "ed9498a9de21d80cde744b9ab5d3986e1a3bac83",
+    "license": "CC-BY-NC-4.0",
+    "license_url": "https://github.com/JingyunLiang/VRT/blob/ed9498a9de21d80cde744b9ab5d3986e1a3bac83/LICENSE",
+    "commercial_use_gate": "BLOCKED_PENDING_RIGHTSHOLDER_PERMISSION_OR_LEGAL_REVIEW"
+  },
+  "release": {
+    "tag": "v0.0",
+    "release_url": "https://github.com/JingyunLiang/VRT/releases/tag/v0.0",
+    "release_published_at": "2022-01-18T17:35:39Z",
+    "api_asset_digest_available": false
+  },
+  "artifacts": [
+    {
+      "artifact_id": "REDS4_ARCHIVE",
+      "role": "test dataset archive",
+      "filename": "testset_REDS4.tar.gz",
+      "url": "https://github.com/JingyunLiang/VRT/releases/download/v0.0/testset_REDS4.tar.gz",
+      "expected_size_bytes": 1098971330,
+      "sha256": null,
+      "license": "CC-BY-4.0 for underlying REDS dataset; archive packaging provenance must be retained",
+      "license_source": "https://seungjunnah.github.io/Datasets/reds.html",
+      "acquisition_status": "NOT_ACQUIRED",
+      "hash_status": "NOT_COMPUTED"
+    },
+    {
+      "artifact_id": "VRT_001_CHECKPOINT",
+      "role": "pretrained VRT six-frame REDS video-SR model",
+      "filename": "001_VRT_videosr_bi_REDS_6frames.pth",
+      "url": "https://github.com/JingyunLiang/VRT/releases/download/v0.0/001_VRT_videosr_bi_REDS_6frames.pth",
+      "expected_size_bytes": 165665559,
+      "sha256": null,
+      "license": "No separate checkpoint license surfaced in release metadata; repository license is CC-BY-NC-4.0",
+      "license_source": "https://github.com/JingyunLiang/VRT/blob/ed9498a9de21d80cde744b9ab5d3986e1a3bac83/LICENSE",
+      "acquisition_status": "NOT_ACQUIRED",
+      "hash_status": "NOT_COMPUTED",
+      "commercial_use_gate": "BLOCKED_PENDING_RIGHTSHOLDER_PERMISSION_OR_LEGAL_REVIEW"
+    },
+    {
+      "artifact_id": "SPYNET_AUX_CHECKPOINT",
+      "role": "auxiliary pretrained optical-flow checkpoint loaded by VRT",
+      "filename": "spynet_sintel_final-3d2a1287.pth",
+      "url": "https://github.com/JingyunLiang/VRT/releases/download/v0.0/spynet_sintel_final-3d2a1287.pth",
+      "expected_size_bytes": 5770711,
+      "sha256": null,
+      "license": "No separate asset license surfaced; rights clearance required before commercial use",
+      "license_source": "https://github.com/JingyunLiang/VRT/releases/tag/v0.0",
+      "acquisition_status": "NOT_ACQUIRED",
+      "hash_status": "NOT_COMPUTED",
+      "commercial_use_gate": "BLOCKED_PENDING_RIGHTSHOLDER_PERMISSION_OR_LEGAL_REVIEW"
+    }
+  ],
+  "execution_controls": {
+    "network_during_inference": "DISABLED",
+    "auto_downloads": "PROHIBITED",
+    "preflight": "Verify every artifact's byte count and SHA-256 against a reviewed pinned manifest before execution.",
+    "dataset_manifest": "Run scripts/video_g1/build_reds4_manifest.py after extraction; preserve its per-frame hashes and manifest digest.",
+    "checkpoint_load": "Strict state-dict loading must succeed; preserve stdout/stderr and checkpoint identity.",
+    "gpu_requirement": "A registered, authorized GPU runner is required for full REDS4 inference.",
+    "spending": "No paid GPU, cloud compute, dataset purchase or simulation authorized."
+  },
+  "qualification": {
+    "dataset_custody": "UNRESOLVED",
+    "checkpoint_custody": "UNRESOLVED",
+    "inference_execution": "NOT_RUN",
+    "quality_metrics": "NOT_MEASURED",
+    "energy_metrics": "NOT_MEASURED",
+    "workload_status": "INCONCLUSIVE"
+  }
+}

@@ -4,16 +4,23 @@ on:
   push:
     branches:
       - research/eis-reds4-g1-execution-001
+      - research/eis-reds4-vrt-custody-001
     paths:
       - "scripts/video_g1/build_reds4_manifest.py"
       - "scripts/video_g1/test_build_reds4_manifest.py"
       - "scripts/video_g1/trace_vrt_g1.py"
+      - "scripts/video_g1/verify_reds4_artifact_custody.py"
+      - "scripts/video_g1/test_verify_reds4_artifact_custody.py"
+      - "research/workloads/EIS-REDS4-VRT-CUSTODY-001.json"
       - ".github/workflows/eis-reds4-g1-input-custody-001.yml"
   pull_request:
     paths:
       - "scripts/video_g1/build_reds4_manifest.py"
       - "scripts/video_g1/test_build_reds4_manifest.py"
       - "scripts/video_g1/trace_vrt_g1.py"
+      - "scripts/video_g1/verify_reds4_artifact_custody.py"
+      - "scripts/video_g1/test_verify_reds4_artifact_custody.py"
+      - "research/workloads/EIS-REDS4-VRT-CUSTODY-001.json"
       - ".github/workflows/eis-reds4-g1-input-custody-001.yml"
 
 permissions:
@@ -32,3 +39,7 @@ jobs:
         run: python -m py_compile scripts/video_g1/trace_vrt_g1.py
       - name: Test REDS4 input custody validator
         run: python -m unittest -v scripts.video_g1.test_build_reds4_manifest
+      - name: Syntax-check artifact custody verifier
+        run: python -m py_compile scripts/video_g1/verify_reds4_artifact_custody.py
+      - name: Test offline artifact custody verifier
+        run: python -m unittest -v scripts.video_g1.test_verify_reds4_artifact_custody
