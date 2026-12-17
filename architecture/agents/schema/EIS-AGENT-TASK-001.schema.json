@@ -5,145 +5,475 @@
   "description": "Machine-readable v0.1 task envelope. Human authorization is represented by explicit permission scopes and approval references; schema validation does not establish that an approval is genuine or sufficient.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["task_id", "task_type", "contract_id", "contract_version", "objective", "inputs", "required_capabilities", "acceptance_criteria", "dependencies", "assigned_worker", "authorization", "resource_budget", "deadline", "retry_policy", "priority", "created_by", "created_at"],
+  "required": [
+    "task_id",
+    "task_type",
+    "contract_id",
+    "contract_version",
+    "objective",
+    "inputs",
+    "required_capabilities",
+    "acceptance_criteria",
+    "dependencies",
+    "assigned_worker",
+    "authorization",
+    "resource_budget",
+    "deadline",
+    "retry_policy",
+    "priority",
+    "created_by",
+    "created_at"
+  ],
   "properties": {
-    "task_id": { "$ref": "#/$defs/id" },
-    "task_type": { "type": "string", "minLength": 1 },
-    "agent_type": { "type": "string", "minLength": 1 },
-    "domain_context": { "$ref": "#/$defs/kkaDomainContext" },
-    "contract_id": { "type": "string", "minLength": 1 },
-    "contract_version": { "type": "string", "minLength": 1 },
-    "objective": { "type": "string", "minLength": 1 },
-    "inputs": { "type": "array", "items": { "$ref": "#/$defs/artifactRef" } },
-    "required_capabilities": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
-    "acceptance_criteria": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/criterion" } },
-    "dependencies": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
-    "assigned_worker": { "type": "string", "minLength": 1 },
-    "authorization": { "$ref": "#/$defs/authorization" },
-    "resource_budget": { "$ref": "#/$defs/budget" },
-    "deadline": { "oneOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
-    "retry_policy": { "$ref": "#/$defs/retryPolicy" },
-    "priority": { "type": "integer", "minimum": 0 },
-    "created_by": { "type": "string", "minLength": 1 },
-    "created_at": { "type": "string", "format": "date-time" },
-    "correlation_id": { "$ref": "#/$defs/id" },
-    "parent_task_id": { "$ref": "#/$defs/id" }
+    "task_id": {
+      "$ref": "#/$defs/id"
+    },
+    "task_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "agent_type": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain_context": {
+      "$ref": "#/$defs/kkaDomainContext"
+    },
+    "contract_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contract_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifactRef"
+      }
+    },
+    "required_capabilities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/criterion"
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "assigned_worker": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authorization": {
+      "$ref": "#/$defs/authorization"
+    },
+    "resource_budget": {
+      "$ref": "#/$defs/budget"
+    },
+    "deadline": {
+      "oneOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "retry_policy": {
+      "$ref": "#/$defs/retryPolicy"
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "created_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "correlation_id": {
+      "$ref": "#/$defs/id"
+    },
+    "parent_task_id": {
+      "$ref": "#/$defs/id"
+    }
   },
   "$defs": {
     "kkaDomainContext": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["profile", "operator_contract_id", "operator_contract_version", "workload_id", "reference", "diagnostic_target", "requested_gate", "rights_clearance", "policy"],
+      "required": [
+        "profile",
+        "operator_contract_id",
+        "operator_contract_version",
+        "workload_id",
+        "reference",
+        "diagnostic_target",
+        "requested_gate",
+        "rights_clearance",
+        "policy",
+        "input_custody"
+      ],
       "properties": {
-        "profile": { "const": "EIS-KKA-VRT-TMSA-001" },
-        "operator_contract_id": { "const": "EIS-KKA-VRT-OPERATOR-CONTRACT-001" },
-        "operator_contract_version": { "const": "0.1" },
-        "workload_id": { "const": "EIS-VIDEO-VSR4-REDS4-001" },
+        "profile": {
+          "const": "EIS-KKA-VRT-TMSA-001"
+        },
+        "operator_contract_id": {
+          "const": "EIS-KKA-VRT-OPERATOR-CONTRACT-001"
+        },
+        "operator_contract_version": {
+          "const": "0.1"
+        },
+        "workload_id": {
+          "const": "EIS-VIDEO-VSR4-REDS4-001"
+        },
         "reference": {
-          "type": "object", "additionalProperties": false,
-          "required": ["repository", "commit", "task"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "repository",
+            "commit",
+            "task"
+          ],
           "properties": {
-            "repository": { "const": "https://github.com/JingyunLiang/VRT" },
-            "commit": { "const": "ed9498a9de21d80cde744b9ab5d3986e1a3bac83" },
-            "task": { "const": "001_VRT_videosr_bi_REDS_6frames" }
+            "repository": {
+              "const": "https://github.com/JingyunLiang/VRT"
+            },
+            "commit": {
+              "const": "ed9498a9de21d80cde744b9ab5d3986e1a3bac83"
+            },
+            "task": {
+              "const": "001_VRT_videosr_bi_REDS_6frames"
+            }
           }
         },
         "diagnostic_target": {
-          "type": "object", "additionalProperties": false,
-          "required": ["module_path", "frame_window", "spatial_crop", "channels", "heads"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "module_path",
+            "frame_window",
+            "spatial_crop",
+            "channels",
+            "heads"
+          ],
           "properties": {
-            "module_path": { "const": "model.stage1.residual_group1.blocks[0].attn" },
-            "frame_window": { "const": 6 },
-            "spatial_crop": { "const": "64x64" },
-            "channels": { "const": 120 },
-            "heads": { "const": 6 }
+            "module_path": {
+              "const": "model.stage1.residual_group1.blocks[0].attn"
+            },
+            "frame_window": {
+              "const": 6
+            },
+            "spatial_crop": {
+              "const": "64x64"
+            },
+            "channels": {
+              "const": 120
+            },
+            "heads": {
+              "const": 6
+            }
           }
         },
-        "requested_gate": { "enum": ["G1_TRACE", "G2_OPERATOR", "WORKLOAD"] },
+        "requested_gate": {
+          "enum": [
+            "G1_TRACE",
+            "G2_OPERATOR",
+            "WORKLOAD"
+          ]
+        },
         "rights_clearance": {
-          "type": "array", "minItems": 4,
+          "type": "array",
+          "minItems": 4,
           "items": {
-            "type": "object", "additionalProperties": false,
-            "required": ["asset", "status", "approval_ref"],
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset",
+              "status",
+              "approval_ref"
+            ],
             "properties": {
-              "asset": { "enum": ["vrt_source", "vrt_checkpoint", "spynet_checkpoint", "reds4_dataset"] },
-              "status": { "enum": ["CLEARED", "BLOCKED", "PENDING", "NOT_APPLICABLE"] },
-              "approval_ref": { "type": ["string", "null"] }
+              "asset": {
+                "enum": [
+                  "vrt_source",
+                  "vrt_checkpoint",
+                  "spynet_checkpoint",
+                  "reds4_dataset"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "CLEARED",
+                  "BLOCKED",
+                  "PENDING",
+                  "NOT_APPLICABLE"
+                ]
+              },
+              "approval_ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
             }
           }
         },
         "policy": {
-          "type": "object", "additionalProperties": false,
-          "required": ["forbid_electronic_softmax_in_kka_path", "forbid_hardware_selection", "forbid_paid_compute", "forbid_simulation"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "forbid_electronic_softmax_in_kka_path",
+            "forbid_hardware_selection",
+            "forbid_paid_compute",
+            "forbid_simulation"
+          ],
           "properties": {
-            "forbid_electronic_softmax_in_kka_path": { "const": true },
-            "forbid_hardware_selection": { "const": true },
-            "forbid_paid_compute": { "const": true },
-            "forbid_simulation": { "const": true }
+            "forbid_electronic_softmax_in_kka_path": {
+              "const": true
+            },
+            "forbid_hardware_selection": {
+              "const": true
+            },
+            "forbid_paid_compute": {
+              "const": true
+            },
+            "forbid_simulation": {
+              "const": true
+            }
+          }
+        },
+        "input_custody": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "manifest_role",
+            "required_artifact_ids"
+          ],
+          "properties": {
+            "manifest_role": {
+              "const": "custody_manifest"
+            },
+            "required_artifact_ids": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "REDS4_ARCHIVE",
+                  "VRT_001_CHECKPOINT",
+                  "SPYNET_AUX_CHECKPOINT"
+                ]
+              }
+            }
           }
         }
       }
     },
-    "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
     "artifactRef": {
-      "type": "object", "additionalProperties": false,
-      "required": ["uri", "media_type"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uri",
+        "media_type"
+      ],
       "properties": {
-        "uri": { "type": "string", "minLength": 1 },
-        "media_type": { "type": "string", "minLength": 1 },
-        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
-        "role": { "type": "string" }
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "role": {
+          "type": "string"
+        },
+        "expected_size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "criterion": {
-      "type": "object", "additionalProperties": false,
-      "required": ["criterion_id", "description", "verification"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "criterion_id",
+        "description",
+        "verification"
+      ],
       "properties": {
-        "criterion_id": { "$ref": "#/$defs/id" },
-        "description": { "type": "string", "minLength": 1 },
-        "verification": { "enum": ["DETERMINISTIC", "HUMAN_REVIEW", "BOTH"] },
-        "evaluator": { "type": "string" }
+        "criterion_id": {
+          "$ref": "#/$defs/id"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "verification": {
+          "enum": [
+            "DETERMINISTIC",
+            "HUMAN_REVIEW",
+            "BOTH"
+          ]
+        },
+        "evaluator": {
+          "type": "string"
+        }
       }
     },
     "authorization": {
-      "type": "object", "additionalProperties": false,
-      "required": ["permissions", "approval_refs"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "permissions",
+        "approval_refs"
+      ],
       "properties": {
         "permissions": {
-          "type": "array", "uniqueItems": true,
-          "items": { "enum": ["READ", "REPOSITORY_WRITE", "COMPUTE_EXECUTE", "PAID_COST", "PHYSICAL_OR_EXTERNAL_ACTION", "PUBLISH_MERGE_RELEASE_QUALIFY"] }
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "READ",
+              "REPOSITORY_WRITE",
+              "COMPUTE_EXECUTE",
+              "PAID_COST",
+              "PHYSICAL_OR_EXTERNAL_ACTION",
+              "PUBLISH_MERGE_RELEASE_QUALIFY"
+            ]
+          }
         },
-        "approval_refs": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+        "approval_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
       }
     },
     "quantity": {
-      "type": "object", "additionalProperties": false,
-      "required": ["limit", "unit"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "limit",
+        "unit"
+      ],
       "properties": {
-        "limit": { "type": "number", "minimum": 0 },
-        "unit": { "type": "string", "minLength": 1 }
+        "limit": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "budget": {
-      "type": "object", "additionalProperties": false,
-      "required": ["wall_time", "compute", "memory", "cost", "max_concurrency"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_time",
+        "compute",
+        "memory",
+        "cost",
+        "max_concurrency"
+      ],
       "properties": {
-        "wall_time": { "$ref": "#/$defs/quantity" },
-        "compute": { "$ref": "#/$defs/quantity" },
-        "memory": { "$ref": "#/$defs/quantity" },
-        "cost": { "$ref": "#/$defs/quantity" },
-        "max_concurrency": { "type": "integer", "minimum": 1 },
-        "other_limits": { "type": "object", "additionalProperties": { "$ref": "#/$defs/quantity" } }
+        "wall_time": {
+          "$ref": "#/$defs/quantity"
+        },
+        "compute": {
+          "$ref": "#/$defs/quantity"
+        },
+        "memory": {
+          "$ref": "#/$defs/quantity"
+        },
+        "cost": {
+          "$ref": "#/$defs/quantity"
+        },
+        "max_concurrency": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "other_limits": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/quantity"
+          }
+        }
       }
     },
     "retryPolicy": {
-      "type": "object", "additionalProperties": false,
-      "required": ["max_attempts", "retryable_failure_classes", "backoff", "idempotency"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_attempts",
+        "retryable_failure_classes",
+        "backoff",
+        "idempotency"
+      ],
       "properties": {
-        "max_attempts": { "type": "integer", "minimum": 1 },
-        "retryable_failure_classes": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
-        "backoff": { "type": "string", "minLength": 1 },
-        "idempotency": { "enum": ["IDEMPOTENCY_KEY", "RECONCILE_BEFORE_RETRY", "NO_SIDE_EFFECTS"] }
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "retryable_failure_classes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "backoff": {
+          "type": "string",
+          "minLength": 1
+        },
+        "idempotency": {
+          "enum": [
+            "IDEMPOTENCY_KEY",
+            "RECONCILE_BEFORE_RETRY",
+            "NO_SIDE_EFFECTS"
+          ]
+        }
       }
     }
   }
