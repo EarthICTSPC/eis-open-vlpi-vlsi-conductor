@@ -235,8 +235,8 @@ def _kka_authorization(task):
         return "KKA runtime result lacks READ and COMPUTE_EXECUTE task permissions"
     if "PAID_COST" in permissions or task["resource_budget"]["cost"]["limit"] != 0:
         return "KKA task exceeds the no-paid-compute policy"
-    if not context["policy"]["forbid_paid_compute"] or not context["policy"]["forbid_simulation"] or not context["policy"]["forbid_hardware_selection"]:
-        return "KKA task policy does not preserve no-spend/no-simulation/no-hardware-selection constraints"
+    if not context["policy"]["forbid_electronic_softmax_in_kka_path"] or not context["policy"]["forbid_paid_compute"] or not context["policy"]["forbid_simulation"] or not context["policy"]["forbid_hardware_selection"]:
+        return "KKA task policy does not preserve no-SoftMax/no-spend/no-simulation/no-hardware-selection constraints"
     approvals = set(task["authorization"]["approval_refs"])
     required_assets = {"vrt_source", "vrt_checkpoint", "spynet_checkpoint", "reds4_dataset"}
     declared_assets = [right["asset"] for right in context["rights_clearance"]]
