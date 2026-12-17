@@ -469,6 +469,7 @@ def _kka_workload(task, result, artifacts):
     spec_observable = spec_artifact.get("observable")
     if not isinstance(spec_observable, dict) or spec_observable.get("definition") != observable["definition"] or spec_observable.get("epistemic_tag") != observable["epistemic_tag"]:
         return "REJECT", "Result KKA observable differs from the hash-verified operator specification"
+    comparison = result_context["comparison"]
     if not _evidence_is_bound_to_role(observable.get("evidence_id"), "kka_operator_spec", result):
         return "INCONCLUSIVE", "KKA observable evidence is not bound to the hash-verified operator specification"
     if not _evidence_is_bound_to_role(comparison.get("evidence_id"), "operator_comparison", result):
