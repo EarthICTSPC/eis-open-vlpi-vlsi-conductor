@@ -80,6 +80,15 @@ class TaskInputCustodyTests(unittest.TestCase):
         self.assertEqual(decision, "REJECT")
         self.assertIn("path", reason)
 
+    def test_result_provenance_must_include_manifest_hash(self):
+        self.result["provenance"]["input_hashes"].pop()
+        stub = types.ModuleType("scripts.video_g1.verify_reds4_artifact_custody")
+        stub.verify = lambda manifest, root: (self.rows, True)
+        with patch.dict(sys.modules, {"scripts.video_g1.verify_reds4_artifact_custody": stub}):
+            decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "INCONCLUSIVE")
+        self.assertIn("manifest digest", reason)
+
     def test_result_provenance_must_include_observed_hashes(self):
         self.result["provenance"]["input_hashes"] = []
         stub = types.ModuleType("scripts.video_g1.verify_reds4_artifact_custody")
