@@ -127,6 +127,164 @@ def workload_evidence(classification):
     }]
 
 
+KKA_COMMIT = "ed9498a9de21d80cde744b9ab5d3986e1a3bac83"
+KKA_MODULE = "model.stage1.residual_group1.blocks[0].attn"
+KKA_FRAMES = [f"{index:064x}" for index in range(1, 7)]
+
+
+def kka_task(requested_gate="G1_TRACE"):
+    approvals = ["RIGHTS-VRT-SOURCE", "RIGHTS-VRT-CHECKPOINT", "RIGHTS-SPYNET", "RIGHTS-REDS4"]
+    inputs = [
+        {"uri": "fixture://vrt-checkpoint", "media_type": "application/octet-stream", "sha256": "a" * 64, "role": "vrt_checkpoint"},
+        {"uri": "fixture://spynet-checkpoint", "media_type": "application/octet-stream", "sha256": "b" * 64, "role": "spynet_checkpoint"},
+    ]
+    inputs.extend({
+        "uri": f"fixture://reds4-frame-{index}",
+        "media_type": "application/octet-stream",
+        "sha256": digest,
+        "role": "reds4_input_frame",
+    } for index, digest in enumerate(KKA_FRAMES))
+    return {
+        "task_id": "WL-KKA-G1-001",
+        "task_type": "workload_characterization",
+        "contract_id": "EIS-VRT-REDS4-KKA-OPERATOR",
+        "contract_version": "0.1.0",
+        "objective": "Validate the pinned VRT TMSA G1 trace or KKA operator handoff.",
+        "inputs": inputs,
+        "required_capabilities": ["python.read", "workload.trace"],
+        "acceptance_criteria": [{
+            "criterion_id": "KKA-GATE",
+            "description": "Apply the versioned KKA operator gate.",
+            "verification": "DETERMINISTIC",
+            "evaluator": "eis_acceptance_gate"
+        }],
+        "dependencies": [],
+        "assigned_worker": "workload_software",
+        "agent_type": "workload_software",
+        "authorization": {"permissions": ["READ", "COMPUTE_EXECUTE"], "approval_refs": approvals},
+        "resource_budget": {
+            "wall_time": {"limit": 600, "unit": "s"},
+            "compute": {"limit": 1, "unit": "GPU"},
+            "memory": {"limit": 16, "unit": "GiB"},
+            "cost": {"limit": 0, "unit": "USD"},
+            "max_concurrency": 1
+        },
+        "deadline": None,
+        "retry_policy": {
+            "max_attempts": 1, "retryable_failure_classes": [],
+            "backoff": "none", "idempotency": "NO_SIDE_EFFECTS"
+        },
+        "priority": 10,
+        "created_by": "EIS-test",
+        "created_at": STAMP,
+        "domain_context": {
+            "profile": "EIS-KKA-VRT-TMSA-001",
+            "operator_contract_id": "EIS-KKA-VRT-OPERATOR-CONTRACT-001",
+            "operator_contract_version": "0.1",
+            "workload_id": "EIS-VIDEO-VSR4-REDS4-001",
+            "reference": {
+                "repository": "https://github.com/JingyunLiang/VRT",
+                "commit": KKA_COMMIT,
+                "task": "001_VRT_videosr_bi_REDS_6frames"
+            },
+            "diagnostic_target": {
+                "module_path": KKA_MODULE, "frame_window": 6,
+                "spatial_crop": "64x64", "channels": 120, "heads": 6
+            },
+            "requested_gate": requested_gate,
+            "rights_clearance": [
+                {"asset": "vrt_source", "status": "CLEARED", "approval_ref": approvals[0]},
+                {"asset": "vrt_checkpoint", "status": "CLEARED", "approval_ref": approvals[1]},
+                {"asset": "spynet_checkpoint", "status": "CLEARED", "approval_ref": approvals[2]},
+                {"asset": "reds4_dataset", "status": "CLEARED", "approval_ref": approvals[3]}
+            ],
+            "policy": {
+                "forbid_electronic_softmax_in_kka_path": True,
+                "forbid_hardware_selection": True,
+                "forbid_paid_compute": True,
+                "forbid_simulation": True
+            }
+        }
+    }
+
+
+def kka_result(task, root: Path, include_trace=True):
+    result = base_result(task["task_id"], "workload_software")
+    result["provenance"]["source_revisions"] = [KKA_COMMIT]
+    result["provenance"]["input_hashes"] = ["a" * 64, "b" * 64, *KKA_FRAMES]
+    target = task["domain_context"]["diagnostic_target"]
+    result["domain_context"] = {
+        "profile": "EIS-KKA-VRT-TMSA-001",
+        "operator_contract_id": "EIS-KKA-VRT-OPERATOR-CONTRACT-001",
+        "operator_contract_version": "0.1",
+        "workload_id": "EIS-VIDEO-VSR4-REDS4-001",
+        "reference_commit": KKA_COMMIT,
+        "diagnostic_target": dict(target),
+        "requested_gate": task["domain_context"]["requested_gate"],
+        "softmax_policy": {"observed_in_kka_path": None, "audit_evidence_id": None},
+        "operator_dispositions": [],
+        "kka_observable": {"definition": None, "epistemic_tag": "UNKNOWN", "evidence_id": None},
+        "comparison": {
+            "status": "NOT_RUN", "tolerance_spec": None, "evidence_id": None,
+            "protocol_version": None, "same_input": None,
+            "reference_commit": None, "operator_boundary": None
+        }
+    }
+    result["outputs"] = []
+    if include_trace:
+        def summary():
+            return {"shape": [1, 6, 6, 128, 128], "dtype": "torch.float32", "finite": True}
+        calls = []
+        for call_kind, qrange, krange in (
+            ("self", None, None),
+            ("mutual_cross_half_1", [128, 256], [0, 128]),
+            ("mutual_cross_half_2", [0, 128], [128, 256]),
+        ):
+            calls.append({
+                "event": "attention_call", "module": KKA_MODULE, "call_kind": call_kind,
+                "token_count": 128, "query_token_range": qrange, "key_value_token_range": krange,
+                "q": summary(), "k": summary(), "v": summary(),
+                "raw_qk_before_bias_mask": summary(),
+                "attention_logits_after_bias_and_mask": summary(),
+                "softmax_probabilities": summary(), "attention_times_v": summary(),
+                "diagnostic_vs_upstream_max_abs_diff": 0.0
+            })
+        trace = {
+            "trace_schema_version": "EIS-VRT-G1-TRACE-1.1",
+            "upstream_commit": KKA_COMMIT,
+            "task": "001_VRT_videosr_bi_REDS_6frames",
+            "model_config": {
+                "img_size": [6, 64, 64], "embed_dims": [120] * 7 + [180] * 6,
+                "num_heads": [6] * 13
+            },
+            "checkpoint": {"sha256": "a" * 64},
+            "input": {"frame_sha256": KKA_FRAMES},
+            "attention_trace_records": calls,
+            "module_io_trace_records": [
+                {"event": "module_io", "module": f"{KKA_MODULE}.qkv_self"},
+                {"event": "module_io", "module": f"{KKA_MODULE}.qkv_mut"},
+                {"event": "module_io", "module": f"{KKA_MODULE}.proj"}
+            ]
+        }
+        path = root / "g1_tmsa_trace.json"
+        path.write_text(json.dumps(trace), encoding="utf-8")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        result["outputs"].append({
+            "role": "g1_tmsa_trace", "uri": path.name,
+            "media_type": "application/json", "sha256": digest
+        })
+        result["evidence"] = [{
+            "evidence_id": "E-KKA-G1-TRACE", "evidence_type": "g1_tmsa_trace",
+            "claim": "Pinned VRT G1 TMSA trace captured for the declared diagnostic slice.",
+            "classification": "MEASURED", "source": "Pinned VRT runtime trace",
+            "artifact": {"uri": path.name, "media_type": "application/json", "sha256": digest},
+            "tool": "trace_vrt_g1.py", "tool_version": "EIS-VRT-G1-TRACE-1.1",
+            "input_hashes": ["a" * 64, "b" * 64, *KKA_FRAMES],
+            "timestamp": STAMP, "limitations": ["Synthetic acceptance fixture; not real VRT execution."]
+        }]
+    return result
+
+
 class AcceptanceGateTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
