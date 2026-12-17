@@ -1,4 +1,5 @@
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -112,7 +113,7 @@ class EnvelopeGateTests(unittest.TestCase):
 
     def test_committed_pending_examples_validate(self):
         repo_root = Path(__file__).resolve().parents[2]
-        task = __import__("json").loads((repo_root / "examples/kka/task.pending.example.json").read_text())
+        task = json.loads((repo_root / "examples/kka/task.pending.example.json").read_text())
         result = __import__("json").loads((repo_root / "examples/kka/result.pending.example.json").read_text())
         disposition, _ = validate_pair(task, result, self.artifact_root)
         self.assertEqual(disposition, "INCONCLUSIVE")
