@@ -9,7 +9,7 @@
   "properties": {
     "task_id": { "$ref": "#/$defs/id" },
     "task_type": { "type": "string", "minLength": 1 },
-    "agent_type": { "enum": ["formal_methods", "workload_software"] },
+    "agent_type": { "type": "string", "minLength": 1 },
     "domain_context": { "$ref": "#/$defs/kkaDomainContext" },
     "contract_id": { "type": "string", "minLength": 1 },
     "contract_version": { "type": "string", "minLength": 1 },
