@@ -106,6 +106,14 @@
       "forbid_hardware_selection": true,
       "forbid_paid_compute": true,
       "forbid_simulation": true
+    },
+    "input_custody": {
+      "manifest_role": "custody_manifest",
+      "required_artifact_ids": [
+        "REDS4_ARCHIVE",
+        "VRT_001_CHECKPOINT",
+        "SPYNET_AUX_CHECKPOINT"
+      ]
     }
   }
 }
