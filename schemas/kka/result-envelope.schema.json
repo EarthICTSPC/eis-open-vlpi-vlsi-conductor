@@ -88,7 +88,8 @@
         "verification_state": {"enum": ["VERIFIED", "UNVERIFIED"]},
         "path": {"type": ["string", "null"]},
         "uri": {"type": ["string", "null"]}
-      }
+      },
+      "allOf": [{"if": {"properties": {"verification_state": {"const": "VERIFIED"}}, "required": ["verification_state"]}, "then": {"required": ["path"], "properties": {"path": {"type": "string", "minLength": 1}}}}]
     },
     "Metric": {
       "type": "object", "additionalProperties": false,
