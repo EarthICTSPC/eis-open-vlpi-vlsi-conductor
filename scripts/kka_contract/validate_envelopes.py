@@ -92,10 +92,24 @@ def compute_gate(task: dict[str, Any], result: dict[str, Any], verified_ids: set
         raise EnvelopeError("Task requested_scope and Result gate.scope do not match")
     if execution["runtime_authorized"] != auth["runtime_execution_authorized"]:
         raise EnvelopeError("Task and Result runtime authorization declarations do not match")
+    if task["source"]["commit"] != task["workload"]["vrt_commit"]:
+        raise EnvelopeError("Task source commit does not match pinned workload VRT commit")
+    task_artifact_ids = [item["artifact_id"] for item in task["artifacts"]]
+    result_artifact_ids = [item["artifact_id"] for item in result["artifacts"]]
+    if len(task_artifact_ids) != len(set(task_artifact_ids)):
+        raise EnvelopeError("duplicate Task artifact_id")
+    if len(result_artifact_ids) != len(set(result_artifact_ids)):
+        raise EnvelopeError("duplicate Result artifact_id")
 
     attempted = execution["status"] != "NOT_RUN"
     if attempted and not auth["runtime_execution_authorized"]:
         return "REJECT", ["UNAUTHORIZED_EXECUTION_ATTEMPT"]
+    if attempted and execution["source_commit"] != task["source"]["commit"]:
+        return "REJECT", ["SOURCE_COMMIT_MISMATCH"]
+    if auth["runtime_execution_authorized"]:
+        auth_ref = auth["runtime_authorization_evidence_ref"]
+        if not auth_ref or auth_ref not in verified_ids:
+            return "REJECT", ["RUNTIME_AUTHORIZATION_EVIDENCE_MISSING"]
     if execution["status"] == "NOT_RUN" and execution["runtime_authorized"]:
         return "REJECT", ["AUTHORIZATION_WITHOUT_EXECUTION_STATUS_CONSISTENCY"]
 
@@ -120,6 +134,9 @@ def compute_gate(task: dict[str, Any], result: dict[str, Any], verified_ids: set
     uncleared = [entry["asset"] for entry in auth["rights"] if entry["status"] not in ("CLEARED", "NOT_APPLICABLE")]
     if uncleared:
         reasons.append("RIGHTS_NOT_CLEARED:" + ",".join(sorted(uncleared)))
+    missing_rights_evidence = [entry["asset"] for entry in auth["rights"] if entry["status"] == "CLEARED" and (not entry["evidence_ref"] or entry["evidence_ref"] not in verified_ids)]
+    if missing_rights_evidence:
+        reasons.append("RIGHTS_CLEARANCE_EVIDENCE_MISSING:" + ",".join(sorted(missing_rights_evidence)))
     pending_inputs = [item["artifact_id"] for item in task["artifacts"] if item["custody_state"] != "VERIFIED"]
     if pending_inputs:
         reasons.append("INPUT_CUSTODY_INCOMPLETE:" + ",".join(sorted(pending_inputs)))
@@ -132,6 +149,14 @@ def compute_gate(task: dict[str, Any], result: dict[str, Any], verified_ids: set
             reasons.append("VERIFIED_G1_TRACE_MISSING")
 
     if scope in ("g2_operator", "workload"):
+        required_ops = {"qkv_self", "qkv_mut", "qk_scale", "relative_position_bias", "shifted_window_mask", "softmax", "weighted_v", "mutual_cross_half_1", "mutual_cross_half_2", "concat", "out_proj", "normalization", "residual", "mlp_geglu", "window_partition"}
+        present_ops = {op["operation_id"] for op in result["operator_path"]["operations"]}
+        missing_ops = required_ops - present_ops
+        if missing_ops:
+            reasons.append("OPERATOR_INVENTORY_INCOMPLETE:" + ",".join(sorted(missing_ops)))
+        false_measured_ops = [op["operation_id"] for op in result["operator_path"]["operations"] if op["epistemic_tag"] == "MEASURED" and (not op["evidence_ref"] or op["evidence_ref"] not in verified_ids)]
+        if false_measured_ops:
+            return "REJECT", ["MEASURED_OPERATION_WITHOUT_VERIFIED_ARTIFACT:" + ",".join(sorted(false_measured_ops))]
         audit_ref = softmax["audit_evidence_ref"]
         if not audit_ref or audit_ref not in verified_ids or softmax["observed_in_kka_path"] is not False:
             reasons.append("SOFTMAX_BOUNDARY_AUDIT_INCOMPLETE")
