@@ -371,7 +371,7 @@ def _validate_kka_g1_trace(task, result, artifacts):
     return "ACCEPT", "Pinned VRT G1 TMSA trace, target calls, tensor summaries, and projection hooks validated"
 
 
-def _kka_workload(task, result, artifacts):
+def _kka_workload(task, result, artifacts, artifact_root):
     task_context = task.get("domain_context")
     result_context = result.get("domain_context")
     if not isinstance(task_context, dict) or not isinstance(result_context, dict):
@@ -404,7 +404,7 @@ def _kka_workload(task, result, artifacts):
     # fixtures without this field remain unit-test-only compatibility cases;
     # the canonical Task schema requires the declaration for new KKA Tasks.
     if "input_custody" in task_context:
-        custody_decision, custody_reason = evaluate_task_input_custody(task, result, Path("."))
+        custody_decision, custody_reason = evaluate_task_input_custody(task, result, artifact_root)
         if custody_decision != "ACCEPT":
             return custody_decision, custody_reason
 
@@ -632,7 +632,7 @@ def evaluate(task: dict[str, Any], result: dict[str, Any], artifact_root: str | 
         decision, reason = _formal_methods(task, result, artifacts, ci_attestation)
     elif agent_type == "workload_software":
         if isinstance(task.get("domain_context"), dict) and task["domain_context"].get("profile") == "EIS-KKA-VRT-TMSA-001":
-            decision, reason = _kka_workload(task, result, artifacts)
+            decision, reason = _kka_workload(task, result, artifacts, artifact_root)
         else:
             decision, reason = _workload(task, result, artifacts)
     else:
