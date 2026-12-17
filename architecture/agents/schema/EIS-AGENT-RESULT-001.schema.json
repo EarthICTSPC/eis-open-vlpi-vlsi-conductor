@@ -119,11 +119,15 @@
         },
         "comparison": {
           "type": "object", "additionalProperties": false,
-          "required": ["status", "tolerance_spec", "evidence_id"],
+          "required": ["status", "tolerance_spec", "evidence_id", "protocol_version", "same_input", "reference_commit", "operator_boundary"],
           "properties": {
             "status": { "enum": ["NOT_RUN", "PASS", "FAIL", "INCONCLUSIVE"] },
             "tolerance_spec": { "type": ["string", "null"] },
-            "evidence_id": { "type": ["string", "null"] }
+            "evidence_id": { "type": ["string", "null"] },
+            "protocol_version": { "type": ["string", "null"] },
+            "same_input": { "type": ["boolean", "null"] },
+            "reference_commit": { "type": ["string", "null"], "pattern": "^[a-f0-9]{40}$" },
+            "operator_boundary": { "type": ["string", "null"] }
           }
         }
       }
