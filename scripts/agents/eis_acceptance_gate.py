@@ -245,6 +245,14 @@ def _validate_kka_g1_trace(task, result, artifacts):
     trace_path = artifacts.get("g1_tmsa_trace")
     if trace_path is None:
         return "INCONCLUSIVE", "G1 TMSA runtime trace artifact is missing"
+    verified_ids = _verified_evidence_ids(result)
+    if not any(
+        item.get("evidence_type") == "g1_tmsa_trace"
+        and item.get("classification") == "MEASURED"
+        and item.get("evidence_id") in verified_ids
+        for item in result.get("evidence", [])
+    ):
+        return "INCONCLUSIVE", "G1 TMSA trace lacks hash-linked MEASURED evidence"
     trace = _json_artifact(trace_path)
     if not isinstance(trace, dict):
         return "REJECT", "G1 TMSA trace is not valid JSON object data"
