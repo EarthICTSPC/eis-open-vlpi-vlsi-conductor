@@ -34,9 +34,10 @@
     "artifacts": {"type": "array", "items": {"$ref": "#/$defs/ArtifactInput"}},
     "authorization": {
       "type": "object", "additionalProperties": false,
-      "required": ["runtime_execution_authorized", "rights", "paid_compute_authorized", "simulation_authorized"],
+      "required": ["runtime_execution_authorized", "runtime_authorization_evidence_ref", "rights", "paid_compute_authorized", "simulation_authorized"],
       "properties": {
         "runtime_execution_authorized": {"type": "boolean"},
+        "runtime_authorization_evidence_ref": {"type": ["string", "null"]},
         "rights": {
           "type": "array", "minItems": 1,
           "items": {
