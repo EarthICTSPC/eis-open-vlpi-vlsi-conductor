@@ -71,6 +71,18 @@ class TaskInputCustodyTests(unittest.TestCase):
             decision, _ = evaluate_task_input_custody(self.task, self.result, self.root)
         self.assertEqual(decision, "ACCEPT")
 
+    def test_task_digest_disagreement_is_rejected(self):
+        self.task["inputs"][0]["sha256"] = "0" * 64
+        decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "REJECT")
+        self.assertIn("differs", reason)
+
+    def test_missing_task_digest_is_inconclusive(self):
+        self.task["inputs"][0]["sha256"] = None
+        decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "INCONCLUSIVE")
+        self.assertIn("not pinned", reason)
+
     def test_unpinned_manifest_is_inconclusive(self):
         self.task["inputs"][-1]["sha256"] = None
         decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
