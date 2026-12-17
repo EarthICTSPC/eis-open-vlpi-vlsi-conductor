@@ -77,11 +77,12 @@
         "role": {"enum": ["reds4_input", "reds4_ground_truth", "vrt_source", "vrt_checkpoint", "spynet_checkpoint", "g1_trace", "config", "schedule", "kka_spec", "other"]},
         "custody_state": {"enum": ["VERIFIED", "PENDING", "NOT_REQUIRED"]},
         "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "path": {"type": "string", "minLength": 1},
         "uri": {"type": ["string", "null"]}
       },
       "allOf": [{
         "if": {"properties": {"custody_state": {"const": "VERIFIED"}}, "required": ["custody_state"]},
-        "then": {"required": ["sha256"]}
+        "then": {"required": ["sha256", "path"]}
       }]
     }
   }
