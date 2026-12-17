@@ -467,6 +467,8 @@ def _kka_workload(task, result, artifacts):
 
     observable = result_context["kka_observable"]
     spec_observable = spec_artifact.get("observable")
+    if spec_artifact.get("operator_contract_id") != task_context["operator_contract_id"] or spec_artifact.get("operator_contract_version") != task_context["operator_contract_version"]:
+        return "REJECT", "KKA operator specification identifies a different contract version"
     if not isinstance(spec_observable, dict) or spec_observable.get("definition") != observable["definition"] or spec_observable.get("epistemic_tag") != observable["epistemic_tag"]:
         return "REJECT", "Result KKA observable differs from the hash-verified operator specification"
     comparison = result_context["comparison"]
@@ -474,7 +476,8 @@ def _kka_workload(task, result, artifacts):
         return "INCONCLUSIVE", "KKA observable evidence is not bound to the hash-verified operator specification"
     if not _evidence_is_bound_to_role(comparison.get("evidence_id"), "operator_comparison", result):
         return "INCONCLUSIVE", "KKA comparison evidence is not bound to the hash-verified comparison artifact"
-    if comparison_artifact.get("status") != comparison["status"] or comparison_artifact.get("same_input") != comparison["same_input"] or comparison_artifact.get("reference_commit") != comparison["reference_commit"] or comparison_artifact.get("operator_boundary") != comparison["operator_boundary"]:
+    comparison_fields = ("status", "same_input", "reference_commit", "operator_boundary", "tolerance_spec", "protocol_version")
+    if any(comparison_artifact.get(field) != comparison.get(field) for field in comparison_fields):
         return "REJECT", "Result comparison fields differ from the hash-verified comparison artifact"
 
     observable = result_context["kka_observable"]
@@ -483,6 +486,8 @@ def _kka_workload(task, result, artifacts):
     observable_id = observable["evidence_id"]
     if not observable_id or observable_id not in evidence_ids:
         return "INCONCLUSIVE", "KKA observable evidence is not hash-linked"
+    if evidence_by_id[observable_id].get("classification") not in ("DERIVED", "FORMALLY_PROVED", "MEASURED"):
+        return "INCONCLUSIVE", "KKA observable evidence classification is insufficient"
 
     comparison = result_context["comparison"]
     if comparison["status"] == "FAIL":
