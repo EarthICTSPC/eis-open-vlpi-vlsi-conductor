@@ -37,6 +37,7 @@ def make_task():
         ],
         "authorization": {
             "runtime_execution_authorized": False,
+            "runtime_authorization_evidence_ref": None,
             "rights": [
                 {"asset": "vrt_source", "status": "PENDING", "evidence_ref": None},
                 {"asset": "vrt_checkpoint", "status": "PENDING", "evidence_ref": None},
