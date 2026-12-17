@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -194,6 +195,228 @@ def _formal_methods(task, result, artifacts, ci):
     return "ACCEPT", "Lean build, axiom audit, theorem contract, artifact hashes, and CI attestation passed"
 
 
+KKA_REQUIRED_OPERATIONS = {
+    "qkv_self", "qkv_mut", "qk_scale", "relative_position_bias",
+    "shifted_window_mask", "softmax", "weighted_v",
+    "mutual_cross_half_1", "mutual_cross_half_2", "concat", "out_proj",
+    "normalization", "residual", "mlp_geglu", "window_partition",
+}
+
+
+def _verified_evidence_ids(result):
+    output_hashes = {
+        str(item.get("sha256", "")).lower()
+        for item in result.get("outputs", [])
+        if isinstance(item, dict) and item.get("sha256")
+    }
+    verified = set()
+    for item in result.get("evidence", []):
+        if not isinstance(item, dict):
+            continue
+        artifact = item.get("artifact", {})
+        digest = str(artifact.get("sha256", "")).lower() if isinstance(artifact, dict) else ""
+        if item.get("evidence_id") and digest and digest in output_hashes:
+            verified.add(item["evidence_id"])
+    return verified
+
+
+def _kka_authorization(task):
+    context = task["domain_context"]
+    permissions = set(task["authorization"]["permissions"])
+    if not {"READ", "COMPUTE_EXECUTE"}.issubset(permissions):
+        return "KKA runtime result lacks READ and COMPUTE_EXECUTE task permissions"
+    if "PAID_COST" in permissions or task["resource_budget"]["cost"]["limit"] != 0:
+        return "KKA task exceeds the no-paid-compute policy"
+    if not context["policy"]["forbid_paid_compute"] or not context["policy"]["forbid_simulation"]:
+        return "KKA task policy does not preserve no-spend/no-simulation constraints"
+    approvals = set(task["authorization"]["approval_refs"])
+    uncleared = []
+    for right in context["rights_clearance"]:
+        if right["status"] not in ("CLEARED", "NOT_APPLICABLE"):
+            uncleared.append(right["asset"])
+        elif right["status"] == "CLEARED" and (not right["approval_ref"] or right["approval_ref"] not in approvals):
+            uncleared.append(right["asset"] + ":approval_ref_missing")
+    if uncleared:
+        return "KKA runtime attempted before rights clearance: " + ", ".join(sorted(uncleared))
+    return None
+
+
+def _validate_kka_g1_trace(task, result, artifacts):
+    trace_path = artifacts.get("g1_tmsa_trace")
+    if trace_path is None:
+        return "INCONCLUSIVE", "G1 TMSA runtime trace artifact is missing"
+    trace = _json_artifact(trace_path)
+    if not isinstance(trace, dict):
+        return "REJECT", "G1 TMSA trace is not valid JSON object data"
+    context = task["domain_context"]
+    target = context["diagnostic_target"]["module_path"]
+    if trace.get("trace_schema_version") != "EIS-VRT-G1-TRACE-1.1":
+        return "REJECT", "G1 trace schema version does not match the pinned instrumentation contract"
+    if trace.get("upstream_commit") != context["reference"]["commit"]:
+        return "REJECT", "G1 trace upstream commit does not match the pinned VRT commit"
+    if trace.get("task") != context["reference"]["task"]:
+        return "REJECT", "G1 trace task identifier does not match the pinned workload"
+    config = trace.get("model_config")
+    if not isinstance(config, dict):
+        return "INCONCLUSIVE", "G1 trace lacks model_config"
+    if config.get("img_size") != [6, 64, 64]:
+        return "REJECT", "G1 trace model img_size differs from the declared diagnostic slice"
+    if not isinstance(config.get("embed_dims"), list) or not config["embed_dims"] or config["embed_dims"][0] != 120:
+        return "REJECT", "G1 trace does not show the declared 120-channel stage-1 embedding"
+    if not isinstance(config.get("num_heads"), list) or not config["num_heads"] or config["num_heads"][0] != 6:
+        return "REJECT", "G1 trace does not show the declared six-head stage-1 configuration"
+
+    checkpoint = trace.get("checkpoint")
+    input_data = trace.get("input")
+    if not isinstance(checkpoint, dict) or not re.fullmatch(r"[0-9a-fA-F]{64}", str(checkpoint.get("sha256", ""))):
+        return "INCONCLUSIVE", "G1 trace lacks a valid checkpoint digest"
+    if not isinstance(input_data, dict) or not isinstance(input_data.get("frame_sha256"), list) or len(input_data["frame_sha256"]) != 6:
+        return "INCONCLUSIVE", "G1 trace lacks six input-frame SHA-256 digests"
+
+    input_roles = {}
+    for item in task.get("inputs", []):
+        role = item.get("role")
+        digest = item.get("sha256")
+        if role and digest:
+            input_roles.setdefault(role, set()).add(digest.lower())
+    checkpoint_hashes = input_roles.get("vrt_checkpoint", set())
+    frame_hashes = input_roles.get("reds4_input_frame", set())
+    if checkpoint_hashes and checkpoint["sha256"].lower() not in checkpoint_hashes:
+        return "REJECT", "G1 trace checkpoint digest does not match the Task input"
+    if frame_hashes and not {str(value).lower() for value in input_data["frame_sha256"]}.issubset(frame_hashes):
+        return "REJECT", "G1 trace frame digests do not match the Task input manifest"
+    required_input_hashes = {item["sha256"].lower() for item in task.get("inputs", []) if item.get("sha256")}
+    result_input_hashes = {str(value).lower() for value in result["provenance"]["input_hashes"]}
+    if required_input_hashes and not required_input_hashes.issubset(result_input_hashes):
+        return "REJECT", "Result provenance omits one or more Task input digests"
+
+    records = trace.get("attention_trace_records")
+    if not isinstance(records, list):
+        return "INCONCLUSIVE", "G1 trace lacks attention_trace_records"
+    target_records = [item for item in records if isinstance(item, dict) and item.get("module") == target]
+    required_calls = {"self", "mutual_cross_half_1", "mutual_cross_half_2"}
+    call_kinds = {item.get("call_kind") for item in target_records}
+    if not required_calls.issubset(call_kinds):
+        return "INCONCLUSIVE", "target TMSA trace is missing self or mutual cross-half calls"
+    if "unexpected_additional_call" in call_kinds:
+        return "REJECT", "target TMSA trace contains an unexpected attention call"
+
+    summary_fields = (
+        "q", "k", "v", "raw_qk_before_bias_mask",
+        "attention_logits_after_bias_and_mask", "softmax_probabilities", "attention_times_v",
+    )
+    for item in target_records:
+        for field in summary_fields:
+            summary = item.get(field)
+            if not isinstance(summary, dict) or summary.get("finite") is not True:
+                return "REJECT", f"G1 trace has missing or non-finite {field} summary"
+        delta = item.get("diagnostic_vs_upstream_max_abs_diff")
+        if not isinstance(delta, (int, float)) or not math.isfinite(delta) or delta < 0:
+            return "REJECT", "G1 trace has invalid diagnostic-vs-upstream difference"
+        n = item.get("token_count")
+        if not isinstance(n, int) or n <= 0:
+            return "REJECT", "G1 trace has invalid token_count"
+        if item.get("call_kind") == "mutual_cross_half_1":
+            if item.get("query_token_range") != [n, 2 * n] or item.get("key_value_token_range") != [0, n]:
+                return "REJECT", "mutual cross-half 1 token ranges violate the pinned TMSA contract"
+        if item.get("call_kind") == "mutual_cross_half_2":
+            if item.get("query_token_range") != [0, n] or item.get("key_value_token_range") != [n, 2 * n]:
+                return "REJECT", "mutual cross-half 2 token ranges violate the pinned TMSA contract"
+
+    io_records = trace.get("module_io_trace_records")
+    if not isinstance(io_records, list):
+        return "INCONCLUSIVE", "G1 trace lacks module_io_trace_records"
+    io_modules = {item.get("module") for item in io_records if isinstance(item, dict)}
+    for suffix in ("qkv_self", "qkv_mut", "proj"):
+        if f"{target}.{suffix}" not in io_modules:
+            return "INCONCLUSIVE", f"G1 trace lacks {suffix} input/output capture"
+    return "ACCEPT", "Pinned VRT G1 TMSA trace, target calls, tensor summaries, and projection hooks validated"
+
+
+def _kka_workload(task, result, artifacts):
+    task_context = task.get("domain_context")
+    result_context = result.get("domain_context")
+    if not isinstance(task_context, dict) or not isinstance(result_context, dict):
+        return "REJECT", "KKA task/result domain_context is missing"
+    echo_fields = (
+        "profile", "operator_contract_id", "operator_contract_version",
+        "workload_id", "reference_commit", "diagnostic_target", "requested_gate",
+    )
+    expected = {
+        "profile": task_context["profile"],
+        "operator_contract_id": task_context["operator_contract_id"],
+        "operator_contract_version": task_context["operator_contract_version"],
+        "workload_id": task_context["workload_id"],
+        "reference_commit": task_context["reference"]["commit"],
+        "diagnostic_target": task_context["diagnostic_target"],
+        "requested_gate": task_context["requested_gate"],
+    }
+    for field in echo_fields:
+        if result_context.get(field) != expected[field]:
+            return "REJECT", f"KKA Result domain_context {field} does not match the Task"
+
+    if task_context["requested_gate"] == "WORKLOAD":
+        return "INCONCLUSIVE", "KKA full-workload acceptance requires the later quality and complete-system energy profile"
+
+    auth_error = _kka_authorization(task)
+    if auth_error:
+        return "REJECT", auth_error
+
+    trace_decision, trace_reason = _validate_kka_g1_trace(task, result, artifacts)
+    if trace_decision != "ACCEPT":
+        return trace_decision, trace_reason
+    if task_context["requested_gate"] == "G1_TRACE":
+        return "ACCEPT", trace_reason
+
+    softmax = result_context["softmax_policy"]
+    if softmax["observed_in_kka_path"] is True:
+        return "REJECT", "conventional electronic SoftMax is present inside the claimed KKA path"
+    if softmax["observed_in_kka_path"] is not False:
+        return "INCONCLUSIVE", "KKA SoftMax boundary has not been independently resolved"
+
+    evidence_ids = _verified_evidence_ids(result)
+    audit_id = softmax["audit_evidence_id"]
+    if not audit_id or audit_id not in evidence_ids:
+        return "INCONCLUSIVE", "verified SoftMax boundary audit evidence is missing"
+
+    dispositions = result_context["operator_dispositions"]
+    disposition_by_id = {item["operation_id"]: item for item in dispositions}
+    missing_ops = KKA_REQUIRED_OPERATIONS - disposition_by_id.keys()
+    if missing_ops:
+        return "INCONCLUSIVE", "operator inventory is incomplete: " + ", ".join(sorted(missing_ops))
+    unresolved = sorted(
+        operation_id for operation_id, item in disposition_by_id.items()
+        if item["disposition"] == "UNRESOLVED"
+    )
+    if unresolved:
+        return "INCONCLUSIVE", "operator dispositions remain unresolved: " + ", ".join(unresolved)
+    for operation_id, item in disposition_by_id.items():
+        if item["epistemic_tag"] == "MEASURED" and item.get("evidence_id") not in evidence_ids:
+            return "REJECT", f"MEASURED operator disposition lacks verified evidence: {operation_id}"
+
+    observable = result_context["kka_observable"]
+    if not observable["definition"] or observable["epistemic_tag"] in ("ASSUMED", "UNKNOWN"):
+        return "INCONCLUSIVE", "KKA observable is not yet defined beyond assumption/unknown"
+    if not observable["evidence_id"] or observable["evidence_id"] not in evidence_ids:
+        return "INCONCLUSIVE", "KKA observable evidence is not hash-linked"
+
+    comparison = result_context["comparison"]
+    if comparison["status"] == "FAIL":
+        return "REJECT", "same-input KKA operator comparison failed its declared tolerance"
+    if comparison["status"] != "PASS":
+        return "INCONCLUSIVE", "same-input KKA operator comparison has not passed"
+    if (
+        not comparison["tolerance_spec"] or not comparison["protocol_version"]
+        or comparison["same_input"] is not True
+        or comparison["reference_commit"] != task_context["reference"]["commit"]
+        or not comparison["operator_boundary"]
+        or not comparison["evidence_id"]
+        or comparison["evidence_id"] not in evidence_ids
+    ):
+        return "INCONCLUSIVE", "KKA comparison lacks same-input, pinned-reference, tolerance, or evidence provenance"
+    return "ACCEPT", "KKA operator boundary, SoftMax exclusion, dispositions, observable, and same-input comparison passed"
+
+
 def _workload(task, result, artifacts):
     required = {"operator_graph", "softmax_sites", "kka_substitution_map", "baseline_metrics"}
     missing = required - artifacts.keys()
@@ -262,7 +485,10 @@ def evaluate(task: dict[str, Any], result: dict[str, Any], artifact_root: str | 
     if agent_type == "formal_methods":
         decision, reason = _formal_methods(task, result, artifacts, ci_attestation)
     elif agent_type == "workload_software":
-        decision, reason = _workload(task, result, artifacts)
+        if isinstance(task.get("domain_context"), dict) and task["domain_context"].get("profile") == "EIS-KKA-VRT-TMSA-001":
+            decision, reason = _kka_workload(task, result, artifacts)
+        else:
+            decision, reason = _workload(task, result, artifacts)
     else:
         decision, reason = "INCONCLUSIVE", "no deterministic evaluator is registered for this agent_type"
     return {"decision": decision, "reason": reason}
