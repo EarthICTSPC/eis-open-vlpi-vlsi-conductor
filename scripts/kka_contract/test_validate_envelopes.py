@@ -110,6 +110,13 @@ class EnvelopeGateTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_committed_pending_examples_validate(self):
+        repo_root = Path(__file__).resolve().parents[2]
+        task = __import__("json").loads((repo_root / "examples/kka/task.pending.example.json").read_text())
+        result = __import__("json").loads((repo_root / "examples/kka/result.pending.example.json").read_text())
+        disposition, _ = validate_pair(task, result, self.artifact_root)
+        self.assertEqual(disposition, "INCONCLUSIVE")
+
     def test_pending_no_run_is_inconclusive_not_rejected(self):
         disposition, reasons = validate_pair(self.task, self.result, self.artifact_root)
         self.assertEqual(disposition, "INCONCLUSIVE")
