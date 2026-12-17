@@ -287,6 +287,33 @@ def kka_result(task, root: Path, include_trace=True):
     return result
 
 
+def add_kka_softmax_audit(result, root: Path, observed=False):
+    audit = {
+        "profile": "EIS-KKA-VRT-TMSA-001",
+        "reference_commit": KKA_COMMIT,
+        "operator_boundary": "stage1.block0.attn KKA replacement path",
+        "observed_in_kka_path": observed,
+        "electronic_softmax_nodes_in_kka_path": ["stage1.block0.attn.softmax"] if observed else []
+    }
+    path = root / "softmax_boundary_audit.json"
+    path.write_text(json.dumps(audit), encoding="utf-8")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    result["outputs"].append({
+        "role": "softmax_boundary_audit", "uri": path.name,
+        "media_type": "application/json", "sha256": digest
+    })
+    result["evidence"].append({
+        "evidence_id": "E-KKA-SOFTMAX-AUDIT", "evidence_type": "softmax_boundary_audit",
+        "claim": "The KKA operator boundary was audited for electronic SoftMax.",
+        "classification": "DERIVED", "source": "Pinned operator boundary audit",
+        "artifact": {"uri": path.name, "media_type": "application/json", "sha256": digest},
+        "tool": "synthetic-audit-fixture", "tool_version": "1.0",
+        "input_hashes": [], "timestamp": STAMP,
+        "limitations": ["Synthetic acceptance fixture only."]
+    })
+    result["domain_context"]["softmax_policy"]["audit_evidence_id"] = "E-KKA-SOFTMAX-AUDIT"
+
+
 class AcceptanceGateTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -472,6 +499,26 @@ class AcceptanceGateTests(unittest.TestCase):
         result = kka_result(task, self.root, include_trace=False)
         result["domain_context"]["softmax_policy"]["observed_in_kka_path"] = True
         self.assertEqual(evaluate(task, result, self.root)["decision"], "REJECT")
+
+    def test_kka_g2_requires_hash_linked_softmax_audit(self):
+        task = kka_task("G2_OPERATOR")
+        result = kka_result(task, self.root, include_trace=True)
+        result["domain_context"]["softmax_policy"]["observed_in_kka_path"] = False
+        self.assertEqual(evaluate(task, result, self.root)["decision"], "INCONCLUSIVE")
+
+    def test_kka_g2_rejects_audit_finding_electronic_softmax(self):
+        task = kka_task("G2_OPERATOR")
+        result = kka_result(task, self.root, include_trace=True)
+        result["domain_context"]["softmax_policy"]["observed_in_kka_path"] = False
+        add_kka_softmax_audit(result, self.root, observed=True)
+        self.assertEqual(evaluate(task, result, self.root)["decision"], "REJECT")
+
+    def test_kka_g2_incomplete_operator_inventory_is_inconclusive(self):
+        task = kka_task("G2_OPERATOR")
+        result = kka_result(task, self.root, include_trace=True)
+        result["domain_context"]["softmax_policy"]["observed_in_kka_path"] = False
+        add_kka_softmax_audit(result, self.root, observed=False)
+        self.assertEqual(evaluate(task, result, self.root)["decision"], "INCONCLUSIVE")
 
     def test_artifact_path_traversal_is_rejected(self):
         result = base_result()
