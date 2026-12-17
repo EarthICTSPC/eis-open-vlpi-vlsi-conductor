@@ -29,8 +29,9 @@ REQUIRED_PROVENANCE_FIELDS = {"input_hashes", "source_revisions", "environment"}
 ALLOWED_LEAN_KERNEL_AXIOMS = {"propext", "Quot.sound"}
 TASK_CONTRACTS = {
     "formal_methods": ("EIS-LEAN-TOKEN-UNIQUENESS", "0.1.0"),
-    "workload_software": ("EIS-VRT-REDS4-KKA-OPERATOR", "0.1.0"),
+    "workload_software": ("EIS-WORKLOAD-SOFTWARE-ACCEPTANCE", "0.1.0"),
 }
+KKA_TASK_CONTRACT = ("EIS-VRT-REDS4-KKA-OPERATOR", "0.1.0")
 REQUIRED_EVIDENCE_FIELDS = {
     "evidence_id", "evidence_type", "claim", "classification", "source",
     "artifact", "tool", "input_hashes", "timestamp", "limitations",
@@ -100,7 +101,11 @@ def _required_envelope_error(task: dict[str, Any], result: dict[str, Any]) -> st
     if agent_type not in TASK_CONTRACTS:
         return "no versioned contract is registered for this agent_type"
     expected_contract = TASK_CONTRACTS[agent_type]
-    if (task.get("contract_id"), task.get("contract_version")) != expected_contract:
+    actual_contract = (task.get("contract_id"), task.get("contract_version"))
+    allowed_contracts = {expected_contract}
+    if agent_type == "workload_software":
+        allowed_contracts.add(KKA_TASK_CONTRACT)
+    if actual_contract not in allowed_contracts:
         return "stale or mismatched contract_id/contract_version"
     evidence = result.get("evidence")
     if not isinstance(evidence, list):
@@ -630,8 +635,12 @@ def evaluate(task: dict[str, Any], result: dict[str, Any], artifact_root: str | 
     if agent_type == "formal_methods":
         decision, reason = _formal_methods(task, result, artifacts, ci_attestation)
     elif agent_type == "workload_software":
-        if isinstance(task.get("domain_context"), dict) and task["domain_context"].get("profile") == "EIS-KKA-VRT-TMSA-001":
-            decision, reason = _kka_workload(task, result, artifacts, artifact_root)
+        if (task.get("contract_id"), task.get("contract_version")) == KKA_TASK_CONTRACT:
+            context = task.get("domain_context")
+            if not isinstance(context, dict) or context.get("profile") != "EIS-KKA-VRT-TMSA-001":
+                decision, reason = "REJECT", "KKA contract requires its versioned KKA domain_context profile"
+            else:
+                decision, reason = _kka_workload(task, result, artifacts, artifact_root)
         else:
             decision, reason = _workload(task, result, artifacts)
     else:
