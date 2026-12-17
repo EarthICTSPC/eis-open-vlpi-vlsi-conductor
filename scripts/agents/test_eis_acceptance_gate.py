@@ -327,6 +327,8 @@ def add_kka_schedule_validation(result, root: Path):
         "status": "PASS",
         "identity_fields": ["opId", "stepId", "cfgId"],
         "config_epoch_field": "cfgId",
+        "operand_schedule_sha256": "d" * 64,
+        "buffer_credit_config_sha256": "e" * 64,
         "token_conservation": True,
         "op_id_unique": True,
         "step_id_contiguous": True,
