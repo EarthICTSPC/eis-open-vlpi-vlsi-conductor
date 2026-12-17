@@ -13,6 +13,8 @@ CASES = [
     ("schema/EIS-AGENT-TASK-001.schema.json", "fixtures/task-invalid-missing-authorization.json", False),
     ("schema/EIS-AGENT-RESULT-001.schema.json", "fixtures/result-valid-success.json", True),
     ("schema/EIS-AGENT-RESULT-001.schema.json", "fixtures/result-invalid-success-with-failure.json", False),
+    ("schema/EIS-AGENT-TASK-001.schema.json", "fixtures/task-kka-g1-pending.json", True),
+    ("schema/EIS-AGENT-RESULT-001.schema.json", "fixtures/result-kka-g1-pending.json", True),
 ]
 
 
