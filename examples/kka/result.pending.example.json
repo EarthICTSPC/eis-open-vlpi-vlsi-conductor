@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "kka-reds4-g1-pending-001",
+  "attempt_id": "attempt-not-run-001",
+  "execution": {
+    "status": "NOT_RUN",
+    "started_at": null,
+    "completed_at": null,
+    "runtime_authorized": false,
+    "source_commit": null,
+    "config_digest": null,
+    "environment_ref": null,
+    "command_ref": null
+  },
+  "gate": {
+    "disposition": "INCONCLUSIVE",
+    "scope": "g1_trace",
+    "reason_codes": [
+      "INPUT_CUSTODY_INCOMPLETE:reds4-input,spynet-checkpoint,vrt-checkpoint",
+      "REFERENCE_EXECUTION_NOT_COMPLETED",
+      "RIGHTS_NOT_CLEARED:reds4_dataset,spynet_checkpoint,vrt_checkpoint,vrt_source",
+      "RUNTIME_NOT_AUTHORIZED",
+      "VERIFIED_G1_TRACE_MISSING"
+    ]
+  },
+  "artifacts": [],
+  "operator_path": {
+    "softmax_policy": {
+      "forbidden_in_kka_path": true,
+      "observed_in_kka_path": null,
+      "audit_evidence_ref": null
+    },
+    "operations": []
+  },
+  "metrics": {
+    "PSNR": {"value": null, "unit": "dB", "epistemic_tag": "UNKNOWN", "evidence_ref": null},
+    "SSIM": {"value": null, "unit": "unitless", "epistemic_tag": "UNKNOWN", "evidence_ref": null},
+    "LPIPS": {"value": null, "unit": "unitless", "epistemic_tag": "UNKNOWN", "evidence_ref": null},
+    "latency": {"value": null, "unit": "s", "epistemic_tag": "NOT_RUN", "evidence_ref": null},
+    "energy": {"value": null, "unit": "J", "epistemic_tag": "NOT_RUN", "evidence_ref": null},
+    "operational_co2e": {"value": null, "unit": "gCO2e", "epistemic_tag": "NOT_RUN", "evidence_ref": null}
+  },
+  "assumptions": [],
+  "uncertainties": [
+    {"statement": "No real VRT trace or REDS4 runtime execution has been performed.", "epistemic_tag": "UNKNOWN", "evidence_ref": null}
+  ],
+  "unresolved_obligations": [
+    "Resolve commercial-use rights for VRT source, VRT checkpoint, and SpyNet checkpoint.",
+    "Acquire and verify REDS4 inputs and required checkpoint artifacts.",
+    "Obtain explicit runtime authorization before executing the reference model."
+  ]
+}
