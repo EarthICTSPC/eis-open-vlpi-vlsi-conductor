@@ -42,6 +42,17 @@ For `WL-2026-001`, the evaluator requires independently hashed operator graph, S
 
 If the Workload result claims no electronic SoftMax but omits the SoftMax-site inventory or KKA substitution map, the evaluator rejects it. If runtime hashes or measured baseline metrics are not yet available, it returns `INCONCLUSIVE`; source-derived tensor shapes are not a substitute for runtime capture or measured quality.
 
+### KKA/VRT TMSA profile
+
+The KKA/VRT workload uses the existing canonical `EIS-AGENT-TASK-001` and `EIS-AGENT-RESULT-001` envelopes. Its versioned `domain_context` profile is `EIS-KKA-VRT-TMSA-001`; it references `EIS-KKA-VRT-OPERATOR-CONTRACT-001` v0.1 and the pinned VRT commit `ed9498a9de21d80cde744b9ab5d3986e1a3bac83`.
+
+- **G1_TRACE** checks the hash-verified runtime trace against the PR #127 trace schema, pinned module path, self/mutual-cross-half call labels and token ranges, Q/K/V and attention summaries, and QKV/output-projection hooks. It also checks the Task's input hashes, runtime permission and explicit rights-clearance references.
+- **G2_OPERATOR** additionally requires a verified SoftMax-boundary audit, a complete disposition inventory, a defined KKA observable, and a same-input comparison against the pinned electronic reference with a predeclared tolerance and evidence artifact.
+- Electronic SoftMax observed inside the claimed KKA path is a hard rejection. A missing or ambiguous audit, missing trace, unresolved disposition, or unrun comparison is INCONCLUSIVE.
+- **WORKLOAD** remains INCONCLUSIVE in this profile until the full restoration-quality and complete-system energy/CO2e evidence boundary is implemented and populated. An operator-slice pass is not a workload pass.
+
+The profile does not authorize dataset/checkpoint acquisition, real VRT execution, paid compute, simulation, topology selection, or physical qualification. These remain governed by the generic Task authorization and HOTL approval rules.
+
 ## Accessibility and model provenance
 
 The gate is local, open-source Python with no paid model/API dependency. Any local/open-weight or remote worker may submit the same result envelope. A self-hosted runner or local runner can execute the same tests; GitHub Actions is one CI provider, not the evaluator's authority.
