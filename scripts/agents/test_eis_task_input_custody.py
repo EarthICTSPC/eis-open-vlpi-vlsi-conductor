@@ -1,0 +1,93 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import tempfile
+import types
+import sys
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts.agents.eis_task_input_custody import evaluate_task_input_custody
+
+
+class TaskInputCustodyTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.artifacts = [
+            ("REDS4_ARCHIVE", "testset_REDS4.tar.gz", b"dataset"),
+            ("VRT_001_CHECKPOINT", "vrt.pth", b"checkpoint"),
+            ("SPYNET_AUX_CHECKPOINT", "spynet.pth", b"spynet"),
+        ]
+        manifest_items = []
+        self.task_inputs = []
+        hashes = []
+        for artifact_id, filename, payload in self.artifacts:
+            path = self.root / filename
+            path.write_bytes(payload)
+            digest = hashlib.sha256(payload).hexdigest()
+            hashes.append(digest)
+            manifest_items.append({
+                "artifact_id": artifact_id, "filename": filename,
+                "expected_size_bytes": len(payload), "sha256": digest,
+            })
+            self.task_inputs.append({
+                "uri": filename, "media_type": "application/octet-stream",
+                "sha256": digest, "role": f"custody:{artifact_id}",
+            })
+        self.manifest = {"artifacts": manifest_items}
+        manifest_bytes = json.dumps(self.manifest).encode()
+        (self.root / "custody.json").write_bytes(manifest_bytes)
+        self.task_inputs.append({
+            "uri": "custody.json", "media_type": "application/json",
+            "sha256": hashlib.sha256(manifest_bytes).hexdigest(), "role": "custody_manifest",
+        })
+        self.task = {
+            "inputs": self.task_inputs,
+            "domain_context": {"input_custody": {
+                "manifest_role": "custody_manifest",
+                "required_artifact_ids": [item[0] for item in self.artifacts],
+            }},
+        }
+        self.result = {"provenance": {"input_hashes": hashes}}
+        self.rows = [{
+            "artifact_id": artifact_id, "observed_sha256": hashlib.sha256(payload).hexdigest(),
+            "status": "VERIFIED",
+        } for artifact_id, _, payload in self.artifacts]
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_verifier_pass_is_bound_to_task_and_result(self):
+        stub = types.ModuleType("scripts.video_g1.verify_reds4_artifact_custody")
+        stub.verify = lambda manifest, root: (self.rows, True)
+        with patch.dict(sys.modules, {"scripts.video_g1.verify_reds4_artifact_custody": stub}):
+            decision, _ = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "ACCEPT")
+
+    def test_unpinned_manifest_is_inconclusive(self):
+        self.task["inputs"][-1]["sha256"] = None
+        decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "INCONCLUSIVE")
+        self.assertIn("not pinned", reason)
+
+    def test_path_traversal_is_rejected(self):
+        self.task["inputs"][0]["uri"] = "../escape.bin"
+        decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "REJECT")
+        self.assertIn("path", reason)
+
+    def test_result_provenance_must_include_observed_hashes(self):
+        self.result["provenance"]["input_hashes"] = []
+        stub = types.ModuleType("scripts.video_g1.verify_reds4_artifact_custody")
+        stub.verify = lambda manifest, root: (self.rows, True)
+        with patch.dict(sys.modules, {"scripts.video_g1.verify_reds4_artifact_custody": stub}):
+            decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "INCONCLUSIVE")
+        self.assertIn("provenance", reason)
+
+
+if __name__ == "__main__":
+    unittest.main()
