@@ -84,12 +84,14 @@ def install_attention_trace(module: torch.nn.Module, label: str, records: list, 
         else:
             call_kind = "self"
 
-        records.append({
+        record = {
             "event": "attention_call",
             "module": label,
             "call_index": call_index,
             "call_kind": call_kind,
             "token_count": n,
+            "query_token_range": [n, 2 * n] if call_kind == "mutual_cross_half_1" else ([0, n] if call_kind == "mutual_cross_half_2" else None),
+            "key_value_token_range": [0, n] if call_kind == "mutual_cross_half_1" else ([n, 2 * n] if call_kind == "mutual_cross_half_2" else None),
             "relative_position_encoding": bool(relative_position_encoding),
             "mask_present": mask is not None,
             "q": tensor_summary(q),
@@ -102,7 +104,8 @@ def install_attention_trace(module: torch.nn.Module, label: str, records: list, 
             "diagnostic_vs_upstream_max_abs_diff": float(
                 (diagnostic_output - upstream_output).abs().max().item()
             ),
-        })
+        }
+        records.append(record)
         if save_tensors:
             torch.save(
                 {
