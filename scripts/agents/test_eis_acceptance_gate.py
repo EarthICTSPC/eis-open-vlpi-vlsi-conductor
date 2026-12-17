@@ -441,6 +441,36 @@ class AcceptanceGateTests(unittest.TestCase):
             })
         self.assertEqual(evaluate(task, result, self.root)["decision"], "ACCEPT")
 
+    def test_kka_pending_task_result_remains_inconclusive(self):
+        fixtures = Path(__file__).resolve().parents[2] / "architecture" / "agents" / "fixtures"
+        task = json.loads((fixtures / "task-kka-g1-pending.json").read_text(encoding="utf-8"))
+        result = json.loads((fixtures / "result-kka-g1-pending.json").read_text(encoding="utf-8"))
+        self.assertEqual(evaluate(task, result, self.root)["decision"], "INCONCLUSIVE")
+
+    def test_kka_g1_accepts_only_pinned_hash_linked_trace(self):
+        task = kka_task("G1_TRACE")
+        result = kka_result(task, self.root, include_trace=True)
+        outcome = evaluate(task, result, self.root)
+        self.assertEqual(outcome["decision"], "ACCEPT", outcome["reason"])
+
+    def test_kka_g1_missing_runtime_trace_is_inconclusive(self):
+        task = kka_task("G1_TRACE")
+        result = kka_result(task, self.root, include_trace=False)
+        outcome = evaluate(task, result, self.root)
+        self.assertEqual(outcome["decision"], "INCONCLUSIVE")
+
+    def test_kka_context_reference_mismatch_is_rejected(self):
+        task = kka_task("G1_TRACE")
+        result = kka_result(task, self.root, include_trace=False)
+        result["domain_context"]["reference_commit"] = "f" * 40
+        self.assertEqual(evaluate(task, result, self.root)["decision"], "REJECT")
+
+    def test_kka_g2_electronic_softmax_in_claimed_path_is_rejected(self):
+        task = kka_task("G2_OPERATOR")
+        result = kka_result(task, self.root, include_trace=False)
+        result["domain_context"]["softmax_policy"]["observed_in_kka_path"] = True
+        self.assertEqual(evaluate(task, result, self.root)["decision"], "REJECT")
+
     def test_artifact_path_traversal_is_rejected(self):
         result = base_result()
         result["outputs"] = [{"role": "x", "uri": "../outside", "media_type": "text/plain", "sha256": "0" * 64}]
