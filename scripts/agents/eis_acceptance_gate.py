@@ -220,6 +220,14 @@ def _verified_evidence_ids(result):
     return verified
 
 
+def _evidence_is_bound_to_role(evidence_id, role, result):
+    output = next((item for item in result.get("outputs", []) if item.get("role") == role), None)
+    evidence = next((item for item in result.get("evidence", []) if item.get("evidence_id") == evidence_id), None)
+    if not output or not evidence or not isinstance(evidence.get("artifact"), dict):
+        return False
+    return str(output.get("sha256", "")).lower() == str(evidence["artifact"].get("sha256", "")).lower()
+
+
 def _kka_authorization(task):
     context = task["domain_context"]
     permissions = set(task["authorization"]["permissions"])
@@ -253,7 +261,7 @@ def _validate_kka_g1_trace(task, result, artifacts):
     if not any(
         item.get("evidence_type") == "g1_tmsa_trace"
         and item.get("classification") == "MEASURED"
-        and item.get("evidence_id") in verified_ids
+        and _evidence_is_bound_to_role(item.get("evidence_id"), "g1_tmsa_trace", result)
         for item in result.get("evidence", [])
     ):
         return "INCONCLUSIVE", "G1 TMSA trace lacks hash-linked MEASURED evidence"
@@ -410,7 +418,7 @@ def _kka_workload(task, result, artifacts):
     audit_id = softmax["audit_evidence_id"]
     audit_evidence = evidence_by_id.get(audit_id)
     audit_path = artifacts.get("softmax_boundary_audit")
-    if not audit_id or audit_id not in evidence_ids or audit_path is None:
+    if not audit_id or audit_id not in evidence_ids or audit_path is None or not _evidence_is_bound_to_role(audit_id, "softmax_boundary_audit", result):
         return "INCONCLUSIVE", "verified SoftMax boundary audit evidence/artifact is missing"
     if audit_evidence.get("classification") not in ("DERIVED", "FORMALLY_PROVED", "MEASURED"):
         return "INCONCLUSIVE", "SoftMax boundary audit has insufficient evidence classification"
@@ -424,7 +432,20 @@ def _kka_workload(task, result, artifacts):
     if softmax["observed_in_kka_path"] is not audit["observed_in_kka_path"]:
         return "REJECT", "Result SoftMax declaration contradicts the hash-verified audit artifact"
 
+    dispositions_path = artifacts.get("operator_dispositions")
+    spec_path = artifacts.get("kka_operator_spec")
+    comparison_path = artifacts.get("operator_comparison")
+    if not dispositions_path or not spec_path or not comparison_path:
+        return "INCONCLUSIVE", "hash-verified operator dispositions, KKA specification, and comparison artifacts are required"
+    disposition_artifact = _json_artifact(dispositions_path)
+    spec_artifact = _json_artifact(spec_path)
+    comparison_artifact = _json_artifact(comparison_path)
+    if not isinstance(disposition_artifact, list) or not isinstance(spec_artifact, dict) or not isinstance(comparison_artifact, dict):
+        return "REJECT", "KKA operator evidence artifacts have invalid JSON structure"
+
     dispositions = result_context["operator_dispositions"]
+    if disposition_artifact != dispositions:
+        return "REJECT", "Result operator dispositions differ from the hash-verified disposition artifact"
     disposition_by_id = {item["operation_id"]: item for item in dispositions}
     if len(disposition_by_id) != len(dispositions):
         return "REJECT", "operator disposition inventory contains duplicate operation IDs"
@@ -443,6 +464,17 @@ def _kka_workload(task, result, artifacts):
             return "INCONCLUSIVE", f"operator disposition lacks rationale, owner, or hash-linked evidence: {operation_id}"
         if item["epistemic_tag"] == "MEASURED" and evidence_by_id[evidence_id].get("classification") != "MEASURED":
             return "REJECT", f"MEASURED operator disposition has non-MEASURED evidence: {operation_id}"
+
+    observable = result_context["kka_observable"]
+    spec_observable = spec_artifact.get("observable")
+    if not isinstance(spec_observable, dict) or spec_observable.get("definition") != observable["definition"] or spec_observable.get("epistemic_tag") != observable["epistemic_tag"]:
+        return "REJECT", "Result KKA observable differs from the hash-verified operator specification"
+    if not _evidence_is_bound_to_role(observable.get("evidence_id"), "kka_operator_spec", result):
+        return "INCONCLUSIVE", "KKA observable evidence is not bound to the hash-verified operator specification"
+    if not _evidence_is_bound_to_role(comparison.get("evidence_id"), "operator_comparison", result):
+        return "INCONCLUSIVE", "KKA comparison evidence is not bound to the hash-verified comparison artifact"
+    if comparison_artifact.get("status") != comparison["status"] or comparison_artifact.get("same_input") != comparison["same_input"] or comparison_artifact.get("reference_commit") != comparison["reference_commit"] or comparison_artifact.get("operator_boundary") != comparison["operator_boundary"]:
+        return "REJECT", "Result comparison fields differ from the hash-verified comparison artifact"
 
     observable = result_context["kka_observable"]
     if not observable["definition"] or observable["epistemic_tag"] in ("ASSUMED", "UNKNOWN"):
