@@ -408,6 +408,51 @@ def _kka_workload(task, result, artifacts):
     if task_context["requested_gate"] == "G1_TRACE":
         return "ACCEPT", trace_reason
 
+    schedule_context = result_context["schedule_validation"]
+    if schedule_context["status"] == "FAIL":
+        return "REJECT", "operand schedule or buffer-credit validation failed"
+    if schedule_context["status"] != "PASS":
+        return "INCONCLUSIVE", "operand schedule and buffer-credit validation has not passed"
+    schedule_path = artifacts.get("schedule_validation")
+    if not schedule_path or not _evidence_is_bound_to_role(schedule_context["evidence_id"], "schedule_validation", result):
+        return "INCONCLUSIVE", "hash-linked operand schedule validation evidence is missing"
+    schedule_evidence = next((item for item in result.get("evidence", []) if item.get("evidence_id") == schedule_context["evidence_id"]), None)
+    if not schedule_evidence or schedule_evidence.get("classification") not in ("DERIVED", "FORMALLY_PROVED", "MEASURED"):
+        return "INCONCLUSIVE", "operand schedule validation evidence classification is insufficient"
+    schedule = _json_artifact(schedule_path)
+    if not isinstance(schedule, dict):
+        return "REJECT", "operand schedule validation artifact is not a JSON object"
+    task_input_roles = {
+        item.get("role"): item.get("sha256", "").lower()
+        for item in task.get("inputs", [])
+        if item.get("role") in ("g2_operand_schedule", "buffer_credit_config") and item.get("sha256")
+    }
+    if not {"g2_operand_schedule", "buffer_credit_config"}.issubset(task_input_roles):
+        return "INCONCLUSIVE", "G2 Task lacks hash-pinned operand schedule and buffer-credit inputs"
+    if (
+        schedule.get("status") != "PASS"
+        or schedule.get("operand_schedule_sha256", "").lower() != task_input_roles["g2_operand_schedule"]
+        or schedule.get("buffer_credit_config_sha256", "").lower() != task_input_roles["buffer_credit_config"]
+    ):
+        return "REJECT", "schedule validation artifact does not match the pinned Task schedule/config inputs"
+    if (
+        schedule.get("identity_fields") != ["opId", "stepId", "cfgId"]
+        or schedule.get("config_epoch_field") != "cfgId"
+        or not all(schedule.get(flag) is True for flag in ("token_conservation", "op_id_unique", "step_id_contiguous", "cfg_epoch_consistent"))
+    ):
+        return "REJECT", "operand schedule violates identity, uniqueness, conservation, ordering, or epoch invariants"
+    capacities = schedule.get("buffer_capacities")
+    watermarks = schedule.get("watermarks")
+    if (
+        not isinstance(capacities, dict)
+        or any(not isinstance(capacities.get(name), int) or capacities[name] <= 0 for name in ("capA", "capB", "capOut"))
+        or not isinstance(watermarks, dict)
+        or not isinstance(watermarks.get("low"), int)
+        or not isinstance(watermarks.get("high"), int)
+        or watermarks["low"] < 0 or watermarks["high"] <= watermarks["low"]
+    ):
+        return "INCONCLUSIVE", "operand schedule lacks valid buffer capacities or watermark thresholds"
+
     if softmax["observed_in_kka_path"] is True:
         return "REJECT", "conventional electronic SoftMax is present inside the claimed KKA path"
     if softmax["observed_in_kka_path"] is not False:
