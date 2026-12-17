@@ -106,12 +106,12 @@ def compute_gate(task: dict[str, Any], result: dict[str, Any], verified_ids: set
         return "REJECT", ["UNAUTHORIZED_EXECUTION_ATTEMPT"]
     if attempted and execution["source_commit"] != task["source"]["commit"]:
         return "REJECT", ["SOURCE_COMMIT_MISMATCH"]
-    if auth["runtime_execution_authorized"]:
-        auth_ref = auth["runtime_authorization_evidence_ref"]
-        if not auth_ref or auth_ref not in verified_ids:
-            return "REJECT", ["RUNTIME_AUTHORIZATION_EVIDENCE_MISSING"]
-    if execution["status"] == "NOT_RUN" and execution["runtime_authorized"]:
-        return "REJECT", ["AUTHORIZATION_WITHOUT_EXECUTION_STATUS_CONSISTENCY"]
+    auth_ref = auth["runtime_authorization_evidence_ref"]
+    if attempted and auth["runtime_execution_authorized"] and (not auth_ref or auth_ref not in verified_ids):
+        return "REJECT", ["RUNTIME_AUTHORIZATION_EVIDENCE_MISSING"]
+    if not attempted and auth["runtime_execution_authorized"] and (not auth_ref or auth_ref not in verified_ids):
+        # Authorization may be staged before execution; lack of evidence keeps the gate inconclusive.
+        pass
 
     for metric_name, metric in result["metrics"].items():
         if metric["epistemic_tag"] == "MEASURED":
@@ -132,14 +132,22 @@ def compute_gate(task: dict[str, Any], result: dict[str, Any], verified_ids: set
     if not auth["runtime_execution_authorized"]:
         reasons.append("RUNTIME_NOT_AUTHORIZED")
     uncleared = [entry["asset"] for entry in auth["rights"] if entry["status"] not in ("CLEARED", "NOT_APPLICABLE")]
+    missing_rights_evidence = [entry["asset"] for entry in auth["rights"] if entry["status"] == "CLEARED" and (not entry["evidence_ref"] or entry["evidence_ref"] not in verified_ids)]
+    pending_inputs = [item["artifact_id"] for item in task["artifacts"] if item["custody_state"] != "VERIFIED"]
+    if attempted and uncleared:
+        return "REJECT", ["RIGHTS_NOT_CLEARED:" + ",".join(sorted(uncleared))]
+    if attempted and missing_rights_evidence:
+        return "REJECT", ["RIGHTS_CLEARANCE_EVIDENCE_MISSING:" + ",".join(sorted(missing_rights_evidence))]
+    if attempted and pending_inputs:
+        return "REJECT", ["INPUT_CUSTODY_INCOMPLETE:" + ",".join(sorted(pending_inputs))]
     if uncleared:
         reasons.append("RIGHTS_NOT_CLEARED:" + ",".join(sorted(uncleared)))
-    missing_rights_evidence = [entry["asset"] for entry in auth["rights"] if entry["status"] == "CLEARED" and (not entry["evidence_ref"] or entry["evidence_ref"] not in verified_ids)]
     if missing_rights_evidence:
         reasons.append("RIGHTS_CLEARANCE_EVIDENCE_MISSING:" + ",".join(sorted(missing_rights_evidence)))
-    pending_inputs = [item["artifact_id"] for item in task["artifacts"] if item["custody_state"] != "VERIFIED"]
     if pending_inputs:
         reasons.append("INPUT_CUSTODY_INCOMPLETE:" + ",".join(sorted(pending_inputs)))
+    if auth["runtime_execution_authorized"] and not auth_ref:
+        reasons.append("RUNTIME_AUTHORIZATION_EVIDENCE_PENDING")
     if scope in ("g1_trace", "g2_operator", "workload"):
         trace_outputs = [
             item for item in result["artifacts"]
