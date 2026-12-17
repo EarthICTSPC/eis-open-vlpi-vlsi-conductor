@@ -42,6 +42,18 @@ For `WL-2026-001`, the evaluator requires independently hashed operator graph, S
 
 If the Workload result claims no electronic SoftMax but omits the SoftMax-site inventory or KKA substitution map, the evaluator rejects it. If runtime hashes or measured baseline metrics are not yet available, it returns `INCONCLUSIVE`; source-derived tensor shapes are not a substitute for runtime capture or measured quality.
 
+### KKA Task-input custody bridge
+
+New KKA Task envelopes declare `domain_context.input_custody`, naming the canonical custody-manifest input and the three release assets (REDS4 archive, VRT checkpoint, and SpyNet checkpoint). Each staged asset is a Task input with an exact relative filename, SHA-256 and optional expected byte count. The manifest itself is also a Task input with a pinned SHA-256.
+
+Before G1/G2 acceptance, the Conductor adapter:
+- rejects absolute paths, traversal, symlinked inputs, duplicate roles, manifest/Task filename or digest disagreement;
+- requires pinned manifest and asset hashes (a null/unpinned digest is INCONCLUSIVE);
+- calls the existing PR #125 `verify_reds4_artifact_custody.verify` implementation; it does not maintain a second byte-hashing verifier;
+- binds every observed asset digest to both the Task input declarations and Result provenance.
+
+The adapter performs no downloads. If the PR #125 verifier is absent from the integration base, the result is INCONCLUSIVE; merge/rebase order must therefore preserve PR #125 as a dependency. The current custody manifest has null asset SHA-256 values and the assets are not acquired, so the real KKA task remains INCONCLUSIVE. Synthetic tests exercise adapter logic only.
+
 ### KKA/VRT TMSA profile
 
 The KKA/VRT workload uses the existing canonical `EIS-AGENT-TASK-001` and `EIS-AGENT-RESULT-001` envelopes. Its versioned `domain_context` profile is `EIS-KKA-VRT-TMSA-001`; it references `EIS-KKA-VRT-OPERATOR-CONTRACT-001` v0.1 and the pinned VRT commit `ed9498a9de21d80cde744b9ab5d3986e1a3bac83`.
