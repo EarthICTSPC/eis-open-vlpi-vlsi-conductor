@@ -8,12 +8,16 @@ on:
       - "scripts/video_g1/build_reds4_manifest.py"
       - "scripts/video_g1/test_build_reds4_manifest.py"
       - "scripts/video_g1/trace_vrt_g1.py"
+      - "scripts/video_g1/trace_hooks.py"
+      - "scripts/video_g1/test_trace_hooks.py"
       - ".github/workflows/eis-reds4-g1-input-custody-001.yml"
   pull_request:
     paths:
       - "scripts/video_g1/build_reds4_manifest.py"
       - "scripts/video_g1/test_build_reds4_manifest.py"
       - "scripts/video_g1/trace_vrt_g1.py"
+      - "scripts/video_g1/trace_hooks.py"
+      - "scripts/video_g1/test_trace_hooks.py"
       - ".github/workflows/eis-reds4-g1-input-custody-001.yml"
 
 permissions:
@@ -22,13 +26,15 @@ permissions:
 jobs:
   manifest-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Syntax-check VRT runtime trace helper
-        run: python -m py_compile scripts/video_g1/trace_vrt_g1.py
-      - name: Test REDS4 input custody validator
-        run: python -m unittest -v scripts.video_g1.test_build_reds4_manifest
+      - name: Install CPU PyTorch for synthetic hook tests
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+      - name: Syntax-check VRT runtime trace helpers
+        run: python -m py_compile scripts/video_g1/trace_vrt_g1.py scripts/video_g1/trace_hooks.py
+      - name: Test REDS4 manifest and trace hooks
+        run: python -m unittest -v scripts.video_g1.test_build_reds4_manifest scripts.video_g1.test_trace_hooks
