@@ -230,6 +230,10 @@ def _kka_authorization(task):
     if not context["policy"]["forbid_paid_compute"] or not context["policy"]["forbid_simulation"] or not context["policy"]["forbid_hardware_selection"]:
         return "KKA task policy does not preserve no-spend/no-simulation/no-hardware-selection constraints"
     approvals = set(task["authorization"]["approval_refs"])
+    required_assets = {"vrt_source", "vrt_checkpoint", "spynet_checkpoint", "reds4_dataset"}
+    declared_assets = [right["asset"] for right in context["rights_clearance"]]
+    if set(declared_assets) != required_assets or len(declared_assets) != len(required_assets):
+        return "KKA rights-clearance record must contain each required asset exactly once"
     uncleared = []
     for right in context["rights_clearance"]:
         if right["status"] not in ("CLEARED", "NOT_APPLICABLE"):
@@ -264,11 +268,16 @@ def _validate_kka_g1_trace(task, result, artifacts):
         return "REJECT", "G1 trace upstream commit does not match the pinned VRT commit"
     if trace.get("task") != context["reference"]["task"]:
         return "REJECT", "G1 trace task identifier does not match the pinned workload"
+    if trace.get("status") != "RUNTIME_ACTIVATION_TRACE_CAPTURED":
+        return "INCONCLUSIVE", "G1 trace does not report completed runtime activation capture"
     config = trace.get("model_config")
     if not isinstance(config, dict):
         return "INCONCLUSIVE", "G1 trace lacks model_config"
     if config.get("img_size") != [6, 64, 64]:
         return "REJECT", "G1 trace model img_size differs from the declared diagnostic slice"
+    config_digest = hashlib.sha256(json.dumps(config, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    if trace.get("model_config_sha256") != config_digest:
+        return "REJECT", "G1 trace model_config_sha256 does not match canonical model_config JSON"
     if not isinstance(config.get("embed_dims"), list) or not config["embed_dims"] or config["embed_dims"][0] != 120:
         return "REJECT", "G1 trace does not show the declared 120-channel stage-1 embedding"
     if not isinstance(config.get("num_heads"), list) or not config["num_heads"] or config["num_heads"][0] != 6:
@@ -280,6 +289,8 @@ def _validate_kka_g1_trace(task, result, artifacts):
         return "INCONCLUSIVE", "G1 trace lacks a valid checkpoint digest"
     if not isinstance(input_data, dict) or not isinstance(input_data.get("frame_sha256"), list) or len(input_data["frame_sha256"]) != 6:
         return "INCONCLUSIVE", "G1 trace lacks six input-frame SHA-256 digests"
+    if input_data.get("shape") != [6, 3, 64, 64] or not re.fullmatch(r"[0-9a-fA-F]{64}", str(input_data.get("tensor_sha256", ""))):
+        return "REJECT", "G1 trace input crop shape or tensor digest is invalid"
 
     input_roles = {}
     for item in task.get("inputs", []):
@@ -337,10 +348,16 @@ def _validate_kka_g1_trace(task, result, artifacts):
     io_records = trace.get("module_io_trace_records")
     if not isinstance(io_records, list):
         return "INCONCLUSIVE", "G1 trace lacks module_io_trace_records"
-    io_modules = {item.get("module") for item in io_records if isinstance(item, dict)}
+    io_by_module = {item.get("module"): item for item in io_records if isinstance(item, dict)}
     for suffix in ("qkv_self", "qkv_mut", "proj"):
-        if f"{target}.{suffix}" not in io_modules:
+        module_name = f"{target}.{suffix}"
+        item = io_by_module.get(module_name)
+        if item is None:
             return "INCONCLUSIVE", f"G1 trace lacks {suffix} input/output capture"
+        for direction in ("input", "output"):
+            summary = item.get(direction)
+            if not isinstance(summary, dict) or summary.get("finite") is not True:
+                return "REJECT", f"G1 trace {suffix} {direction} summary is missing or non-finite"
     return "ACCEPT", "Pinned VRT G1 TMSA trace, target calls, tensor summaries, and projection hooks validated"
 
 
