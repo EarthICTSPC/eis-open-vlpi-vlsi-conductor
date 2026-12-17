@@ -314,6 +314,91 @@ def add_kka_softmax_audit(result, root: Path, observed=False):
     result["domain_context"]["softmax_policy"]["audit_evidence_id"] = "E-KKA-SOFTMAX-AUDIT"
 
 
+def add_kka_g2_complete_evidence(result, root: Path):
+    operator_boundary = "stage1.block0.attn KKA replacement path"
+    dispositions = []
+    for operation_id in sorted({
+        "qkv_self", "qkv_mut", "qk_scale", "relative_position_bias",
+        "shifted_window_mask", "softmax", "weighted_v",
+        "mutual_cross_half_1", "mutual_cross_half_2", "concat", "out_proj",
+        "normalization", "residual", "mlp_geglu", "window_partition",
+    }):
+        dispositions.append({
+            "operation_id": operation_id,
+            "disposition": "REPLACED_BY_KKA" if operation_id in {"qk_scale", "softmax", "weighted_v"} else "ELECTRONIC_COMPANION",
+            "epistemic_tag": "DERIVED",
+            "evidence_id": "E-KKA-OP-DISP",
+            "rationale": "Synthetic test fixture disposition; not an implementation claim.",
+            "owner": "EIS-test"
+        })
+    audit = {
+        "profile": "EIS-KKA-VRT-TMSA-001",
+        "reference_commit": KKA_COMMIT,
+        "operator_boundary": operator_boundary,
+        "observed_in_kka_path": False,
+        "electronic_softmax_nodes_in_kka_path": []
+    }
+    spec = {
+        "operator_contract_id": "EIS-KKA-VRT-OPERATOR-CONTRACT-001",
+        "operator_contract_version": "0.1",
+        "observable": {
+            "definition": "Synthetic placeholder observable definition for gate-path testing only.",
+            "epistemic_tag": "DERIVED"
+        }
+    }
+    comparison = {
+        "status": "PASS",
+        "same_input": True,
+        "reference_commit": KKA_COMMIT,
+        "operator_boundary": operator_boundary,
+        "tolerance_spec": "synthetic-test tolerance only",
+        "protocol_version": "synthetic-g2-test-1"
+    }
+    artifacts = [
+        ("softmax_boundary_audit", "softmax_boundary_audit.json", audit, "E-KKA-SOFTMAX-AUDIT", "softmax_boundary_audit"),
+        ("operator_dispositions", "operator_dispositions.json", dispositions, "E-KKA-OP-DISP", "operator_dispositions"),
+        ("kka_operator_spec", "kka_operator_spec.json", spec, "E-KKA-OP-SPEC", "kka_operator_spec"),
+        ("operator_comparison", "operator_comparison.json", comparison, "E-KKA-COMPARE", "operator_comparison")
+    ]
+    for role, filename, payload, evidence_id, evidence_type in artifacts:
+        path = root / filename
+        path.write_text(json.dumps(payload, sort_keys=True), encoding="utf-8")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        result["outputs"].append({
+            "role": role, "uri": filename,
+            "media_type": "application/json", "sha256": digest
+        })
+        result["evidence"].append({
+            "evidence_id": evidence_id, "evidence_type": evidence_type,
+            "claim": f"Synthetic {evidence_type} artifact for deterministic gate test.",
+            "classification": "DERIVED", "source": "Synthetic unit-test fixture",
+            "artifact": {"uri": filename, "media_type": "application/json", "sha256": digest},
+            "tool": "synthetic-kka-g2-fixture", "tool_version": "1.0",
+            "input_hashes": ["a" * 64, "b" * 64, *KKA_FRAMES],
+            "timestamp": STAMP,
+            "limitations": ["Synthetic gate-path test only; not real KKA implementation or equivalence evidence."]
+        })
+    result["domain_context"]["softmax_policy"] = {
+        "observed_in_kka_path": False,
+        "audit_evidence_id": "E-KKA-SOFTMAX-AUDIT"
+    }
+    result["domain_context"]["operator_dispositions"] = dispositions
+    result["domain_context"]["kka_observable"] = {
+        "definition": spec["observable"]["definition"],
+        "epistemic_tag": "DERIVED",
+        "evidence_id": "E-KKA-OP-SPEC"
+    }
+    result["domain_context"]["comparison"] = {
+        "status": "PASS",
+        "tolerance_spec": comparison["tolerance_spec"],
+        "evidence_id": "E-KKA-COMPARE",
+        "protocol_version": comparison["protocol_version"],
+        "same_input": True,
+        "reference_commit": KKA_COMMIT,
+        "operator_boundary": operator_boundary
+    }
+
+
 class AcceptanceGateTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -499,6 +584,13 @@ class AcceptanceGateTests(unittest.TestCase):
         result = kka_result(task, self.root, include_trace=False)
         result["domain_context"]["softmax_policy"]["observed_in_kka_path"] = True
         self.assertEqual(evaluate(task, result, self.root)["decision"], "REJECT")
+
+    def test_kka_g2_accepts_complete_hash_linked_synthetic_profile(self):
+        task = kka_task("G2_OPERATOR")
+        result = kka_result(task, self.root, include_trace=True)
+        add_kka_g2_complete_evidence(result, self.root)
+        outcome = evaluate(task, result, self.root)
+        self.assertEqual(outcome["decision"], "ACCEPT", outcome["reason"])
 
     def test_kka_g2_requires_hash_linked_softmax_audit(self):
         task = kka_task("G2_OPERATOR")
