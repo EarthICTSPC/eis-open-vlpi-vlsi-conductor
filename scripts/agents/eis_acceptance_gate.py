@@ -406,12 +406,28 @@ def _kka_workload(task, result, artifacts):
         return "INCONCLUSIVE", "KKA SoftMax boundary has not been independently resolved"
 
     evidence_ids = _verified_evidence_ids(result)
+    evidence_by_id = {item.get("evidence_id"): item for item in result.get("evidence", []) if isinstance(item, dict)}
     audit_id = softmax["audit_evidence_id"]
-    if not audit_id or audit_id not in evidence_ids:
-        return "INCONCLUSIVE", "verified SoftMax boundary audit evidence is missing"
+    audit_evidence = evidence_by_id.get(audit_id)
+    audit_path = artifacts.get("softmax_boundary_audit")
+    if not audit_id or audit_id not in evidence_ids or audit_path is None:
+        return "INCONCLUSIVE", "verified SoftMax boundary audit evidence/artifact is missing"
+    if audit_evidence.get("classification") not in ("DERIVED", "FORMALLY_PROVED", "MEASURED"):
+        return "INCONCLUSIVE", "SoftMax boundary audit has insufficient evidence classification"
+    audit = _json_artifact(audit_path)
+    if not isinstance(audit, dict):
+        return "REJECT", "SoftMax boundary audit artifact is not a JSON object"
+    if audit.get("observed_in_kka_path") is True or audit.get("electronic_softmax_nodes_in_kka_path"):
+        return "REJECT", "SoftMax boundary audit found electronic SoftMax inside the claimed KKA path"
+    if audit.get("observed_in_kka_path") is not False or audit.get("reference_commit") != task_context["reference"]["commit"] or not audit.get("operator_boundary"):
+        return "INCONCLUSIVE", "SoftMax boundary audit lacks pinned-reference or operator-boundary detail"
+    if softmax["observed_in_kka_path"] is not audit["observed_in_kka_path"]:
+        return "REJECT", "Result SoftMax declaration contradicts the hash-verified audit artifact"
 
     dispositions = result_context["operator_dispositions"]
     disposition_by_id = {item["operation_id"]: item for item in dispositions}
+    if len(disposition_by_id) != len(dispositions):
+        return "REJECT", "operator disposition inventory contains duplicate operation IDs"
     missing_ops = KKA_REQUIRED_OPERATIONS - disposition_by_id.keys()
     if missing_ops:
         return "INCONCLUSIVE", "operator inventory is incomplete: " + ", ".join(sorted(missing_ops))
@@ -422,13 +438,17 @@ def _kka_workload(task, result, artifacts):
     if unresolved:
         return "INCONCLUSIVE", "operator dispositions remain unresolved: " + ", ".join(unresolved)
     for operation_id, item in disposition_by_id.items():
-        if item["epistemic_tag"] == "MEASURED" and item.get("evidence_id") not in evidence_ids:
-            return "REJECT", f"MEASURED operator disposition lacks verified evidence: {operation_id}"
+        evidence_id = item.get("evidence_id")
+        if not evidence_id or evidence_id not in evidence_ids or not item.get("rationale") or not item.get("owner"):
+            return "INCONCLUSIVE", f"operator disposition lacks rationale, owner, or hash-linked evidence: {operation_id}"
+        if item["epistemic_tag"] == "MEASURED" and evidence_by_id[evidence_id].get("classification") != "MEASURED":
+            return "REJECT", f"MEASURED operator disposition has non-MEASURED evidence: {operation_id}"
 
     observable = result_context["kka_observable"]
     if not observable["definition"] or observable["epistemic_tag"] in ("ASSUMED", "UNKNOWN"):
         return "INCONCLUSIVE", "KKA observable is not yet defined beyond assumption/unknown"
-    if not observable["evidence_id"] or observable["evidence_id"] not in evidence_ids:
+    observable_id = observable["evidence_id"]
+    if not observable_id or observable_id not in evidence_ids:
         return "INCONCLUSIVE", "KKA observable evidence is not hash-linked"
 
     comparison = result_context["comparison"]
@@ -436,16 +456,18 @@ def _kka_workload(task, result, artifacts):
         return "REJECT", "same-input KKA operator comparison failed its declared tolerance"
     if comparison["status"] != "PASS":
         return "INCONCLUSIVE", "same-input KKA operator comparison has not passed"
+    comparison_id = comparison["evidence_id"]
     if (
         not comparison["tolerance_spec"] or not comparison["protocol_version"]
         or comparison["same_input"] is not True
         or comparison["reference_commit"] != task_context["reference"]["commit"]
         or not comparison["operator_boundary"]
-        or not comparison["evidence_id"]
-        or comparison["evidence_id"] not in evidence_ids
+        or comparison["operator_boundary"] != audit["operator_boundary"]
+        or not comparison_id or comparison_id not in evidence_ids
+        or evidence_by_id[comparison_id].get("classification") not in ("MEASURED", "DERIVED")
     ):
-        return "INCONCLUSIVE", "KKA comparison lacks same-input, pinned-reference, tolerance, or evidence provenance"
-    return "ACCEPT", "KKA operator boundary, SoftMax exclusion, dispositions, observable, and same-input comparison passed"
+        return "INCONCLUSIVE", "KKA comparison lacks same-input, pinned-reference, tolerance, boundary, or evidence provenance"
+    return "ACCEPT", "KKA operator boundary, audited SoftMax exclusion, complete dispositions, observable, and same-input comparison passed"
 
 
 def _workload(task, result, artifacts):
