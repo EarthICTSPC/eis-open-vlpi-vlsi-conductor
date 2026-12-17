@@ -115,6 +115,19 @@ class EnvelopeGateTests(unittest.TestCase):
         self.assertEqual(disposition, "INCONCLUSIVE")
         self.assertIn("REFERENCE_EXECUTION_NOT_COMPLETED", reasons)
 
+    def test_authorized_but_unstarted_task_remains_inconclusive(self):
+        self.task["authorization"]["runtime_execution_authorized"] = True
+        self.result["execution"]["runtime_authorized"] = True
+        self.result["gate"]["reason_codes"] = [
+            "INPUT_CUSTODY_INCOMPLETE:reds4-input,spynet-checkpoint,vrt-checkpoint",
+            "REFERENCE_EXECUTION_NOT_COMPLETED",
+            "RIGHTS_NOT_CLEARED:reds4_dataset,spynet_checkpoint,vrt_checkpoint,vrt_source",
+            "RUNTIME_AUTHORIZATION_EVIDENCE_PENDING",
+            "VERIFIED_G1_TRACE_MISSING"
+        ]
+        disposition, _ = validate_pair(self.task, self.result, self.artifact_root)
+        self.assertEqual(disposition, "INCONCLUSIVE")
+
     def test_task_result_identity_mismatch_fails_closed(self):
         self.result["task_id"] = "different-task"
         with self.assertRaisesRegex(EnvelopeError, "do not match"):
