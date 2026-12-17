@@ -144,6 +144,11 @@ def kka_task(requested_gate="G1_TRACE"):
         "sha256": digest,
         "role": "reds4_input_frame",
     } for index, digest in enumerate(KKA_FRAMES))
+    if requested_gate == "G2_OPERATOR":
+        inputs.extend([
+            {"uri": "fixture://g2-operand-schedule", "media_type": "application/json", "sha256": "d" * 64, "role": "g2_operand_schedule"},
+            {"uri": "fixture://buffer-credit-config", "media_type": "application/json", "sha256": "e" * 64, "role": "buffer_credit_config"}
+        ])
     return {
         "task_id": "WL-KKA-G1-001",
         "task_type": "workload_characterization",
@@ -212,6 +217,8 @@ def kka_result(task, root: Path, include_trace=True):
     result = base_result(task["task_id"], "workload_software")
     result["provenance"]["source_revisions"] = [KKA_COMMIT]
     result["provenance"]["input_hashes"] = ["a" * 64, "b" * 64, *KKA_FRAMES]
+    if task["domain_context"]["requested_gate"] == "G2_OPERATOR":
+        result["provenance"]["input_hashes"].extend(["d" * 64, "e" * 64])
     target = task["domain_context"]["diagnostic_target"]
     result["domain_context"] = {
         "profile": "EIS-KKA-VRT-TMSA-001",
@@ -223,6 +230,7 @@ def kka_result(task, root: Path, include_trace=True):
         "requested_gate": task["domain_context"]["requested_gate"],
         "softmax_policy": {"observed_in_kka_path": None, "audit_evidence_id": None},
         "operator_dispositions": [],
+        "schedule_validation": {"status": "NOT_RUN", "evidence_id": None},
         "kka_observable": {"definition": None, "epistemic_tag": "UNKNOWN", "evidence_id": None},
         "comparison": {
             "status": "NOT_RUN", "tolerance_spec": None, "evidence_id": None,
@@ -314,7 +322,42 @@ def add_kka_softmax_audit(result, root: Path, observed=False):
     result["domain_context"]["softmax_policy"]["audit_evidence_id"] = "E-KKA-SOFTMAX-AUDIT"
 
 
+def add_kka_schedule_validation(result, root: Path):
+    schedule = {
+        "status": "PASS",
+        "identity_fields": ["opId", "stepId", "cfgId"],
+        "config_epoch_field": "cfgId",
+        "token_conservation": True,
+        "op_id_unique": True,
+        "step_id_contiguous": True,
+        "cfg_epoch_consistent": True,
+        "buffer_capacities": {"capA": 4, "capB": 4, "capOut": 4},
+        "watermarks": {"low": 1, "high": 3}
+    }
+    path = root / "schedule_validation.json"
+    path.write_text(json.dumps(schedule, sort_keys=True), encoding="utf-8")
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    result["outputs"].append({
+        "role": "schedule_validation", "uri": path.name,
+        "media_type": "application/json", "sha256": digest
+    })
+    result["evidence"].append({
+        "evidence_id": "E-KKA-SCHEDULE", "evidence_type": "schedule_validation",
+        "claim": "Synthetic operand schedule and buffer-credit validation.",
+        "classification": "DERIVED", "source": "Synthetic unit-test fixture",
+        "artifact": {"uri": path.name, "media_type": "application/json", "sha256": digest},
+        "tool": "synthetic-schedule-fixture", "tool_version": "1.0",
+        "input_hashes": ["d" * 64, "e" * 64],
+        "timestamp": STAMP,
+        "limitations": ["Synthetic gate-path test only; not a real operand schedule."]
+    })
+    result["domain_context"]["schedule_validation"] = {
+        "status": "PASS", "evidence_id": "E-KKA-SCHEDULE"
+    }
+
+
 def add_kka_g2_complete_evidence(result, root: Path):
+    add_kka_schedule_validation(result, root)
     operator_boundary = "stage1.block0.attn KKA replacement path"
     dispositions = []
     for operation_id in sorted({
@@ -595,12 +638,14 @@ class AcceptanceGateTests(unittest.TestCase):
     def test_kka_g2_requires_hash_linked_softmax_audit(self):
         task = kka_task("G2_OPERATOR")
         result = kka_result(task, self.root, include_trace=True)
+        add_kka_schedule_validation(result, self.root)
         result["domain_context"]["softmax_policy"]["observed_in_kka_path"] = False
         self.assertEqual(evaluate(task, result, self.root)["decision"], "INCONCLUSIVE")
 
     def test_kka_g2_rejects_audit_finding_electronic_softmax(self):
         task = kka_task("G2_OPERATOR")
         result = kka_result(task, self.root, include_trace=True)
+        add_kka_schedule_validation(result, self.root)
         result["domain_context"]["softmax_policy"]["observed_in_kka_path"] = False
         add_kka_softmax_audit(result, self.root, observed=True)
         self.assertEqual(evaluate(task, result, self.root)["decision"], "REJECT")
@@ -608,6 +653,7 @@ class AcceptanceGateTests(unittest.TestCase):
     def test_kka_g2_incomplete_operator_inventory_is_inconclusive(self):
         task = kka_task("G2_OPERATOR")
         result = kka_result(task, self.root, include_trace=True)
+        add_kka_schedule_validation(result, self.root)
         result["domain_context"]["softmax_policy"]["observed_in_kka_path"] = False
         add_kka_softmax_audit(result, self.root, observed=False)
         self.assertEqual(evaluate(task, result, self.root)["decision"], "INCONCLUSIVE")
