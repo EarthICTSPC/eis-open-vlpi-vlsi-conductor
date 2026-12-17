@@ -14,6 +14,8 @@ import json
 import platform
 from pathlib import Path
 
+from trace_hooks import install_attention_trace, install_io_trace
+
 import torch
 
 from data.dataset_video_test import VideoRecurrentTestDataset
@@ -35,90 +37,6 @@ def sha256_file(path: Path) -> str:
 def tensor_sha256(t: torch.Tensor) -> str:
     raw = t.detach().contiguous().cpu().numpy().tobytes()
     return hashlib.sha256(raw).hexdigest()
-
-
-def summary(t: torch.Tensor) -> dict:
-    x = t.detach().float()
-    return {
-        "shape": list(t.shape),
-        "dtype": str(t.dtype),
-        "min": float(x.min().item()),
-        "max": float(x.max().item()),
-        "mean": float(x.mean().item()),
-        "std": float(x.std(unbiased=False).item()),
-        "finite": bool(torch.isfinite(x).all().item()),
-        "device": str(t.device),
-        "stride": list(t.stride()),
-    }
-
-
-def install_attention_trace(module: torch.nn.Module, label: str, records: list, save_dir: Path, save_tensors: bool):
-    original = module.attention
-    call_index = 0
-
-    def traced_attention(q, k, v, mask, x_shape, relative_position_encoding=True):
-        nonlocal call_index
-        call_index += 1
-        n = x_shape[1]
-
-        # Reproduce the upstream attention math for diagnostics only.
-        raw_qk = (q * module.scale) @ k.transpose(-2, -1)
-        logits = raw_qk
-        if relative_position_encoding:
-            bias = module.relative_position_bias_table[
-                module.relative_position_index[:n, :n].reshape(-1)
-            ].reshape(n, n, -1)
-            logits = logits + bias.permute(2, 0, 1).unsqueeze(0)
-
-        if mask is None:
-            attention_logits = logits
-        else:
-            nw = mask.shape[0]
-            logits_view = logits.view(q.shape[0] // nw, nw, module.num_heads, n, n)
-            attention_logits = (
-                logits_view + mask[:, :n, :n].unsqueeze(1).unsqueeze(0)
-            ).view(-1, module.num_heads, n, n)
-        probabilities = module.softmax(attention_logits)
-
-        diagnostic_output = (probabilities @ v).transpose(1, 2).reshape(q.shape[0], n, x_shape[2])
-        upstream_output = original(q, k, v, mask, x_shape, relative_position_encoding)
-
-        record = {
-            "module": label,
-            "call_index": call_index,
-            "relative_position_encoding": bool(relative_position_encoding),
-            "mask_present": mask is not None,
-            "q": summary(q),
-            "k": summary(k),
-            "v": summary(v),
-            "raw_qk_before_bias_mask": summary(raw_qk),
-            "attention_logits_after_bias_and_mask": summary(attention_logits),
-            "softmax_probabilities": summary(probabilities),
-            "attention_times_v": summary(diagnostic_output),
-            "diagnostic_vs_upstream_max_abs_diff": float(
-                (diagnostic_output - upstream_output).abs().max().item()
-            ),
-        }
-        records.append(record)
-
-        if save_tensors:
-            torch.save(
-                {
-                    "q": q.detach().cpu(),
-                    "k": k.detach().cpu(),
-                    "v": v.detach().cpu(),
-                    "raw_qk_before_bias_mask": raw_qk.detach().cpu(),
-                    "attention_logits_after_bias_and_mask": attention_logits.detach().cpu(),
-                    "softmax_probabilities": probabilities.detach().cpu(),
-                    "attention_times_v": diagnostic_output.detach().cpu(),
-                },
-                save_dir / f"{label.replace('.', '_')}_call{call_index}.pt",
-            )
-
-        # Return the original implementation's result, not the diagnostic copy.
-        return upstream_output
-
-    module.attention = traced_attention
 
 
 def build_model(checkpoint: Path, device: torch.device) -> VRT:
@@ -191,6 +109,7 @@ def main():
     clip = clip.to(device)
 
     records = []
+    module_io_records = []
     attention_modules = [
         (name, module)
         for name, module in model.named_modules()
@@ -200,12 +119,32 @@ def main():
         raise RuntimeError("No VRT WindowAttention modules found; model structure changed")
     for name, module in attention_modules:
         install_attention_trace(module, name, records, args.output_dir, args.save_tensors)
+        install_io_trace(module.qkv_self, f"{name}.qkv_self", module_io_records)
+        if hasattr(module, "qkv_mut"):
+            install_io_trace(module.qkv_mut, f"{name}.qkv_mut", module_io_records)
+        install_io_trace(module.proj, f"{name}.proj", module_io_records)
 
     torch.manual_seed(0)
     with torch.no_grad():
         _ = model(clip)
 
+    model_config = {
+        "upscale": 4,
+        "img_size": [6, 64, 64],
+        "window_size": [6, 8, 8],
+        "depths": [8, 8, 8, 8, 8, 8, 8, 4, 4, 4, 4, 4, 4],
+        "indep_reconsts": [11, 12],
+        "embed_dims": [120, 120, 120, 120, 120, 120, 120, 180, 180, 180, 180, 180, 180],
+        "num_heads": [6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6],
+        "pa_frames": 2,
+        "deformable_groups": 12,
+    }
+    config_digest = hashlib.sha256(json.dumps(model_config, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
     result = {
+        "trace_schema_version": "EIS-VRT-G1-TRACE-1.1",
+        "model_config": model_config,
+        "model_config_sha256": config_digest,
         "status": "RUNTIME_ACTIVATION_TRACE_CAPTURED",
         "upstream_repository": "https://github.com/JingyunLiang/VRT",
         "upstream_commit": UPSTREAM_COMMIT,
@@ -233,8 +172,12 @@ def main():
             "frame_paths": selected_paths,
             "frame_sha256": selected_hashes,
         },
-        "trace_records": records,
+        "attention_trace_records": records,
+        "module_io_trace_records": module_io_records,
         "notes": [
+            "Attention call labels follow pinned WindowAttention call order: self, mutual_cross_half_1, mutual_cross_half_2 when mut_attn=True; self only when mut_attn=False.",
+            "QKV and output projection records summarize module inputs and outputs without replacing module execution.",
+            "The model configuration digest is SHA-256 over canonical JSON of the declared constructor arguments.",
             "Full VRT forward on a single six-frame 64x64 crop only; not the 400-frame REDS4 benchmark.",
             "Every WindowAttention module in the model is instrumented for this crop.",
             "The original upstream attention method's output is returned.",
