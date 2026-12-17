@@ -174,6 +174,8 @@ def compute_gate(task: dict[str, Any], result: dict[str, Any], verified_ids: set
         comparisons = [item for item in result["artifacts"] if item["kind"] == "COMPARISON" and item["verification_state"] == "VERIFIED"]
         if not comparisons:
             reasons.append("OPERATOR_COMPARISON_ARTIFACT_MISSING")
+        if result["unresolved_obligations"]:
+            reasons.append("UNRESOLVED_OBLIGATIONS_REMAIN")
 
     if scope == "workload":
         for name in ("PSNR", "SSIM", "LPIPS"):
@@ -182,8 +184,11 @@ def compute_gate(task: dict[str, Any], result: dict[str, Any], verified_ids: set
                 reasons.append(f"WORKLOAD_METRIC_INCOMPLETE:{name}")
         for name in ("latency", "energy"):
             metric = result["metrics"][name]
-            if metric["value"] is None or metric["epistemic_tag"] != "MEASURED" or not metric["evidence_ref"] or metric["evidence_ref"] not in verified_ids:
+            if metric["value"] is None or metric["epistemic_tag"] != "MEASURED" or not metric["evidence_ref"] or metric["evidence_ref"] not in verified_ids or not metric.get("boundary") or not metric.get("method_ref"):
                 reasons.append(f"SYSTEM_METRIC_INCOMPLETE:{name}")
+        co2e = result["metrics"]["operational_co2e"]
+        if co2e["value"] is None or co2e["epistemic_tag"] not in ("MEASURED", "DERIVED") or not co2e["evidence_ref"] or co2e["evidence_ref"] not in verified_ids or not co2e.get("boundary") or not co2e.get("method_ref"):
+            reasons.append("SYSTEM_METRIC_INCOMPLETE:operational_co2e")
         if result["unresolved_obligations"]:
             reasons.append("UNRESOLVED_OBLIGATIONS_REMAIN")
 
