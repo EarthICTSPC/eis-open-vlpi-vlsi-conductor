@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earth-ict.org/schemas/eis-kka-task-001.schema.json",
+  "title": "EIS KKA Task Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task_id", "contract_id", "contract_version", "workload", "requested_scope", "source", "artifacts", "authorization", "policy"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "task_id": {"type": "string", "minLength": 1},
+    "contract_id": {"const": "EIS-KKA-VRT-OPERATOR-CONTRACT-001"},
+    "contract_version": {"const": "0.1"},
+    "workload": {
+      "type": "object", "additionalProperties": false,
+      "required": ["workload_id", "vrt_commit", "module_path", "frame_window", "spatial_crop", "channels", "heads"],
+      "properties": {
+        "workload_id": {"const": "EIS-VIDEO-VSR4-REDS4-001"},
+        "vrt_commit": {"const": "ed9498a9de21d80cde744b9ab5d3986e1a3bac83"},
+        "module_path": {"const": "model.stage1.residual_group1.blocks[0].attn"},
+        "frame_window": {"const": 6}, "spatial_crop": {"const": "64x64"},
+        "channels": {"const": 120}, "heads": {"const": 6}
+      }
+    },
+    "requested_scope": {"enum": ["contract_integrity", "g1_trace", "g2_operator", "workload"]},
+    "source": {
+      "type": "object", "additionalProperties": false,
+      "required": ["repository", "commit", "config_digest"],
+      "properties": {
+        "repository": {"type": "string", "minLength": 1},
+        "commit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+        "config_digest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}
+      }
+    },
+    "artifacts": {"type": "array", "items": {"$ref": "#/$defs/ArtifactInput"}},
+    "authorization": {
+      "type": "object", "additionalProperties": false,
+      "required": ["runtime_execution_authorized", "rights", "paid_compute_authorized", "simulation_authorized"],
+      "properties": {
+        "runtime_execution_authorized": {"type": "boolean"},
+        "rights": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["asset", "status", "evidence_ref"],
+            "properties": {
+              "asset": {"enum": ["vrt_source", "vrt_checkpoint", "spynet_checkpoint", "reds4_dataset"]},
+              "status": {"enum": ["CLEARED", "BLOCKED", "PENDING", "NOT_APPLICABLE"]},
+              "evidence_ref": {"type": ["string", "null"]}
+            }
+          }
+        },
+        "paid_compute_authorized": {"const": false},
+        "simulation_authorized": {"const": false}
+      }
+    },
+    "policy": {
+      "type": "object", "additionalProperties": false,
+      "required": ["forbid_electronic_softmax_in_kka_path", "forbid_hardware_selection", "preserve_track_a_pr_115", "preserve_issue_117"],
+      "properties": {
+        "forbid_electronic_softmax_in_kka_path": {"const": true},
+        "forbid_hardware_selection": {"const": true},
+        "preserve_track_a_pr_115": {"const": true},
+        "preserve_issue_117": {"const": true}
+      }
+    },
+    "requested_evidence": {
+      "type": "array", "uniqueItems": true,
+      "items": {"enum": ["source_trace", "tensor_artifacts", "schedule_validation", "operator_comparison", "PSNR", "SSIM", "LPIPS", "latency", "energy", "operational_co2e"]}
+    }
+  },
+  "$defs": {
+    "ArtifactInput": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifact_id", "role", "custody_state"],
+      "properties": {
+        "artifact_id": {"type": "string", "minLength": 1},
+        "role": {"enum": ["reds4_input", "reds4_ground_truth", "vrt_source", "vrt_checkpoint", "spynet_checkpoint", "g1_trace", "config", "schedule", "kka_spec", "other"]},
+        "custody_state": {"enum": ["VERIFIED", "PENDING", "NOT_REQUIRED"]},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "uri": {"type": ["string", "null"]}
+      },
+      "allOf": [{
+        "if": {"properties": {"custody_state": {"const": "VERIFIED"}}, "required": ["custody_state"]},
+        "then": {"required": ["sha256"]}
+      }]
+    }
+  }
+}
