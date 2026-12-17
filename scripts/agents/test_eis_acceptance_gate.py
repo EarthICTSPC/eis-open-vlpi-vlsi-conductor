@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from eis_acceptance_gate import evaluate, theorem_type_sha256
 
@@ -208,6 +209,12 @@ def kka_task(requested_gate="G1_TRACE"):
                 "forbid_hardware_selection": True,
                 "forbid_paid_compute": True,
                 "forbid_simulation": True
+            },
+            "input_custody": {
+                "manifest_role": "custody_manifest",
+                "required_artifact_ids": [
+                    "REDS4_ARCHIVE", "VRT_001_CHECKPOINT", "SPYNET_AUX_CHECKPOINT"
+                ]
             }
         }
     }
@@ -293,6 +300,12 @@ def kka_result(task, root: Path, include_trace=True):
             "timestamp": STAMP, "limitations": ["Synthetic acceptance fixture; not real VRT execution."]
         }]
     return result
+
+
+def evaluate_with_synthetic_custody(task, result, root):
+    """Exercise the full acceptance gate with an explicitly passing custody boundary."""
+    with patch("eis_acceptance_gate.evaluate_task_input_custody", return_value=("ACCEPT", "synthetic custody boundary")):
+        return evaluate(task, result, root)
 
 
 def add_kka_softmax_audit(result, root: Path, observed=False):
@@ -561,7 +574,7 @@ class AcceptanceGateTests(unittest.TestCase):
         task = workload_task()
         result = base_result("WL-2026-001", "workload_software")
         result["provenance"]["environment"]["claims_no_softmax_lowering"] = True
-        self.assertEqual(evaluate(task, result, self.root)["decision"], "REJECT")
+        self.assertEqual(evaluate_with_synthetic_custody(task, result, self.root)["decision"], "REJECT")
 
     def test_workload_without_runtime_baseline_is_inconclusive(self):
         task = workload_task()
@@ -605,6 +618,40 @@ class AcceptanceGateTests(unittest.TestCase):
         task = json.loads((fixtures / "task-kka-g1-pending.json").read_text(encoding="utf-8"))
         result = json.loads((fixtures / "result-kka-g1-pending.json").read_text(encoding="utf-8"))
         self.assertEqual(evaluate(task, result, self.root)["decision"], "INCONCLUSIVE")
+
+
+    def test_kka_g1_missing_input_custody_cannot_bypass_acceptance(self):
+        task = kka_task("G1_TRACE")
+        result = kka_result(task, self.root, include_trace=True)
+        self.assertEqual(
+            evaluate_with_synthetic_custody(task, result, self.root)["decision"],
+            "ACCEPT",
+        )
+        del task["domain_context"]["input_custody"]
+        outcome = evaluate(task, result, self.root)
+        self.assertEqual(outcome["decision"], "INCONCLUSIVE", outcome["reason"])
+        self.assertIn("input_custody", outcome["reason"])
+
+    def test_kka_null_input_custody_is_inconclusive(self):
+        task = kka_task("G1_TRACE")
+        result = kka_result(task, self.root, include_trace=True)
+        task["domain_context"]["input_custody"] = None
+        outcome = evaluate(task, result, self.root)
+        self.assertEqual(outcome["decision"], "INCONCLUSIVE", outcome["reason"])
+
+    def test_kka_malformed_input_custody_is_rejected(self):
+        task = kka_task("G1_TRACE")
+        result = kka_result(task, self.root, include_trace=True)
+        task["domain_context"]["input_custody"] = []
+        outcome = evaluate(task, result, self.root)
+        self.assertEqual(outcome["decision"], "REJECT", outcome["reason"])
+
+    def test_kka_missing_domain_context_is_rejected(self):
+        task = kka_task("G1_TRACE")
+        result = kka_result(task, self.root, include_trace=True)
+        del task["domain_context"]
+        outcome = evaluate(task, result, self.root)
+        self.assertEqual(outcome["decision"], "REJECT", outcome["reason"])
 
     def test_kka_g1_accepts_only_pinned_hash_linked_trace(self):
         task = kka_task("G1_TRACE")

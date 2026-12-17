@@ -393,20 +393,19 @@ def _kka_workload(task, result, artifacts, artifact_root):
         if result_context.get(field) != expected[field]:
             return "REJECT", f"KKA Result domain_context {field} does not match the Task"
 
-    if task_context["requested_gate"] == "WORKLOAD":
-        return "INCONCLUSIVE", "KKA full-workload acceptance requires the later quality and complete-system energy profile"
-
     auth_error = _kka_authorization(task)
     if auth_error:
         return "REJECT", auth_error
 
-    # New KKA Tasks opt into the PR #125 verifier bridge. Legacy synthetic
-    # fixtures without this field remain unit-test-only compatibility cases;
-    # the canonical Task schema requires the declaration for new KKA Tasks.
-    if "input_custody" in task_context:
-        custody_decision, custody_reason = evaluate_task_input_custody(task, result, artifact_root)
-        if custody_decision != "ACCEPT":
-            return custody_decision, custody_reason
+    # Custody is a mandatory acceptance boundary for every KKA Task.
+    # The adapter classifies an absent declaration as INCONCLUSIVE; never
+    # use schema validation or legacy fixtures as a reason to skip it.
+    custody_decision, custody_reason = evaluate_task_input_custody(task, result, artifact_root)
+    if custody_decision != "ACCEPT":
+        return custody_decision, custody_reason
+
+    if task_context["requested_gate"] == "WORKLOAD":
+        return "INCONCLUSIVE", "KKA full-workload acceptance requires the later quality and complete-system energy profile"
 
     softmax = result_context["softmax_policy"]
     if task_context["requested_gate"] == "G2_OPERATOR" and softmax["observed_in_kka_path"] is True:

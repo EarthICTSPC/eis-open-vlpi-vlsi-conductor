@@ -176,8 +176,11 @@ def evaluate_task_input_custody(
         rows, complete = verify(manifest, root)
     except (KeyError, TypeError, ValueError, OSError):
         return "REJECT", "PR #125 verifier rejected the custody manifest structure"
-    if not isinstance(rows, list):
-        return "REJECT", "PR #125 verifier returned a malformed result"
+    except Exception as exc:
+        # A verifier crash is unavailable evidence, not proof of malicious bytes.
+        return "INCONCLUSIVE", f"PR #125 verifier execution failed: {type(exc).__name__}"
+    if not isinstance(rows, list) or not isinstance(complete, bool):
+        return "REJECT", "PR #125 verifier returned malformed rows or completion status"
     rows_by_id = {}
     for row in rows:
         if not isinstance(row, dict):

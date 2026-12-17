@@ -129,6 +129,31 @@ class TaskInputCustodyTests(unittest.TestCase):
         self.assertEqual(decision, "REJECT")
         self.assertIn("HASH_MISMATCH", reason)
 
+
+    def test_unexpected_verifier_exception_is_inconclusive(self):
+        stub = types.ModuleType("scripts.video_g1.verify_reds4_artifact_custody")
+        def explode(manifest, root):
+            raise RuntimeError("synthetic verifier crash")
+        stub.verify = explode
+        with patch.dict(sys.modules, {"scripts.video_g1.verify_reds4_artifact_custody": stub}):
+            decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "INCONCLUSIVE")
+        self.assertIn("RuntimeError", reason)
+
+    def test_malformed_verifier_completion_flag_is_rejected(self):
+        stub = types.ModuleType("scripts.video_g1.verify_reds4_artifact_custody")
+        stub.verify = lambda manifest, root: (self.rows, "true")
+        with patch.dict(sys.modules, {"scripts.video_g1.verify_reds4_artifact_custody": stub}):
+            decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "REJECT")
+        self.assertIn("malformed", reason)
+
+    def test_missing_pr125_verifier_fails_closed(self):
+        with patch.dict(sys.modules, {"scripts.video_g1.verify_reds4_artifact_custody": None}):
+            decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "INCONCLUSIVE")
+        self.assertIn("not present", reason)
+
     def test_result_provenance_must_include_observed_hashes(self):
         self.result["provenance"]["input_hashes"] = []
         stub = types.ModuleType("scripts.video_g1.verify_reds4_artifact_custody")
