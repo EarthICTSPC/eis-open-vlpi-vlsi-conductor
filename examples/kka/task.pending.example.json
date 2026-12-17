@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "task_id": "kka-reds4-g1-pending-001",
+  "contract_id": "EIS-KKA-VRT-OPERATOR-CONTRACT-001",
+  "contract_version": "0.1",
+  "workload": {
+    "workload_id": "EIS-VIDEO-VSR4-REDS4-001",
+    "vrt_commit": "ed9498a9de21d80cde744b9ab5d3986e1a3bac83",
+    "module_path": "model.stage1.residual_group1.blocks[0].attn",
+    "frame_window": 6,
+    "spatial_crop": "64x64",
+    "channels": 120,
+    "heads": 6
+  },
+  "requested_scope": "g1_trace",
+  "source": {
+    "repository": "https://github.com/JingyunLiang/VRT",
+    "commit": "ed9498a9de21d80cde744b9ab5d3986e1a3bac83",
+    "config_digest": null
+  },
+  "artifacts": [
+    {"artifact_id": "reds4-input", "role": "reds4_input", "custody_state": "PENDING"},
+    {"artifact_id": "vrt-checkpoint", "role": "vrt_checkpoint", "custody_state": "PENDING"},
+    {"artifact_id": "spynet-checkpoint", "role": "spynet_checkpoint", "custody_state": "PENDING"}
+  ],
+  "authorization": {
+    "runtime_execution_authorized": false,
+    "runtime_authorization_evidence_ref": null,
+    "rights": [
+      {"asset": "vrt_source", "status": "PENDING", "evidence_ref": null},
+      {"asset": "vrt_checkpoint", "status": "PENDING", "evidence_ref": null},
+      {"asset": "spynet_checkpoint", "status": "PENDING", "evidence_ref": null},
+      {"asset": "reds4_dataset", "status": "PENDING", "evidence_ref": null}
+    ],
+    "paid_compute_authorized": false,
+    "simulation_authorized": false
+  },
+  "policy": {
+    "forbid_electronic_softmax_in_kka_path": true,
+    "forbid_hardware_selection": true,
+    "preserve_track_a_pr_115": true,
+    "preserve_issue_117": true
+  },
+  "requested_evidence": ["source_trace", "tensor_artifacts"]
+}
