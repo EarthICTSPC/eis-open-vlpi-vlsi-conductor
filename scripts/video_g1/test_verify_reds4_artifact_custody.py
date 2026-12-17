@@ -57,5 +57,36 @@ class VerifyArtifactCustodyTests(unittest.TestCase):
         self.assertEqual(results[0]["status"], "HASH_MISMATCH")
 
 
+    def test_path_traversal_is_rejected(self):
+        outside = self.root.parent / "outside-fixture.bin"
+        outside.write_bytes(self.payload)
+        try:
+            self.manifest["artifacts"][0]["filename"] = "../outside-fixture.bin"
+            results, complete = verify(self.manifest, self.root)
+            self.assertFalse(complete)
+            self.assertEqual(results[0]["status"], "PATH_UNSAFE")
+        finally:
+            outside.unlink(missing_ok=True)
+
+    def test_symlink_is_rejected(self):
+        target = self.root / "target.bin"
+        target.write_bytes(self.payload)
+        self.file.unlink()
+        self.file.symlink_to(target)
+        results, complete = verify(self.manifest, self.root)
+        self.assertFalse(complete)
+        self.assertEqual(results[0]["status"], "PATH_UNSAFE")
+
+    def test_malformed_digest_is_rejected_as_invalid_manifest(self):
+        self.manifest["artifacts"][0]["sha256"] = "not-a-digest"
+        with self.assertRaises(ValueError):
+            verify(self.manifest, self.root)
+
+    def test_duplicate_artifact_ids_are_rejected(self):
+        self.manifest["artifacts"].append(dict(self.manifest["artifacts"][0]))
+        with self.assertRaises(ValueError):
+            verify(self.manifest, self.root)
+
+
 if __name__ == "__main__":
     unittest.main()
