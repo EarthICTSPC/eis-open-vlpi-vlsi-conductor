@@ -192,7 +192,7 @@ def evaluate_task_input_custody(
         if row is None:
             return "INCONCLUSIVE", f"PR #125 verifier did not return {artifact_id}"
         status = row.get("status")
-        if status in ("HASH_MISMATCH", "SIZE_MISMATCH"):
+        if status in ("HASH_MISMATCH", "SIZE_MISMATCH", "PATH_UNSAFE"):
             return "REJECT", f"{artifact_id} byte verification failed: {status}"
         if status in ("MISSING", "HASH_NOT_PINNED"):
             return "INCONCLUSIVE", f"{artifact_id} byte verification incomplete: {status}"
