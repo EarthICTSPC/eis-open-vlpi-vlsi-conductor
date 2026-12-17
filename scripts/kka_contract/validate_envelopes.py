@@ -146,7 +146,7 @@ def compute_gate(task: dict[str, Any], result: dict[str, Any], verified_ids: set
         reasons.append("RIGHTS_CLEARANCE_EVIDENCE_MISSING:" + ",".join(sorted(missing_rights_evidence)))
     if pending_inputs:
         reasons.append("INPUT_CUSTODY_INCOMPLETE:" + ",".join(sorted(pending_inputs)))
-    if auth["runtime_execution_authorized"] and not auth_ref:
+    if auth["runtime_execution_authorized"] and (not auth_ref or auth_ref not in verified_ids):
         reasons.append("RUNTIME_AUTHORIZATION_EVIDENCE_PENDING")
     if scope in ("g1_trace", "g2_operator", "workload"):
         trace_outputs = [
