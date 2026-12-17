@@ -64,6 +64,26 @@ class TraceHookTests(unittest.TestCase):
         self.assertEqual(records[0]["input"]["shape"], [2, 3, 5])
         self.assertEqual(records[0]["output"]["shape"], [2, 3, 7])
 
+    def test_mutual_attention_call_labels_and_token_halves(self):
+        module = SyntheticWindowAttention().eval()
+        module.mut_attn = True
+        records = []
+        install_attention_trace(module, "synthetic.mutual", records)
+        q = torch.randn(1, 1, 2, 3)
+        k = torch.randn(1, 1, 2, 3)
+        v = torch.randn(1, 1, 2, 3)
+        for _ in range(3):
+            module.attention(q, k, v, None, (1, 2, 3), False)
+
+        self.assertEqual(
+            [r["call_kind"] for r in records],
+            ["self", "mutual_cross_half_1", "mutual_cross_half_2"],
+        )
+        self.assertEqual(records[1]["query_token_range"], [2, 4])
+        self.assertEqual(records[1]["key_value_token_range"], [0, 2])
+        self.assertEqual(records[2]["query_token_range"], [0, 2])
+        self.assertEqual(records[2]["key_value_token_range"], [2, 4])
+
 
 if __name__ == "__main__":
     unittest.main()
