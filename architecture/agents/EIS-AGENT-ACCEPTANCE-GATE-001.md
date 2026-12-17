@@ -53,6 +53,8 @@ The KKA/VRT workload uses the existing canonical `EIS-AGENT-TASK-001` and `EIS-A
 
 The profile does not authorize dataset/checkpoint acquisition, real VRT execution, paid compute, simulation, topology selection, or physical qualification. These remain governed by the generic Task authorization and HOTL approval rules.
 
+The evaluator hashes local Result output artifacts and checks that trace/schedule digests agree with the Task's declared input references and Result provenance. It does not fetch or independently hash remote Task input URIs; the artifact-custody layer must verify staged input bytes before runtime. Likewise, rights-clearance states and approval references are machine-checked for presence and consistency, not legal sufficiency. HOTL/legal review must establish that the cited approvals actually cover the code, checkpoints, and dataset use.
+
 ## Accessibility and model provenance
 
 The gate is local, open-source Python with no paid model/API dependency. Any local/open-weight or remote worker may submit the same result envelope. A self-hosted runner or local runner can execute the same tests; GitHub Actions is one CI provider, not the evaluator's authority.
