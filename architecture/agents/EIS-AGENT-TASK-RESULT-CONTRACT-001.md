@@ -96,6 +96,10 @@ Every dispatched task MUST carry the following logical fields. Serialization for
 
 Missing required fields MUST cause rejection before execution, not silent defaulting. A task that needs a paid service or physical action MUST include an authorization reference appropriate to that action.
 
+### 4.1 Domain-specific task context
+
+The canonical Task envelope remains the only task envelope. An optional `domain_context` field MAY carry a versioned domain profile without redefining the generic task lifecycle, authorization, budget, or identity fields. The KKA/VRT profile is identified by `EIS-KKA-VRT-TMSA-001` and references its governing operator contract `EIS-KKA-VRT-OPERATOR-CONTRACT-001` version `0.1`. It MUST retain the pinned workload, source commit, diagnostic target, requested gate, rights-clearance state, and no-spend/no-hardware policy. Generic `authorization.permissions` and `approval_refs` remain authoritative; domain context cannot grant permissions.
+
 ## 5. Task lifecycle
 
 The Conductor owns the canonical lifecycle:
@@ -137,6 +141,10 @@ Every worker response MUST include a result envelope, including on failure.
 | `recommendation` | OPTIONAL | Suggested next action; advisory only. |
 
 A result MUST NOT claim success if the requested output is absent, if required evidence is missing, or if the worker did not execute the assigned operation. Partial outputs MUST be labeled partial.
+
+### 6.1 Domain-specific result context
+
+The canonical Result envelope MAY carry a matching `domain_context` profile that echoes the Task's profile, operator-contract version, workload, pinned source revision, diagnostic target, and requested gate. KKA-specific operator dispositions, SoftMax-boundary audit references, observable definition, and comparison status belong in this extension and its hash-linked evidence records. The worker-reported `status` remains separate from the Conductor's acceptance decision; a worker's `SUCCEEDED` status MUST NOT imply `ACCEPT`.
 
 ## 7. Evidence record
 
