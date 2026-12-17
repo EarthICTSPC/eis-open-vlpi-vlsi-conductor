@@ -129,6 +129,8 @@ def evaluate_task_input_custody(
         item.lower() for item in result.get("provenance", {}).get("input_hashes", [])
         if isinstance(item, str)
     }
+    if manifest_digest.lower() not in provenance_hashes:
+        return "INCONCLUSIVE", "custody manifest digest is not bound to Result provenance"
     for artifact_id in REQUIRED_KKA_CUSTODY_IDS:
         digest = observed.get(artifact_id, "")
         if not digest or digest not in declared_hashes or digest not in provenance_hashes:
