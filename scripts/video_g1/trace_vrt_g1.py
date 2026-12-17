@@ -14,7 +14,10 @@ import json
 import platform
 from pathlib import Path
 
-from trace_hooks import install_attention_trace, install_io_trace
+try:
+    from .trace_hooks import install_attention_trace, install_io_trace
+except ImportError:  # direct script execution from the VRT checkout
+    from trace_hooks import install_attention_trace, install_io_trace
 
 import torch
 
