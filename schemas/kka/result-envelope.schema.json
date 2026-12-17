@@ -97,6 +97,8 @@
       "properties": {
         "value": {"type": ["number", "null"]},
         "unit": {"type": "string", "minLength": 1},
+        "boundary": {"type": ["string", "null"]},
+        "method_ref": {"type": ["string", "null"]},
         "epistemic_tag": {"enum": ["MEASURED", "SOURCE_REPORTED", "DERIVED", "ASSUMED", "UNKNOWN", "PENDING", "NOT_RUN"]},
         "evidence_ref": {"type": ["string", "null"]}
       }
