@@ -99,12 +99,14 @@
           "type": "array",
           "items": {
             "type": "object", "additionalProperties": false,
-            "required": ["operation_id", "disposition", "epistemic_tag", "evidence_id"],
+            "required": ["operation_id", "disposition", "epistemic_tag", "evidence_id", "rationale", "owner"],
             "properties": {
               "operation_id": { "enum": ["qkv_self", "qkv_mut", "qk_scale", "relative_position_bias", "shifted_window_mask", "softmax", "weighted_v", "mutual_cross_half_1", "mutual_cross_half_2", "concat", "out_proj", "normalization", "residual", "mlp_geglu", "window_partition"] },
               "disposition": { "enum": ["REPLACED_BY_KKA", "RE_SCOPED_TO_SCHEDULE", "ELECTRONIC_COMPANION", "UNRESOLVED"] },
               "epistemic_tag": { "enum": ["SOURCE_REPORTED", "ASSUMED", "DERIVED", "FORMALLY_PROVED", "SIMULATED", "MEASURED", "QUALIFIED", "UNKNOWN"] },
-              "evidence_id": { "type": ["string", "null"] }
+              "evidence_id": { "type": ["string", "null"] },
+              "rationale": { "type": "string", "minLength": 1 },
+              "owner": { "type": "string", "minLength": 1 }
             }
           }
         },
