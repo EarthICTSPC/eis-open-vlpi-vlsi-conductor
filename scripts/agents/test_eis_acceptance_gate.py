@@ -251,6 +251,7 @@ def kka_result(task, root: Path, include_trace=True):
             })
         trace = {
             "trace_schema_version": "EIS-VRT-G1-TRACE-1.1",
+            "status": "RUNTIME_ACTIVATION_TRACE_CAPTURED",
             "upstream_commit": KKA_COMMIT,
             "task": "001_VRT_videosr_bi_REDS_6frames",
             "model_config": {
@@ -258,14 +259,15 @@ def kka_result(task, root: Path, include_trace=True):
                 "num_heads": [6] * 13
             },
             "checkpoint": {"sha256": "a" * 64},
-            "input": {"frame_sha256": KKA_FRAMES},
+            "input": {"frame_sha256": KKA_FRAMES, "shape": [6, 3, 64, 64], "tensor_sha256": "c" * 64},
             "attention_trace_records": calls,
             "module_io_trace_records": [
-                {"event": "module_io", "module": f"{KKA_MODULE}.qkv_self"},
-                {"event": "module_io", "module": f"{KKA_MODULE}.qkv_mut"},
-                {"event": "module_io", "module": f"{KKA_MODULE}.proj"}
+                {"event": "module_io", "module": f"{KKA_MODULE}.qkv_self", "input": summary(), "output": summary()},
+                {"event": "module_io", "module": f"{KKA_MODULE}.qkv_mut", "input": summary(), "output": summary()},
+                {"event": "module_io", "module": f"{KKA_MODULE}.proj", "input": summary(), "output": summary()}
             ]
         }
+        trace["model_config_sha256"] = hashlib.sha256(json.dumps(trace["model_config"], sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
         path = root / "g1_tmsa_trace.json"
         path.write_text(json.dumps(trace), encoding="utf-8")
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
