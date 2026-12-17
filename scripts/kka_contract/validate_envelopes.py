@@ -179,6 +179,8 @@ def validate_pair(task: dict[str, Any], result: dict[str, Any], artifact_root: P
     declared = result["gate"]["disposition"]
     if declared != computed:
         raise EnvelopeError(f"declared gate {declared} does not match deterministic gate {computed}; reasons={reasons}")
+    if sorted(result["gate"]["reason_codes"]) != sorted(reasons):
+        raise EnvelopeError(f"declared reason_codes do not match deterministic reasons {reasons}")
     return computed, reasons
 
 
