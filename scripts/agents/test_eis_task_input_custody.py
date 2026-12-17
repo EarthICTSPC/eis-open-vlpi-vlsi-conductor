@@ -54,9 +54,12 @@ class TaskInputCustodyTests(unittest.TestCase):
         }
         self.result = {"provenance": {"input_hashes": [*hashes, manifest_digest]}}
         self.rows = [{
-            "artifact_id": artifact_id, "observed_sha256": hashlib.sha256(payload).hexdigest(),
+            "artifact_id": artifact_id,
+            "path": str(self.root / filename),
+            "observed_sha256": hashlib.sha256(payload).hexdigest(),
+            "observed_size_bytes": len(payload),
             "status": "VERIFIED",
-        } for artifact_id, _, payload in self.artifacts]
+        } for artifact_id, filename, payload in self.artifacts]
 
     def tearDown(self):
         self.temp.cleanup()
@@ -88,6 +91,31 @@ class TaskInputCustodyTests(unittest.TestCase):
             decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
         self.assertEqual(decision, "INCONCLUSIVE")
         self.assertIn("manifest digest", reason)
+
+    def test_missing_staged_asset_is_inconclusive(self):
+        (self.root / "vrt.pth").unlink()
+        decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "INCONCLUSIVE")
+        self.assertIn("missing", reason)
+
+    def test_symlinked_staged_asset_is_rejected(self):
+        target = self.root / "outside.bin"
+        target.write_bytes(b"checkpoint")
+        (self.root / "vrt.pth").unlink()
+        (self.root / "vrt.pth").symlink_to(target)
+        decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "REJECT")
+        self.assertIn("unsafe", reason)
+
+    def test_verifier_hash_mismatch_is_rejected(self):
+        bad_rows = [dict(row) for row in self.rows]
+        bad_rows[0]["status"] = "HASH_MISMATCH"
+        stub = types.ModuleType("scripts.video_g1.verify_reds4_artifact_custody")
+        stub.verify = lambda manifest, root: (bad_rows, False)
+        with patch.dict(sys.modules, {"scripts.video_g1.verify_reds4_artifact_custody": stub}):
+            decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "REJECT")
+        self.assertIn("HASH_MISMATCH", reason)
 
     def test_result_provenance_must_include_observed_hashes(self):
         self.result["provenance"]["input_hashes"] = []
