@@ -99,9 +99,9 @@ def evaluate_task_input_custody(
         expected_hash = manifest_item.get("sha256")
         if not isinstance(expected_hash, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", expected_hash):
             return "INCONCLUSIVE", f"{artifact_id} SHA-256 is not pinned in the reviewed manifest"
-        if task_ref.get("sha256", "").lower() != expected_hash.lower():
+        if not isinstance(task_ref.get("sha256"), str) or task_ref["sha256"].lower() != expected_hash.lower():
             return "REJECT", f"Task {role} digest differs from the custody manifest"
-        if Path(task_ref.get("uri", "")).name != manifest_item.get("filename"):
+        if task_ref.get("uri") != manifest_item.get("filename"):
             return "REJECT", f"Task {role} path does not name the manifest filename"
         if task_ref.get("expected_size_bytes") not in (None, manifest_item.get("expected_size_bytes")):
             return "REJECT", f"Task {role} expected byte size differs from the manifest"
