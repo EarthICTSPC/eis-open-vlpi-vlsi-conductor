@@ -666,5 +666,9 @@ class AcceptanceGateTests(unittest.TestCase):
         self.assertEqual(evaluate(fm_task(), result, self.root, ci())["decision"], "REJECT")
 
 
+# Include the custody bridge tests in the established Step 5 test entrypoint.
+from test_eis_task_input_custody import TaskInputCustodyTests  # noqa: F401
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
