@@ -44,7 +44,7 @@ def install_io_trace(layer: torch.nn.Module, label: str, records: list) -> None:
     layer.register_forward_hook(post_hook)
 
 
-def install_attention_trace(module: torch.nn.Module, label: str, records: list) -> None:
+def install_attention_trace(module: torch.nn.Module, label: str, records: list, save_dir=None, save_tensors=False) -> None:
     """Wrap WindowAttention.attention; always return the original output."""
     original = module.attention
     call_index = 0
@@ -103,6 +103,19 @@ def install_attention_trace(module: torch.nn.Module, label: str, records: list) 
                 (diagnostic_output - upstream_output).abs().max().item()
             ),
         })
+        if save_tensors:
+            torch.save(
+                {
+                    "q": q.detach().cpu(),
+                    "k": k.detach().cpu(),
+                    "v": v.detach().cpu(),
+                    "raw_qk_before_bias_mask": raw_qk.detach().cpu(),
+                    "attention_logits_after_bias_and_mask": attention_logits.detach().cpu(),
+                    "softmax_probabilities": probabilities.detach().cpu(),
+                    "attention_times_v": diagnostic_output.detach().cpu(),
+                },
+                save_dir / f"{label.replace('.', '_')}_{call_kind}_call{call_index}.pt",
+            )
         return upstream_output
 
     module.attention = traced_attention
