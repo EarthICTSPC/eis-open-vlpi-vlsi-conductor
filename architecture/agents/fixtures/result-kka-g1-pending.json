@@ -77,6 +77,10 @@
       "same_input": null,
       "reference_commit": null,
       "operator_boundary": null
+    },
+    "schedule_validation": {
+      "status": "NOT_RUN",
+      "evidence_id": null
     }
   }
 }
