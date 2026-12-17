@@ -68,7 +68,7 @@
     "kkaResultContext": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["profile", "operator_contract_id", "operator_contract_version", "workload_id", "reference_commit", "diagnostic_target", "requested_gate", "softmax_policy", "operator_dispositions", "kka_observable", "comparison"],
+      "required": ["profile", "operator_contract_id", "operator_contract_version", "workload_id", "reference_commit", "diagnostic_target", "requested_gate", "softmax_policy", "operator_dispositions", "kka_observable", "comparison", "schedule_validation"],
       "properties": {
         "profile": { "const": "EIS-KKA-VRT-TMSA-001" },
         "operator_contract_id": { "const": "EIS-KKA-VRT-OPERATOR-CONTRACT-001" },
@@ -116,6 +116,14 @@
           "properties": {
             "definition": { "type": ["string", "null"] },
             "epistemic_tag": { "enum": ["SOURCE_REPORTED", "ASSUMED", "DERIVED", "FORMALLY_PROVED", "SIMULATED", "MEASURED", "QUALIFIED", "UNKNOWN"] },
+            "evidence_id": { "type": ["string", "null"] }
+          }
+        },
+        "schedule_validation": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "evidence_id"],
+          "properties": {
+            "status": { "enum": ["NOT_RUN", "PASS", "FAIL", "INCONCLUSIVE"] },
             "evidence_id": { "type": ["string", "null"] }
           }
         },
