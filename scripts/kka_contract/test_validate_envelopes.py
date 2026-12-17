@@ -30,7 +30,11 @@ def make_task():
             "commit": COMMIT,
             "config_digest": None
         },
-        "artifacts": [],
+        "artifacts": [
+            {"artifact_id": "reds4-input", "role": "reds4_input", "custody_state": "PENDING"},
+            {"artifact_id": "vrt-checkpoint", "role": "vrt_checkpoint", "custody_state": "PENDING"},
+            {"artifact_id": "spynet-checkpoint", "role": "spynet_checkpoint", "custody_state": "PENDING"}
+        ],
         "authorization": {
             "runtime_execution_authorized": False,
             "rights": [
@@ -55,7 +59,7 @@ def make_task():
 def make_result():
     unknown = {"value": None, "unit": "not_applicable", "epistemic_tag": "UNKNOWN", "evidence_ref": None}
     reasons = [
-        "INPUT_CUSTODY_INCOMPLETE",
+        "INPUT_CUSTODY_INCOMPLETE:reds4-input,spynet-checkpoint,vrt-checkpoint",
         "REFERENCE_EXECUTION_NOT_COMPLETED",
         "RIGHTS_NOT_CLEARED:reds4_dataset,spynet_checkpoint,vrt_checkpoint,vrt_source",
         "RUNTIME_NOT_AUTHORIZED",
