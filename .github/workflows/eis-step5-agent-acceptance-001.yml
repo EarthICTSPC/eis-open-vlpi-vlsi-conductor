@@ -18,6 +18,8 @@ on:
     paths:
       - "research/dataflow/lean/**"
       - "scripts/agents/eis_acceptance_gate.py"
+      - "scripts/agents/eis_task_input_custody.py"
+      - "scripts/agents/test_eis_task_input_custody.py"
       - "scripts/agents/test_eis_acceptance_gate.py"
       - "scripts/agents/run_step5_fm_gate.py"
       - "architecture/agents/schema/**"
