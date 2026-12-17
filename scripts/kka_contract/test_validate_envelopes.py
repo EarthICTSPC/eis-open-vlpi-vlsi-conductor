@@ -151,6 +151,12 @@ class EnvelopeGateTests(unittest.TestCase):
             "artifact_id": "synthetic-input", "role": "reds4_input",
             "custody_state": "VERIFIED", "sha256": digest, "path": "fixture.bin"
         }]
+        self.result["gate"]["reason_codes"] = [
+            "REFERENCE_EXECUTION_NOT_COMPLETED",
+            "RUNTIME_NOT_AUTHORIZED",
+            "RIGHTS_NOT_CLEARED:reds4_dataset,spynet_checkpoint,vrt_checkpoint,vrt_source",
+            "VERIFIED_G1_TRACE_MISSING"
+        ]
         disposition, _ = validate_pair(self.task, self.result, self.artifact_root)
         self.assertEqual(disposition, "INCONCLUSIVE")
 
