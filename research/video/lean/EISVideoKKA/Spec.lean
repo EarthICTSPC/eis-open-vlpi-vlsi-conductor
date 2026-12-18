@@ -40,6 +40,30 @@ theorem two_field_interference_identity (z w : Field) :
   simp [intensity, coherentAdd, hermitianRealCross, balancedCrossTerm]
   ring
 
+
+
+/-- Three-field coherent intensity expansion, retaining all pairwise cross-terms. -/
+theorem three_field_interference_identity (x y z : Field) :
+    intensity (coherentAdd (coherentAdd x y) z) =
+      intensity x + intensity y + intensity z +
+        balancedCrossTerm x y + balancedCrossTerm x z + balancedCrossTerm y z := by
+  simp [intensity, coherentAdd, hermitianRealCross, balancedCrossTerm]
+  ring
+
+/-- Abstract programmable phase rotation: multiplication by c + i*s. -/
+def phaseTransform (c s : ℝ) (z : Field) : Field :=
+  ⟨c * z.re - s * z.im, s * z.re + c * z.im⟩
+
+/-- A unit-magnitude phase control preserves ideal field intensity. -/
+theorem phaseTransform_preserves_intensity (c s : ℝ) (z : Field)
+    (hunit : c ^ 2 + s ^ 2 = 1) :
+    intensity (phaseTransform c s z) = intensity z := by
+  rw [intensity, phaseTransform]
+  calc
+    (c * z.re - s * z.im) ^ 2 + (s * z.re + c * z.im) ^ 2 =
+        (c ^ 2 + s ^ 2) * (z.re ^ 2 + z.im ^ 2) := by ring
+    _ = z.re ^ 2 + z.im ^ 2 := by rw [hunit]; ring
+
 /-- Finite family of independently supplied coherent field pairs. -/
 structure FieldPair (n : Nat) where
   first : Fin n → Field
