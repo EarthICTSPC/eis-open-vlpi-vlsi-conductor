@@ -79,6 +79,13 @@ def evaluate_task_input_custody(
     task_inputs = task.get("inputs")
     if not isinstance(task_inputs, list):
         return "REJECT", "Task inputs must be an array"
+    # Workloads may legitimately contain repeated semantic roles (for example,
+    # six REDS4 frames all use reds4_input_frame). Only custody bindings must be
+    # unique because each one identifies a single manifest artifact.
+    unique_custody_roles = {
+        manifest_role,
+        *(f"custody:{artifact_id}" for artifact_id in REQUIRED_KKA_CUSTODY_IDS),
+    }
     by_role = {}
     for item in task_inputs:
         if not isinstance(item, dict):
@@ -86,9 +93,10 @@ def evaluate_task_input_custody(
         role = item.get("role")
         if not isinstance(role, str) or not role:
             return "REJECT", "Task input role is missing or malformed"
-        if role in by_role:
-            return "REJECT", f"duplicate Task input role: {role}"
-        by_role[role] = item
+        if role in unique_custody_roles:
+            if role in by_role:
+                return "REJECT", f"duplicate custody Task input role: {role}"
+            by_role[role] = item
 
     manifest_ref = by_role.get(manifest_role)
     if not manifest_ref:
@@ -125,6 +133,9 @@ def evaluate_task_input_custody(
         if not isinstance(artifact_id, str) or not artifact_id or artifact_id in manifest_by_id:
             return "REJECT", "custody manifest has a missing or duplicate artifact_id"
         manifest_by_id[artifact_id] = item
+
+    if set(manifest_by_id) != REQUIRED_KKA_CUSTODY_IDS:
+        return "REJECT", "custody manifest artifact IDs must exactly match the three required release assets"
 
     task_refs_by_id = {}
     for artifact_id in sorted(REQUIRED_KKA_CUSTODY_IDS):

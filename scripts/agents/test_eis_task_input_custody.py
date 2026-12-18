@@ -71,6 +71,37 @@ class TaskInputCustodyTests(unittest.TestCase):
             decision, _ = evaluate_task_input_custody(self.task, self.result, self.root)
         self.assertEqual(decision, "ACCEPT")
 
+    def test_extra_manifest_artifact_id_is_rejected(self):
+        self.manifest["artifacts"].append({
+            "artifact_id": "UNDECLARED_EXTRA",
+            "filename": "extra.bin",
+            "expected_size_bytes": 0,
+            "sha256": "0" * 64,
+        })
+        manifest_bytes = json.dumps(self.manifest).encode()
+        (self.root / "custody.json").write_bytes(manifest_bytes)
+        new_digest = hashlib.sha256(manifest_bytes).hexdigest()
+        self.task_inputs[-1]["sha256"] = new_digest
+        self.result["provenance"]["input_hashes"][-1] = new_digest
+        decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "REJECT")
+        self.assertIn("exactly match", reason)
+
+    def test_repeated_non_custody_workload_roles_are_allowed(self):
+        self.task_inputs.insert(0, {
+            "uri": "frame-001.png", "media_type": "image/png",
+            "sha256": "1" * 64, "role": "reds4_input_frame",
+        })
+        self.task_inputs.insert(1, {
+            "uri": "frame-002.png", "media_type": "image/png",
+            "sha256": "2" * 64, "role": "reds4_input_frame",
+        })
+        stub = types.ModuleType("scripts.video_g1.verify_reds4_artifact_custody")
+        stub.verify = lambda manifest, root: (self.rows, True)
+        with patch.dict(sys.modules, {"scripts.video_g1.verify_reds4_artifact_custody": stub}):
+            decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "ACCEPT", reason)
+
     def test_task_digest_disagreement_is_rejected(self):
         self.task["inputs"][0]["sha256"] = "0" * 64
         decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)

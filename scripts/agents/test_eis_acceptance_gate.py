@@ -308,6 +308,44 @@ def evaluate_with_synthetic_custody(task, result, root):
         return evaluate(task, result, root)
 
 
+def attach_real_custody_fixture(task, result, root: Path):
+    """Attach synthetic local bytes so the complete gate calls the real PR #125 verifier."""
+    assets = [
+        ("REDS4_ARCHIVE", "reds4.synthetic", b"synthetic REDS4 archive"),
+        ("VRT_001_CHECKPOINT", "vrt.synthetic", b"synthetic VRT checkpoint"),
+        ("SPYNET_AUX_CHECKPOINT", "spynet.synthetic", b"synthetic SpyNet checkpoint"),
+    ]
+    manifest_items = []
+    bound_hashes = []
+    for artifact_id, filename, payload in assets:
+        (root / filename).write_bytes(payload)
+        digest = hashlib.sha256(payload).hexdigest()
+        bound_hashes.append(digest)
+        manifest_items.append({
+            "artifact_id": artifact_id,
+            "filename": filename,
+            "expected_size_bytes": len(payload),
+            "sha256": digest,
+        })
+        task["inputs"].append({
+            "uri": filename,
+            "media_type": "application/octet-stream",
+            "sha256": digest,
+            "role": f"custody:{artifact_id}",
+            "expected_size_bytes": len(payload),
+        })
+    manifest_path = root / "custody.json"
+    manifest_path.write_text(json.dumps({"artifacts": manifest_items}), encoding="utf-8")
+    manifest_digest = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+    task["inputs"].append({
+        "uri": manifest_path.name,
+        "media_type": "application/json",
+        "sha256": manifest_digest,
+        "role": "custody_manifest",
+    })
+    result["provenance"]["input_hashes"].extend([*bound_hashes, manifest_digest])
+
+
 def add_kka_softmax_audit(result, root: Path, observed=False):
     audit = {
         "profile": "EIS-KKA-VRT-TMSA-001",
@@ -652,6 +690,30 @@ class AcceptanceGateTests(unittest.TestCase):
         del task["domain_context"]
         outcome = evaluate(task, result, self.root)
         self.assertEqual(outcome["decision"], "REJECT", outcome["reason"])
+
+    def test_kka_full_gate_invokes_real_pr125_verifier_and_accepts_exact_fixture_bytes(self):
+        task = kka_task("G1_TRACE")
+        result = kka_result(task, self.root, include_trace=True)
+        attach_real_custody_fixture(task, result, self.root)
+        outcome = evaluate(task, result, self.root)
+        self.assertEqual(outcome["decision"], "ACCEPT", outcome["reason"])
+
+    def test_kka_full_gate_rejects_same_size_substitution_via_real_verifier(self):
+        task = kka_task("G1_TRACE")
+        result = kka_result(task, self.root, include_trace=True)
+        attach_real_custody_fixture(task, result, self.root)
+        (self.root / "vrt.synthetic").write_bytes(b"Xynthetic VRT checkpoint")
+        outcome = evaluate(task, result, self.root)
+        self.assertEqual(outcome["decision"], "REJECT", outcome["reason"])
+        self.assertIn("HASH_MISMATCH", outcome["reason"])
+
+    def test_kka_full_gate_missing_staged_asset_is_inconclusive(self):
+        task = kka_task("G1_TRACE")
+        result = kka_result(task, self.root, include_trace=True)
+        attach_real_custody_fixture(task, result, self.root)
+        (self.root / "spynet.synthetic").unlink()
+        outcome = evaluate(task, result, self.root)
+        self.assertEqual(outcome["decision"], "INCONCLUSIVE", outcome["reason"])
 
     def test_kka_g1_accepts_only_pinned_hash_linked_trace(self):
         task = kka_task("G1_TRACE")
