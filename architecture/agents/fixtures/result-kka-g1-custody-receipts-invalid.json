@@ -1,0 +1,128 @@
+{
+  "task_id": "EIS-KKA-REDS4-G1-PENDING-001",
+  "attempt_id": "EIS-KKA-REDS4-G1-PENDING-001-A1",
+  "worker_id": "workload_software",
+  "worker_version": "contract-validator-001",
+  "status": "SUCCEEDED",
+  "started_at": "2026-12-17T00:00:01Z",
+  "finished_at": "2026-12-17T00:00:01Z",
+  "outputs": [],
+  "evidence": [],
+  "provenance": {
+    "input_hashes": [],
+    "source_revisions": [
+      "ed9498a9de21d80cde744b9ab5d3986e1a3bac83"
+    ],
+    "environment": {
+      "worker_kind": "deterministic_tool",
+      "execution": "NOT_RUN"
+    },
+    "custody_receipt_schema_version": "EIS-KKA-CUSTODY-RECEIPTS-1.0",
+    "custody_receipts": [
+      {
+        "role": "custody:REDS4_ARCHIVE",
+        "artifact_id": "REDS4_ARCHIVE",
+        "path": "testset_REDS4.tar.gz",
+        "expected_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+        "observed_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+        "expected_size": 100,
+        "observed_size": 100,
+        "manifest_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "verifier_id": "scripts.video_g1.verify_reds4_artifact_custody.verify",
+        "verifier_version": "4c03b9ec310b0e506836a5404643c4a0899b9934",
+        "outcome": "VERIFIED"
+      },
+      {
+        "role": "custody:VRT_001_CHECKPOINT",
+        "artifact_id": "VRT_001_CHECKPOINT",
+        "path": "vrt.pth",
+        "expected_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+        "observed_hash": "not-a-sha256",
+        "expected_size": 101,
+        "observed_size": 101,
+        "manifest_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "verifier_id": "scripts.video_g1.verify_reds4_artifact_custody.verify",
+        "verifier_version": "4c03b9ec310b0e506836a5404643c4a0899b9934",
+        "outcome": "VERIFIED"
+      },
+      {
+        "role": "custody:SPYNET_AUX_CHECKPOINT",
+        "artifact_id": "SPYNET_AUX_CHECKPOINT",
+        "path": "spynet.pth",
+        "expected_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+        "observed_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+        "expected_size": 102,
+        "observed_size": 102,
+        "manifest_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "verifier_id": "scripts.video_g1.verify_reds4_artifact_custody.verify",
+        "verifier_version": "4c03b9ec310b0e506836a5404643c4a0899b9934",
+        "outcome": "VERIFIED"
+      }
+    ]
+  },
+  "assumptions": [],
+  "uncertainties": [
+    "VRT source/checkpoint and SpyNet checkpoint commercial-use rights are unresolved.",
+    "No REDS4/checkpoint bytes or runtime hashes are staged.",
+    "No G1 runtime trace or GPU execution is authorized."
+  ],
+  "resource_usage": {
+    "elapsed_time": {
+      "value": 0,
+      "unit": "s"
+    },
+    "compute": {
+      "value": 0,
+      "unit": "vCPU-s"
+    },
+    "memory": {
+      "value": 0,
+      "unit": "MiB"
+    },
+    "cost": {
+      "value": 0,
+      "unit": "USD"
+    }
+  },
+  "unresolved_obligations": [
+    "Obtain rights clearance and explicit runtime authorization before G1 execution."
+  ],
+  "domain_context": {
+    "profile": "EIS-KKA-VRT-TMSA-001",
+    "operator_contract_id": "EIS-KKA-VRT-OPERATOR-CONTRACT-001",
+    "operator_contract_version": "0.1",
+    "workload_id": "EIS-VIDEO-VSR4-REDS4-001",
+    "reference_commit": "ed9498a9de21d80cde744b9ab5d3986e1a3bac83",
+    "diagnostic_target": {
+      "module_path": "model.stage1.residual_group1.blocks[0].attn",
+      "frame_window": 6,
+      "spatial_crop": "64x64",
+      "channels": 120,
+      "heads": 6
+    },
+    "requested_gate": "G1_TRACE",
+    "softmax_policy": {
+      "observed_in_kka_path": null,
+      "audit_evidence_id": null
+    },
+    "operator_dispositions": [],
+    "kka_observable": {
+      "definition": null,
+      "epistemic_tag": "UNKNOWN",
+      "evidence_id": null
+    },
+    "comparison": {
+      "status": "NOT_RUN",
+      "tolerance_spec": null,
+      "evidence_id": null,
+      "protocol_version": null,
+      "same_input": null,
+      "reference_commit": null,
+      "operator_boundary": null
+    },
+    "schedule_validation": {
+      "status": "NOT_RUN",
+      "evidence_id": null
+    }
+  }
+}
