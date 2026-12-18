@@ -9,6 +9,8 @@ on:
       - "scripts/agents/eis_acceptance_gate.py"
       - "scripts/agents/eis_task_input_custody.py"
       - "scripts/agents/test_eis_task_input_custody.py"
+      - "scripts/agents/test_eis_task_input_custody_pr125_integration.py"
+      - "scripts/video_g1/verify_reds4_artifact_custody.py"
       - "scripts/agents/test_eis_acceptance_gate.py"
       - "scripts/agents/run_step5_fm_gate.py"
       - "architecture/agents/schema/**"
@@ -20,6 +22,8 @@ on:
       - "scripts/agents/eis_acceptance_gate.py"
       - "scripts/agents/eis_task_input_custody.py"
       - "scripts/agents/test_eis_task_input_custody.py"
+      - "scripts/agents/test_eis_task_input_custody_pr125_integration.py"
+      - "scripts/video_g1/verify_reds4_artifact_custody.py"
       - "scripts/agents/test_eis_acceptance_gate.py"
       - "scripts/agents/run_step5_fm_gate.py"
       - "architecture/agents/schema/**"
@@ -71,7 +75,7 @@ jobs:
       - name: Test deterministic acceptance decisions
         env:
           PYTHONPATH: scripts/agents
-        run: python -m unittest -v scripts.agents.test_eis_acceptance_gate
+        run: python -m unittest -v scripts.agents.test_eis_acceptance_gate scripts.agents.test_eis_task_input_custody scripts.agents.test_eis_task_input_custody_pr125_integration scripts.video_g1.test_verify_reds4_artifact_custody
 
       - name: Evaluate actual Lean evidence for this commit
         env:
