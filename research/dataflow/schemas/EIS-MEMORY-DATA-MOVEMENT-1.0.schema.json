@@ -1,0 +1,804 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earth-ict.org/schemas/eis-memory-data-movement-model-001.schema.json",
+  "title": "EIS Memory and Data Movement Model 001",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model_id",
+    "status",
+    "provenance",
+    "events",
+    "operators",
+    "tensors",
+    "memory_tiers",
+    "allocations",
+    "movements",
+    "derivations",
+    "unknowns",
+    "policy"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "EIS-MEMORY-DATA-MOVEMENT-1.0"
+    },
+    "model_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "INCOMPLETE",
+        "INCONCLUSIVE",
+        "REVIEW_REQUIRED",
+        "STATIC_COMPLETE",
+        "RUNTIME_CORROBORATED"
+      ]
+    },
+    "workload": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "workload_id",
+        "version"
+      ],
+      "properties": {
+        "workload_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "input_contract_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_manifest_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method_version",
+        "unknown_policy",
+        "records"
+      ],
+      "properties": {
+        "method_version": {
+          "type": "string"
+        },
+        "unknown_policy": {
+          "const": "UNKNOWN_NOT_ZERO"
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/provenanceRecord"
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/event"
+      }
+    },
+    "operators": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/operator"
+      }
+    },
+    "tensors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tensor"
+      }
+    },
+    "memory_tiers": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tier"
+      }
+    },
+    "allocations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/allocation"
+      }
+    },
+    "movements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/movement"
+      }
+    },
+    "derivations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/derivation"
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unknown"
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "execution_performed",
+        "asset_acquisition_performed",
+        "gpu_used",
+        "simulation_performed",
+        "paid_compute_used",
+        "physical_measurement_performed"
+      ],
+      "properties": {
+        "execution_performed": {
+          "type": "boolean"
+        },
+        "asset_acquisition_performed": {
+          "type": "boolean"
+        },
+        "gpu_used": {
+          "type": "boolean"
+        },
+        "simulation_performed": {
+          "type": "boolean"
+        },
+        "paid_compute_used": {
+          "type": "boolean"
+        },
+        "physical_measurement_performed": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "evidence": {
+      "enum": [
+        "SOURCE_REPORTED",
+        "DERIVED",
+        "MEASURED",
+        "ASSUMED",
+        "UNKNOWN"
+      ]
+    },
+    "provenanceRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref_id",
+        "kind",
+        "evidence"
+      ],
+      "properties": {
+        "ref_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "EIS_AUTHORED",
+            "SOURCE_FILE",
+            "CONFIGURATION",
+            "MEASUREMENT",
+            "DERIVATION",
+            "REVIEW",
+            "OTHER"
+          ]
+        },
+        "uri": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([a-f0-9]{64})?$"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "kind",
+        "predecessors",
+        "evidence"
+      ],
+      "properties": {
+        "event_id": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "PRODUCE",
+            "CONSUME",
+            "ALLOCATE",
+            "RELEASE",
+            "TRANSFER_START",
+            "TRANSFER_COMPLETE",
+            "SYNC",
+            "STATE_UPDATE",
+            "OTHER"
+          ]
+        },
+        "operator_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tensor_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "predecessors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "operator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operator_id",
+        "version",
+        "function_contract",
+        "inputs",
+        "outputs",
+        "state_model",
+        "firing_rule",
+        "evidence"
+      ],
+      "properties": {
+        "operator_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "function_contract": {
+          "type": "string"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "state_model": {
+          "enum": [
+            "STATELESS",
+            "STATEFUL",
+            "UNKNOWN"
+          ]
+        },
+        "firing_rule": {
+          "type": "string"
+        },
+        "ordering_constraints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "tensor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tensor_id",
+        "version",
+        "axes",
+        "shape_expressions",
+        "shape_status",
+        "dtype_status",
+        "producer_event",
+        "consumer_events",
+        "multiplicity",
+        "evidence"
+      ],
+      "properties": {
+        "tensor_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "semantic_role": {
+          "type": "string"
+        },
+        "axes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "shape_expressions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolved_shape": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "shape_status": {
+          "enum": [
+            "SYMBOLIC",
+            "SOURCE_RESOLVED",
+            "CONFIG_RESOLVED",
+            "DERIVED",
+            "UNKNOWN"
+          ]
+        },
+        "storage_dtype": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "accumulation_dtype": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bytes_per_element": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        },
+        "dtype_status": {
+          "enum": [
+            "SOURCE_VERIFIED",
+            "CONFIG_RESOLVED",
+            "DERIVED",
+            "UNKNOWN"
+          ]
+        },
+        "layout": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "strides": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "producer_operator": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "producer_event": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "consumer_operators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "consumer_events": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "multiplicity": {
+          "type": "string"
+        },
+        "provenance_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "tier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tier_id",
+        "name",
+        "capacity_status",
+        "evidence"
+      ],
+      "properties": {
+        "tier_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "capacity_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "capacity_status": {
+          "enum": [
+            "KNOWN",
+            "DERIVED",
+            "UNKNOWN"
+          ]
+        },
+        "bandwidth_bytes_per_second": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "access_latency_seconds": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "platform_mapping": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allocation_id",
+        "tier_id",
+        "tensor_ids",
+        "start_event",
+        "end_event",
+        "capacity_status",
+        "evidence"
+      ],
+      "properties": {
+        "allocation_id": {
+          "type": "string"
+        },
+        "tier_id": {
+          "type": "string"
+        },
+        "tensor_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "start_event": {
+          "type": "string"
+        },
+        "end_event": {
+          "type": "string"
+        },
+        "capacity_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "capacity_status": {
+          "enum": [
+            "KNOWN",
+            "DERIVED",
+            "UNKNOWN"
+          ]
+        },
+        "alignment_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "alias_group": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reuse_predecessor_allocation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "workspace_class": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "movement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "movement_id",
+        "tensor_ids",
+        "from_boundary",
+        "to_boundary",
+        "kind",
+        "direction",
+        "multiplicity",
+        "byte_count_status",
+        "evidence"
+      ],
+      "properties": {
+        "movement_id": {
+          "type": "string"
+        },
+        "tensor_ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "from_boundary": {
+          "type": "string"
+        },
+        "to_boundary": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "LOGICAL_ACCESS",
+            "TIER_TRANSFER",
+            "INTERFACE_TRANSACTION",
+            "UNKNOWN"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "READ",
+            "WRITE",
+            "READ_WRITE",
+            "TRANSFER",
+            "UNKNOWN"
+          ]
+        },
+        "trigger_event": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "multiplicity": {
+          "type": "string"
+        },
+        "byte_count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "byte_count_status": {
+          "enum": [
+            "KNOWN",
+            "DERIVED",
+            "MEASURED",
+            "UNKNOWN"
+          ]
+        },
+        "overlap_semantics": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cache_reuse": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fusion_or_recompute": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "derivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "derivation_id",
+        "quantity",
+        "formula",
+        "input_refs",
+        "unit",
+        "result_status",
+        "evidence"
+      ],
+      "properties": {
+        "derivation_id": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "string"
+        },
+        "formula": {
+          "type": "string"
+        },
+        "input_refs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unit": {
+          "type": "string"
+        },
+        "result": {
+          "type": [
+            "number",
+            "integer",
+            "null"
+          ]
+        },
+        "result_status": {
+          "enum": [
+            "DERIVED",
+            "UNKNOWN",
+            "NOT_APPLICABLE"
+          ]
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "checker": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unknown_id",
+        "quantity",
+        "reason",
+        "blocking_for",
+        "status"
+      ],
+      "properties": {
+        "unknown_id": {
+          "type": "string"
+        },
+        "quantity": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "blocking_for": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolution_evidence_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "enum": [
+            "OPEN",
+            "RESOLVED",
+            "NOT_APPLICABLE"
+          ]
+        }
+      }
+    }
+  }
+}
