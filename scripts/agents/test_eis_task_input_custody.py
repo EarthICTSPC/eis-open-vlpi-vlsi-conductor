@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from scripts.agents.eis_task_input_custody import evaluate_task_input_custody
+from scripts.agents.eis_task_input_custody import evaluate_task_input_custody, validate_custody_receipts
 
 
 class TaskInputCustodyTests(unittest.TestCase):
@@ -101,6 +101,44 @@ class TaskInputCustodyTests(unittest.TestCase):
         with patch.dict(sys.modules, {"scripts.video_g1.verify_reds4_artifact_custody": stub}):
             decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
         self.assertEqual(decision, "ACCEPT", reason)
+
+    def test_structured_receipts_are_emitted_and_validate(self):
+        stub = types.ModuleType("scripts.video_g1.verify_reds4_artifact_custody")
+        stub.verify = lambda manifest, root: (self.rows, True)
+        with patch.dict(sys.modules, {"scripts.video_g1.verify_reds4_artifact_custody": stub}):
+            decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "ACCEPT", reason)
+        provenance = self.result["provenance"]
+        self.assertEqual(provenance["custody_receipt_schema_version"], "EIS-KKA-CUSTODY-RECEIPTS-1.0")
+        self.assertEqual(len(provenance["custody_receipts"]), 3)
+        self.assertEqual(validate_custody_receipts(self.task, self.result)[0], "ACCEPT")
+        by_id = {item["artifact_id"]: item for item in provenance["custody_receipts"]}
+        for artifact_id, filename, payload in self.artifacts:
+            receipt = by_id[artifact_id]
+            self.assertEqual(receipt["role"], f"custody:{artifact_id}")
+            self.assertEqual(receipt["path"], filename)
+            self.assertEqual(receipt["expected_hash"], hashlib.sha256(payload).hexdigest())
+            self.assertEqual(receipt["observed_hash"], hashlib.sha256(payload).hexdigest())
+            self.assertEqual(receipt["observed_size"], len(payload))
+            self.assertEqual(receipt["outcome"], "VERIFIED")
+
+    def test_missing_duplicate_and_mismatched_receipts_are_rejected(self):
+        stub = types.ModuleType("scripts.video_g1.verify_reds4_artifact_custody")
+        stub.verify = lambda manifest, root: (self.rows, True)
+        with patch.dict(sys.modules, {"scripts.video_g1.verify_reds4_artifact_custody": stub}):
+            decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
+        self.assertEqual(decision, "ACCEPT", reason)
+
+        receipts = self.result["provenance"]["custody_receipts"]
+        original = list(receipts)
+        self.result["provenance"]["custody_receipts"] = original[:2]
+        self.assertEqual(validate_custody_receipts(self.task, self.result)[0], "REJECT")
+        self.result["provenance"]["custody_receipts"] = original + [dict(original[0])]
+        self.assertEqual(validate_custody_receipts(self.task, self.result)[0], "REJECT")
+        altered = [dict(item) for item in original]
+        altered[0]["observed_hash"] = "0" * 64
+        self.result["provenance"]["custody_receipts"] = altered
+        self.assertEqual(validate_custody_receipts(self.task, self.result)[0], "REJECT")
 
     def test_task_digest_disagreement_is_rejected(self):
         self.task["inputs"][0]["sha256"] = "0" * 64
