@@ -5,189 +5,777 @@
   "description": "Machine-readable v0.1 result envelope. Passing schema validation checks structure only; it does not verify claims, artifacts, provenance, authorization, or acceptance.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["task_id", "attempt_id", "worker_id", "worker_version", "status", "started_at", "finished_at", "outputs", "evidence", "provenance", "assumptions", "uncertainties", "resource_usage", "unresolved_obligations"],
+  "required": [
+    "task_id",
+    "attempt_id",
+    "worker_id",
+    "worker_version",
+    "status",
+    "started_at",
+    "finished_at",
+    "outputs",
+    "evidence",
+    "provenance",
+    "assumptions",
+    "uncertainties",
+    "resource_usage",
+    "unresolved_obligations"
+  ],
   "properties": {
-    "task_id": { "$ref": "#/$defs/id" },
-    "attempt_id": { "$ref": "#/$defs/id" },
-    "worker_id": { "type": "string", "minLength": 1 },
-    "worker_version": { "type": "string", "minLength": 1 },
-    "status": { "enum": ["SUCCEEDED", "FAILED", "BLOCKED", "INCONCLUSIVE", "CANCELLED"] },
-    "domain_context": { "$ref": "#/$defs/kkaResultContext" },
-    "started_at": { "type": "string", "format": "date-time" },
-    "finished_at": { "type": "string", "format": "date-time" },
-    "outputs": { "type": "array", "items": { "$ref": "#/$defs/artifactRef" } },
-    "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+    "task_id": {
+      "$ref": "#/$defs/id"
+    },
+    "attempt_id": {
+      "$ref": "#/$defs/id"
+    },
+    "worker_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "worker_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "SUCCEEDED",
+        "FAILED",
+        "BLOCKED",
+        "INCONCLUSIVE",
+        "CANCELLED"
+      ]
+    },
+    "domain_context": {
+      "$ref": "#/$defs/kkaResultContext"
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "finished_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifactRef"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    },
     "provenance": {
       "type": "object",
-      "required": ["input_hashes", "source_revisions", "environment"],
+      "required": [
+        "input_hashes",
+        "source_revisions",
+        "environment"
+      ],
       "properties": {
-        "input_hashes": { "type": "array", "items": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" } },
-        "source_revisions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
-        "environment": { "type": "object" },
-        "transformations": { "type": "array", "items": { "type": "string" } }
+        "input_hashes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        },
+        "source_revisions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "environment": {
+          "type": "object"
+        },
+        "transformations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "custody_receipt_schema_version": {
+          "type": "string",
+          "const": "EIS-KKA-CUSTODY-RECEIPTS-1.0"
+        },
+        "custody_receipts": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "role",
+              "artifact_id",
+              "path",
+              "expected_hash",
+              "observed_hash",
+              "expected_size",
+              "observed_size",
+              "manifest_digest",
+              "verifier_id",
+              "verifier_version",
+              "outcome"
+            ],
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": [
+                  "custody:REDS4_ARCHIVE",
+                  "custody:VRT_001_CHECKPOINT",
+                  "custody:SPYNET_AUX_CHECKPOINT"
+                ]
+              },
+              "artifact_id": {
+                "type": "string",
+                "enum": [
+                  "REDS4_ARCHIVE",
+                  "VRT_001_CHECKPOINT",
+                  "SPYNET_AUX_CHECKPOINT"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expected_hash": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              },
+              "observed_hash": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              },
+              "expected_size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "observed_size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "manifest_digest": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              },
+              "verifier_id": {
+                "type": "string",
+                "const": "scripts.video_g1.verify_reds4_artifact_custody.verify"
+              },
+              "verifier_version": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{40}$"
+              },
+              "outcome": {
+                "type": "string",
+                "const": "VERIFIED"
+              }
+            }
+          }
+        }
       }
     },
-    "assumptions": { "type": "array", "items": { "type": "string" } },
-    "uncertainties": { "type": "array", "items": { "type": "string" } },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "uncertainties": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "resource_usage": {
       "type": "object",
-      "required": ["elapsed_time", "compute", "memory", "cost"],
+      "required": [
+        "elapsed_time",
+        "compute",
+        "memory",
+        "cost"
+      ],
       "properties": {
-        "elapsed_time": { "$ref": "#/$defs/measurement" },
-        "compute": { "$ref": "#/$defs/measurement" },
-        "memory": { "$ref": "#/$defs/measurement" },
-        "cost": { "$ref": "#/$defs/measurement" },
-        "other": { "type": "object", "additionalProperties": { "$ref": "#/$defs/measurement" } }
+        "elapsed_time": {
+          "$ref": "#/$defs/measurement"
+        },
+        "compute": {
+          "$ref": "#/$defs/measurement"
+        },
+        "memory": {
+          "$ref": "#/$defs/measurement"
+        },
+        "cost": {
+          "$ref": "#/$defs/measurement"
+        },
+        "other": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/measurement"
+          }
+        }
       }
     },
-    "unresolved_obligations": { "type": "array", "items": { "type": "string" } },
+    "unresolved_obligations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
     "failure": {
       "type": "object",
-      "required": ["error_class", "message", "retryable"],
+      "required": [
+        "error_class",
+        "message",
+        "retryable"
+      ],
       "properties": {
-        "error_class": { "type": "string", "minLength": 1 },
-        "message": { "type": "string", "minLength": 1 },
-        "logs": { "type": "array", "items": { "$ref": "#/$defs/artifactRef" } },
-        "retryable": { "type": "boolean" },
-        "partial_work_disposition": { "type": "string" }
+        "error_class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "logs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifactRef"
+          }
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "partial_work_disposition": {
+          "type": "string"
+        }
       }
     },
-    "recommendation": { "type": "string" }
+    "recommendation": {
+      "type": "string"
+    }
   },
   "allOf": [
     {
-      "if": { "properties": { "status": { "enum": ["FAILED", "BLOCKED"] } }, "required": ["status"] },
-      "then": { "required": ["failure"] }
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "FAILED",
+              "BLOCKED"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "failure"
+        ]
+      }
     },
     {
-      "if": { "properties": { "status": { "const": "SUCCEEDED" } }, "required": ["status"] },
-      "then": { "not": { "required": ["failure"] } }
+      "if": {
+        "properties": {
+          "status": {
+            "const": "SUCCEEDED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "failure"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "SUCCEEDED"
+          },
+          "domain_context": {
+            "properties": {
+              "profile": {
+                "const": "EIS-KKA-VRT-TMSA-001"
+              }
+            },
+            "required": [
+              "profile"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "domain_context"
+        ]
+      },
+      "then": {
+        "properties": {
+          "provenance": {
+            "required": [
+              "custody_receipt_schema_version",
+              "custody_receipts"
+            ]
+          }
+        }
+      }
     }
   ],
   "$defs": {
     "kkaResultContext": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["profile", "operator_contract_id", "operator_contract_version", "workload_id", "reference_commit", "diagnostic_target", "requested_gate", "softmax_policy", "operator_dispositions", "kka_observable", "comparison", "schedule_validation"],
+      "required": [
+        "profile",
+        "operator_contract_id",
+        "operator_contract_version",
+        "workload_id",
+        "reference_commit",
+        "diagnostic_target",
+        "requested_gate",
+        "softmax_policy",
+        "operator_dispositions",
+        "kka_observable",
+        "comparison",
+        "schedule_validation"
+      ],
       "properties": {
-        "profile": { "const": "EIS-KKA-VRT-TMSA-001" },
-        "operator_contract_id": { "const": "EIS-KKA-VRT-OPERATOR-CONTRACT-001" },
-        "operator_contract_version": { "const": "0.1" },
-        "workload_id": { "const": "EIS-VIDEO-VSR4-REDS4-001" },
-        "reference_commit": { "const": "ed9498a9de21d80cde744b9ab5d3986e1a3bac83" },
+        "profile": {
+          "const": "EIS-KKA-VRT-TMSA-001"
+        },
+        "operator_contract_id": {
+          "const": "EIS-KKA-VRT-OPERATOR-CONTRACT-001"
+        },
+        "operator_contract_version": {
+          "const": "0.1"
+        },
+        "workload_id": {
+          "const": "EIS-VIDEO-VSR4-REDS4-001"
+        },
+        "reference_commit": {
+          "const": "ed9498a9de21d80cde744b9ab5d3986e1a3bac83"
+        },
         "diagnostic_target": {
-          "type": "object", "additionalProperties": false,
-          "required": ["module_path", "frame_window", "spatial_crop", "channels", "heads"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "module_path",
+            "frame_window",
+            "spatial_crop",
+            "channels",
+            "heads"
+          ],
           "properties": {
-            "module_path": { "const": "model.stage1.residual_group1.blocks[0].attn" },
-            "frame_window": { "const": 6 },
-            "spatial_crop": { "const": "64x64" },
-            "channels": { "const": 120 },
-            "heads": { "const": 6 }
+            "module_path": {
+              "const": "model.stage1.residual_group1.blocks[0].attn"
+            },
+            "frame_window": {
+              "const": 6
+            },
+            "spatial_crop": {
+              "const": "64x64"
+            },
+            "channels": {
+              "const": 120
+            },
+            "heads": {
+              "const": 6
+            }
           }
         },
-        "requested_gate": { "enum": ["G1_TRACE", "G2_OPERATOR", "WORKLOAD"] },
+        "requested_gate": {
+          "enum": [
+            "G1_TRACE",
+            "G2_OPERATOR",
+            "WORKLOAD"
+          ]
+        },
         "softmax_policy": {
-          "type": "object", "additionalProperties": false,
-          "required": ["observed_in_kka_path", "audit_evidence_id"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "observed_in_kka_path",
+            "audit_evidence_id"
+          ],
           "properties": {
-            "observed_in_kka_path": { "type": ["boolean", "null"] },
-            "audit_evidence_id": { "type": ["string", "null"] }
+            "observed_in_kka_path": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "audit_evidence_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         },
         "operator_dispositions": {
           "type": "array",
           "items": {
-            "type": "object", "additionalProperties": false,
-            "required": ["operation_id", "disposition", "epistemic_tag", "evidence_id", "rationale", "owner"],
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "operation_id",
+              "disposition",
+              "epistemic_tag",
+              "evidence_id",
+              "rationale",
+              "owner"
+            ],
             "properties": {
-              "operation_id": { "enum": ["qkv_self", "qkv_mut", "qk_scale", "relative_position_bias", "shifted_window_mask", "softmax", "weighted_v", "mutual_cross_half_1", "mutual_cross_half_2", "concat", "out_proj", "normalization", "residual", "mlp_geglu", "window_partition"] },
-              "disposition": { "enum": ["REPLACED_BY_KKA", "RE_SCOPED_TO_SCHEDULE", "ELECTRONIC_COMPANION", "UNRESOLVED"] },
-              "epistemic_tag": { "enum": ["SOURCE_REPORTED", "ASSUMED", "DERIVED", "FORMALLY_PROVED", "SIMULATED", "MEASURED", "QUALIFIED", "UNKNOWN"] },
-              "evidence_id": { "type": ["string", "null"] },
-              "rationale": { "type": "string", "minLength": 1 },
-              "owner": { "type": "string", "minLength": 1 }
+              "operation_id": {
+                "enum": [
+                  "qkv_self",
+                  "qkv_mut",
+                  "qk_scale",
+                  "relative_position_bias",
+                  "shifted_window_mask",
+                  "softmax",
+                  "weighted_v",
+                  "mutual_cross_half_1",
+                  "mutual_cross_half_2",
+                  "concat",
+                  "out_proj",
+                  "normalization",
+                  "residual",
+                  "mlp_geglu",
+                  "window_partition"
+                ]
+              },
+              "disposition": {
+                "enum": [
+                  "REPLACED_BY_KKA",
+                  "RE_SCOPED_TO_SCHEDULE",
+                  "ELECTRONIC_COMPANION",
+                  "UNRESOLVED"
+                ]
+              },
+              "epistemic_tag": {
+                "enum": [
+                  "SOURCE_REPORTED",
+                  "ASSUMED",
+                  "DERIVED",
+                  "FORMALLY_PROVED",
+                  "SIMULATED",
+                  "MEASURED",
+                  "QUALIFIED",
+                  "UNKNOWN"
+                ]
+              },
+              "evidence_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              },
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         },
         "kka_observable": {
-          "type": "object", "additionalProperties": false,
-          "required": ["definition", "epistemic_tag", "evidence_id"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "definition",
+            "epistemic_tag",
+            "evidence_id"
+          ],
           "properties": {
-            "definition": { "type": ["string", "null"] },
-            "epistemic_tag": { "enum": ["SOURCE_REPORTED", "ASSUMED", "DERIVED", "FORMALLY_PROVED", "SIMULATED", "MEASURED", "QUALIFIED", "UNKNOWN"] },
-            "evidence_id": { "type": ["string", "null"] }
+            "definition": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "epistemic_tag": {
+              "enum": [
+                "SOURCE_REPORTED",
+                "ASSUMED",
+                "DERIVED",
+                "FORMALLY_PROVED",
+                "SIMULATED",
+                "MEASURED",
+                "QUALIFIED",
+                "UNKNOWN"
+              ]
+            },
+            "evidence_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         },
         "schedule_validation": {
-          "type": "object", "additionalProperties": false,
-          "required": ["status", "evidence_id"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "evidence_id"
+          ],
           "properties": {
-            "status": { "enum": ["NOT_RUN", "PASS", "FAIL", "INCONCLUSIVE"] },
-            "evidence_id": { "type": ["string", "null"] }
+            "status": {
+              "enum": [
+                "NOT_RUN",
+                "PASS",
+                "FAIL",
+                "INCONCLUSIVE"
+              ]
+            },
+            "evidence_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         },
         "comparison": {
-          "type": "object", "additionalProperties": false,
-          "required": ["status", "tolerance_spec", "evidence_id", "protocol_version", "same_input", "reference_commit", "operator_boundary"],
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "tolerance_spec",
+            "evidence_id",
+            "protocol_version",
+            "same_input",
+            "reference_commit",
+            "operator_boundary"
+          ],
           "properties": {
-            "status": { "enum": ["NOT_RUN", "PASS", "FAIL", "INCONCLUSIVE"] },
-            "tolerance_spec": { "type": ["string", "null"] },
-            "evidence_id": { "type": ["string", "null"] },
-            "protocol_version": { "type": ["string", "null"] },
-            "same_input": { "type": ["boolean", "null"] },
-            "reference_commit": { "type": ["string", "null"], "pattern": "^[a-f0-9]{40}$" },
-            "operator_boundary": { "type": ["string", "null"] }
+            "status": {
+              "enum": [
+                "NOT_RUN",
+                "PASS",
+                "FAIL",
+                "INCONCLUSIVE"
+              ]
+            },
+            "tolerance_spec": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "evidence_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "protocol_version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "same_input": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "reference_commit": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-f0-9]{40}$"
+            },
+            "operator_boundary": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
           }
         }
       }
     },
-    "id": { "type": "string", "minLength": 1, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$" },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$"
+    },
     "artifactRef": {
-      "type": "object", "additionalProperties": false,
-      "required": ["uri", "media_type"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "uri",
+        "media_type"
+      ],
       "properties": {
-        "uri": { "type": "string", "minLength": 1 },
-        "media_type": { "type": "string", "minLength": 1 },
-        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
-        "role": { "type": "string" }
+        "uri": {
+          "type": "string",
+          "minLength": 1
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "role": {
+          "type": "string"
+        }
       }
     },
     "measurement": {
-      "type": "object", "additionalProperties": false,
-      "required": ["value", "unit"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit"
+      ],
       "properties": {
-        "value": { "type": "number", "minimum": 0 },
-        "unit": { "type": "string", "minLength": 1 },
-        "uncertainty": { "type": "number", "minimum": 0 }
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uncertainty": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     },
     "evidence": {
-      "type": "object", "additionalProperties": false,
-      "required": ["evidence_id", "evidence_type", "claim", "classification", "source", "artifact", "tool", "input_hashes", "timestamp", "limitations"],
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "evidence_type",
+        "claim",
+        "classification",
+        "source",
+        "artifact",
+        "tool",
+        "input_hashes",
+        "timestamp",
+        "limitations"
+      ],
       "properties": {
-        "evidence_id": { "$ref": "#/$defs/id" },
-        "evidence_type": { "type": "string", "minLength": 1 },
-        "claim": { "type": "string", "minLength": 1 },
-        "classification": { "enum": ["SOURCE_REPORTED", "ASSUMED", "DERIVED", "FORMALLY_PROVED", "SIMULATED", "MEASURED", "QUALIFIED", "UNKNOWN"] },
-        "source": { "type": "string", "minLength": 1 },
-        "task_id": { "$ref": "#/$defs/id" },
-        "attempt_id": { "$ref": "#/$defs/id" },
-        "artifact": { "$ref": "#/$defs/artifactRef" },
-        "tool": { "type": "string", "minLength": 1 },
-        "tool_version": { "type": "string" },
-        "configuration": { "type": "object" },
-        "environment": { "type": "object" },
-        "input_hashes": { "type": "array", "items": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" } },
-        "timestamp": { "type": "string", "format": "date-time" },
-        "clock_basis": { "type": "string" },
-        "units": { "type": "string" },
-        "reference_planes": { "type": "array", "items": { "type": "string" } },
-        "uncertainty": { "type": "string" },
-        "operating_domain": { "type": "string" },
-        "validator": { "type": "string" },
-        "validation_result": { "type": "string" },
-        "limitations": { "type": "array", "items": { "type": "string" } }
+        "evidence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "evidence_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1
+        },
+        "classification": {
+          "enum": [
+            "SOURCE_REPORTED",
+            "ASSUMED",
+            "DERIVED",
+            "FORMALLY_PROVED",
+            "SIMULATED",
+            "MEASURED",
+            "QUALIFIED",
+            "UNKNOWN"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "task_id": {
+          "$ref": "#/$defs/id"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/id"
+        },
+        "artifact": {
+          "$ref": "#/$defs/artifactRef"
+        },
+        "tool": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tool_version": {
+          "type": "string"
+        },
+        "configuration": {
+          "type": "object"
+        },
+        "environment": {
+          "type": "object"
+        },
+        "input_hashes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "clock_basis": {
+          "type": "string"
+        },
+        "units": {
+          "type": "string"
+        },
+        "reference_planes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "uncertainty": {
+          "type": "string"
+        },
+        "operating_domain": {
+          "type": "string"
+        },
+        "validator": {
+          "type": "string"
+        },
+        "validation_result": {
+          "type": "string"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
       }
     }
   }

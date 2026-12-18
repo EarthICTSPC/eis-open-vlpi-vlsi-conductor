@@ -13,7 +13,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from eis_task_input_custody import evaluate_task_input_custody
+from eis_task_input_custody import evaluate_task_input_custody, validate_custody_receipts
 
 EXPECTED_THEOREM_HEADER = (
     "theorem nodup_append_singleton {α : Type} [DecidableEq α] "
@@ -408,6 +408,9 @@ def _kka_workload(task, result, artifacts, artifact_root):
     custody_decision, custody_reason = evaluate_task_input_custody(task, result, artifact_root)
     if custody_decision != "ACCEPT":
         return custody_decision, custody_reason
+    receipt_decision, receipt_reason = validate_custody_receipts(task, result)
+    if receipt_decision != "ACCEPT":
+        return receipt_decision, receipt_reason
 
     if task_context["requested_gate"] == "WORKLOAD":
         return "INCONCLUSIVE", "KKA full-workload acceptance requires the later quality and complete-system energy profile"

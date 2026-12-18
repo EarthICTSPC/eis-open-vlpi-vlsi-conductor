@@ -19,6 +19,9 @@ REQUIRED_KKA_CUSTODY_IDS = {
     "SPYNET_AUX_CHECKPOINT",
 }
 _SHA256 = re.compile(r"^[0-9a-fA-F]{64}$")
+CUSTODY_RECEIPT_SCHEMA_VERSION = "EIS-KKA-CUSTODY-RECEIPTS-1.0"
+CUSTODY_VERIFIER_ID = "scripts.video_g1.verify_reds4_artifact_custody.verify"
+CUSTODY_VERIFIER_VERSION = "4c03b9ec310b0e506836a5404643c4a0899b9934"
 
 
 def _local_file(root: Path, uri: Any) -> tuple[str, Path | None]:
@@ -239,4 +242,108 @@ def evaluate_task_input_custody(
         if expected_hash not in provenance_hashes:
             return "INCONCLUSIVE", f"{artifact_id} verified digest is not bound to Result provenance"
 
-    return "ACCEPT", "PR #125 verified every staged release asset and observed digests, sizes, paths match the Task and Result provenance"
+    receipts = []
+    for artifact_id, (task_ref, _, expected_hash, expected_size) in sorted(task_refs_by_id.items()):
+        row = rows_by_id[artifact_id]
+        receipts.append({
+            "role": f"custody:{artifact_id}",
+            "artifact_id": artifact_id,
+            "path": task_ref["uri"],
+            "expected_hash": expected_hash,
+            "observed_hash": row["observed_sha256"].lower(),
+            "expected_size": expected_size,
+            "observed_size": row["observed_size_bytes"],
+            "manifest_digest": manifest_digest,
+            "verifier_id": CUSTODY_VERIFIER_ID,
+            "verifier_version": CUSTODY_VERIFIER_VERSION,
+            "outcome": "VERIFIED",
+        })
+    provenance["custody_receipt_schema_version"] = CUSTODY_RECEIPT_SCHEMA_VERSION
+    provenance["custody_receipts"] = receipts
+
+    receipt_decision, receipt_reason = validate_custody_receipts(task, result)
+    if receipt_decision != "ACCEPT":
+        return receipt_decision, receipt_reason
+
+    return "ACCEPT", "PR #125 verified every staged release asset and structured per-role custody receipts match the Task and Result provenance"
+
+
+def validate_custody_receipts(
+    task: dict[str, Any], result: dict[str, Any]
+) -> tuple[str, str]:
+    """Validate the canonical per-role receipt set at the acceptance boundary."""
+    provenance = result.get("provenance")
+    if not isinstance(provenance, dict):
+        return "INCONCLUSIVE", "Result provenance is missing for custody receipts"
+    if provenance.get("custody_receipt_schema_version") != CUSTODY_RECEIPT_SCHEMA_VERSION:
+        return "INCONCLUSIVE", "custody receipt schema version is missing or unsupported"
+    receipts = provenance.get("custody_receipts")
+    if not isinstance(receipts, list):
+        return "INCONCLUSIVE", "structured custody receipts are missing"
+    if len(receipts) != len(REQUIRED_KKA_CUSTODY_IDS):
+        return "REJECT", "custody receipt set must contain exactly three required artifact roles"
+
+    task_by_role = {}
+    for item in task.get("inputs", []):
+        if isinstance(item, dict) and item.get("role", "").startswith("custody:"):
+            role = item["role"]
+            if role in task_by_role:
+                return "REJECT", f"duplicate Task custody role: {role}"
+            task_by_role[role] = item
+    manifest_inputs = [
+        item for item in task.get("inputs", [])
+        if isinstance(item, dict) and item.get("role") == "custody_manifest"
+    ]
+    if len(manifest_inputs) != 1:
+        return "REJECT", "Task must contain exactly one custody manifest input"
+    manifest_digest_status, manifest_digest = _pinned_digest(
+        manifest_inputs[0].get("sha256"), "custody manifest"
+    )
+    if manifest_digest_status != "ACCEPT":
+        return manifest_digest_status, manifest_digest
+
+    by_artifact = {}
+    for receipt in receipts:
+        if not isinstance(receipt, dict):
+            return "REJECT", "custody receipt entry must be an object"
+        artifact_id = receipt.get("artifact_id")
+        if not isinstance(artifact_id, str) or artifact_id in by_artifact:
+            return "REJECT", "custody receipts contain a missing or duplicate artifact_id"
+        by_artifact[artifact_id] = receipt
+    if set(by_artifact) != REQUIRED_KKA_CUSTODY_IDS:
+        return "REJECT", "custody receipts must exactly cover the three required artifact IDs"
+
+    for artifact_id, receipt in by_artifact.items():
+        role = f"custody:{artifact_id}"
+        task_ref = task_by_role.get(role)
+        if not isinstance(task_ref, dict):
+            return "INCONCLUSIVE", f"Task input for receipt role {role} is missing"
+        expected_hash = task_ref.get("sha256")
+        if not isinstance(expected_hash, str) or not _SHA256.fullmatch(expected_hash):
+            return "INCONCLUSIVE", f"Task input digest for {role} is not pinned"
+        expected_size = receipt.get("expected_size")
+        observed_size = receipt.get("observed_size")
+        if (
+            isinstance(expected_size, bool)
+            or not isinstance(expected_size, int)
+            or expected_size < 0
+            or observed_size != expected_size
+            or task_ref.get("expected_size_bytes") not in (None, expected_size)
+        ):
+            return "REJECT", f"custody receipt size for {artifact_id} does not match the manifest and Task"
+        required = {
+            "role": role,
+            "artifact_id": artifact_id,
+            "path": task_ref.get("uri"),
+            "expected_hash": expected_hash.lower(),
+            "observed_hash": expected_hash.lower(),
+            "expected_size": expected_size,
+            "observed_size": observed_size,
+            "manifest_digest": manifest_digest,
+            "verifier_id": CUSTODY_VERIFIER_ID,
+            "verifier_version": CUSTODY_VERIFIER_VERSION,
+            "outcome": "VERIFIED",
+        }
+        if receipt != required:
+            return "REJECT", f"custody receipt for {artifact_id} does not match the Task, manifest, verifier, or verified outcome"
+    return "ACCEPT", "all three structured custody receipts are complete and bound to Task inputs and the manifest"
