@@ -321,7 +321,16 @@ def validate_custody_receipts(
         expected_hash = task_ref.get("sha256")
         if not isinstance(expected_hash, str) or not _SHA256.fullmatch(expected_hash):
             return "INCONCLUSIVE", f"Task input digest for {role} is not pinned"
-        expected_size = task_ref.get("expected_size_bytes")
+        expected_size = receipt.get("expected_size")
+        observed_size = receipt.get("observed_size")
+        if (
+            isinstance(expected_size, bool)
+            or not isinstance(expected_size, int)
+            or expected_size < 0
+            or observed_size != expected_size
+            or task_ref.get("expected_size_bytes") not in (None, expected_size)
+        ):
+            return "REJECT", f"custody receipt size for {artifact_id} does not match the manifest and Task"
         required = {
             "role": role,
             "artifact_id": artifact_id,
@@ -329,7 +338,7 @@ def validate_custody_receipts(
             "expected_hash": expected_hash.lower(),
             "observed_hash": expected_hash.lower(),
             "expected_size": expected_size,
-            "observed_size": expected_size,
+            "observed_size": observed_size,
             "manifest_digest": manifest_digest,
             "verifier_id": CUSTODY_VERIFIER_ID,
             "verifier_version": CUSTODY_VERIFIER_VERSION,
