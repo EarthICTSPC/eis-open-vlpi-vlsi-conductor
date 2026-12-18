@@ -81,7 +81,7 @@ class RealPR125VerifierIntegrationTests(unittest.TestCase):
         self.assertIn("PR #125 verified", reason)
 
     def test_real_pr125_hash_mismatch_is_rejected_through_adapter(self):
-        (self.root / "vrt.fixture").write_bytes(b"substituted checkpoint bytes")
+        (self.root / "vrt.fixture").write_bytes(b"Xynthetic VRT checkpoint")  # same size; isolate SHA-256 mismatch
         decision, reason = evaluate_task_input_custody(self.task, self.result, self.root)
         self.assertEqual(decision, "REJECT")
         self.assertIn("HASH_MISMATCH", reason)
