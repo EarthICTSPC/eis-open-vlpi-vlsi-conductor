@@ -136,7 +136,7 @@ The first test contract characterizes the complex optical transfer and its opera
 
 At declared input/output reference planes, characterize:
 
-- complex transfer (H(lambda,T,P_{in},u,pol)), including magnitude and phase;
+- complex transfer `H(lambda, T, P_in, u, pol)`, including magnitude and phase;
 - amplitude-versus-phase trajectory and coupling;
 - phase tuning range and monotonicity where required;
 - insertion loss and excess loss;
@@ -190,10 +190,10 @@ Equivalence does mean:
 - each result is traceable to its own embodiment and process genealogy.
 
 Use a metric-specific comparison rule. Examples:
-- upper-bounded loss: (L le L_{max});
-- lower-bounded tuning range: (R ge R_{min});
-- interval-bounded phase error: (|Delta phi| le phi_{max});
-- complex-transfer residual: (d(H_{meas},H_{target}) le epsilon_H), with the distance metric and normalization fixed in the contract;
+- upper-bounded loss: `L <= L_max`;
+- lower-bounded tuning range: `R >= R_min`;
+- interval-bounded phase error: `abs(Delta_phi) <= phi_max`;
+- complex-transfer residual: `d(H_measured, H_target) <= epsilon_H`, with the distance metric and normalization fixed in the contract;
 - tuning power and settling time: separate upper bounds, not hidden inside an optical transfer score.
 
 The actual limits, norms, reference planes and test points remain **TBD** until the workload-derived component requirement is approved. Do not invent numerical tolerances.
