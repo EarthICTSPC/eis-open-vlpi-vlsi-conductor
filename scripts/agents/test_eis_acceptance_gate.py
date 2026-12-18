@@ -303,8 +303,9 @@ def kka_result(task, root: Path, include_trace=True):
 
 
 def evaluate_with_synthetic_custody(task, result, root):
-    """Exercise the full gate with synthetic bytes and the real PR #125 verifier."""
-    attach_real_custody_fixture(task, result, root)
+    """Exercise KKA custody with synthetic bytes and the real PR #125 verifier."""
+    if task.get("contract_id") == KKA_TASK_CONTRACT:
+        attach_real_custody_fixture(task, result, root)
     return evaluate(task, result, root)
 
 
