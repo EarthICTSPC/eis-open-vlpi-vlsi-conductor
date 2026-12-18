@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - research/eis-step5-agent-acceptance-001
+      - research/eis-pr125-real-verifier-integration-001
     paths:
       - "research/dataflow/lean/**"
       - "scripts/agents/eis_acceptance_gate.py"
