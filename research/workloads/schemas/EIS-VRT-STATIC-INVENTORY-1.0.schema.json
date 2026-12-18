@@ -1,0 +1,431 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EIS VRT Static Inventory 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "inventory_id",
+    "status",
+    "workload",
+    "source_manifest",
+    "analysis_policy",
+    "tensor_records",
+    "movement_records",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "EIS-VRT-STATIC-INVENTORY-1.0"
+    },
+    "inventory_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "INCOMPLETE",
+        "INCONCLUSIVE",
+        "REVIEW_REQUIRED",
+        "STATIC_COMPLETE"
+      ]
+    },
+    "workload": {
+      "type": "object",
+      "required": [
+        "workload_id",
+        "code_repository",
+        "code_commit"
+      ],
+      "properties": {
+        "workload_id": {
+          "type": "string"
+        },
+        "code_repository": {
+          "type": "string"
+        },
+        "code_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "configuration_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "configuration_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "source_manifest": {
+      "type": "object",
+      "required": [
+        "authorization_status",
+        "license_expression",
+        "files",
+        "manifest_sha256"
+      ],
+      "properties": {
+        "authorization_status": {
+          "enum": [
+            "NOT_REVIEWED",
+            "PENDING",
+            "AUTHORIZED_FOR_STATIC_REVIEW",
+            "DENIED",
+            "EXPIRED"
+          ]
+        },
+        "license_expression": {
+          "type": "string"
+        },
+        "authorization_reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewed_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "review_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "git_blob_sha",
+              "sha256",
+              "size_bytes",
+              "role"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "git_blob_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "role": {
+                "enum": [
+                  "MODEL_SOURCE",
+                  "MODEL_CONFIG",
+                  "OPERATOR_SOURCE",
+                  "UTILITY_SOURCE",
+                  "BUILD_METADATA",
+                  "OTHER"
+                ]
+              }
+            }
+          }
+        },
+        "manifest_sha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "analysis_policy": {
+      "type": "object",
+      "required": [
+        "execution_performed",
+        "asset_acquisition_performed",
+        "gpu_used",
+        "method_version",
+        "unknown_policy"
+      ],
+      "properties": {
+        "execution_performed": {
+          "const": false
+        },
+        "asset_acquisition_performed": {
+          "const": false
+        },
+        "gpu_used": {
+          "const": false
+        },
+        "method_version": {
+          "type": "string"
+        },
+        "unknown_policy": {
+          "const": "UNKNOWN_NOT_IMPUTED"
+        },
+        "shape_resolution_policy": {
+          "enum": [
+            "SYMBOLIC_ONLY",
+            "PINNED_CONFIG_ONLY",
+            "MIXED_WITH_PROVENANCE"
+          ]
+        }
+      }
+    },
+    "tensor_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "tensor_id",
+          "source_file_sha256",
+          "source_symbol",
+          "source_line_start",
+          "source_line_end",
+          "shape_expression",
+          "shape_status",
+          "dtype_status",
+          "producer",
+          "consumers",
+          "lifetime_status",
+          "residency",
+          "evidence_status"
+        ],
+        "properties": {
+          "tensor_id": {
+            "type": "string"
+          },
+          "source_file_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "source_symbol": {
+            "type": "string"
+          },
+          "source_line_start": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source_line_end": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "shape_expression": {
+            "type": "string"
+          },
+          "resolved_shape": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "shape_status": {
+            "enum": [
+              "SOURCE_VERIFIED",
+              "CONFIG_RESOLVED",
+              "DERIVED",
+              "UNKNOWN"
+            ]
+          },
+          "dtype": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dtype_status": {
+            "enum": [
+              "SOURCE_VERIFIED",
+              "CONFIG_RESOLVED",
+              "UNKNOWN"
+            ]
+          },
+          "bytes_per_element": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "producer": {
+            "type": "string"
+          },
+          "consumers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lifetime_start_event": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lifetime_end_event": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lifetime_status": {
+            "enum": [
+              "SOURCE_VERIFIED",
+              "GRAPH_DERIVED",
+              "UNKNOWN"
+            ]
+          },
+          "alias_or_reuse": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "residency": {
+            "enum": [
+              "REGISTER",
+              "LOCAL_OR_SHARED",
+              "ON_CHIP_MEMORY",
+              "DEVICE_DRAM",
+              "HOST_MEMORY",
+              "MULTI_TIER",
+              "UNKNOWN"
+            ]
+          },
+          "multiplicity_expression": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "byte_count_expression": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "byte_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "evidence_status": {
+            "enum": [
+              "SOURCE_REPORTED",
+              "DERIVED",
+              "ASSUMED",
+              "UNKNOWN"
+            ]
+          }
+        }
+      }
+    },
+    "movement_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "movement_id",
+          "source_tensor_ids",
+          "from_boundary",
+          "to_boundary",
+          "direction",
+          "multiplicity_expression",
+          "byte_count_status",
+          "evidence_status"
+        ],
+        "properties": {
+          "movement_id": {
+            "type": "string"
+          },
+          "source_tensor_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "from_boundary": {
+            "type": "string"
+          },
+          "to_boundary": {
+            "type": "string"
+          },
+          "direction": {
+            "enum": [
+              "READ",
+              "WRITE",
+              "READ_WRITE",
+              "TRANSFER",
+              "UNKNOWN"
+            ]
+          },
+          "multiplicity_expression": {
+            "type": "string"
+          },
+          "byte_count_expression": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "byte_count": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "byte_count_status": {
+            "enum": [
+              "SOURCE_VERIFIED",
+              "DERIVED",
+              "UNKNOWN"
+            ]
+          },
+          "cache_reuse_assumption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fusion_assumption": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence_status": {
+            "enum": [
+              "SOURCE_REPORTED",
+              "DERIVED",
+              "ASSUMED",
+              "UNKNOWN"
+            ]
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

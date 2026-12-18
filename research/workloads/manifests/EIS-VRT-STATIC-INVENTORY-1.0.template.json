@@ -1,0 +1,37 @@
+{
+  "schema_version": "EIS-VRT-STATIC-INVENTORY-1.0",
+  "inventory_id": "EIS-VRT-STATIC-MEMORY-AND-DATA-MOVEMENT-INVENTORY-001",
+  "status": "INCOMPLETE",
+  "workload": {
+    "workload_id": "EIS-VIDEO-VSR4-REDS4-001",
+    "code_repository": "https://github.com/JingyunLiang/VRT",
+    "code_commit": "ed9498a9de21d80cde7449b9ab5d3986e1a3bac83",
+    "configuration_id": null,
+    "configuration_sha256": null
+  },
+  "source_manifest": {
+    "authorization_status": "PENDING",
+    "license_expression": "CC-BY-NC-4.0 (EIS rights-ledger record; exact file-level notices require review)",
+    "authorization_reference": null,
+    "reviewed_by": null,
+    "review_date": null,
+    "files": [],
+    "manifest_sha256": null
+  },
+  "analysis_policy": {
+    "execution_performed": false,
+    "asset_acquisition_performed": false,
+    "gpu_used": false,
+    "method_version": "EIS-VRT-STATIC-EXTRACT-1.0",
+    "unknown_policy": "UNKNOWN_NOT_IMPUTED",
+    "shape_resolution_policy": "PINNED_CONFIG_ONLY"
+  },
+  "tensor_records": [],
+  "movement_records": [],
+  "limitations": [
+    "No source files were fetched or copied because the recorded commercial R&D rights gate is unresolved.",
+    "No REDS4 dataset or checkpoint assets are included or required for this static source analysis.",
+    "No model execution, GPU, simulator, paid compute, physical measurement, or performance qualification is authorized.",
+    "Empty tensor_records or movement_records means extraction has not occurred; it does not mean zero memory or zero traffic."
+  ]
+}
