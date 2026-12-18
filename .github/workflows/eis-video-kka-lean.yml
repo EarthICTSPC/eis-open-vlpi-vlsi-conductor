@@ -1,0 +1,36 @@
+name: EIS Video KKA Lean Specification
+
+on:
+  pull_request:
+    paths:
+      - "research/video/lean/**"
+      - ".github/workflows/eis-video-kka-lean.yml"
+  push:
+    branches:
+      - "research/eis-video-problem-kka-independent-001"
+    paths:
+      - "research/video/lean/**"
+      - ".github/workflows/eis-video-kka-lean.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lean-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the declared EISVideoKKA library using committed Lake lock
+        working-directory: research/video/lean
+        run: lake build EISVideoKKA
+      - name: Audit EISVideoKKA axioms
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: research/video/lean
+          build: false
+          axiom-audit: true
+          axiom-audit-root: EISVideoKKA
