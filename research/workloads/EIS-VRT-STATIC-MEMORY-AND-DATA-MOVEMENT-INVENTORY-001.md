@@ -153,3 +153,20 @@ This inventory authorizes documentation and static reasoning only. It does not a
 
 ---
 **End of partial static inventory.**
+
+
+## 10. Hash-backed source package and machine-readable records
+
+The machine-readable record contract is `research/workloads/schemas/EIS-VRT-STATIC-INVENTORY-1.0.schema.json`; the empty manifest is `research/workloads/manifests/EIS-VRT-STATIC-INVENTORY-1.0.template.json`.
+
+Before source extraction, the source manifest must record each included file's repository path, immutable Git blob SHA, independent SHA-256, byte size, role, and applicable license. The manifest itself must be deterministically serialized and SHA-256 hashed. The workload commit alone is not a substitute for file-level provenance; configuration files and any generated source inputs must be separately identified.
+
+The authorization field must be `AUTHORIZED_FOR_STATIC_REVIEW` with a review reference before any VRT source is fetched/copied for this work package. The EIS rights ledger currently records CC-BY-NC-4.0 and pending permission/legal review for commercial R&D use. Until that gate is resolved, the template remains PENDING and no source extraction is claimed.
+
+Every tensor row must point to a source-file SHA-256 and exact symbol/line range. Every resolved shape, dtype, lifetime and byte count must have a provenance status. Every movement row must identify both memory boundaries and distinguish source-established traffic from cache/fusion assumptions. Unknown fields remain UNKNOWN; they are never silently set to zero.
+
+The schema and template are scaffolding, not an extracted inventory. Their existence does not change this artifact's PARTIAL / INCONCLUSIVE status.
+
+## 11. Next authorized action
+
+Obtain written confirmation of the permitted source-review scope and intended use from the rights owner/legal reviewer. If permission is granted, create a read-only, immutable source snapshot and populate the file manifest before analysis. If permission is denied or not obtained, use only independently authored EIS abstractions and configuration facts already lawfully held; do not copy or derive additional VRT implementation details.
