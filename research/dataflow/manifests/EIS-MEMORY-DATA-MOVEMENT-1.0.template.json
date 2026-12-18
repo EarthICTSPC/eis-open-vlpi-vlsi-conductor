@@ -1,0 +1,41 @@
+{
+  "schema_version": "EIS-MEMORY-DATA-MOVEMENT-1.0",
+  "model_id": "EIS-MEMORY-DATA-MOVEMENT-001-TEMPLATE",
+  "status": "INCOMPLETE",
+  "workload": null,
+  "provenance": {
+    "method_version": "0.1.0",
+    "unknown_policy": "UNKNOWN_NOT_ZERO",
+    "records": []
+  },
+  "events": [],
+  "operators": [],
+  "tensors": [],
+  "memory_tiers": [],
+  "allocations": [],
+  "movements": [],
+  "derivations": [],
+  "unknowns": [
+    {
+      "unknown_id": "U-001",
+      "quantity": "all workload-specific values",
+      "reason": "No workload-specific source/configuration has been authorized or supplied for population of this generic model.",
+      "blocking_for": [
+        "tensor shapes",
+        "peak live storage",
+        "per-boundary traffic",
+        "runtime corroboration"
+      ],
+      "resolution_evidence_ref": null,
+      "status": "OPEN"
+    }
+  ],
+  "policy": {
+    "execution_performed": false,
+    "asset_acquisition_performed": false,
+    "gpu_used": false,
+    "simulation_performed": false,
+    "paid_compute_used": false,
+    "physical_measurement_performed": false
+  }
+}
