@@ -52,6 +52,14 @@ Before G1/G2 acceptance, the Conductor adapter:
 - calls the existing PR #125 `verify_reds4_artifact_custody.verify` implementation; it does not maintain a second byte-hashing verifier;
 - binds every observed asset digest to both the Task input declarations and Result provenance.
 
+- emits a versioned `provenance.custody_receipts` array with one receipt per required artifact: semantic Task role, artifact ID, relative path, expected and observed SHA-256, expected and observed byte size, custody-manifest digest, verifier identity/version, and `VERIFIED` outcome;
+- validates the exact three-role receipt set at the KKA acceptance boundary; missing, duplicate, malformed, mismatched, or unsupported-version receipts cannot pass;
+- uses verifier version `4c03b9ec310b0e506836a5404643c4a0899b9934` to identify the PR #125 verifier source snapshot.
+
+Ordinary workload input roles may repeat (for example, multiple `reds4_input_frame` inputs); uniqueness is enforced for the custody manifest and the three artifact-specific custody roles. The custody manifest must contain exactly the three required artifact IDs—extra or undeclared entries are rejected.
+
+The Result schema requires structured custody receipts when a KKA Result claims `SUCCEEDED`; pending or `INCONCLUSIVE` KKA Results remain schema-valid without receipts. The schema constrains receipt shape, while the deterministic gate cross-checks semantic bindings.
+
 The adapter performs no downloads. If the PR #125 verifier is absent from the integration base, the result is INCONCLUSIVE; merge/rebase order must therefore preserve PR #125 as a dependency. The current custody manifest has null asset SHA-256 values and the assets are not acquired, so the real KKA task remains INCONCLUSIVE. Synthetic tests exercise adapter logic only.
 
 ### KKA/VRT TMSA profile
