@@ -83,6 +83,51 @@ structure OperandSchedule (n : Nat) where
   programmedPhase : Fin n → ℝ
   controlsStatic : Prop
 
+
+
+/-- Detector calibration identity and reference-plane provenance.
+These fields are assumptions supplied by qualified evidence, not proved by Lean. -/
+structure DetectorContract where
+  gain : ℝ
+  offset : ℝ
+  referencePlaneId : String
+  calibrationEpoch : Nat
+  evidenceId : String
+  gain_nonzero : gain ≠ 0
+  referencePlane_nonempty : referencePlaneId ≠ ""
+  evidence_nonempty : evidenceId ≠ ""
+
+/-- Raw detector sample with an explicit ideal-signal/noise model. -/
+structure DetectorObservation (d : DetectorContract) where
+  idealSignal : ℝ
+  noise : ℝ
+  rawSignal : ℝ
+  noiseBound : ℝ
+  noiseBound_nonneg : 0 ≤ noiseBound
+  raw_model : rawSignal = d.gain * idealSignal + d.offset + noise
+  noise_within_bound : |noise| ≤ |d.gain| * noiseBound
+
+/-- Calibrated scalar readout; validity depends on the declared calibration contract. -/
+def calibratedReadout (d : DetectorContract) (raw : ℝ) : ℝ :=
+  (raw - d.offset) / d.gain
+
+/-- A component-level scalar approximation certificate.
+The bound is an explicit proof obligation; the certificate does not establish
+that its reference value or error budget is physically valid. -/
+structure ScalarErrorCertificate where
+  referenceValue : ℝ
+  candidateValue : ℝ
+  epsilon : ℝ
+  epsilon_nonneg : 0 ≤ epsilon
+  error_bound : |candidateValue - referenceValue| ≤ epsilon
+
+/-- The checker-facing acceptance predicate for a scalar error certificate. -/
+def ScalarErrorCertificate.Accepted (c : ScalarErrorCertificate) : Prop :=
+  |c.candidateValue - c.referenceValue| ≤ c.epsilon
+
+theorem scalar_error_certificate_sound (c : ScalarErrorCertificate) :
+    c.Accepted := c.error_bound
+
 /-- Architecture-neutral video I/O and service-contract identity. -/
 structure VideoContract where
   inputFrames : Nat
