@@ -1,0 +1,29 @@
+name: EIS Video KKA Lean Specification
+
+on:
+  pull_request:
+    paths:
+      - "research/video/lean/**"
+      - ".github/workflows/eis-video-kka-lean.yml"
+  push:
+    branches:
+      - "research/eis-video-problem-kka-independent-001"
+    paths:
+      - "research/video/lean/**"
+      - ".github/workflows/eis-video-kka-lean.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lean-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/video/lean
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lakeDir: research/video/lean
+          build: true
