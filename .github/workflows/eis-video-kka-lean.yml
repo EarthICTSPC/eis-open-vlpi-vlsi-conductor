@@ -20,23 +20,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install elan and resolve Lake dependencies
-        working-directory: research/video/lean
+      - name: Install pinned Lean toolchain
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          "$HOME/.elan/bin/lake" update -R --keep-toolchain
-      - name: Archive generated Lake dependency lock for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: eis-video-kka-lake-manifest-${{ github.run_id }}
-          path: research/video/lean/lake-manifest.json
-          if-no-files-found: error
-          retention-days: 14
-      - name: Build the declared EISVideoKKA library
+      - name: Build the declared EISVideoKKA library using committed Lake lock
         working-directory: research/video/lean
         run: lake build EISVideoKKA
-      - uses: leanprover/lean-action@v1
+      - name: Audit EISVideoKKA axioms
+        uses: leanprover/lean-action@v1
         with:
           lake-package-directory: research/video/lean
           build: false
