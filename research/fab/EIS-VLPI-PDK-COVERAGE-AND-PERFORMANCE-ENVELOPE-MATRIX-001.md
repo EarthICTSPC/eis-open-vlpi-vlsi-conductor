@@ -297,3 +297,77 @@ Open questions:
 - Which source interfaces can be consumed read-only, and is an MCP adapter permitted?
 
 No foundry contact, NDA, PDK access request, metrology data request, paid tool, simulation, GPU, layout, tapeout, fabrication, measurement or fab write/control is authorized by this research artifact.
+
+
+## 15. First populated workload, embodiment and PDK comparison
+
+Status: **initial research population; HOTL review required**. These rows select a useful comparison case, not a frozen architecture, foundry choice, tapeout target or authorization to acquire assets or run fabrication.
+
+### 15.1 Workload row — REDS4 video restoration with VRT
+
+| Field | Initial population |
+|---|---|
+| `workload_id` | `EIS-VIDEO-VSR4-REDS4-001` |
+| Application | Video super-resolution/restoration using the VRT reference implementation on REDS4. |
+| Reference workload profile | Four REDS4 sequences: 000, 011, 015 and 020; 100 frames per sequence (400 frames total) in the planned benchmark inventory. |
+| Diagnostic trace profile | Six-frame temporal window; 64×64 diagnostic crop; 120-channel / 6-head profile; pinned VRT code commit `ed9498a9de21d80cde744b9ab5d3986e1a3bac83`. This is the diagnostic profile, not a claim that the entire benchmark is only 64×64. |
+| Relevant operator | VRT temporal mutual self-attention (TMSA), including self-attention and mutual cross-half attention calls, plus surrounding projections, normalization, residual and MLP operations. |
+| KKA-addressable hypothesis | Interference-based implementation of a declared QK/attention sub-operation and possibly weighted-value accumulation, subject to the normative KKA operator contract and measured same-input quality. |
+| Retained electronic work | QKV projections unless separately qualified; positional encoding; bias/mask handling; concat; output projection; normalization; residual; MLP/GEGLU; windowing and control/data movement unless evidence justifies a different boundary. |
+| Performance contract needed | Same-input output comparison; PSNR, SSIM and LPIPS reported separately; latency/throughput at a declared operating point; complete system energy including laser, coupling, modulation, tuning, receiver/TIA, conversion, control, calibration, memory and host. |
+| Current evidence state | **INCONCLUSIVE** for EIS/KKA acceptance. Instrumentation and synthetic acceptance tests do not constitute a real VRT run, measured KKA equivalence, workload-quality result or energy result. |
+| Workload-to-device implication | A small, reusable complex-transfer/interference primitive is a reasonable first device-characterization target. Do not infer a 6-frame optical input count, 120 physical channels, a fixed MZI count or a final topology from the software window/channel/head dimensions. |
+
+Source/custody constraints: the pinned VRT source is reported as CC-BY-NC-4.0 in the EIS custody work; commercial R&D execution remains blocked pending rightsholder permission/legal review. REDS4 dataset rights and VRT-code rights are distinct. No REDS4 archive/checkpoint acquisition, GPU run or paid compute is authorized by this matrix.
+
+### 15.2 Candidate embodiment row — SOI interferometric KKA primitive
+
+| Field | Initial population |
+|---|---|
+| `embodiment_id` | `EIS-SOI-KKA-INTERFEROMETRIC-PRIMITIVE-CANDIDATE-001` |
+| Design intent | A reusable, electrically programmed SOI interferometric primitive to expose and characterize a useful complex amplitude/phase transfer function for a narrow KKA operator boundary. |
+| Candidate physical ingredients | SOI waveguides; splitter/combiner or MMI structures; one MZI-class interferometric path as a characterization starting point; phase-shifter/heater and electrodes where supported; optical monitor/test ports; receiver interface for a declared readout experiment. |
+| Not fixed | MZI topology, number of stages, network scale, optical operand count, detector architecture, wavelength, polarization, heater count, packaging, or final mapping of QK and weighted-V operations. |
+| Primary component observables | Complex transfer (H(\lambda,T,P_{in},u,pol)); amplitude/phase coupling; insertion/excess loss; extinction; phase efficiency; tuning power; thermal time constant; hysteresis; repeatability; crosstalk; bandwidth; drift and device-to-device variation. |
+| Required domain | To be declared before qualification: wavelength band, polarization, temperature, optical input range, electrical drive range, modulation/frequency range, load, calibration state and reference planes. |
+| First certificate target | A component-level certificate for one measured component revision and embodiment, with explicit domain, metric/norm, uncertainty, calibration/configuration epoch, evidence hashes and exclusions. |
+| Workload relationship | Candidate substrate/primitive for a KKA sub-operation in the REDS4/VRT workload. No claim yet that it replaces conventional SoftMax attention or reproduces VRT output. |
+| Evidence class | ASSUMED candidate architecture; no EIS-measured device evidence. |
+| Qualification gate | Establish model and measurement contract; measure transfer surface and repeatability; correlate the model; qualify receiver/readout; then evaluate composed-network error and same-input workload quality. |
+
+This candidate deliberately starts at the **component certificate** boundary. It does not select an MZI-only product, assert that the smallest MZI is optimal, or lock the full photonic network. A larger or differently engineered SOI device may be preferable if its measured amplitude–phase transfer and stability are more useful.
+
+### 15.3 Candidate PDK rows for the same workload and embodiment
+
+| Candidate PDK / process | Publicly evidenced starting point | Fit to candidate embodiment | Initial coverage assessment | Evidence gaps / next qualification question |
+|---|---|---|---|---|
+| **GlobalFoundries silicon photonics PDK** | GF publicly describes PDKs containing process models, design rules, libraries, silicon-proven models, reliability checks, DRC/LVS and reference flows. Its silicon-photonics material describes a production-proven platform. | High-priority commercial SOI candidate consistent with EIS's SOI-first strategy. Potentially suitable for production-oriented embodiment work, subject to exact process/PDK revision and customer scope. | **PARTIAL / UNKNOWN** for EIS. Public PDK/platform statements do not establish the required MZI/MMI complex-transfer domain, heater interactions, KKA network correlation or EIS metrology access. | Obtain exact permitted PDK revision and qualification-scope statement through an authorized channel; establish whether MMI/MZI, phase-shifter/heater, detector and statistical/corner models cover the required domain and what silicon-correlation residuals are available. No request is made here. |
+| **Advanced Micro Foundry SOI PDK** | Public material describes AMF SOI and SiN-on-SOI platforms, multiple wavelength bands and PDK offerings. | High-priority commercial SOI comparison candidate. Must be assessed as its own process and embodiment, not assumed equivalent to GF. | **PARTIAL / UNKNOWN** for EIS. Public platform information is not component-level evidence for the proposed transfer function. | Establish exact SOI PDK version, device library, model domains, heater/phase-shifter options, silicon-correlation scope, wafer-level optical test capability and data rights. No request is made here. |
+| **Open SiEPIC EBeam PDK + openEBL process family** | Public SiEPIC EBeam PDK repository provides KLayout/SiEPIC layout, verification and component-library material. The openEBL process documentation describes 220 nm SOI; passive-only and passive-plus-heater variants are documented. Public project material describes measurement data for openEBL runs and distinguishes mature from beta library devices. | **Strong open research/reference candidate** for reproducible layout generation, DRC/netlist flow, test-structure development and learning how design artifacts connect to fabrication/measurement. Heater-enabled variants make it relevant to an interferometric test vehicle, subject to the specific run's stack and rules. | **PARTIAL** as a research vehicle; **NOT ESTABLISHED** as a production-equivalent substitute for GF/AMF. Public evidence supports an open tool/PDK and process-specific runs, not the exact EIS KKA transfer-function envelope or production qualification. | Pin the exact SiEPIC PDK commit/release and exact openEBL run/process revision; distinguish mature vs beta cells; confirm heater layer/material and availability for the selected run; retrieve lawful measured data and its calibration/uncertainty/genealogy; characterize MZI/MMI complex transfer and variability. Do not mix results from different openEBL process revisions. |
+
+**Open-PDK interpretation:** SiEPIC EBeam/openEBL is included as a first-class comparison row because it provides inspectable artifacts and a public route from layout/verification toward fabricated-device measurements. It is not described as a universal open SOI process, a drop-in GF/AMF PDK, or proof of production-grade yield. The exact run is part of the process identity. A heater-enabled openEBL run is not automatically interchangeable with a passive-only run.
+
+### 15.4 First coverage rows to instantiate in the machine-readable matrix
+
+| Row ID | PDK/process candidate | Component | Parameter / behavior | Workload requirement | Evidence class | Gap |
+|---|---|---|---|---|---|---|
+| `PDK-COV-OPEN-001` | SiEPIC EBeam / exact openEBL run TBD | SOI waveguide + bend | Loss, geometry, wavelength and polarization dependence | Bound propagation/routing loss for the interferometric primitive | FOUNDRY_DECLARED / UNKNOWN pending pinned run evidence | UNKNOWN |
+| `PDK-COV-OPEN-002` | SiEPIC EBeam / heater-enabled openEBL run TBD | MZI-class cell + phase shifter | Complex amplitude/phase transfer vs drive, wavelength and temperature | Establish reusable component transfer certificate | ASSUMED / UNKNOWN | NOT_COVERED until measured and correlated |
+| `PDK-COV-OPEN-003` | SiEPIC EBeam / exact openEBL run TBD | MMI/splitter/combiner | Insertion loss, imbalance, phase and bandwidth | Establish interference primitive input/output contract | FOUNDRY_DECLARED / UNKNOWN pending exact cell/run | UNKNOWN |
+| `PDK-COV-GF-001` | GF SOI PDK / exact revision TBD | MZI / phase shifter / heater | Joint amplitude–phase transfer and thermal interactions | Commercial SOI embodiment comparison | FOUNDRY_DECLARED only at public platform level | UNKNOWN |
+| `PDK-COV-AMF-001` | AMF SOI PDK / exact revision TBD | MZI / phase shifter / heater | Joint amplitude–phase transfer and thermal interactions | Independent commercial SOI embodiment comparison | FOUNDRY_DECLARED only at public platform level | UNKNOWN |
+
+These are **coverage placeholders**, not claims that a named PDK contains a qualified cell or model for every listed behavior. Replace TBD values only with exact, lawfully available release identifiers and evidence.
+
+### 15.5 Recommended comparison protocol
+
+1. Freeze the workload definition and KKA operator boundary independently of any PDK.
+2. Define one common component-level test contract and operating-domain vector. Do not force process-specific geometries to be identical if their design rules differ.
+3. Pin each PDK release, process/run revision, license scope, library and model package by immutable identifier/hash where permitted.
+4. Build process-specific embodiments of the same design intent; record their layout hashes and all process-specific deviations.
+5. Compare component transfer functions, loss, tuning power, stability, uncertainty and variation at common declared operating points.
+6. Keep measured, simulated and foundry-declared results separate. Report model residuals and uncovered domains.
+7. Only after component certificates exist, compose the network error contract and test the workload-level KKA hypothesis against the pinned electronic VRT reference.
+8. Keep process selection open until the evidence supports a decision.
+
+No foundry contact, NDA, PDK access request, measurement request, paid tool, simulation, GPU run, layout/tapeout, fabrication, or fab write/control is authorized by these initial rows.
