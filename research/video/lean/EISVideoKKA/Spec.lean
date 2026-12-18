@@ -1,3 +1,4 @@
+import Mathlib.Data.Real.Basic
 import Mathlib.Data.Fin.Basic
 import Mathlib.Data.Finset.Basic
 import Mathlib.Tactic.Ring
@@ -40,8 +41,6 @@ theorem two_field_interference_identity (z w : Field) :
   simp [intensity, coherentAdd, hermitianRealCross, balancedCrossTerm]
   ring
 
-
-
 /-- Three-field coherent intensity expansion, retaining all pairwise cross-terms. -/
 theorem three_field_interference_identity (x y z : Field) :
     intensity (coherentAdd (coherentAdd x y) z) =
@@ -58,7 +57,7 @@ def phaseTransform (c s : ℝ) (z : Field) : Field :=
 theorem phaseTransform_preserves_intensity (c s : ℝ) (z : Field)
     (hunit : c ^ 2 + s ^ 2 = 1) :
     intensity (phaseTransform c s z) = intensity z := by
-  rw [intensity, phaseTransform]
+  simp only [intensity, phaseTransform]
   calc
     (c * z.re - s * z.im) ^ 2 + (s * z.re + c * z.im) ^ 2 =
         (c ^ 2 + s ^ 2) * (z.re ^ 2 + z.im ^ 2) := by ring
@@ -82,8 +81,6 @@ structure OperandSchedule (n : Nat) where
   data : FieldPair n
   programmedPhase : Fin n → ℝ
   controlsStatic : Prop
-
-
 
 /-- Detector calibration identity and reference-plane provenance.
 These fields are assumptions supplied by qualified evidence, not proved by Lean. -/
