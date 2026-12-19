@@ -21,7 +21,7 @@ The initial draft's port-to-port reachability relation was insufficient: an opti
 - Explicit input/output boundary ports and directions.
 - A directed component-edge relation induced by each declared connection.
 - Transitive component reachability from the declared input component to output component.
-- An explicit two-arm passive-MZI graph fixture and a kernel-checked reachability theorem for one declared route through arm A.
+- An explicit two-arm passive-MZI graph fixture and a reachability theorem proof candidate for one declared route through arm A.
 
 The connectivity theorem proves only graph reachability under the declared component abstraction. It does not prove that an abstract coupler or waveguide has a valid physical internal transfer path. That requires a separately versioned component model contract.
 
