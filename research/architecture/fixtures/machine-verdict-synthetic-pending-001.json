@@ -1,0 +1,88 @@
+{
+  "contract_id": "EIS-MACHINE-VERDICT-CONTRACT-001",
+  "contract_version": "0.1.0",
+  "fixture_class": "SYNTHETIC_CONTRACT_FIXTURE_NOT_AUTHENTICATED_EVIDENCE",
+  "verdict_record": {
+    "verdict_id": "vrd-synthetic-0001",
+    "outcome": "INCONCLUSIVE",
+    "reason_codes": [
+      "HOTL_MEANING_REVIEW_PENDING"
+    ],
+    "task_id": "task-synth-001",
+    "attempt_id": "attempt-synth-001",
+    "evidence_snapshot_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+    "policy_digest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "contract_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "evaluator_identity": {
+      "evaluator_id": "synthetic-conductor-evaluator",
+      "evaluator_version": "0.1.0-draft",
+      "principal_id": "fixture:synthetic-only",
+      "environment_attestation_digest": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "ledger_sequence": 108,
+    "canonicalization_alg": "JCS-RFC8785",
+    "signature": {
+      "key_id": "fixture-not-a-key",
+      "algorithm": "Ed25519",
+      "signature_b64": "c3ludGhldGljLW9ubHk=",
+      "signed_payload_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  "ledger_evidence": {
+    "checkpoint_sequence": 107,
+    "checkpoint_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+    "external_anchor_ref": "synthetic-only:not-an-authenticated-anchor",
+    "trust_registry_digest": "6666666666666666666666666666666666666666666666666666666666666666",
+    "revocation_state": {
+      "head_sequence": 12,
+      "applied_sequence": 12,
+      "revoked_key_ids": [],
+      "revoked_artifact_digests": []
+    },
+    "nonce_record": {
+      "nonce_id": "nonce-synth-9001",
+      "task_id": "task-synth-001",
+      "attempt_id": "attempt-synth-001",
+      "contract_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+      "verifier_scope": "trust-boundary-v1",
+      "input_set_digest": "7777777777777777777777777777777777777777777777777777777777777777",
+      "expires_at_sequence": 200,
+      "state": "ACCEPTED",
+      "bound_report_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "kernel_evidence": {
+      "expected_import_cone_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+      "observed_import_cone_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+      "axiom_inventory_digest": "9999999999999999999999999999999999999999999999999999999999999999",
+      "allowed_axiom_policy_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "contains_sorry_ax": false,
+      "replay_receipt_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "signature_module_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "non_vacuity_receipt_digest": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    },
+    "expected_input_multiset": [
+      {
+        "role": "SYNTH_CORPUS_ARCHIVE",
+        "sha256": "1212121212121212121212121212121212121212121212121212121212121212",
+        "size_bytes": 1024,
+        "multiplicity_policy": "UNIQUE",
+        "custody_receipt_digest": "1313131313131313131313131313131313131313131313131313131313131313"
+      },
+      {
+        "role": "SYNTH_MODEL_WEIGHTS",
+        "sha256": "1414141414141414141414141414141414141414141414141414141414141414",
+        "size_bytes": 2048,
+        "multiplicity_policy": "UNIQUE",
+        "custody_receipt_digest": "1515151515151515151515151515151515151515151515151515151515151515"
+      }
+    ]
+  },
+  "hotl_gate_record": {
+    "required_for_promotion": true,
+    "state": "PENDING",
+    "scope_boundary": "SYNTHETIC_ONLY",
+    "meaning_review_receipt_digest": null,
+    "approval_receipt_digest": null,
+    "synthetic_ci_is_not_custody": true
+  }
+}

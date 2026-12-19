@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.com/schemas/eis-machine-verdict-contract-001.schema.json",
+  "title": "EIS Machine Verdict Contract 001",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract_id", "contract_version", "fixture_class", "verdict_record", "ledger_evidence", "hotl_gate_record"],
+  "properties": {
+    "contract_id": { "const": "EIS-MACHINE-VERDICT-CONTRACT-001" },
+    "contract_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "fixture_class": { "const": "SYNTHETIC_CONTRACT_FIXTURE_NOT_AUTHENTICATED_EVIDENCE" },
+    "verdict_record": { "$ref": "#/$defs/MachineVerdictRecord" },
+    "ledger_evidence": { "$ref": "#/$defs/LedgerEvidence" },
+    "hotl_gate_record": { "$ref": "#/$defs/HOTLGateRecord" }
+  },
+  "$defs": {
+    "Digest": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "MachineVerdictRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["verdict_id", "outcome", "reason_codes", "task_id", "attempt_id", "evidence_snapshot_digest", "policy_digest", "contract_digest", "evaluator_identity", "ledger_sequence", "canonicalization_alg", "signature"],
+      "properties": {
+        "verdict_id": { "type": "string", "minLength": 1 },
+        "outcome": { "enum": ["ACCEPT", "REJECT", "INCONCLUSIVE"] },
+        "reason_codes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+        "task_id": { "type": "string", "minLength": 1 },
+        "attempt_id": { "type": "string", "minLength": 1 },
+        "evidence_snapshot_digest": { "$ref": "#/$defs/Digest" },
+        "policy_digest": { "$ref": "#/$defs/Digest" },
+        "contract_digest": { "$ref": "#/$defs/Digest" },
+        "evaluator_identity": {
+          "type": "object", "additionalProperties": false,
+          "required": ["evaluator_id", "evaluator_version", "principal_id", "environment_attestation_digest"],
+          "properties": {
+            "evaluator_id": { "type": "string", "minLength": 1 },
+            "evaluator_version": { "type": "string", "minLength": 1 },
+            "principal_id": { "type": "string", "minLength": 1 },
+            "environment_attestation_digest": { "$ref": "#/$defs/Digest" }
+          }
+        },
+        "ledger_sequence": { "type": "integer", "minimum": 1 },
+        "canonicalization_alg": { "const": "JCS-RFC8785" },
+        "signature": {
+          "type": "object", "additionalProperties": false,
+          "required": ["key_id", "algorithm", "signature_b64", "signed_payload_digest"],
+          "properties": {
+            "key_id": { "type": "string", "minLength": 1 },
+            "algorithm": { "enum": ["Ed25519", "ECDSA-P256-SHA256"] },
+            "signature_b64": { "type": "string", "pattern": "^[A-Za-z0-9+/]+={0,2}$" },
+            "signed_payload_digest": { "$ref": "#/$defs/Digest" }
+          }
+        }
+      }
+    },
+    "LedgerEvidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["checkpoint_sequence", "checkpoint_digest", "external_anchor_ref", "trust_registry_digest", "revocation_state", "nonce_record", "kernel_evidence", "expected_input_multiset"],
+      "properties": {
+        "checkpoint_sequence": { "type": "integer", "minimum": 1 },
+        "checkpoint_digest": { "$ref": "#/$defs/Digest" },
+        "external_anchor_ref": { "type": "string", "minLength": 1 },
+        "trust_registry_digest": { "$ref": "#/$defs/Digest" },
+        "revocation_state": {
+          "type": "object", "additionalProperties": false,
+          "required": ["head_sequence", "applied_sequence", "revoked_key_ids", "revoked_artifact_digests"],
+          "properties": {
+            "head_sequence": { "type": "integer", "minimum": 0 },
+            "applied_sequence": { "type": "integer", "minimum": 0 },
+            "revoked_key_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+            "revoked_artifact_digests": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/Digest" } }
+          }
+        },
+        "nonce_record": {
+          "type": "object", "additionalProperties": false,
+          "required": ["nonce_id", "task_id", "attempt_id", "contract_digest", "verifier_scope", "input_set_digest", "expires_at_sequence", "state", "bound_report_digest"],
+          "properties": {
+            "nonce_id": { "type": "string", "minLength": 1 },
+            "task_id": { "type": "string", "minLength": 1 },
+            "attempt_id": { "type": "string", "minLength": 1 },
+            "contract_digest": { "$ref": "#/$defs/Digest" },
+            "verifier_scope": { "type": "string", "minLength": 1 },
+            "input_set_digest": { "$ref": "#/$defs/Digest" },
+            "expires_at_sequence": { "type": "integer", "minimum": 1 },
+            "state": { "enum": ["ISSUED", "CLAIMED", "ACCEPTED", "REJECTED", "EXPIRED"] },
+            "bound_report_digest": { "oneOf": [{ "$ref": "#/$defs/Digest" }, { "type": "null" }] }
+          }
+        },
+        "kernel_evidence": {
+          "type": "object", "additionalProperties": false,
+          "required": ["expected_import_cone_digest", "observed_import_cone_digest", "axiom_inventory_digest", "allowed_axiom_policy_digest", "contains_sorry_ax", "replay_receipt_digest", "signature_module_digest", "non_vacuity_receipt_digest"],
+          "properties": {
+            "expected_import_cone_digest": { "$ref": "#/$defs/Digest" },
+            "observed_import_cone_digest": { "$ref": "#/$defs/Digest" },
+            "axiom_inventory_digest": { "$ref": "#/$defs/Digest" },
+            "allowed_axiom_policy_digest": { "$ref": "#/$defs/Digest" },
+            "contains_sorry_ax": { "type": "boolean" },
+            "replay_receipt_digest": { "$ref": "#/$defs/Digest" },
+            "signature_module_digest": { "$ref": "#/$defs/Digest" },
+            "non_vacuity_receipt_digest": { "$ref": "#/$defs/Digest" }
+          }
+        },
+        "expected_input_multiset": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["role", "sha256", "size_bytes", "multiplicity_policy", "custody_receipt_digest"],
+            "properties": {
+              "role": { "type": "string", "minLength": 1 },
+              "sha256": { "$ref": "#/$defs/Digest" },
+              "size_bytes": { "type": "integer", "minimum": 0 },
+              "multiplicity_policy": { "enum": ["UNIQUE", "CONTRACT_MULTISET"] },
+              "custody_receipt_digest": { "$ref": "#/$defs/Digest" }
+            }
+          }
+        }
+      }
+    },
+    "HOTLGateRecord": {
+      "type": "object", "additionalProperties": false,
+      "required": ["required_for_promotion", "state", "scope_boundary", "meaning_review_receipt_digest", "approval_receipt_digest", "synthetic_ci_is_not_custody"],
+      "properties": {
+        "required_for_promotion": { "const": true },
+        "state": { "enum": ["PENDING", "APPROVED", "DENIED", "EXPIRED", "REVOKED"] },
+        "scope_boundary": { "enum": ["SYNTHETIC_ONLY", "STAGED_CUSTODY_REVIEW", "RESTRICTED_FAB_GATE"] },
+        "meaning_review_receipt_digest": { "oneOf": [{ "$ref": "#/$defs/Digest" }, { "type": "null" }] },
+        "approval_receipt_digest": { "oneOf": [{ "$ref": "#/$defs/Digest" }, { "type": "null" }] },
+        "synthetic_ci_is_not_custody": { "const": true }
+      }
+    }
+  }
+}
