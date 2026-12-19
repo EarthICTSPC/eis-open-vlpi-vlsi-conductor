@@ -1,6 +1,12 @@
 name: EIS PIC101 Lean contract
 
 on:
+  push:
+    branches:
+      - research/eis-conductor-pic101-pilot-contract-001
+    paths:
+      - "formal/EIS/PIC101/**"
+      - ".github/workflows/eis-pic101-lean-contract-001.yml"
   pull_request:
     branches:
       - research/eis-machine-verdict-adversarial-matrix-001
