@@ -1,0 +1,17 @@
+{
+  "receipt_id": "receipt-001",
+  "role": "INPUT_DATA",
+  "artifact_ref": {
+    "role": "INPUT_DATA",
+    "content_id": "cas:input-001",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "size_bytes": 512
+  },
+  "expected_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "observed_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "expected_size_bytes": 512,
+  "observed_size_bytes": 512,
+  "outcome": "VERIFIED",
+  "verified_at_utc": "2026-12-19T12:00:00Z",
+  "verifier_id": "custody-verifier-01"
+}
