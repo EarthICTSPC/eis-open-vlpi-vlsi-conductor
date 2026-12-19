@@ -51,4 +51,4 @@ def evaluate_progress(machine_verdict: str, hotl: dict[str, Any], *, scope: str,
         return False
     return (hotl["status"] == "APPROVED" and hotl["scope"] == scope
             and hotl["evidence_digest"] == evidence_digest
-            and isinstance(hotl["expiry_sequence"],int) and now_sequence <= hotl["expiry_sequence"])
+            and type(hotl["expiry_sequence"]) is int and now_sequence <= hotl["expiry_sequence"])
