@@ -1,0 +1,47 @@
+{
+  "schema_version": "EIS-LEAN-OBLIGATION-TRACE-1.0",
+  "artifact_id": "EIS-PR146-LEAN-DIAGNOSTIC-TRACE-001",
+  "trace_status": "INCOMPLETE",
+  "inputs": {
+    "source_commit": "9e0c69a1c20ad55c74dbc494636ed23abbed93eb",
+    "lean_version": "4.36.0",
+    "lake_manifest_sha256": null,
+    "spec_sha256": null,
+    "policy_id": "EIS-LEAN-OBLIGATION-TRACING-POLICY-1.0"
+  },
+  "build": {
+    "status": "FAIL",
+    "command": "cd research/video/lean && lake build EISVideoKKA",
+    "exit_code": 1,
+    "log_sha256": null
+  },
+  "axiom_audit": {
+    "status": "SKIPPED",
+    "passed": null,
+    "allowlist": [
+      "propext",
+      "Quot.sound"
+    ],
+    "inventory_sha256": null,
+    "sorry_source_count": null,
+    "sorryAx_declaration_count": null
+  },
+  "obligations": [],
+  "policy_checks": [
+    {
+      "policy_id": "NO_ELECTRONIC_SOFTMAX_IN_DECLARED_KKA_PATH",
+      "status": "UNKNOWN",
+      "evidence_ref": null
+    },
+    {
+      "policy_id": "NO_UNDECLARED_TOPOLOGY_LOCK_IN",
+      "status": "UNKNOWN",
+      "evidence_ref": null
+    },
+    {
+      "policy_id": "NO_PHYSICAL_CLAIM_FROM_LEAN_PROOF",
+      "status": "PASS",
+      "evidence_ref": "research/video/lean/EISVideoKKA/Spec.lean"
+    }
+  ]
+}
