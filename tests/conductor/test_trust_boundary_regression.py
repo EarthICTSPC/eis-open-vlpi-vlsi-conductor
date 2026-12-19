@@ -71,6 +71,8 @@ class TrustBoundaryRegressionTests(unittest.TestCase):
         self.assertFalse(evaluate_progress("ACCEPT",hotl,scope="release:synthetic",evidence_digest=digest("other"),now_sequence=18))
         self.assertFalse(evaluate_progress("ACCEPT",hotl,scope="release:synthetic",evidence_digest=digest("snapshot"),now_sequence=21))
         self.assertTrue(evaluate_progress("ACCEPT",hotl,scope="release:synthetic",evidence_digest=digest("snapshot"),now_sequence=18))
+        boolean_expiry = dict(hotl, expiry_sequence=True)
+        self.assertFalse(evaluate_progress("ACCEPT",boolean_expiry,scope="release:synthetic",evidence_digest=digest("snapshot"),now_sequence=0))
 
     def test_unknown_fields_and_bad_digest_reject(self):
         data=snapshot(); data["extra"]=True
