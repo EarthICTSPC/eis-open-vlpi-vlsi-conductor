@@ -35,7 +35,7 @@ class TrustBoundaryRegressionTests(unittest.TestCase):
 
     def test_task_attempt_nonce_and_contract_are_bound(self):
         for field in ("task_id","attempt_id","nonce_id","contract_digest"):
-            data=snapshot(); data[field]="wrong"
+            data=snapshot(); data[field]=digest("wrong") if field == "contract_digest" else "wrong"
             self.assertEqual(self.evaluate(data)["reason_codes"],["ATTEMPT_BINDING_MISMATCH"])
 
     def test_missing_or_unlisted_input_rejects(self):
