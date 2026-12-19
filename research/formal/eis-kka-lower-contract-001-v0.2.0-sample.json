@@ -1,0 +1,115 @@
+{
+  "task": {
+    "task_id": "EIS-KKA-LOWER-REVIEW-SAMPLE-001",
+    "contract_id": "EIS-KKA-LOWER-CONTRACT-001",
+    "contract_version": "0.2.0",
+    "plane": "LOWERING_CONTRACT_TO_LAYOUT_SIM_FAB",
+    "assigned_agent": "sample-only",
+    "upstream_lift_ref": {
+      "lift_task_id": "UNBOUND",
+      "physlib_candidate_id": "UNBOUND",
+      "physlib_candidate_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "manifest_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "workload_context": {
+      "workload_id": "EIS-VIDEO-PROBLEM-SPECIFICATION-001",
+      "specification_id": "EIS-VIDEO-PROBLEM-SPECIFICATION-001",
+      "specification_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "service_profile_id": null,
+      "source_provenance": [
+        {
+          "source_id": "EIS-authored-video-problem-spec",
+          "source_commit_or_version": null,
+          "rights_status": "EIS_AUTHORED",
+          "custody_status": "NOT_REQUIRED"
+        }
+      ]
+    },
+    "requested_lowering_stage": "SCHEDULE_BINDING",
+    "schedule_binding": {
+      "op_id": "UNBOUND",
+      "step_id": "UNBOUND",
+      "cfg_id": "UNBOUND",
+      "step_count_k": null,
+      "channel_count_m": null
+    },
+    "inputs_and_hashes": [],
+    "authorization_gates": {
+      "g1_execution_approved": false,
+      "embodiment_binding_approved": false,
+      "paid_sim_approved": false,
+      "fab_release_approved": false
+    },
+    "policy_constraints": {
+      "forbid_electronic_softmax_in_kka_path": true,
+      "forbid_hardware_or_topology_selection": true,
+      "forbid_paid_external_sim": true,
+      "preserve_track_a_pr_115": true,
+      "preserve_issue_117_baseline": true,
+      "require_custody_receipts": true,
+      "quarantine_unverified_layout_bundles": true
+    }
+  },
+  "result": {
+    "task_id": "EIS-KKA-LOWER-REVIEW-SAMPLE-001",
+    "attempt_id": "NO-EXECUTION",
+    "agent_id": "sample-only",
+    "status": "INCONCLUSIVE",
+    "completed_lowering_stage": "NONE",
+    "stage_gate_evaluations": [
+      {
+        "gate_id": "g1_execution_approved",
+        "status": "NOT_EVALUATED",
+        "evidence_ref": null
+      }
+    ],
+    "outputs_and_hashes": [],
+    "electronic_softmax_in_kka_path": "UNKNOWN",
+    "custody_receipts": [],
+    "equivalence_checks": {
+      "schedule_ids_match": "NOT_EVALUATED",
+      "physlib_candidate_hash_match": "NOT_EVALUATED",
+      "error_bound": {
+        "status": "NOT_EVALUATED",
+        "epistemic_tag": "UNKNOWN",
+        "value": null,
+        "unit": null,
+        "evidence_ref": null
+      }
+    },
+    "telemetry_summary": {
+      "PSNR": {
+        "value": null,
+        "epistemic_tag": "UNKNOWN",
+        "evidence_class": "NOT_EVALUATED",
+        "unit": null,
+        "evidence_ref": null
+      },
+      "SSIM": {
+        "value": null,
+        "epistemic_tag": "UNKNOWN",
+        "evidence_class": "NOT_EVALUATED",
+        "unit": null,
+        "evidence_ref": null
+      },
+      "LPIPS": {
+        "value": null,
+        "epistemic_tag": "UNKNOWN",
+        "evidence_class": "NOT_EVALUATED",
+        "unit": null,
+        "evidence_ref": null
+      },
+      "energy_claim": {
+        "value": null,
+        "epistemic_tag": "UNKNOWN",
+        "evidence_class": "NOT_EVALUATED",
+        "unit": null,
+        "evidence_ref": null
+      }
+    },
+    "assumptions": [],
+    "uncertainty": [],
+    "unresolved_obligations": [],
+    "quarantined": true
+  }
+}
