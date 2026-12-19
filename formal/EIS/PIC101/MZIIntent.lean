@@ -3,9 +3,11 @@ import Std
 /-!
 EIS PIC 101 — architecture-neutral passive MZI graph contract.
 
-This module specifies abstract graph well-formedness and a port-level
-connectivity relation. It does not prove PDK compatibility, geometric DRC,
-optical behavior, manufacturability, or measured performance.
+The connectivity relation is component-level: declared connections join
+ports owned by components, and the component model supplies the internal
+port-to-port behavior. This is an abstract graph contract only. It does not
+prove PDK compatibility, geometric DRC, optical behavior, manufacturability,
+or measured performance.
 -/
 
 namespace EIS.PIC101
@@ -43,6 +45,8 @@ structure Intent where
   connections : List Connection
   inputPort : String
   outputPort : String
+  inputComponent : String
+  outputComponent : String
   deriving Repr
 
 def UniqueIds (xs : List String) : Prop :=
@@ -63,19 +67,22 @@ def HasPort (i : Intent) (pid : String) : Prop :=
 def PortOwnedByKnownComponent (i : Intent) (p : Port) : Prop :=
   HasComponent i p.owner
 
-def ConnectionExists (i : Intent) (source target : String) : Prop :=
+/-- A connection induces a directed edge between its endpoint components. -/
+def ComponentEdge (i : Intent) (from to : String) : Prop :=
   ∃ c, c ∈ i.connections ∧
-    c.sourcePort = source ∧ c.targetPort = target
+    ∃ src dst, src ∈ i.ports ∧ dst ∈ i.ports ∧
+      c.sourcePort = src.id ∧ c.targetPort = dst.id ∧
+      src.owner = from ∧ dst.owner = to
 
-/-- Reachability is purely graph-level: it says nothing about optical transfer. -/
-inductive PortReachable (i : Intent) : String → String → Prop where
-  | refl (p : String) : PortReachable i p p
-  | edge {a b : String} : ConnectionExists i a b → PortReachable i a b
+inductive ComponentReachable (i : Intent) : String → String → Prop where
+  | refl (c : String) : ComponentReachable i c c
+  | edge {a b : String} : ComponentEdge i a b → ComponentReachable i a b
   | trans {a b c : String} :
-      PortReachable i a b → PortReachable i b c → PortReachable i a c
+      ComponentReachable i a b → ComponentReachable i b c →
+      ComponentReachable i a c
 
 def BoundaryConnected (i : Intent) : Prop :=
-  PortReachable i i.inputPort i.outputPort
+  ComponentReachable i i.inputComponent i.outputComponent
 
 def ConnectionWellTyped (i : Intent) (c : Connection) : Prop :=
   ∃ src dst : Port,
@@ -99,7 +106,6 @@ def BoundaryDirectionsValid (i : Intent) : Prop :=
   (∃ p ∈ i.ports, p.id = i.inputPort ∧ p.direction = Direction.out) ∧
   (∃ p ∈ i.ports, p.id = i.outputPort ∧ p.direction = Direction.in)
 
-/-- Abstract contract only; geometry and physical path length are out of scope. -/
 def GraphWellFormed (i : Intent) : Prop :=
   UniqueIds (componentIds i) ∧
   UniqueIds (portIds i) ∧
@@ -107,9 +113,11 @@ def GraphWellFormed (i : Intent) : Prop :=
   AllConnectionsWellTyped i ∧
   BoundaryPortsExist i ∧
   BoundaryDirectionsValid i ∧
+  HasComponent i i.inputComponent ∧
+  HasComponent i i.outputComponent ∧
   BoundaryConnected i
 
-/-- A deliberately abstract path-length constraint; no geometry is implied. -/
+/-- Abstract parameter constraint only; it does not realize physical geometry. -/
 structure PathLengthRequirement where
   armA_um : Nat
   armB_um : Nat
@@ -154,16 +162,39 @@ def mziIntent : Intent where
   ]
   inputPort := "P_IN"
   outputPort := "P_OUT"
+  inputComponent := "C_IN"
+  outputComponent := "C_OUT"
 
 theorem mzi_boundary_connected : BoundaryConnected mziIntent := by
-  have e1 : ConnectionExists mziIntent "P_IN" "P_S_IN" := by
-    refine ⟨⟨"P_IN", "P_S_IN"⟩, ?_, rfl, rfl⟩
-    simp [mziIntent]
-  have e2 : ConnectionExists mziIntent "P_S_IN" "P_S_A" := by
-    -- The split operation is represented by component-internal connectivity,
-    -- not a fabricated wire edge. This path proof therefore follows the
-    -- declared external connections only and cannot cross the splitter.
-    exact False.elim (by simp [ConnectionExists, mziIntent])
-  exact PortReachable.edge e1
+  have e1 : ComponentEdge mziIntent "C_IN" "C_SPLIT" := by
+    refine ⟨⟨"P_IN", "P_S_IN"⟩, ?_, ⟨"P_IN", "C_IN", .out, .te⟩,
+      ⟨"P_S_IN", "C_SPLIT", .in, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    · simp [mziIntent]
+    · simp [mziIntent]
+    · simp [mziIntent]
+  have e2 : ComponentEdge mziIntent "C_SPLIT" "C_ARM_A" := by
+    refine ⟨⟨"P_S_A", "P_A_IN"⟩, ?_, ⟨"P_S_A", "C_SPLIT", .out, .te⟩,
+      ⟨"P_A_IN", "C_ARM_A", .in, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    · simp [mziIntent]
+    · simp [mziIntent]
+    · simp [mziIntent]
+  have e3 : ComponentEdge mziIntent "C_ARM_A" "C_COMBINE" := by
+    refine ⟨⟨"P_A_OUT", "P_C_A"⟩, ?_, ⟨"P_A_OUT", "C_ARM_A", .out, .te⟩,
+      ⟨"P_C_A", "C_COMBINE", .in, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    · simp [mziIntent]
+    · simp [mziIntent]
+    · simp [mziIntent]
+  have e4 : ComponentEdge mziIntent "C_COMBINE" "C_OUT" := by
+    refine ⟨⟨"P_C_OUT", "P_OUT"⟩, ?_, ⟨"P_C_OUT", "C_COMBINE", .out, .te⟩,
+      ⟨"P_OUT", "C_OUT", .in, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    · simp [mziIntent]
+    · simp [mziIntent]
+    · simp [mziIntent]
+  exact ComponentReachable.trans
+    (ComponentReachable.trans
+      (ComponentReachable.trans (ComponentReachable.edge e1)
+        (ComponentReachable.edge e2))
+      (ComponentReachable.edge e3))
+    (ComponentReachable.edge e4)
 
 end EIS.PIC101
