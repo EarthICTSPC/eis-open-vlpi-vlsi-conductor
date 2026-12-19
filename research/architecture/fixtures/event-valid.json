@@ -1,0 +1,17 @@
+{
+  "event_id": "evt-001",
+  "event_type": "TASK_SUBMITTED",
+  "event_version": "1.0.0",
+  "task_id": "task-demo-001",
+  "sequence": 1,
+  "occurred_at_utc": "2026-12-19T12:00:00Z",
+  "producer_service": "task-api",
+  "payload_ref": {
+    "role": "TASK_ENVELOPE",
+    "content_id": "cas:task-001",
+    "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "size_bytes": 128
+  },
+  "previous_event_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "event_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+}

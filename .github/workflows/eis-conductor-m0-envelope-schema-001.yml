@@ -1,0 +1,37 @@
+name: EIS Conductor M0 Envelope Schema
+
+on:
+  pull_request:
+    paths:
+      - "research/architecture/schemas/eis-conductor-envelope-contracts-1.0.0.schema.json"
+      - "research/architecture/fixtures/**"
+      - "scripts/conductor/validate_m0_envelope_fixtures.py"
+      - ".github/workflows/eis-conductor-m0-envelope-schema-001.yml"
+  push:
+    branches:
+      - research/eis-conductor-m0-contract-freeze-001
+    paths:
+      - "research/architecture/schemas/eis-conductor-envelope-contracts-1.0.0.schema.json"
+      - "research/architecture/fixtures/**"
+      - "scripts/conductor/validate_m0_envelope_fixtures.py"
+      - ".github/workflows/eis-conductor-m0-envelope-schema-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-envelope-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned Draft 2020-12 validator
+        run: python -m pip install --disable-pip-version-check jsonschema==4.24.0 rfc3339-validator==0.1.4
+      - name: Validate schema and positive/negative fixtures
+        run: python scripts/conductor/validate_m0_envelope_fixtures.py

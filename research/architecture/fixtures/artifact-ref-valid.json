@@ -1,0 +1,8 @@
+{
+  "role": "MODEL_WEIGHTS",
+  "content_id": "cas:weights-001",
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "size_bytes": 4096,
+  "media_type": "application/octet-stream",
+  "producer_id": "ingest-service"
+}

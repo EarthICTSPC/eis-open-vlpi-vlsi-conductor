@@ -1,0 +1,26 @@
+{
+  "decision_id": "hotl-decision-001",
+  "approver_id": "human-approver-01",
+  "decision": "APPROVE",
+  "scope_ref": {
+    "id": "stage-scope",
+    "version": "1.0.0",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "contract_ref": {
+    "id": "contract-demo",
+    "version": "1.0.0",
+    "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "policy_ref": {
+    "id": "policy-demo",
+    "version": "1.0.0",
+    "digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+  },
+  "evidence_snapshot_digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "decided_at_utc": "2026-12-19T12:00:00Z",
+  "expires_at_utc": "2026-12-20T12:00:00Z",
+  "conditions": [
+    "NO_EXTERNAL_EXECUTION"
+  ]
+}

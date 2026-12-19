@@ -1,0 +1,20 @@
+{
+  "schema_id": "EIS-CONDUCTOR-TASK-ENVELOPE",
+  "schema_version": "1.0.0",
+  "task_id": "task-demo-001",
+  "attempt_id": "attempt-001",
+  "contract_ref": {
+    "id": "contract-demo",
+    "version": "1.0.0",
+    "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "requested_stage": "FORMAL_LIFT",
+  "input_artifacts": [],
+  "policy_ref": {
+    "id": "policy-demo",
+    "version": "1.0.0",
+    "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "authorization_refs": [],
+  "issued_nonce": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn"
+}

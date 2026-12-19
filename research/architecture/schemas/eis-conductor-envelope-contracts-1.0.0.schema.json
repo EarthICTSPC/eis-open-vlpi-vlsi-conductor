@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.com/schemas/eis-conductor-envelope-contracts-1.0.0.schema.json",
+  "title": "EIS Conductor Envelope Contracts",
+  "description": "Versioned structural contracts for Conductor task, result, event, artifact, custody, verifier and HOTL decision envelopes. Semantic and cryptographic checks are outside JSON Schema.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/TaskEnvelope"
+    },
+    {
+      "$ref": "#/$defs/ResultEnvelope"
+    },
+    {
+      "$ref": "#/$defs/EventEnvelope"
+    },
+    {
+      "$ref": "#/$defs/ArtifactRef"
+    },
+    {
+      "$ref": "#/$defs/CustodyReceipt"
+    },
+    {
+      "$ref": "#/$defs/VerifierReport"
+    },
+    {
+      "$ref": "#/$defs/HOTLDecision"
+    }
+  ],
+  "$defs": {
+    "Digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "Identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/-]*$"
+    },
+    "Timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "EvidenceClass": {
+      "enum": [
+        "NOT_EVALUATED",
+        "SOURCE_RECORD",
+        "DERIVATION",
+        "SIMULATION",
+        "MEASUREMENT"
+      ]
+    },
+    "EpistemicTag": {
+      "enum": [
+        "SOURCE_REPORTED",
+        "ASSUMED",
+        "DERIVED",
+        "UNKNOWN",
+        "MEASURED"
+      ]
+    },
+    "ArtifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "content_id",
+        "sha256",
+        "size_bytes"
+      ],
+      "properties": {
+        "role": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "content_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "sha256": {
+          "$ref": "#/$defs/Digest"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "media_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "producer_id": {
+          "$ref": "#/$defs/Identifier"
+        }
+      }
+    },
+    "TaskEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "schema_version",
+        "task_id",
+        "attempt_id",
+        "contract_ref",
+        "requested_stage",
+        "input_artifacts",
+        "policy_ref",
+        "authorization_refs",
+        "issued_nonce"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "EIS-CONDUCTOR-TASK-ENVELOPE"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "contract_ref": {
+          "$ref": "#/$defs/VersionedDigestRef"
+        },
+        "requested_stage": {
+          "enum": [
+            "APPLICATION_ABSTRACTION",
+            "FORMAL_LIFT",
+            "CANONICAL_DESIGN_INTENT",
+            "SCHEDULE_BINDING",
+            "LAYOUT_GENERATION",
+            "SIM_TRACE",
+            "FAB_PACKAGE",
+            "PHYSICAL_REALIZATION",
+            "MEASUREMENT_QUALIFICATION"
+          ]
+        },
+        "input_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          }
+        },
+        "workload_ref": {
+          "$ref": "#/$defs/VersionedDigestRef"
+        },
+        "design_intent_ref": {
+          "$ref": "#/$defs/VersionedDigestRef"
+        },
+        "embodiment_ref": {
+          "$ref": "#/$defs/VersionedDigestRef"
+        },
+        "policy_ref": {
+          "$ref": "#/$defs/VersionedDigestRef"
+        },
+        "authorization_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          },
+          "uniqueItems": true
+        },
+        "issued_nonce": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        }
+      }
+    },
+    "VersionedDigestRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "ResultEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_id",
+        "schema_version",
+        "task_id",
+        "attempt_id",
+        "worker_identity",
+        "worker_version",
+        "input_digests",
+        "output_artifacts",
+        "claim_refs",
+        "completion_status",
+        "issued_nonce"
+      ],
+      "properties": {
+        "schema_id": {
+          "const": "EIS-CONDUCTOR-RESULT-ENVELOPE"
+        },
+        "schema_version": {
+          "const": "1.0.0"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "worker_identity": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "worker_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "input_digests": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Digest"
+          },
+          "uniqueItems": true
+        },
+        "output_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          }
+        },
+        "claim_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          }
+        },
+        "completion_status": {
+          "enum": [
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED"
+          ]
+        },
+        "issued_nonce": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        }
+      }
+    },
+    "EventEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "event_type",
+        "event_version",
+        "task_id",
+        "sequence",
+        "occurred_at_utc",
+        "producer_service",
+        "payload_ref",
+        "previous_event_digest",
+        "event_digest"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "event_type": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "event_version": {
+          "const": "1.0.0"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "occurred_at_utc": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "producer_service": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "payload_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "previous_event_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "event_digest": {
+          "$ref": "#/$defs/Digest"
+        }
+      }
+    },
+    "CustodyReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_id",
+        "role",
+        "artifact_ref",
+        "expected_sha256",
+        "observed_sha256",
+        "expected_size_bytes",
+        "observed_size_bytes",
+        "outcome",
+        "verified_at_utc",
+        "verifier_id"
+      ],
+      "properties": {
+        "receipt_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "role": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "artifact_ref": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "expected_sha256": {
+          "$ref": "#/$defs/Digest"
+        },
+        "observed_sha256": {
+          "$ref": "#/$defs/Digest"
+        },
+        "expected_size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outcome": {
+          "enum": [
+            "VERIFIED",
+            "MISMATCH",
+            "MISSING",
+            "UNPINNED",
+            "ERROR"
+          ]
+        },
+        "verified_at_utc": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "verifier_id": {
+          "$ref": "#/$defs/Identifier"
+        }
+      }
+    },
+    "VerifierReport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "report_id",
+        "report_version",
+        "verifier_id",
+        "verifier_commit",
+        "task_id",
+        "attempt_id",
+        "issued_nonce",
+        "contract_ref",
+        "input_artifacts",
+        "toolchain_ref",
+        "obligation_results",
+        "build_status",
+        "axiom_audit_status",
+        "issued_at_utc",
+        "canonicalization_profile",
+        "signing_algorithm",
+        "key_id",
+        "signature"
+      ],
+      "properties": {
+        "report_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "report_version": {
+          "const": "1.0.0"
+        },
+        "verifier_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "verifier_commit": {
+          "$ref": "#/$defs/Digest"
+        },
+        "task_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "issued_nonce": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 256
+        },
+        "contract_ref": {
+          "$ref": "#/$defs/VersionedDigestRef"
+        },
+        "input_artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          }
+        },
+        "toolchain_ref": {
+          "$ref": "#/$defs/VersionedDigestRef"
+        },
+        "obligation_results": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "obligation_id",
+              "statement_match",
+              "proof_status",
+              "axiom_audit"
+            ],
+            "properties": {
+              "obligation_id": {
+                "$ref": "#/$defs/Identifier"
+              },
+              "statement_match": {
+                "enum": [
+                  "MATCH",
+                  "MISMATCH",
+                  "MISSING"
+                ]
+              },
+              "proof_status": {
+                "enum": [
+                  "PROVED",
+                  "UNPROVED",
+                  "BUILD_FAILED",
+                  "NOT_EVALUATED"
+                ]
+              },
+              "axiom_audit": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "NOT_RUN"
+                ]
+              }
+            }
+          }
+        },
+        "build_status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_RUN"
+          ]
+        },
+        "axiom_audit_status": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_RUN"
+          ]
+        },
+        "issued_at_utc": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "canonicalization_profile": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "signing_algorithm": {
+          "enum": [
+            "Ed25519"
+          ]
+        },
+        "key_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "HOTLDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision_id",
+        "approver_id",
+        "decision",
+        "scope_ref",
+        "contract_ref",
+        "policy_ref",
+        "evidence_snapshot_digest",
+        "decided_at_utc",
+        "expires_at_utc"
+      ],
+      "properties": {
+        "decision_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "approver_id": {
+          "$ref": "#/$defs/Identifier"
+        },
+        "decision": {
+          "enum": [
+            "APPROVE",
+            "REJECT",
+            "REVOKE"
+          ]
+        },
+        "scope_ref": {
+          "$ref": "#/$defs/VersionedDigestRef"
+        },
+        "contract_ref": {
+          "$ref": "#/$defs/VersionedDigestRef"
+        },
+        "policy_ref": {
+          "$ref": "#/$defs/VersionedDigestRef"
+        },
+        "evidence_snapshot_digest": {
+          "$ref": "#/$defs/Digest"
+        },
+        "decided_at_utc": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "expires_at_utc": {
+          "$ref": "#/$defs/Timestamp"
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Identifier"
+          }
+        }
+      }
+    }
+  }
+}
