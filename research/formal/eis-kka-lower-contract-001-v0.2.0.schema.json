@@ -1,0 +1,740 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.com/schemas/eis-kka-lower-contract-001-v0.2.0.schema.json",
+  "title": "EIS KKA Lowering Task/Result Schema v0.2.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task",
+    "result"
+  ],
+  "properties": {
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "contract_id",
+        "contract_version",
+        "plane",
+        "assigned_agent",
+        "upstream_lift_ref",
+        "workload_context",
+        "requested_lowering_stage",
+        "inputs_and_hashes",
+        "authorization_gates",
+        "policy_constraints"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contract_id": {
+          "const": "EIS-KKA-LOWER-CONTRACT-001"
+        },
+        "contract_version": {
+          "const": "0.2.0"
+        },
+        "plane": {
+          "const": "LOWERING_CONTRACT_TO_LAYOUT_SIM_FAB"
+        },
+        "assigned_agent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "upstream_lift_ref": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lift_task_id",
+            "physlib_candidate_id",
+            "physlib_candidate_sha256",
+            "manifest_sha256"
+          ],
+          "properties": {
+            "lift_task_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "physlib_candidate_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "physlib_candidate_sha256": {
+              "$ref": "#/$defs/Sha256"
+            },
+            "manifest_sha256": {
+              "$ref": "#/$defs/Sha256"
+            }
+          }
+        },
+        "workload_context": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "workload_id",
+            "specification_id",
+            "specification_sha256",
+            "service_profile_id",
+            "source_provenance"
+          ],
+          "properties": {
+            "workload_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "specification_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "specification_sha256": {
+              "$ref": "#/$defs/Sha256"
+            },
+            "service_profile_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_provenance": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/SourceProvenance"
+              }
+            }
+          }
+        },
+        "requested_lowering_stage": {
+          "enum": [
+            "SCHEDULE_BINDING",
+            "LAYOUT_GENERATION",
+            "SIM_TRACE",
+            "FAB_PACKAGE"
+          ]
+        },
+        "schedule_binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "op_id",
+            "step_id",
+            "cfg_id"
+          ],
+          "properties": {
+            "op_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "step_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "cfg_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "step_count_k": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "channel_count_m": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            }
+          }
+        },
+        "inputs_and_hashes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifact_id",
+              "role",
+              "sha256"
+            ],
+            "properties": {
+              "artifact_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "enum": [
+                  "upstream_lift_manifest",
+                  "workload_specification",
+                  "schedule_specification",
+                  "physlib_candidate",
+                  "calibration_record",
+                  "existing_trace",
+                  "other"
+                ]
+              },
+              "sha256": {
+                "$ref": "#/$defs/Sha256"
+              }
+            }
+          }
+        },
+        "authorization_gates": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "g1_execution_approved",
+            "embodiment_binding_approved",
+            "paid_sim_approved",
+            "fab_release_approved"
+          ],
+          "properties": {
+            "g1_execution_approved": {
+              "type": "boolean"
+            },
+            "embodiment_binding_approved": {
+              "type": "boolean"
+            },
+            "paid_sim_approved": {
+              "const": false
+            },
+            "fab_release_approved": {
+              "type": "boolean"
+            }
+          }
+        },
+        "policy_constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "forbid_electronic_softmax_in_kka_path",
+            "forbid_hardware_or_topology_selection",
+            "forbid_paid_external_sim",
+            "preserve_track_a_pr_115",
+            "preserve_issue_117_baseline",
+            "require_custody_receipts",
+            "quarantine_unverified_layout_bundles"
+          ],
+          "properties": {
+            "forbid_electronic_softmax_in_kka_path": {
+              "const": true
+            },
+            "forbid_hardware_or_topology_selection": {
+              "const": true
+            },
+            "forbid_paid_external_sim": {
+              "const": true
+            },
+            "preserve_track_a_pr_115": {
+              "const": true
+            },
+            "preserve_issue_117_baseline": {
+              "const": true
+            },
+            "require_custody_receipts": {
+              "const": true
+            },
+            "quarantine_unverified_layout_bundles": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_id",
+        "attempt_id",
+        "agent_id",
+        "status",
+        "completed_lowering_stage",
+        "stage_gate_evaluations",
+        "outputs_and_hashes",
+        "electronic_softmax_in_kka_path",
+        "custody_receipts",
+        "equivalence_checks",
+        "telemetry_summary",
+        "assumptions",
+        "uncertainty",
+        "unresolved_obligations",
+        "quarantined"
+      ],
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attempt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "agent_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "SUCCEEDED",
+            "FAILED",
+            "PARTIAL",
+            "REJECTED",
+            "INCONCLUSIVE"
+          ]
+        },
+        "completed_lowering_stage": {
+          "enum": [
+            "NONE",
+            "SCHEDULE_BINDING",
+            "LAYOUT_GENERATION",
+            "SIM_TRACE",
+            "FAB_PACKAGE"
+          ]
+        },
+        "stage_gate_evaluations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "gate_id",
+              "status",
+              "evidence_ref"
+            ],
+            "properties": {
+              "gate_id": {
+                "enum": [
+                  "g1_execution_approved",
+                  "embodiment_binding_approved",
+                  "paid_sim_approved",
+                  "fab_release_approved"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "NOT_EVALUATED"
+                ]
+              },
+              "evidence_ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "outputs_and_hashes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifact_id",
+              "sha256",
+              "artifact_role",
+              "quarantined"
+            ],
+            "properties": {
+              "artifact_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "$ref": "#/$defs/Sha256"
+              },
+              "artifact_role": {
+                "enum": [
+                  "lowered_schedule_json",
+                  "abstract_layout_ir",
+                  "gds_layout",
+                  "generator_script",
+                  "sim_report",
+                  "fab_tapeout_bundle",
+                  "other"
+                ]
+              },
+              "quarantined": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "electronic_softmax_in_kka_path": {
+          "enum": [
+            "ABSENT_VERIFIED",
+            "PRESENT",
+            "UNKNOWN"
+          ]
+        },
+        "custody_receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CustodyReceipt"
+          }
+        },
+        "equivalence_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schedule_ids_match",
+            "physlib_candidate_hash_match",
+            "error_bound"
+          ],
+          "properties": {
+            "schedule_ids_match": {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "NOT_EVALUATED"
+              ]
+            },
+            "physlib_candidate_hash_match": {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "NOT_EVALUATED"
+              ]
+            },
+            "error_bound": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "status",
+                "epistemic_tag",
+                "value",
+                "unit",
+                "evidence_ref"
+              ],
+              "properties": {
+                "status": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "NOT_EVALUATED"
+                  ]
+                },
+                "epistemic_tag": {
+                  "$ref": "#/$defs/EpistemicTag"
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "evidence_ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "telemetry_summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "PSNR",
+            "SSIM",
+            "LPIPS",
+            "energy_claim"
+          ],
+          "properties": {
+            "PSNR": {
+              "$ref": "#/$defs/TaggedMetric"
+            },
+            "SSIM": {
+              "$ref": "#/$defs/TaggedMetric"
+            },
+            "LPIPS": {
+              "$ref": "#/$defs/TaggedMetric"
+            },
+            "energy_claim": {
+              "$ref": "#/$defs/TaggedMetric"
+            }
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaggedStatement"
+          }
+        },
+        "uncertainty": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaggedStatement"
+          }
+        },
+        "unresolved_obligations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ObligationRef"
+          }
+        },
+        "quarantined": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "Sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "EpistemicTag": {
+      "enum": [
+        "SOURCE_REPORTED",
+        "ASSUMED",
+        "DERIVED",
+        "UNKNOWN",
+        "MEASURED"
+      ]
+    },
+    "TaggedStatement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "epistemic_tag"
+      ],
+      "properties": {
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "epistemic_tag": {
+          "$ref": "#/$defs/EpistemicTag"
+        }
+      }
+    },
+    "TaggedMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "epistemic_tag",
+        "evidence_class",
+        "unit",
+        "evidence_ref"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "epistemic_tag": {
+          "$ref": "#/$defs/EpistemicTag"
+        },
+        "evidence_class": {
+          "enum": [
+            "NOT_EVALUATED",
+            "SOURCE_RECORD",
+            "DERIVATION",
+            "SIMULATION",
+            "MEASUREMENT"
+          ]
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "SourceProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "source_commit_or_version",
+        "rights_status",
+        "custody_status"
+      ],
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_commit_or_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rights_status": {
+          "enum": [
+            "EIS_AUTHORED",
+            "CLEARED",
+            "RESTRICTED",
+            "PENDING",
+            "UNKNOWN"
+          ]
+        },
+        "custody_status": {
+          "enum": [
+            "VERIFIED",
+            "UNPINNED",
+            "MISSING",
+            "NOT_REQUIRED"
+          ]
+        }
+      }
+    },
+    "CustodyReceipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "artifact_id",
+        "path",
+        "expected_hash",
+        "observed_hash",
+        "expected_size",
+        "observed_size",
+        "manifest_digest",
+        "outcome",
+        "timestamp_utc",
+        "verifier_id"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_hash": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Sha256"
+            }
+          ]
+        },
+        "observed_hash": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/Sha256"
+            }
+          ]
+        },
+        "expected_size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "observed_size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "manifest_digest": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "outcome": {
+          "enum": [
+            "VERIFIED",
+            "MISSING",
+            "MISMATCH",
+            "UNPINNED"
+          ]
+        },
+        "timestamp_utc": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "verifier_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "VERIFIED"
+              }
+            },
+            "required": [
+              "outcome"
+            ]
+          },
+          "then": {
+            "properties": {
+              "expected_hash": {
+                "$ref": "#/$defs/Sha256"
+              },
+              "observed_hash": {
+                "$ref": "#/$defs/Sha256"
+              },
+              "expected_size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "observed_size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "timestamp_utc": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "verifier_id": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
