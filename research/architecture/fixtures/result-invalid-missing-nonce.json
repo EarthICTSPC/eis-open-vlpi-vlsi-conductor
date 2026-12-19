@@ -1,0 +1,12 @@
+{
+  "schema_id": "EIS-CONDUCTOR-RESULT-ENVELOPE",
+  "schema_version": "1.0.0",
+  "task_id": "task-demo-001",
+  "attempt_id": "attempt-001",
+  "worker_identity": "worker-lean-01",
+  "worker_version": "0.1.0",
+  "input_digests": [],
+  "output_artifacts": [],
+  "claim_refs": [],
+  "completion_status": "COMPLETED"
+}
