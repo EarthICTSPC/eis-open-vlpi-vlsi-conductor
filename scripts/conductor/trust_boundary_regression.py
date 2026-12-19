@@ -13,11 +13,14 @@ def validate_shape(value: dict[str, Any]) -> list[str]:
     errors = sorted(VALIDATOR.iter_errors(value), key=lambda e: (list(e.absolute_path), e.message))
     return [f"{'.'.join(map(str, e.absolute_path))}: {e.message}" for e in errors]
 
-def evaluate_snapshot(snapshot: dict[str, Any], *, expected_bindings: list[tuple[str, str]], required_checks: set[str]) -> dict[str, Any]:
-    """Evaluate only synthetic, already-adapted facts; worker claims are never accepted."""
+def evaluate_snapshot(snapshot: dict[str, Any], *, expected_identity: dict[str, str], expected_bindings: list[tuple[str, str]], required_checks: set[str]) -> dict[str, Any]:
+    """Evaluate synthetic adapter fixtures against caller-supplied authoritative expectations."""
     errors = validate_shape(snapshot)
     if errors:
         return {"verdict":"REJECT","reason_codes":["SCHEMA_VIOLATION"],"schema_errors":errors}
+    identity_fields = ("task_id","attempt_id","nonce_id","contract_digest")
+    if any(snapshot[field] != expected_identity.get(field) for field in identity_fields):
+        return {"verdict":"REJECT","reason_codes":["ATTEMPT_BINDING_MISMATCH"]}
     actual = [(item["role"], item["digest"]) for item in snapshot["inputs"]]
     if len(actual) != len(set(actual)):
         return {"verdict":"REJECT","reason_codes":["DUPLICATE_INPUT_BINDING"]}
