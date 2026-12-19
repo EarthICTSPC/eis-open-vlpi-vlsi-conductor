@@ -1,0 +1,35 @@
+{
+  "report_id": "verifier-report-001",
+  "report_version": "1.0.0",
+  "verifier_id": "lean-verifier-01",
+  "verifier_commit": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "task_id": "task-demo-001",
+  "attempt_id": "attempt-001",
+  "issued_nonce": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+  "contract_ref": {
+    "id": "contract-demo",
+    "version": "1.0.0",
+    "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "input_artifacts": [],
+  "toolchain_ref": {
+    "id": "lean-toolchain",
+    "version": "4.36.0",
+    "digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  },
+  "obligation_results": [
+    {
+      "obligation_id": "OBL-001",
+      "statement_match": "MATCH",
+      "proof_status": "PROVED",
+      "axiom_audit": "PASS"
+    }
+  ],
+  "build_status": "PASS",
+  "axiom_audit_status": "PASS",
+  "issued_at_utc": "2026-12-19T12:00:00Z",
+  "canonicalization_profile": "EIS-CANONICAL-JSON-PENDING",
+  "signing_algorithm": "Ed25519",
+  "key_id": "key-placeholder-01",
+  "signature": "PLACEHOLDER-NOT-CRYPTOGRAPHICALLY-VALID"
+}
