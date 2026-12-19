@@ -1,0 +1,46 @@
+name: EIS PIC101 Lean contract
+
+on:
+  pull_request:
+    branches:
+      - research/eis-machine-verdict-adversarial-matrix-001
+    paths:
+      - "formal/EIS/PIC101/**"
+      - ".github/workflows/eis-pic101-lean-contract-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pic101-lean-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # First invocation installs the exact toolchain declared by the
+      # nested project's lean-toolchain without attempting a build before
+      # Lake has generated the dependency manifest.
+      - name: Install pinned Lean toolchain
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal/EIS/PIC101
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+
+      - name: Generate dependency manifest
+        working-directory: formal/EIS/PIC101
+        run: lake update
+
+      - name: Build PIC101 formal contract
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formal/EIS/PIC101
+          build: true
+          test: false
+          lint: false
+          use-github-cache: false
