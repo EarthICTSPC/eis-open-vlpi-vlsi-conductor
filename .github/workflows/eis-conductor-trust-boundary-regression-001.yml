@@ -1,0 +1,26 @@
+name: EIS Conductor trust-boundary regression (synthetic)
+on:
+  pull_request:
+    paths:
+      - "research/architecture/trust-boundary-regression-001.schema.json"
+      - "scripts/conductor/trust_boundary_regression.py"
+      - "tests/conductor/test_trust_boundary_regression.py"
+      - ".github/workflows/eis-conductor-trust-boundary-regression-001.yml"
+  push:
+    branches: ["research/eis-conductor-trust-boundary-regression-001"]
+permissions:
+  contents: read
+jobs:
+  synthetic-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install pinned schema validator
+        run: python -m pip install --disable-pip-version-check "jsonschema==4.24.0"
+      - name: Run synthetic regression tests
+        run: python -m unittest discover -s tests/conductor -p "test_trust_boundary_regression.py" -v

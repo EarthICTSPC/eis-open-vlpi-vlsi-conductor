@@ -1,0 +1,19 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://earthictspc.com/schemas/eis-conductor-trust-boundary-regression-001.json",
+  "title":"EIS Conductor synthetic trust-boundary regression",
+  "oneOf":[{"$ref":"#/$defs/WorkerResult"},{"$ref":"#/$defs/EvidenceSnapshot"}],
+  "$defs":{
+    "Digest":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "WorkerResult":{"type":"object","additionalProperties":false,"required":["kind","task_id","attempt_id","nonce_id","contract_digest","candidate_artifacts","worker_claims"],"properties":{
+      "kind":{"const":"worker_result"},"task_id":{"type":"string","minLength":1},"attempt_id":{"type":"string","minLength":1},"nonce_id":{"type":"string","minLength":1},"contract_digest":{"$ref":"#/$defs/Digest"},"candidate_artifacts":{"type":"array","items":{"$ref":"#/$defs/Digest"}},"worker_claims":{"type":"object"}
+    }},
+    "CheckRecord":{"type":"object","additionalProperties":false,"required":["check_id","status","evidence_digest","producer_class"],"properties":{
+      "check_id":{"type":"string","minLength":1},"status":{"enum":["PASS","FAIL","UNAVAILABLE","NOT_RUN"]},"evidence_digest":{"$ref":"#/$defs/Digest"},"producer_class":{"const":"synthetic_trusted_adapter_fixture"}
+    }},
+    "InputRecord":{"type":"object","additionalProperties":false,"required":["role","digest"],"properties":{"role":{"type":"string","minLength":1},"digest":{"$ref":"#/$defs/Digest"}}},
+    "EvidenceSnapshot":{"type":"object","additionalProperties":false,"required":["kind","task_id","attempt_id","nonce_id","contract_digest","policy_digest","ledger_sequence","inputs","checks"],"properties":{
+      "kind":{"const":"evidence_snapshot"},"task_id":{"type":"string","minLength":1},"attempt_id":{"type":"string","minLength":1},"nonce_id":{"type":"string","minLength":1},"contract_digest":{"$ref":"#/$defs/Digest"},"policy_digest":{"$ref":"#/$defs/Digest"},"ledger_sequence":{"type":"integer","minimum":0},"inputs":{"type":"array","items":{"$ref":"#/$defs/InputRecord"}},"checks":{"type":"array","items":{"$ref":"#/$defs/CheckRecord"}}
+    }}
+  }
+}
