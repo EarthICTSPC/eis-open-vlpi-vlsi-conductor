@@ -32,7 +32,7 @@ The schema is a structural contract candidate. It does not establish semantic va
 | VerifierReport | Not yet supplied | Not yet supplied | Gap |
 | HOTLDecision | Not yet supplied | Not yet supplied | Gap |
 
-**No JSON Schema validator has yet been run.** Fixture filenames express intended outcomes, not observed test results. M0 remains open until all seven definitions have positive and negative coverage and a pinned validator run passes.
+All seven definitions now have positive and negative fixtures (14 fixtures total). A repository validator script and GitHub Actions workflow have been added: `scripts/conductor/validate_m0_envelope_fixtures.py` and `.github/workflows/eis-conductor-m0-envelope-schema-001.yml`. The workflow pins `jsonschema==4.24.0`, checks the schema against Draft 2020-12, and enables `FormatChecker` for date-time fields. **The workflow has not yet been observed passing.** Fixture filenames express expected outcomes, not observed results. M0 remains open until CI passes and semantic/canonicalization gates are addressed.
 
 ## 3. Required semantic checks outside JSON Schema
 
@@ -85,3 +85,4 @@ Until then, status remains **CANDIDATE / NOT ACCEPTED**. No service should treat
 ## 6. Governance boundary
 
 This M0 work is contract and fixture design only. It does not implement the Conductor, run Lean verification, create or use signing keys, run paid simulation, access VRT/REDS4 source or assets, contact foundries, select hardware/topology, fabricate, measure, submit a package, or authorize release. All PRs remain draft/unmerged unless the human owner separately approves integration.
+\n## 7. Current implementation evidence\n\n- Added eight fixtures for the four previously uncovered definitions; the original six fixtures remain unchanged.\n- Added a deterministic Python fixture runner using `Draft202012Validator` and `FormatChecker`.\n- Added a GitHub Actions workflow scoped to changes in the schema, fixtures, validator and workflow.\n- No validator result is claimed until the Actions run for the resulting branch head completes successfully.\n- The `VerifierReport` positive fixture contains a placeholder signature string. Structural validity is not cryptographic validity; no signing key or signature verification was performed.\n- `HOTLDecision` structural timestamp validity does not prove expiry ordering, revocation state or current scope authorization. Those remain semantic checks.\n
