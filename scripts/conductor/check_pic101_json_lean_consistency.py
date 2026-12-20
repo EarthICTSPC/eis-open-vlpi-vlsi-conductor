@@ -96,7 +96,7 @@ def lean_projection(source: str) -> dict[str, list[dict[str, str]]]:
         for a, b in re.findall(r'⟨"([^"]+)", "([^"]+)"⟩', _section(source, "components"))
     ]
     ports = [
-        {"id": a, "component": b, "direction": c.upper(), "optical_type": d.upper()}
+        {"id": a, "component": b, "direction": {"input": "IN", "output": "OUT"}[c], "optical_type": d.upper()}
         for a, b, c, d in re.findall(
             r'⟨"([^"]+)", "([^"]+)", \.(input|output), \.(te|tm)⟩',
             _section(source, "ports"),
