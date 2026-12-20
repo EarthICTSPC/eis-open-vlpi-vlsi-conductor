@@ -52,4 +52,5 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build
+          lake build PIC101
+          test -n "$(find .lake/build/lib/lean -name 'MZIIntent.olean' -print -quit)"
