@@ -84,7 +84,7 @@ def validate_intent(data: dict[str, Any]) -> list[str]:
 
 
 def _section(source: str, name: str) -> str:
-    match = re.search(rf"^  {name} := \\[(.*?)^  \\]", source, re.M | re.S)
+    match = re.search(rf"^  {name} := \[(.*?)^  \]", source, re.M | re.S)
     if not match:
         raise ValueError(f"Lean fixture section not found: {name}")
     return match.group(1)
@@ -98,7 +98,7 @@ def lean_projection(source: str) -> dict[str, list[dict[str, str]]]:
     ports = [
         {"id": a, "component": b, "direction": c.upper(), "optical_type": d.upper()}
         for a, b, c, d in re.findall(
-            r'⟨"([^"]+)", "([^"]+)", \\.(input|output), \\.(te|tm)⟩',
+            r'⟨"([^"]+)", "([^"]+)", \.(input|output), \.(te|tm)⟩',
             _section(source, "ports"),
         )
     ]
