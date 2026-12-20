@@ -54,6 +54,36 @@ def validate_intent(data: dict[str, Any]) -> list[str]:
             errors.append("SAME_COMPONENT_CONNECTION")
         edges.add((src["component"], dst["component"]))
 
+    topology = data.get("topology", {})
+    splitter = topology.get("splitter_component", "C_SPLIT")
+    arms = topology.get("arm_components", ["C_ARM_A", "C_ARM_B"])
+    recombiner = topology.get("recombiner_component", "C_COMBINE")
+
+    def has_path(start: str, target: str) -> bool:
+        seen = {start}
+        queue = deque([start])
+        adjacency: dict[str, set[str]] = {}
+        for source, destination in edges:
+            adjacency.setdefault(source, set()).add(destination)
+        while queue:
+            node = queue.popleft()
+            if node == target:
+                return True
+            for nxt in adjacency.get(node, set()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    queue.append(nxt)
+        return False
+
+    if len(arms) != 2 or arms[0] == arms[1]:
+        errors.append("TWO_DISTINCT_ARMS_NOT_DECLARED")
+    else:
+        for arm in arms:
+            if arm not in component_set:
+                errors.append("ARM_COMPONENT_MISSING")
+            elif not has_path(splitter, arm) or not has_path(arm, recombiner):
+                errors.append("ARM_ROUTE_MISSING")
+
     input_port = data.get("boundary", {}).get("input_port", "P_IN")
     output_port = data.get("boundary", {}).get("output_port", "P_OUT")
     if input_port not in port_by_id or output_port not in port_by_id:
