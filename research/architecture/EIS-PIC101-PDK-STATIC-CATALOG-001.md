@@ -75,6 +75,34 @@ Next read-only work:
 
 If the exact fixed-cell source or port metadata cannot be recovered without executing PDK code, record the mapping as **UNRESOLVED**. Do not infer missing metadata from a screenshot or example layout.
 
+### Fixed-cell discovery and waveguide technology configuration
+
+A pinned recursive Git tree inventory resolved the location of the adiabatic GDS assets. This is a meaningful improvement over the earlier assumption that the cell source path was simply unknown:
+
+| Artifact | Git blob SHA-1 | Size | Static status |
+|---|---|---:|---|
+| `klayout/EBeam/gds/EBeam/ebeam_adiabatic_te1550.gds` | `5c1e37b1951853f77f78a97135f7c28e4ce6c835` | 5,072 bytes | Exact fixed-cell artifact exists in the EBeam library directory. Binary content and cell metadata were not decoded. |
+| `klayout/EBeam/gds/EBeam/ebeam_adiabatic_tm1550.gds` | `de5bd34762fe18b9834e03a95139c487e00597b3` | 5,072 bytes | Corresponding TM fixed-cell artifact exists. Binary content and cell metadata were not decoded. |
+| `klayout/EBeam/CML/EBeam/ebeam_adiabatic_te1550.ice` | `d1f024d81f9bf561df497d942297b0a8eb76d725` | 149,243 bytes | Compact-model artifact exists; not opened or executed. |
+| `klayout/EBeam/WAVEGUIDES.xml` | `003e9c9e3df8dc35548b01d0762fd7311c5d5dfe` | 8,123 bytes | Text inspected. Declares “Strip TE 1550 nm, w=500 nm”, CML EBeam, model `ebeam_wg_integral_1550`, Si layer width 0.5, DevRec width 1.5, Waveguide width 0.5, radius 5.0 and S-bend support. |
+| `klayout/EBeam/EBeam.lyt` | `6b9a305ccbe333ef84c6b121991ce5f9273337be` | 5,193 bytes | Text inspected. Technology EBeam v0.4.53; DBU 0.001; empty connectivity block. |
+| `klayout/EBeam/pymacros/pcells_EBeam/Waveguide.py` | `e0eedc7f42d770c982ebeb37bd42f672907f6f1d` | — | Text inspected. Waveguide PCell choices are loaded from `WAVEGUIDES.xml`; geometry production delegates to SiEPIC `layout_waveguide4`. |
+| `klayout/EBeam/pymacros/pcells_EBeam/Waveguide_Straight.py` | `e6817d205e66051c3575991a5f76e6335173f1f0` | — | Text inspected. Two pin labels `pin1` and `pin2`; Si and DevRec layer parameters; integer geometry dimensions interpreted using layout DBU. |
+
+**Important evidence boundary:** Git tree metadata proves the two fixed-cell files exist at these exact paths and records their object IDs and byte sizes. It does not reveal the GDS internal cell name, port labels, orientations, coordinates, layers, or whether the TE cell's optical pins are compatible with the PIC101 graph. No binary GDS was decoded or opened. Thus the source-backed cell mapping is now **artifact-located but port-unverified**.
+
+The waveguide XML does provide a candidate interface configuration for a 1550 nm TE strip waveguide: nominal 500 nm width and 5.0 µm radius, with Si/DevRec/Waveguide components. This is a technology declaration, not proof that the adiabatic coupler cell uses the same cross-section at all four ports. That interface still needs direct cell metadata evidence.
+
+### Example topology clarification
+
+The static MZI example script loads the library cell `ebeam_y_1550` and uses its `opt1`, `opt2`, and `opt3` pins at both ends of the interferometer. It is explicitly a Y-branch-based example and therefore does not establish the adiabatic 2×2 component's port map. The example contains layout creation/export operations, but none were run during this review.
+
+### Updated Gate 3 decision
+
+**PARTIAL / NOT ACCEPTED — exact adiabatic fixed-cell artifacts located; optical port metadata not yet verified.**
+
+The next required evidence is a non-executing, auditable way to inspect the GDS structure (cell names, text labels, pin-recognition shapes, layer/datatype pairs, and pin coordinates/orientations) and compare it to the documented component contract. A binary parser or KLayout read-only file inspection would itself be a new tooling step; it must not instantiate PCells, create or modify a layout, run DRC/LVS, or invoke any simulator. Until such a method is separately approved and bounded, leave the component-to-graph mapping unresolved.
+
 ## PIC101 mapping questions
 
 - Can one candidate provide a true 2×2 optical coupler with the required port directions and compatible waveguide interfaces?
