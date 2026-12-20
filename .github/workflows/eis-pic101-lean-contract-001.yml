@@ -26,27 +26,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      # First invocation installs the exact toolchain declared by the
-      # nested project's lean-toolchain without attempting a build before
-      # Lake has generated the dependency manifest.
+      # Bootstrap the exact toolchain declared by lean-toolchain before
+      # invoking Lake. lean-action expects a generated lake-manifest.json,
+      # so it cannot be the first step in this standalone package.
       - name: Install pinned Lean toolchain
-        uses: leanprover/lean-action@v1
-        with:
-          lake-package-directory: formal/EIS/PIC101
-          auto-config: false
-          build: false
-          test: false
-          lint: false
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
 
       - name: Generate dependency manifest
         working-directory: formal/EIS/PIC101
-        run: lake update
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake update
+          test -s lake-manifest.json
+          sha256sum lake-manifest.json
 
       - name: Build PIC101 formal contract
-        uses: leanprover/lean-action@v1
-        with:
-          lake-package-directory: formal/EIS/PIC101
-          build: true
-          test: false
-          lint: false
-          use-github-cache: false
+        working-directory: formal/EIS/PIC101
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build
