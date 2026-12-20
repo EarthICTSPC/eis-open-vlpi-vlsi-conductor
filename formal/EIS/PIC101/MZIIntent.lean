@@ -206,14 +206,10 @@ theorem mzi_graph_well_formed : GraphWellFormed mziIntent := by
   · change (["P_IN", "P_S_IN", "P_S_A", "P_S_B", "P_A_IN", "P_A_OUT",
       "P_B_IN", "P_B_OUT", "P_C_A", "P_C_B", "P_C_OUT", "P_OUT"] : List String).Nodup
     decide
-  · intro p hp
-    simp [mziIntent] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    all_goals simp [PortOwnedByKnownComponent, HasComponent, componentIds, mziIntent]
-  · intro c hc
-    simp [mziIntent] at hc
-    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl
-    all_goals simp [ConnectionWellTyped, mziIntent]
+  · unfold AllPortsOwned PortOwnedByKnownComponent HasComponent componentIds mziIntent
+    decide
+  · unfold AllConnectionsWellTyped ConnectionWellTyped mziIntent
+    decide
   · simp [BoundaryPortsExist, HasPort, portIds, mziIntent]
   · simp [BoundaryDirectionsValid, mziIntent]
   · simp [HasComponent, componentIds, mziIntent]
