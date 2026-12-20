@@ -68,11 +68,11 @@ def PortOwnedByKnownComponent (i : Intent) (p : Port) : Prop :=
   HasComponent i p.owner
 
 /-- A connection induces a directed edge between its endpoint components. -/
-def ComponentEdge (i : Intent) (from to : String) : Prop :=
+def ComponentEdge (i : Intent) (srcOwner dstOwner : String) : Prop :=
   ∃ c, c ∈ i.connections ∧
     ∃ src dst, src ∈ i.ports ∧ dst ∈ i.ports ∧
       c.sourcePort = src.id ∧ c.targetPort = dst.id ∧
-      src.owner = from ∧ dst.owner = to
+      src.owner = srcOwner ∧ dst.owner = dstOwner
 
 inductive ComponentReachable (i : Intent) : String → String → Prop where
   | refl (c : String) : ComponentReachable i c c
@@ -200,25 +200,23 @@ theorem mzi_boundary_connected : BoundaryConnected mziIntent := by
 
 /-- Complete abstract graph well-formedness of the declared MZI fixture. -/
 theorem mzi_graph_well_formed : GraphWellFormed mziIntent := by
-  constructor
-  · decide
-  constructor
-  · decide
-  constructor
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, mzi_boundary_connected⟩
+  · change (["C_IN", "C_SPLIT", "C_ARM_A", "C_ARM_B", "C_COMBINE", "C_OUT"] : List String).Nodup
+    decide
+  · change (["P_IN", "P_S_IN", "P_S_A", "P_S_B", "P_A_IN", "P_A_OUT",
+      "P_B_IN", "P_B_OUT", "P_C_A", "P_C_B", "P_C_OUT", "P_OUT"] : List String).Nodup
+    decide
   · intro p hp
-    simp_all [AllPortsOwned, PortOwnedByKnownComponent, HasComponent,
-      componentIds, mziIntent]
-  constructor
+    simp only [mziIntent] at hp
+    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    all_goals simp [PortOwnedByKnownComponent, HasComponent, componentIds, mziIntent]
   · intro c hc
-    simp_all [AllConnectionsWellTyped, ConnectionWellTyped, mziIntent]
-  constructor
-  · decide
-  constructor
-  · decide
-  constructor
-  · decide
-  constructor
-  · decide
-  · exact mzi_boundary_connected
+    simp only [mziIntent] at hc
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl
+    all_goals simp [ConnectionWellTyped, mziIntent]
+  · simp [BoundaryPortsExist, HasPort, portIds, mziIntent]
+  · simp [BoundaryDirectionsValid, mziIntent]
+  · simp [HasComponent, componentIds, mziIntent]
+  · simp [HasComponent, componentIds, mziIntent]
 
 end EIS.PIC101
