@@ -1,0 +1,69 @@
+name: EIS PIC101 Lean contract
+
+on:
+  push:
+    branches:
+      - research/eis-conductor-pic101-pilot-contract-001
+    paths:
+      - "formal/EIS/PIC101/**"
+      - "research/architecture/fixtures/pic101-mzi-intent-001.json"
+      - "scripts/conductor/check_pic101_json_lean_consistency.py"
+      - "tests/conductor/test_pic101_intent.py"
+      - ".github/workflows/eis-pic101-lean-contract-001.yml"
+  pull_request:
+    branches:
+      - research/eis-machine-verdict-adversarial-matrix-001
+    paths:
+      - "formal/EIS/PIC101/**"
+      - "research/architecture/fixtures/pic101-mzi-intent-001.json"
+      - "scripts/conductor/check_pic101_json_lean_consistency.py"
+      - "tests/conductor/test_pic101_intent.py"
+      - ".github/workflows/eis-pic101-lean-contract-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pic101-lean-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Bootstrap the exact toolchain declared by lean-toolchain before
+      # invoking Lake. lean-action expects a generated lake-manifest.json,
+      # so it cannot be the first step in this standalone package.
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Generate dependency manifest
+        working-directory: formal/EIS/PIC101
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake update
+          test -s lake-manifest.json
+          sha256sum lake-manifest.json
+
+      - name: Build PIC101 formal contract
+        working-directory: formal/EIS/PIC101
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build PIC101
+          test -n "$(find .lake/build/lib/lean -name 'MZIIntent.olean' -print -quit)"
+
+      - name: Check JSON to Lean fixture consistency and defect injections
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/conductor/check_pic101_json_lean_consistency.py
+          python3 -m unittest discover -s tests/conductor -p "test_pic101*.py" -v
