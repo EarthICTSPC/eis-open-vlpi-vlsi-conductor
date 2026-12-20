@@ -219,4 +219,64 @@ theorem mzi_graph_well_formed : GraphWellFormed mziIntent := by
   · simp [HasComponent, componentIds, mziIntent]
   · simp [HasComponent, componentIds, mziIntent]
 
+/-- Two distinct directed splitter-to-recombiner routes through distinct arm components. -/
+def TwoDistinctArmRoutes
+    (i : Intent) (splitter armA armB recombiner : String) : Prop :=
+  armA ≠ armB ∧
+  ComponentReachable i splitter armA ∧
+  ComponentReachable i armA recombiner ∧
+  ComponentReachable i splitter armB ∧
+  ComponentReachable i armB recombiner
+
+/-- The declared fixture has a splitter-to-recombiner route through arm A. -/
+theorem mzi_arm_a_routes : 
+    ComponentReachable mziIntent "C_SPLIT" "C_ARM_A" ∧
+    ComponentReachable mziIntent "C_ARM_A" "C_COMBINE" := by
+  have eA1 : ComponentEdge mziIntent "C_SPLIT" "C_ARM_A" := by
+    refine ⟨⟨"P_S_A", "P_A_IN"⟩, ?_, ⟨"P_S_A", "C_SPLIT", .output, .te⟩,
+      ⟨"P_A_IN", "C_ARM_A", .input, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    · simp [mziIntent]
+    · simp [mziIntent]
+    · simp [mziIntent]
+  have eA2 : ComponentEdge mziIntent "C_ARM_A" "C_COMBINE" := by
+    refine ⟨⟨"P_A_OUT", "P_C_A"⟩, ?_, ⟨"P_A_OUT", "C_ARM_A", .output, .te⟩,
+      ⟨"P_C_A", "C_COMBINE", .input, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    · simp [mziIntent]
+    · simp [mziIntent]
+    · simp [mziIntent]
+  exact ⟨ComponentReachable.edge eA1, ComponentReachable.edge eA2⟩
+
+/-- The declared fixture has a splitter-to-recombiner route through arm B. -/
+theorem mzi_arm_b_routes :
+    ComponentReachable mziIntent "C_SPLIT" "C_ARM_B" ∧
+    ComponentReachable mziIntent "C_ARM_B" "C_COMBINE" := by
+  have eB1 : ComponentEdge mziIntent "C_SPLIT" "C_ARM_B" := by
+    refine ⟨⟨"P_S_B", "P_B_IN"⟩, ?_, ⟨"P_S_B", "C_SPLIT", .output, .te⟩,
+      ⟨"P_B_IN", "C_ARM_B", .input, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    · simp [mziIntent]
+    · simp [mziIntent]
+    · simp [mziIntent]
+  have eB2 : ComponentEdge mziIntent "C_ARM_B" "C_COMBINE" := by
+    refine ⟨⟨"P_B_OUT", "P_C_B"⟩, ?_, ⟨"P_B_OUT", "C_ARM_B", .output, .te⟩,
+      ⟨"P_C_B", "C_COMBINE", .input, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    · simp [mziIntent]
+    · simp [mziIntent]
+    · simp [mziIntent]
+  exact ⟨ComponentReachable.edge eB1, ComponentReachable.edge eB2⟩
+
+/-- Both arm routes are present and pass through distinct components. -/
+theorem mzi_two_distinct_arm_routes :
+    TwoDistinctArmRoutes mziIntent "C_SPLIT" "C_ARM_A" "C_ARM_B" "C_COMBINE" := by
+  have hA := mzi_arm_a_routes
+  have hB := mzi_arm_b_routes
+  refine ⟨by decide, hA.1, hA.2, hB.1, hB.2⟩
+
+/-- P2 structural acceptance predicate: graph validity plus both distinct arms. -/
+def PIC101StructuralContract (i : Intent) : Prop :=
+  GraphWellFormed i ∧
+  TwoDistinctArmRoutes i "C_SPLIT" "C_ARM_A" "C_ARM_B" "C_COMBINE"
+
+theorem mzi_pic101_structural_contract : PIC101StructuralContract mziIntent :=
+  ⟨mzi_graph_well_formed, mzi_two_distinct_arm_routes⟩
+
 end EIS.PIC101
