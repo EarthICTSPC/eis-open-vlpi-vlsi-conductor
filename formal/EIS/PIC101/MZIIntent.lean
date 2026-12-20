@@ -197,4 +197,28 @@ theorem mzi_boundary_connected : BoundaryConnected mziIntent := by
       (ComponentReachable.edge e3))
     (ComponentReachable.edge e4)
 
+
+/-- Complete abstract graph well-formedness of the declared MZI fixture. -/
+theorem mzi_graph_well_formed : GraphWellFormed mziIntent := by
+  constructor
+  · decide
+  constructor
+  · decide
+  constructor
+  · intro p hp
+    simp_all [AllPortsOwned, PortOwnedByKnownComponent, HasComponent,
+      componentIds, mziIntent]
+  constructor
+  · intro c hc
+    simp_all [AllConnectionsWellTyped, ConnectionWellTyped, mziIntent]
+  constructor
+  · decide
+  constructor
+  · decide
+  constructor
+  · decide
+  constructor
+  · decide
+  · exact mzi_boundary_connected
+
 end EIS.PIC101
