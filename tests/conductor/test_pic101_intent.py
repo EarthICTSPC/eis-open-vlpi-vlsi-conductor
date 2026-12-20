@@ -64,6 +64,19 @@ class PIC101NegativeFixtureTests(unittest.TestCase):
         ]
         self.assert_rejected_as(data, "BOUNDARY_DISCONNECTED")
 
+    def test_missing_second_arm_route(self):
+        data = self.mutated()
+        data["connections"] = [
+            c for c in data["connections"]
+            if c["from"] not in {"P_S_B", "P_B_OUT"}
+        ]
+        self.assert_rejected_as(data, "ARM_ROUTE_MISSING")
+
+    def test_duplicate_arm_component_declaration(self):
+        data = self.mutated()
+        data["topology"]["arm_components"] = ["C_ARM_A", "C_ARM_A"]
+        self.assert_rejected_as(data, "TWO_DISTINCT_ARMS_NOT_DECLARED")
+
 
 if __name__ == "__main__":
     unittest.main()
