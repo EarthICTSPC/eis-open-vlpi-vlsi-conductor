@@ -1,0 +1,65 @@
+name: EIS PIC101 headless KLayout SiEPIC import smoke
+
+on:
+  push:
+    branches:
+      - research/eis-pic101-headless-siepic-smoke-001
+    paths:
+      - "scripts/conductor/pic101_headless_siepic_smoke.py"
+      - ".github/workflows/eis-pic101-headless-siepic-smoke-001.yml"
+  pull_request:
+    branches:
+      - research/eis-conductor-pic101-pilot-contract-001
+    paths:
+      - "scripts/conductor/pic101_headless_siepic_smoke.py"
+      - ".github/workflows/eis-pic101-headless-siepic-smoke-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  headless-import-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SIEPIC_TOOLS_ROOT: ${{ github.workspace }}/.smoke/SiEPIC-Tools
+      SIEPIC_EBEAM_PDK_ROOT: ${{ github.workspace }}/.smoke/SiEPIC_EBeam_PDK
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - name: Checkout EIS contract
+        uses: actions/checkout@v4
+
+      - name: Checkout SiEPIC-Tools at reviewed source pin
+        uses: actions/checkout@v4
+        with:
+          repository: SiEPIC/SiEPIC-Tools
+          ref: 2fe876ae8748289b48db628aece3a6bd759de059
+          path: .smoke/SiEPIC-Tools
+          persist-credentials: false
+
+      - name: Checkout SiEPIC EBeam PDK at reviewed source pin
+        uses: actions/checkout@v4
+        with:
+          repository: SiEPIC/SiEPIC_EBeam_PDK
+          ref: 363fbb52eefa8669100499ab531d3fe7befc4867
+          path: .smoke/SiEPIC_EBeam_PDK
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned KLayout and source-pinned SiEPIC packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip
+          python -m pip install "klayout==0.29.12"
+          python -m pip install "./.smoke/SiEPIC-Tools/klayout_dot_config/python"
+          python -m pip install "./.smoke/SiEPIC_EBeam_PDK/klayout"
+          python -m pip freeze
+
+      - name: Run import and version smoke test only
+        run: python scripts/conductor/pic101_headless_siepic_smoke.py
