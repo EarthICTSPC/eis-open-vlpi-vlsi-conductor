@@ -12,34 +12,130 @@
     "binding_status": "PROPOSED_NOT_COMPATIBILITY_QUALIFIED"
   },
   "components": [
-    {"id": "C_IN", "kind": "OPTICAL_INPUT_BOUNDARY"},
-    {"id": "C_SPLIT", "kind": "ABSTRACT_2X2_COUPLER"},
-    {"id": "C_ARM_A", "kind": "WAVEGUIDE"},
-    {"id": "C_ARM_B", "kind": "WAVEGUIDE"},
-    {"id": "C_COMBINE", "kind": "ABSTRACT_2X2_COUPLER"},
-    {"id": "C_OUT", "kind": "OPTICAL_OUTPUT_BOUNDARY"}
+    {
+      "id": "C_IN",
+      "kind": "OPTICAL_INPUT_BOUNDARY"
+    },
+    {
+      "id": "C_SPLIT",
+      "kind": "ABSTRACT_2X2_COUPLER"
+    },
+    {
+      "id": "C_ARM_A",
+      "kind": "WAVEGUIDE"
+    },
+    {
+      "id": "C_ARM_B",
+      "kind": "WAVEGUIDE"
+    },
+    {
+      "id": "C_COMBINE",
+      "kind": "ABSTRACT_2X2_COUPLER"
+    },
+    {
+      "id": "C_OUT",
+      "kind": "OPTICAL_OUTPUT_BOUNDARY"
+    }
   ],
   "ports": [
-    {"id": "P_IN", "component": "C_IN", "direction": "OUT", "optical_type": "TE"},
-    {"id": "P_S_IN", "component": "C_SPLIT", "direction": "IN", "optical_type": "TE"},
-    {"id": "P_S_A", "component": "C_SPLIT", "direction": "OUT", "optical_type": "TE"},
-    {"id": "P_S_B", "component": "C_SPLIT", "direction": "OUT", "optical_type": "TE"},
-    {"id": "P_A_IN", "component": "C_ARM_A", "direction": "IN", "optical_type": "TE"},
-    {"id": "P_A_OUT", "component": "C_ARM_A", "direction": "OUT", "optical_type": "TE"},
-    {"id": "P_B_IN", "component": "C_ARM_B", "direction": "IN", "optical_type": "TE"},
-    {"id": "P_B_OUT", "component": "C_ARM_B", "direction": "OUT", "optical_type": "TE"},
-    {"id": "P_C_A", "component": "C_COMBINE", "direction": "IN", "optical_type": "TE"},
-    {"id": "P_C_B", "component": "C_COMBINE", "direction": "IN", "optical_type": "TE"},
-    {"id": "P_C_OUT", "component": "C_COMBINE", "direction": "OUT", "optical_type": "TE"},
-    {"id": "P_OUT", "component": "C_OUT", "direction": "IN", "optical_type": "TE"}
+    {
+      "id": "P_IN",
+      "component": "C_IN",
+      "direction": "OUT",
+      "optical_type": "TE"
+    },
+    {
+      "id": "P_S_IN",
+      "component": "C_SPLIT",
+      "direction": "IN",
+      "optical_type": "TE"
+    },
+    {
+      "id": "P_S_A",
+      "component": "C_SPLIT",
+      "direction": "OUT",
+      "optical_type": "TE"
+    },
+    {
+      "id": "P_S_B",
+      "component": "C_SPLIT",
+      "direction": "OUT",
+      "optical_type": "TE"
+    },
+    {
+      "id": "P_A_IN",
+      "component": "C_ARM_A",
+      "direction": "IN",
+      "optical_type": "TE"
+    },
+    {
+      "id": "P_A_OUT",
+      "component": "C_ARM_A",
+      "direction": "OUT",
+      "optical_type": "TE"
+    },
+    {
+      "id": "P_B_IN",
+      "component": "C_ARM_B",
+      "direction": "IN",
+      "optical_type": "TE"
+    },
+    {
+      "id": "P_B_OUT",
+      "component": "C_ARM_B",
+      "direction": "OUT",
+      "optical_type": "TE"
+    },
+    {
+      "id": "P_C_A",
+      "component": "C_COMBINE",
+      "direction": "IN",
+      "optical_type": "TE"
+    },
+    {
+      "id": "P_C_B",
+      "component": "C_COMBINE",
+      "direction": "IN",
+      "optical_type": "TE"
+    },
+    {
+      "id": "P_C_OUT",
+      "component": "C_COMBINE",
+      "direction": "OUT",
+      "optical_type": "TE"
+    },
+    {
+      "id": "P_OUT",
+      "component": "C_OUT",
+      "direction": "IN",
+      "optical_type": "TE"
+    }
   ],
   "connections": [
-    {"from": "P_IN", "to": "P_S_IN"},
-    {"from": "P_S_A", "to": "P_A_IN"},
-    {"from": "P_S_B", "to": "P_B_IN"},
-    {"from": "P_A_OUT", "to": "P_C_A"},
-    {"from": "P_B_OUT", "to": "P_C_B"},
-    {"from": "P_C_OUT", "to": "P_OUT"}
+    {
+      "from": "P_IN",
+      "to": "P_S_IN"
+    },
+    {
+      "from": "P_S_A",
+      "to": "P_A_IN"
+    },
+    {
+      "from": "P_S_B",
+      "to": "P_B_IN"
+    },
+    {
+      "from": "P_A_OUT",
+      "to": "P_C_A"
+    },
+    {
+      "from": "P_B_OUT",
+      "to": "P_C_B"
+    },
+    {
+      "from": "P_C_OUT",
+      "to": "P_OUT"
+    }
   ],
   "parameters": {
     "nominal_wavelength_nm": null,
@@ -49,10 +145,28 @@
     "note": "Null values are intentionally unresolved; Conductor must request explicit engineering parameters or preserve them as unresolved, never invent values."
   },
   "verification_intent": {
-    "required": ["GRAPH_WELL_FORMED", "PORT_COMPATIBILITY", "BOUNDARY_CONNECTIVITY"],
-    "deferred": ["PDK_DRC", "EXTRACTED_NETLIST_COMPARISON", "OPTICAL_SPECTRUM", "INSERTION_LOSS", "EXTINCTION_RATIO"],
+    "required": [
+      "GRAPH_WELL_FORMED",
+      "PORT_COMPATIBILITY",
+      "BOUNDARY_CONNECTIVITY"
+    ],
+    "deferred": [
+      "PDK_DRC",
+      "EXTRACTED_NETLIST_COMPARISON",
+      "OPTICAL_SPECTRUM",
+      "INSERTION_LOSS",
+      "EXTINCTION_RATIO"
+    ],
     "fabrication_authorized": false,
     "simulation_authorized": false,
     "foundry_submission_authorized": false
+  },
+  "topology": {
+    "splitter_component": "C_SPLIT",
+    "arm_components": [
+      "C_ARM_A",
+      "C_ARM_B"
+    ],
+    "recombiner_component": "C_COMBINE"
   }
 }
