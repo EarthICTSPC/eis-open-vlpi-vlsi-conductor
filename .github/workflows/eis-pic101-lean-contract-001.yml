@@ -6,12 +6,18 @@ on:
       - research/eis-conductor-pic101-pilot-contract-001
     paths:
       - "formal/EIS/PIC101/**"
+      - "research/architecture/fixtures/pic101-mzi-intent-001.json"
+      - "scripts/conductor/check_pic101_json_lean_consistency.py"
+      - "tests/conductor/test_pic101_intent.py"
       - ".github/workflows/eis-pic101-lean-contract-001.yml"
   pull_request:
     branches:
       - research/eis-machine-verdict-adversarial-matrix-001
     paths:
       - "formal/EIS/PIC101/**"
+      - "research/architecture/fixtures/pic101-mzi-intent-001.json"
+      - "scripts/conductor/check_pic101_json_lean_consistency.py"
+      - "tests/conductor/test_pic101_intent.py"
       - ".github/workflows/eis-pic101-lean-contract-001.yml"
   workflow_dispatch:
 
@@ -54,3 +60,10 @@ jobs:
           set -euo pipefail
           lake build PIC101
           test -n "$(find .lake/build/lib/lean -name 'MZIIntent.olean' -print -quit)"
+
+      - name: Check JSON to Lean fixture consistency and defect injections
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/conductor/check_pic101_json_lean_consistency.py
+          python3 -m unittest discover -s tests/conductor -p "test_pic101*.py" -v
