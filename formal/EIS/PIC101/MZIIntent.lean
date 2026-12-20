@@ -13,8 +13,8 @@ or measured performance.
 namespace EIS.PIC101
 
 inductive Direction where
-  | in
-  | out
+  | input
+  | output
   deriving DecidableEq, Repr
 
 inductive OpticalType where
@@ -82,14 +82,14 @@ inductive ComponentReachable (i : Intent) : String → String → Prop where
       ComponentReachable i a c
 
 def BoundaryConnected (i : Intent) : Prop :=
-  ComponentReachable i i.inputComponent i.outputComponent
+  ComponentReachable i i.inputputComponent i.outputputComponent
 
 def ConnectionWellTyped (i : Intent) (c : Connection) : Prop :=
   ∃ src dst : Port,
     src ∈ i.ports ∧ dst ∈ i.ports ∧
     src.id = c.sourcePort ∧ dst.id = c.targetPort ∧
-    src.direction = Direction.out ∧
-    dst.direction = Direction.in ∧
+    src.direction = Direction.outputput ∧
+    dst.direction = Direction.inputput ∧
     src.opticalType = dst.opticalType ∧
     src.owner ≠ dst.owner
 
@@ -100,11 +100,11 @@ def AllPortsOwned (i : Intent) : Prop :=
   ∀ p, p ∈ i.ports → PortOwnedByKnownComponent i p
 
 def BoundaryPortsExist (i : Intent) : Prop :=
-  HasPort i i.inputPort ∧ HasPort i i.outputPort
+  HasPort i i.inputputPort ∧ HasPort i i.outputputPort
 
 def BoundaryDirectionsValid (i : Intent) : Prop :=
-  (∃ p ∈ i.ports, p.id = i.inputPort ∧ p.direction = Direction.out) ∧
-  (∃ p ∈ i.ports, p.id = i.outputPort ∧ p.direction = Direction.in)
+  (∃ p ∈ i.ports, p.id = i.inputputPort ∧ p.direction = Direction.outputput) ∧
+  (∃ p ∈ i.ports, p.id = i.outputputPort ∧ p.direction = Direction.inputput)
 
 def GraphWellFormed (i : Intent) : Prop :=
   UniqueIds (componentIds i) ∧
@@ -113,8 +113,8 @@ def GraphWellFormed (i : Intent) : Prop :=
   AllConnectionsWellTyped i ∧
   BoundaryPortsExist i ∧
   BoundaryDirectionsValid i ∧
-  HasComponent i i.inputComponent ∧
-  HasComponent i i.outputComponent ∧
+  HasComponent i i.inputputComponent ∧
+  HasComponent i i.outputputComponent ∧
   BoundaryConnected i
 
 /-- Abstract parameter constraint only; it does not realize physical geometry. -/
@@ -139,18 +139,18 @@ def mziIntent : Intent where
     ⟨"C_OUT", "OPTICAL_OUTPUT_BOUNDARY"⟩
   ]
   ports := [
-    ⟨"P_IN", "C_IN", .out, .te⟩,
-    ⟨"P_S_IN", "C_SPLIT", .in, .te⟩,
-    ⟨"P_S_A", "C_SPLIT", .out, .te⟩,
-    ⟨"P_S_B", "C_SPLIT", .out, .te⟩,
-    ⟨"P_A_IN", "C_ARM_A", .in, .te⟩,
-    ⟨"P_A_OUT", "C_ARM_A", .out, .te⟩,
-    ⟨"P_B_IN", "C_ARM_B", .in, .te⟩,
-    ⟨"P_B_OUT", "C_ARM_B", .out, .te⟩,
-    ⟨"P_C_A", "C_COMBINE", .in, .te⟩,
-    ⟨"P_C_B", "C_COMBINE", .in, .te⟩,
-    ⟨"P_C_OUT", "C_COMBINE", .out, .te⟩,
-    ⟨"P_OUT", "C_OUT", .in, .te⟩
+    ⟨"P_IN", "C_IN", .output, .te⟩,
+    ⟨"P_S_IN", "C_SPLIT", .input, .te⟩,
+    ⟨"P_S_A", "C_SPLIT", .output, .te⟩,
+    ⟨"P_S_B", "C_SPLIT", .output, .te⟩,
+    ⟨"P_A_IN", "C_ARM_A", .input, .te⟩,
+    ⟨"P_A_OUT", "C_ARM_A", .output, .te⟩,
+    ⟨"P_B_IN", "C_ARM_B", .input, .te⟩,
+    ⟨"P_B_OUT", "C_ARM_B", .output, .te⟩,
+    ⟨"P_C_A", "C_COMBINE", .input, .te⟩,
+    ⟨"P_C_B", "C_COMBINE", .input, .te⟩,
+    ⟨"P_C_OUT", "C_COMBINE", .output, .te⟩,
+    ⟨"P_OUT", "C_OUT", .input, .te⟩
   ]
   connections := [
     ⟨"P_IN", "P_S_IN"⟩,
@@ -167,26 +167,26 @@ def mziIntent : Intent where
 
 theorem mzi_boundary_connected : BoundaryConnected mziIntent := by
   have e1 : ComponentEdge mziIntent "C_IN" "C_SPLIT" := by
-    refine ⟨⟨"P_IN", "P_S_IN"⟩, ?_, ⟨"P_IN", "C_IN", .out, .te⟩,
-      ⟨"P_S_IN", "C_SPLIT", .in, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    refine ⟨⟨"P_IN", "P_S_IN"⟩, ?_, ⟨"P_IN", "C_IN", .output, .te⟩,
+      ⟨"P_S_IN", "C_SPLIT", .input, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
     · simp [mziIntent]
     · simp [mziIntent]
     · simp [mziIntent]
   have e2 : ComponentEdge mziIntent "C_SPLIT" "C_ARM_A" := by
-    refine ⟨⟨"P_S_A", "P_A_IN"⟩, ?_, ⟨"P_S_A", "C_SPLIT", .out, .te⟩,
-      ⟨"P_A_IN", "C_ARM_A", .in, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    refine ⟨⟨"P_S_A", "P_A_IN"⟩, ?_, ⟨"P_S_A", "C_SPLIT", .output, .te⟩,
+      ⟨"P_A_IN", "C_ARM_A", .input, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
     · simp [mziIntent]
     · simp [mziIntent]
     · simp [mziIntent]
   have e3 : ComponentEdge mziIntent "C_ARM_A" "C_COMBINE" := by
-    refine ⟨⟨"P_A_OUT", "P_C_A"⟩, ?_, ⟨"P_A_OUT", "C_ARM_A", .out, .te⟩,
-      ⟨"P_C_A", "C_COMBINE", .in, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    refine ⟨⟨"P_A_OUT", "P_C_A"⟩, ?_, ⟨"P_A_OUT", "C_ARM_A", .output, .te⟩,
+      ⟨"P_C_A", "C_COMBINE", .input, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
     · simp [mziIntent]
     · simp [mziIntent]
     · simp [mziIntent]
   have e4 : ComponentEdge mziIntent "C_COMBINE" "C_OUT" := by
-    refine ⟨⟨"P_C_OUT", "P_OUT"⟩, ?_, ⟨"P_C_OUT", "C_COMBINE", .out, .te⟩,
-      ⟨"P_OUT", "C_OUT", .in, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
+    refine ⟨⟨"P_C_OUT", "P_OUT"⟩, ?_, ⟨"P_C_OUT", "C_COMBINE", .output, .te⟩,
+      ⟨"P_OUT", "C_OUT", .input, .te⟩, ?_, ?_, rfl, rfl, rfl, rfl⟩
     · simp [mziIntent]
     · simp [mziIntent]
     · simp [mziIntent]
