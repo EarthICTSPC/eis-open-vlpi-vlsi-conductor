@@ -1,6 +1,6 @@
 # EIS-PIC101-FORMAL-GATE-001
 
-**Status:** DRAFT / BUILD NOT YET OBSERVED  
+**Status:** DRAFT / FORMAL GATE BLOCKED — BUILD NOT PASSED  
 **Parent work:** PR #155 — PIC101 formal intent and SiEPIC preparation  
 **Scope:** Abstract component/port graph contract only
 
@@ -12,7 +12,7 @@ This gate is deliberately separate from PDK execution and physical design.
 
 ## Contract refinements
 
-The initial draft's port-to-port reachability relation was insufficient: an optical path passes through components, and a component's internal port behavior is represented by its component model, not by an external wire edge. The refined model therefore defines:
+The refined model defines:
 
 - Unique component and port identifiers.
 - Port ownership by a declared component.
@@ -21,27 +21,30 @@ The initial draft's port-to-port reachability relation was insufficient: an opti
 - Explicit input/output boundary ports and directions.
 - A directed component-edge relation induced by each declared connection.
 - Transitive component reachability from the declared input component to output component.
-- An explicit two-arm passive-MZI graph fixture and a reachability theorem proof candidate for one declared route through arm A.
+- An explicit two-arm passive-MZI graph fixture.
+- Proof candidates for boundary reachability and the full `GraphWellFormed mziIntent` proposition.
 
 The connectivity theorem proves only graph reachability under the declared component abstraction. It does not prove that an abstract coupler or waveguide has a valid physical internal transfer path. That requires a separately versioned component model contract.
 
-## Lean project and CI
+## CI observations
 
-- Lean toolchain pinned to leanprover/lean4:v4.36.0.
-- Standalone Lake package under formal/EIS/PIC101.
-- No Mathlib or third-party Lean dependencies.
-- Dedicated GitHub Actions workflow builds this package in isolation.
-- Workflow uses read-only repository permissions and disables the GitHub build cache for the build invocation.
+The workflow runs against commit `83ebd6eecdd70386194662f6c2d0f93cce9336e5`:
 
-The workflow has been committed to the PR branch. A passing workflow run against the latest branch head has **not yet been observed**; therefore no Lean compilation or CI PASS is claimed.
+- Push run #10: `50566378534` — **FAILURE**.
+- Pull-request run #11: `50566382806` — **FAILURE**.
+- Both failed in the initial `lean-action` invocation because it required `lake-manifest.json` before the workflow's later `lake update` step. The manifest step and build step were skipped.
+- The runner did install and report Lean 4.36.0 successfully.
+- Therefore these runs provide **no Lean source compilation result** and no theorem kernel-acceptance evidence.
+
+The workflow has been corrected to bootstrap the pinned toolchain with elan, run `lake update`, verify and hash the generated manifest, and then run `lake build` directly. The corrected workflow still requires a new hosted run against the exact updated PR head.
 
 ## Known residual work
 
-1. Prove the complete GraphWellFormed mziIntent proposition, not merely the boundary reachability sub-obligation.
-2. Add negative Lean fixtures for duplicate IDs, orphan ports, reversed directions, incompatible optical types, self-component connections, and disconnected boundaries.
-3. Confirm that the JSON intent fixture and Lean fixture are generated from or checked against one canonical representation; they are currently parallel authored artifacts.
-4. Obtain a passing hosted build on the exact PR head and record the run ID, commit SHA, Lean version, and Lake manifest digest.
-5. Only after those checks, run a headless KLayout/SiEPIC import-and-version smoke test in a separate, least-privilege workflow.
+1. Obtain a successful Lean 4.36.0 build on the exact PR head and record the run ID, commit SHA, toolchain version, and Lake manifest digest.
+2. Confirm the full `GraphWellFormed` proof is accepted by Lean's kernel; the source proof candidate has not yet been compiled.
+3. Add negative formal fixtures for duplicate IDs, orphan ports, reversed directions, incompatible optical types, self-component connections, and disconnected boundaries.
+4. Confirm that the JSON intent fixture and Lean fixture are generated from or checked against one canonical representation; they are currently parallel authored artifacts.
+5. Only after all formal gates pass, consider a headless KLayout/SiEPIC import-and-version smoke test in a separate, least-privilege workflow.
 
 ## Explicit non-claims and authorization boundary
 
@@ -49,4 +52,4 @@ This contract does not establish PDK compatibility, KLayout/SiEPIC runtime compa
 
 No PDK package has been installed or executed by this change. No layout has been generated. No optical simulation, paid compute, foundry submission, fabrication, tape-out, physical measurement, or external service is authorized.
 
-The PR remains draft and unmerged. A CI build, once observed, will establish only successful compilation of this abstract Lean package.
+The PR remains draft and unmerged. A successful Lean build would establish compilation of this abstract Lean package only; it would not by itself establish all four engineering gates.
