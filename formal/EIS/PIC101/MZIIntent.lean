@@ -82,14 +82,14 @@ inductive ComponentReachable (i : Intent) : String → String → Prop where
       ComponentReachable i a c
 
 def BoundaryConnected (i : Intent) : Prop :=
-  ComponentReachable i i.inputputComponent i.outputputComponent
+  ComponentReachable i i.inputComponent i.outputComponent
 
 def ConnectionWellTyped (i : Intent) (c : Connection) : Prop :=
   ∃ src dst : Port,
     src ∈ i.ports ∧ dst ∈ i.ports ∧
     src.id = c.sourcePort ∧ dst.id = c.targetPort ∧
-    src.direction = Direction.outputput ∧
-    dst.direction = Direction.inputput ∧
+    src.direction = Direction.output ∧
+    dst.direction = Direction.input ∧
     src.opticalType = dst.opticalType ∧
     src.owner ≠ dst.owner
 
@@ -100,11 +100,11 @@ def AllPortsOwned (i : Intent) : Prop :=
   ∀ p, p ∈ i.ports → PortOwnedByKnownComponent i p
 
 def BoundaryPortsExist (i : Intent) : Prop :=
-  HasPort i i.inputputPort ∧ HasPort i i.outputputPort
+  HasPort i i.inputPort ∧ HasPort i i.outputPort
 
 def BoundaryDirectionsValid (i : Intent) : Prop :=
-  (∃ p ∈ i.ports, p.id = i.inputputPort ∧ p.direction = Direction.outputput) ∧
-  (∃ p ∈ i.ports, p.id = i.outputputPort ∧ p.direction = Direction.inputput)
+  (∃ p ∈ i.ports, p.id = i.inputPort ∧ p.direction = Direction.output) ∧
+  (∃ p ∈ i.ports, p.id = i.outputPort ∧ p.direction = Direction.input)
 
 def GraphWellFormed (i : Intent) : Prop :=
   UniqueIds (componentIds i) ∧
@@ -113,8 +113,8 @@ def GraphWellFormed (i : Intent) : Prop :=
   AllConnectionsWellTyped i ∧
   BoundaryPortsExist i ∧
   BoundaryDirectionsValid i ∧
-  HasComponent i i.inputputComponent ∧
-  HasComponent i i.outputputComponent ∧
+  HasComponent i i.inputComponent ∧
+  HasComponent i i.outputComponent ∧
   BoundaryConnected i
 
 /-- Abstract parameter constraint only; it does not realize physical geometry. -/
