@@ -63,7 +63,7 @@ For \(\operatorname{Im}z\leq0\), the exponential factor has magnitude at most on
 \int_0^\infty e^{-2\pi izt}h^{(N)}(t)\,dt
 \]
 
-(up to the immaterial sign convention in the displayed prefactor; the absolute-value estimate is the point), hence
+, hence
 
 \[
 |\widetilde\chi(z)|
@@ -129,6 +129,47 @@ The following remain open API tasks:
 - A precise differentiation-under-the-integral / holomorphicity API route for the one-sided transform.
 
 Do not invent theorem names or assume a Plemelj API exists. If the pinned Mathlib lacks a suitable abstraction, define a small local PV predicate and prove only the required lemmas, or propose a separately reviewed general-purpose Physlib addition.
+
+
+### 5.3 Signature-level contour result inspected
+
+The pinned source body was inspected, not just its module documentation. In namespace `Complex`, the unbounded-rectangle result has the following shape (with implicit section variables `f`, `x₁`, `x₂`, and `y`):
+
+```lean
+theorem integral_boundary_unbounded_rect_eq_zero_of_differentiable_on_off_countable
+    (hcont : ContinuousOn f ([[x₁, x₂]] ×ℂ (Ici y)))
+    (s : Set ℂ) (hs : s.Countable)
+    (hdiff : ∀ x ∈ ((Ioo (min x₁ x₂) (max x₁ x₂)) ×ℂ (Ioi y)) \ s,
+      DifferentiableAt ℂ f x)
+    {C₁ : E}
+    (hC₁ : Tendsto
+      (fun m ↦ I • ∫ (t : ℝ) in y..m, f (x₁ + t * I))
+      atTop (𝓝 C₁))
+    {C₂ : E}
+    (hC₂ : Tendsto
+      (fun m ↦ I • ∫ (t : ℝ) in y..m, f (x₂ + t * I))
+      atTop (𝓝 C₂))
+    (htendsto :
+      Tendsto f (comap im atTop ⊓ 𝓟 ([[x₁, x₂]] ×ℂ univ)) (𝓝 0)) :
+    (∫ (t : ℝ) in x₁..x₂, f (t + y * I)) + C₂ - C₁ = 0
+```
+
+This result is explicitly for a rectangle unbounded toward positive imaginary infinity. It is not directly the lower-half-plane result needed by this contract. A reflection/conjugation reduction may make it reusable, but that reduction and its orientation signs must be proved rather than assumed. The result also assumes limits for the vertical sides; those side limits need to be discharged from the transform's decay estimate.
+
+The source additionally contains the corresponding circle Cauchy formula. The inspected declaration is:
+
+```lean
+theorem two_pi_I_inv_smul_circleIntegral_sub_inv_smul_of_differentiable_on_off_countable
+    {R : ℝ} {c w : ℂ} {f : ℂ → E} {s : Set ℂ}
+    (hs : s.Countable) (hw : w ∈ ball c R)
+    (hc : ContinuousOn f (closedBall c R))
+    (hd : ∀ x ∈ ball c R \ s, DifferentiableAt ℂ f x) :
+    ((2 * π * I : ℂ)⁻¹ • ∮ z in C(c, R), (z - w)⁻¹ • f z) = f w
+```
+
+That theorem is for a full circle and a point strictly inside the disk. It is a genuine Cauchy API, but it does not directly provide the half-plane boundary/PV formula. A contour decomposition or another local boundary argument is still needed.
+
+**API conclusion:** a useful Cauchy–Goursat foundation exists at the pinned revision. The exact lower-half-plane contour construction and the Plemelj/PV limit remain local proof obligations unless a separate exact API is found. Do not describe the Cauchy APIs as a pre-existing K–K theorem.
 
 ## 6. Negative-fixture review
 
