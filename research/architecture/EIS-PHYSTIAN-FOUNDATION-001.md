@@ -78,7 +78,7 @@ PhysTian owns EIS-specific formalization and contracts:
 - Optical field combination and detector observables.
 - Ideal and non-ideal transfer-matrix models for explicitly named device abstractions.
 - MZI and coupler composition under declared assumptions.
-- Candidate KKA and random-feature-feature (RFF) mathematical derivations, including error bounds only when fully stated and proved.
+- Candidate KKA and random Fourier feature (RFF) mathematical derivations, including error bounds only when fully stated and proved.
 - Workload-to-embodiment interfaces without assuming a specific workload-to-Tian mapping.
 - Optical loss, precision, calibration, and energy-budget composition as declared-input contracts.
 - Evidence classifications and source provenance for engineering parameters.
