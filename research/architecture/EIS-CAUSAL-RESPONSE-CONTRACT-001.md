@@ -112,7 +112,7 @@ Before theorem acceptance, add mathematical counterexamples or negative fixtures
 
 | Fixture | Deliberate change | Required observation |
 |---|---|---|
-| noncausal_two_sided_kernel | Use a real Schwartz kernel with nonzero support at negative time, e.g. exp(−|t|). | The causal lower-half-plane extension claim is not licensed; its transform has singularities in both half-planes. |
+| noncausal_two_sided_kernel | Use a real two-sided Schwartz kernel with nonzero support at negative time, e.g. h(t) = exp(−t²). | Causality is absent. Its Fourier transform is entire, but it grows in imaginary directions, so the lower-semicircle decay needed by this causal contour argument does not follow. |
 | complex_kernel_without_reality | Drop CR-3 while retaining a causal complex kernel. | Do not infer Hermitian symmetry or even/odd real/imaginary parity. |
 | instantaneous_delta_feedthrough | Add a δ(t) term. | The ordinary Schwartz-function contract no longer applies; the response has a constant feedthrough term and requires a distribution/subtraction extension. |
 | nondecaying_response | Drop the required high-frequency decay. | Do not accept the unsubtracted relation without a separate convergence/subtraction argument. |
