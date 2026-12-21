@@ -12,8 +12,8 @@ It introduces no duplicate optical cross-term or interference theorem.
 The import boundary is a dependency/build smoke test, not a physical model.
 -/
 
-#check Physlib.Optics.Frequency
-#check Physlib.Optics.Wavelength
+#check Frequency
+#check Wavelength
 #check Optics.opticalCrossTerm
 #check Optics.normSq_add_eq_normSq_add_normSq_add_two_mul_crossTerm
 #check Optics.opticalCrossTerm_comm
