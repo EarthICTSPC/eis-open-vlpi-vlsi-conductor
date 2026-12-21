@@ -54,6 +54,27 @@ The following source paths and Git blob identifiers were inspected at the audite
 
 At this snapshot, `PhyslibAlpha/Optics` does not exist. The presence of Fourier, Maxwell, and condensed-matter modules must not be represented as proof that Kramers–Kronig relations, a silicon carrier-depletion response, or a Tian device model have already been formalized.
 
+### 3.1 Existing branch-only EIS interference work
+
+A separate, open and unmerged Physlib PR #2 was inspected after the master-snapshot audit:
+
+- PR: https://github.com/EarthICTSPC/physlib/pull/2
+- Head commit: `7e4745113db191c688200864dfb8a13695aca89a`
+- Source: `PhyslibAlpha/Optics/Interference.lean`
+- Source Git blob SHA-1: `4d322a2e1f6c25e10e9796db9712c83986d170dd`
+- Workflow: `.github/workflows/lean4-optics-ci.yml`
+- Workflow Git blob SHA-1: `9355a9ef0471a114f6e6ef57dfe0a3ee96dc80ef`
+
+The branch defines `Optics.opticalCrossTerm a b := (a * star b).re` and proves three bounded declarations:
+
+1. `normSq_add_eq_normSq_add_normSq_add_two_mul_crossTerm`
+2. `opticalCrossTerm_comm`
+3. `abs_opticalCrossTerm_le_norm_mul_norm`
+
+PR #2 records hosted CI run #10 as SUCCESS for that exact head commit, Lean 4.36.0 and Mathlib v4.36.0. Its reported exact axiom dependency contract is `propext`, `Classical.choice`, and `Quot.sound` for each of the three declarations; the workflow also rejects `sorryAx`. Evidence: https://github.com/EarthICTSPC/physlib/actions/runs/46899572487
+
+This is useful P1 candidate work and should be reused rather than duplicated. It is still branch-only and PR #2 remains open/unmerged. The result is limited to the three named algebraic declarations and the CI checks at the pinned commit; it does not establish a detector model, material response, Kramers–Kronig relation, KKA computation, or physical performance. The exact source and workflow must be reviewed before this work is incorporated into the dependency baseline.
+
 This inventory is intentionally narrow. It records candidate reuse points, not a complete dependency/API audit of every imported Mathlib declaration.
 
 ## 4. Architecture and ownership boundary
@@ -127,7 +148,7 @@ Preserve the EIS detector convention:
 
 where the definitions of `A`, `B`, and `R`, and the detector normalization, must be made explicit in the Lean contract.
 
-The first mathematical fixture should distinguish:
+The first PhysTian mathematical fixture should reuse the PR #2 interference identities after review, and extend them only where the detector convention requires it. It should distinguish:
 - coherent field addition;
 - the squared-magnitude expansion;
 - the cross term and its conjugation convention;
@@ -224,7 +245,7 @@ For P1 and later, the build must include positive and negative fixtures, determi
 ## 11. Required P0 follow-up before implementation
 
 1. Confirm the exact Physlib commit remains the intended EIS fork baseline and record the full source revision in the new PhysTian manifest.
-2. Inspect the existing EIS optics/interference work on its own branch before duplicating it; do not assume that work is part of the audited `master` snapshot.
+2. Review and reconcile the existing branch-only interference work from Physlib PR #2; do not assume that work is part of the audited `master` snapshot or treat the open PR as merged.
 3. Resolve exact reusable imports and APIs for complex numbers, Fourier transforms, integrals, distributions, and any Hilbert-transform or analytic-function results.
 4. Record which required results are in Physlib, PhyslibAlpha, or Mathlib, and whether any are experimental or branch-only.
 5. Create the smallest downstream Lake project and compile a dependency-only import smoke test.
@@ -242,4 +263,4 @@ It does not authorize or claim:
 - a mapping from video workloads or VRT to Tian KKA;
 - SoftMax equivalence, a general 8.3-bit guarantee, or measured EIS performance.
 
-**Current result:** P0 source inventory is partially completed. P0 is not accepted until the outstanding dependency/import audit and downstream dependency-only build are complete.
+**Current result:** P0 source inventory is partially completed, and P1 has a relevant branch-only candidate with a recorded CI pass (Physlib PR #2, not merged). P0 is not accepted until the outstanding dependency/import audit and downstream dependency-only build are complete; P1 is not accepted for PhysTian until the branch-only source is reconciled and imported by a downstream project.
