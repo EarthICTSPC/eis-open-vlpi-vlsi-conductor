@@ -1,6 +1,6 @@
 # EIS-PHYSTIAN-P0-DEPENDENCY-RECONCILIATION-001
 
-**Status:** IMPLEMENTED IN DRAFT — CORRECTED CI RUN PENDING  
+**Status:** IMPLEMENTED IN DRAFT — IMPORT NAMESPACE CORRECTION UNDER CI  
 **Date:** 2026-12-21  
 **Parent:** EIS-PHYSTIAN-FOUNDATION-001 / PR #158
 
@@ -58,7 +58,11 @@ Two initial attempts failed before dependency resolution or Lean compilation:
 - Run #1 used the repository-root toolchain path and could not find a default Lean toolchain.
 - Run #2 correctly targeted `formal/PhysTian` and installed Lean 4.36.0, but the Lean action required a pre-existing `lake-manifest.json` before it would configure the package. This project intentionally generates the manifest with `lake update`, so that action ordering was unsuitable.
 
-The workflow was changed to install the pinned toolchain directly with Elan first, then run `lake update` in the PhysTian project. This is a workflow bootstrap correction, not a Lean source failure. The corrected run is the acceptance candidate; its result remains pending until the build and import steps complete.
+The workflow was changed to install the pinned toolchain directly with Elan first, then run `lake update` in the PhysTian project.
+
+Run #7 then completed dependency resolution and Mathlib cache retrieval successfully, and built the Physlib interference module, frequency module, and wavelength module. The downstream import file failed because it incorrectly tried to reference the frequency and wavelength type names under `Physlib.Optics`. The source uses `@[expose] public section`, so those declarations are exposed as `Frequency` and `Wavelength` in the importing module's namespace. The smoke test was corrected to check those exposed declarations directly. This is a namespace-resolution correction, not a failure in the upstream Physlib modules or interference theorems.
+
+Corrected source commit: `69d2e2a273c4483895f77e27cd059267cab6e7dc`. CI run #9 is the acceptance candidate and is queued at the time of this document update. P0 remains unaccepted until that run completes the build and import steps successfully.
 
 ## 4. Acceptance criteria
 
