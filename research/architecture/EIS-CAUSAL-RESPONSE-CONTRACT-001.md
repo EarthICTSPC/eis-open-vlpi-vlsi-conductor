@@ -165,3 +165,46 @@ It does not define a silicon carrier-depletion model, material parameters, a Tia
 No Lean theorem, source implementation, Physlib change, simulation, paid compute, external data acquisition, foundry engagement, layout, DRC/LVS, fabrication, or measurement is included or authorized by this contract.
 
 **Decision requested:** review the mathematical contract and its assumptions. Only after acceptance should the project proceed to exact API inventory and a separate Lean implementation proposal.
+
+
+## 12. Review amendment — explicit decay and boundary obligations
+
+**Added 2026-12-21; this amendment does not change the status to ACCEPTED.**
+
+### 12.1 Uniform lower-half-plane decay obligation
+
+Under CR-1 and CR-2, every derivative of (h) vanishes at zero because each derivative is continuous and is zero on the negative half-line. Repeated integration by parts in the one-sided transform therefore has no boundary terms at zero. For each positive integer (N) and each nonzero (z) with (operatorname{Im}z\leq0), the intended estimate is
+
+\[
+|\widetilde\chi(z)|
+\leq \frac{\|h^{(N)}\|_{L^1(0,\infty)}}{(2\pi|z|)^N}.
+\]
+
+This is a uniform lower-half-plane estimate, not merely real-axis decay. The later proof must establish the integration-by-parts identity, integrability of each derivative, and the estimate in Lean. It is the proposed justification for eliminating the large lower-contour contribution and for the required vertical-side limits.
+
+### 12.2 Holomorphic extension and boundary value are separate obligations
+
+The later formalization must separately establish:
+- convergence and complex differentiability of the one-sided transform on compact subsets of (operatorname{Im}z<0), including the domination needed for differentiation under the integral;
+- agreement of the real-axis boundary value with the ordinary Fourier transform of the Schwartz kernel;
+- differentiability/regularity of that boundary transform sufficient for the local principal-value argument.
+
+Do not infer the boundary-value result solely from holomorphicity in the open half-plane.
+
+### 12.3 Explicit boundary/PV proof obligation
+
+The lower-half-plane contour argument must state how the contour approaches the real axis and how the singularity at (z=\xi) is bypassed. The proof must account for:
+1. the vanishing large-contour contribution;
+2. the small indentation contribution and its orientation-dependent half-residue;
+3. convergence of the symmetric deletion limit defining PV;
+4. separation into real and imaginary parts.
+
+A candidate local argument is to isolate the singularity using the boundary regularity of (chi), writing (chi(\eta)=\chi(\xi)+(\chi(\eta)-\chi(\xi))) near (\xi). The difference quotient is then locally bounded; the constant term is handled by the symmetric principal value. This is a proof route to formalize, not an assumed theorem.
+
+### 12.4 Pinned API status
+
+The P0 manifest pins Mathlib revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`. The source file `Mathlib/Analysis/Complex/CauchyIntegral.lean` contains relevant Cauchy–Goursat, unbounded-rectangle, and circle Cauchy-integral results. The unbounded-rectangle result is stated for positive-imaginary unboundedness; using it for this lower-half-plane contract requires a proved reflection/conjugation reduction. The circle formula is not a Plemelj/PV theorem.
+
+No exact ready-made principal-value/Sokhotski–Plemelj API has yet been verified. The theorem dependency map must therefore classify the boundary/PV result as a local proof obligation unless further source inspection establishes an exact reusable API. Do not create theorem declarations until that map and this contract are reviewed.
+
+**Review state remains REVIEW DRAFT — NO LEAN THEOREM AUTHORIZED.**
