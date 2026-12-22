@@ -70,7 +70,13 @@ class WoodLedger:
           "previous_event_sha256":r["previous_event_sha256"],"event_sha256":r["event_sha256"]} for r in rows]
         return [x for x in out if subject_id is None or x["subject_id"]==subject_id]
 
-    def task_events(self, task_id):\n        return [e for e in self.events() if e["subject_id"]==task_id or e["payload"].get("task_id")==task_id]
+    def task_events(self, task_id):
+        return [
+            event
+            for event in self.events()
+            if event["subject_id"] == task_id
+            or event["payload"].get("task_id") == task_id
+        ]
 
     def verify_chain(self):
         previous=GENESIS; rows=self.events()
