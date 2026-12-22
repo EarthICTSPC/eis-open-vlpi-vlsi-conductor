@@ -1,6 +1,6 @@
 # EIS-SIEPIC-HEADLESS-SMOKE-TEST-001
 
-Status: first source-pinned headless runtime smoke test; Run #4 FAIL at KLayout Technology API invocation; PDK qualification remains OPEN.
+Status: source-pinned headless runtime smoke gate PASS on PR #161 head; PDK qualification and all design-level gates remain OPEN.
 Parent: [EIS-OPEN-PIC-FIRST-CONDUCTOR-FLOW-001](../architecture/EIS-OPEN-PIC-FIRST-CONDUCTOR-FLOW-001.md).
 
 ## Purpose
@@ -82,7 +82,7 @@ The pinned EBeam DRC macro contains a 60 nm Si width threshold and a 70 nm Si sp
 - CI now includes an `if: always()` evidence validator requiring `status == "PASS"` and all runtime/PCell/GDSII check statuses before the artifact can be considered a successful job.
 - The JSON writer now emits a real newline terminator.
 
-The registration call is a probe-supported API correction, but it is not yet a runtime pass. Current-head CI must complete and its artifact must be inspected before accepting this gate.
+The registration call is now verified by the current-head CI run below. The runtime smoke gate is PASS; this does not close the separate design-level gates.
 
 ## Evidence classification
 
