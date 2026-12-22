@@ -96,6 +96,10 @@ class WoodRuntimeTests(unittest.TestCase):
         second = evaluate_lowering(graph, "SYNTH-LOWERING-A")
         self.assertEqual(first, second)
         self.assertEqual(first["verdict"], REJECT)
+        self.assertIn("FOUNDATION_REVOKED", first["reason_codes"])
+        self.assertIn("REQUIRED_CHECK_FAILED", first["reason_codes"])
+        self.assertIn("REQUIRED_CHECK_NOT_EVALUATED", first["reason_codes"])
+        self.assertEqual(first["primary_reason_code"], "FOUNDATION_REVOKED")
 
     def test_append_only_ledger_records_worker_and_machine_separately(self):
         with tempfile.TemporaryDirectory() as directory:
