@@ -38,7 +38,10 @@ class WoodRuntimeTests(unittest.TestCase):
   g=copy.deepcopy(self.graph); g["foundation"]["state"]="REVOKED"
   self.assertEqual(evaluate_lowering(g,"SYNTH-LOWERING-A")["verdict"],REJECT)
  def test_mixed_fault_precedence_order_independent(self):
-  g=copy.deepcopy(self.graph); g["foundation"]["state"]="REVOKED"; g["lowerings"][0]["evidence"]=[{"status":"NOT_EVALUATED"}]
-  self.assertEqual(evaluate_lowering(g,"SYNTH-LOWERING-A"),evaluate_lowering(g,"SYNTH-LOWERING-A"))
-  self.assertEqual(evaluate_lowering(g,"SYNTH-LOWERING-A")["verdict"],REJECT)
+  g=copy.deepcopy(self.graph); g["foundation"]["state"]="REVOKED"; g["lowerings"][0]["evidence"]=[{"status":"NOT_EVALUATED"},{"status":"FAIL"}]
+  first=evaluate_lowering(g,"SYNTH-LOWERING-A")
+  g["lowerings"][0]["evidence"].reverse()
+  second=evaluate_lowering(g,"SYNTH-LOWERING-A")
+  self.assertEqual(first,second)
+  self.assertEqual(first["verdict"],REJECT)
 if __name__=="__main__": unittest.main(verbosity=2)
