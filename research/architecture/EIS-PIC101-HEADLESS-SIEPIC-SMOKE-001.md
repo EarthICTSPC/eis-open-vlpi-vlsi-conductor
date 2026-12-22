@@ -43,3 +43,21 @@ Run: https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/50
 A passing run establishes only that the selected pinned software components can be imported together in the hosted headless Python environment and that their package versions and EBeam technology descriptor are discoverable. It does not establish PDK operational correctness, process compatibility, DRC/LVS correctness, optical behavior, manufacturability, or foundry acceptance.
 
 A failed import is recorded as a compatibility blocker; it must not be bypassed by silently upgrading source pins or broadening dependencies. Any dependency changes require a reviewed update to this contract and immutable pins.
+
+
+## CI status correction — later run on updated PR head
+
+**Updated 2026-12-22 after reviewing Actions run #3.**
+
+The earlier PASS above remains valid only for PR #156 head `bcab69d073832fe508d6c7f67a46ddbb7a6ccf88` and run #2 (`50643625528`). It must not be generalized to the later PR head.
+
+- Later PR head: `921890ac2df45ed8c9668c63b2c9f6c5131a4224`.
+- Actions run #3: [50645437360](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/50645437360) — **FAIL**.
+- Checkout and package installation succeeded; the import smoke step failed while importing `siepic_ebeam_pdk`.
+- The package initializer attempted to load `EBeam.lyt` from the installed package directory, but the installed wheel did not contain that technology descriptor:
+  `.../site-packages/siepic_ebeam_pdk/EBeam.lyt` (ENOENT).
+- The pinned source checkout does contain the technology descriptor under its KLayout technology tree. The smoke script's later source-tree descriptor lookup occurs after the failing import and therefore cannot rescue initialization.
+
+**Current gate disposition: NOT ACCEPTED / compatibility blocker open.** The previous exact-head pass is retained as historical evidence, but the later failing run supersedes any claim that the current PR head passes. Next action is a narrowly scoped, source-pinned packaging/import fix or an explicitly documented source-tree runtime setup, followed by a fresh run on the new exact head. Do not upgrade or change the reviewed source pins to mask the issue.
+
+No layout, PCell, DRC/LVS, netlist extraction, simulation, foundry activity, fabrication or measurement occurred.
