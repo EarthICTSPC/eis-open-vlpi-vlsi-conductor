@@ -1,0 +1,90 @@
+name: EIS PhysTian P0 Import Smoke
+
+on:
+  push:
+    branches:
+      - research/eis-phystian-foundation-001
+  pull_request:
+    paths:
+      - "formal/PhysTian/**"
+      - ".github/workflows/eis-phystian-p0-import-smoke-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eis-phystian-p0-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  import-smoke:
+    name: Build pinned PhysTian foundation imports
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install pinned Lean toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Verify exact toolchain
+        working-directory: formal/PhysTian
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          lean --version
+          lake --version
+
+      - name: Resolve pinned dependencies
+        working-directory: formal/PhysTian
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake update
+          echo "Resolved dependency manifest:"
+          cat lake-manifest.json
+
+      - name: Restore Mathlib cache
+        working-directory: formal/PhysTian
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake exe cache get
+
+      - name: Build PhysTian imports
+        working-directory: formal/PhysTian
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build PhysTian
+          lake env lean PhysTian/FoundationImports.lean
+
+      - name: Record dependency and source provenance
+        if: always()
+        working-directory: formal/PhysTian
+        shell: bash
+        run: |
+          mkdir -p ../../phys-tian-p0-evidence
+          git -C ../../ rev-parse HEAD > ../../phys-tian-p0-evidence/conductor_commit.txt
+          cp lean-toolchain ../../phys-tian-p0-evidence/lean-toolchain.txt
+          if test -f lake-manifest.json; then
+            cp lake-manifest.json ../../phys-tian-p0-evidence/lake-manifest.json
+          fi
+          sha256sum lakefile.toml lean-toolchain PhysTian.lean PhysTian/FoundationImports.lean \
+            > ../../phys-tian-p0-evidence/source_sha256.txt
+
+      - name: Upload P0 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-phystian-p0-import-smoke-evidence
+          path: phys-tian-p0-evidence/
+          if-no-files-found: warn
+          retention-days: 90
