@@ -1,6 +1,13 @@
 name: EIS SiEPIC EBeam headless source smoke 001
 
 on:
+  push:
+    branches:
+      - "research/eis-open-pic-first-conductor-flow-001"
+    paths:
+      - ".github/workflows/eis-siepic-headless-smoke-001.yml"
+      - "scripts/ci/siepic_ebeam_headless_smoke.py"
+      - "research/fab/EIS-SIEPIC-HEADLESS-SMOKE-TEST-001.md"
   pull_request:
     paths:
       - ".github/workflows/eis-siepic-headless-smoke-001.yml"
