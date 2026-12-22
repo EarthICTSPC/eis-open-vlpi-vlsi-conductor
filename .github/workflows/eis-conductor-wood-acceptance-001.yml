@@ -38,6 +38,6 @@ jobs:
           Draft202012Validator(schema).validate(fixture)
           print("schema and fixture: PASS")
           PY
-      - name: Run positive and adversarial Wood tests
+      - name: Run all positive and adversarial Wood tests
         working-directory: conductor_wood
-        run: python -m unittest -v test_runtime.py
+        run: python -m unittest discover -v
