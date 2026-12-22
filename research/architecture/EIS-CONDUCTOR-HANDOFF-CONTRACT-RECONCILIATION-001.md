@@ -332,3 +332,183 @@ No schema or evaluator code should be started until these decisions are reviewed
 - [ ] Human owner approves the reconciled contract before schemas or implementation.
 
 **Current disposition:** REVIEW DRAFT / NOT ACCEPTED. This artifact is a contract reconciliation proposal only.
+
+
+---
+
+# Addendum A — Reusable theory, many lowerings, gate crosswalk and adversarial reason-code reconciliation
+
+**Status:** Review amendment to v0.1.0; not accepted or frozen  
+**Date:** 2026-12-22
+
+## A1. EIS operating model: one reusable theory foundation, many independent engineering realizations
+
+EIS's intended architecture is explicitly **one-to-many**, not a repeated full lift for every embodiment:
+
+`Reusable physics/formal foundation → many application and embodiment-specific lowering efforts`
+
+The PhysLib / PhysTian foundation is a reusable, versioned body of mathematical definitions and kernel-checked theorems. The intention is to establish the applicable physics once, preserve its exact proof and assumption identity, and reuse that evidence by immutable reference across many subsequent engineering efforts.
+
+Each lowering effort may be different in topology, PDK, foundry, process, component catalog, packaging, constraints, commercial scope and confidentiality. Some efforts are open research artifacts in the GitHub EIS digital-twin knowledge base; other efforts are closed/proprietary and must remain in access-controlled repositories, artifact stores and tenant scopes.
+
+This is a deliberate separation:
+
+- **Theory once:** reusable PhysLib / PhysTian definitions, assumptions, theorem statements, proof artifacts, dependency/toolchain identity, axiom inventory and independent verifier reports.
+- **Engineering many times:** independent application bindings, approved embodiment contracts, mapping manifests, generated artifacts, physical checks, simulation or measurement evidence, and refinement closeout for each effort.
+- **Open learning:** public/open lowering work may contribute appropriately licensed and non-confidential reusable methods, generic defect patterns, test fixtures, component knowledge and lessons to the GitHub digital twin.
+- **Closed execution:** proprietary topology choices, customer/foundry inputs, designs, layouts, schedules, process windows, performance results, measurement data and trade secrets remain private unless an explicit rights and disclosure decision permits publication.
+
+A single reusable proof does **not** prove every later embodiment. It proves only its pinned proposition under its pinned assumptions and formal environment. A lowering effort must show that its own obligations instantiate or depend on those exact theorem statements, and must separately establish realization validity and refinement correspondence. New assumptions, changed theorem statements, changed dependencies or changed formal semantics require a new version and re-verification of the affected proof package. A new PDK or physical implementation does not automatically invalidate a pure mathematical theorem, but it does create new mapping and physical-evidence obligations.
+
+### A1.1 Reuse and invalidation rules
+
+1. A reusable `PhysicsFoundationPackage` (name provisional) is content-addressed and immutable: PhysLib/PhysTian commit, Lean/Lake/Mathlib/dependency pins, theorem-signature manifest, assumptions, axiom inventory, build artifacts and trusted verifier report are all bound.
+2. A LiftPackage may reference one or more accepted foundation package digests. It must identify exactly which theorem IDs/statements it consumes; a package-level reference without obligation-level linkage is insufficient.
+3. LoweringPackage instances reference the LiftPackage and foundation digests but do not copy or rewrite their proofs. Each instance creates its own mapping and realization obligations.
+4. The same physics theorem may support many lowerings if the theorem statement, assumptions and applicability conditions are unchanged. No re-proof is required merely because the downstream design, customer, foundry or PDK differs.
+5. Any theorem/assumption/dependency change creates a new foundation version. Conductor computes the affected dependent packages and marks their formal reuse status as requiring compatibility review or re-verification; it must not silently rewrite prior evidence.
+6. A physical-model or measured result is never promoted into the reusable physics proof package merely because it was observed in one lowering.
+7. A lowering-specific empirical finding may become a reusable open engineering rule only after rights review, scope/generalizability review, provenance preservation and explicit publication approval.
+
+### A1.2 Open and closed lowering trust/data boundary
+
+The Conductor must distinguish **knowledge reuse** from **artifact disclosure**.
+
+| Data class | Open GitHub digital twin | Closed lowering tenant |
+|---|---|---|
+| EIS-authored abstract contracts and reusable physics theorem references | Publishable when approved | May be referenced by digest |
+| Generic schemas, validators, synthetic fixtures, reason-code definitions | Open by default when cleared | Same pinned versions may be consumed |
+| Generic methods and non-confidential lessons | Publish after review | May contribute only after sanitization and approval |
+| Customer/foundry identity, NDA materials, PDK access credentials | Never publish by default | Restricted to authorized tenant and purpose |
+| Proprietary mapping, topology, netlist, layout, schedule, parameters | Never publish by default | Tenant-private |
+| Raw simulation, measurement, process and yield data | Never publish by default | Tenant-private; share only with explicit rights |
+| Derived aggregate claims | Publish only with disclosure, provenance and claim-scope approval | Retain private until approved |
+
+Cross-tenant access is deny-by-default. Content hashes may themselves reveal correlation or possession and are not automatically public metadata. A closed tenant may consume an open package by immutable digest without uploading its proprietary descendants to the public repository. Public CI must not receive private inputs, secrets, protected artifacts or logs. Open and closed workers require separate credentials, storage namespaces, retention policy and audit trails.
+
+The open repository is EIS's learning/digital-twin knowledge base, not a mirror of every closed design. Conductor's contract and verification semantics can be common while artifact visibility and authorization remain tenant-scoped.
+
+### A1.3 Proposed reusable package boundary
+
+The four handoff objects remain valid, with one additional reusable upstream package concept:
+
+- `PhysicsFoundationPackage`: PhysLib/PhysTian mathematical foundation and reusable proof evidence.
+- `LiftPackage`: application-specific semantics, assumptions and obligations; references applicable PhysicsFoundationPackage theorem IDs.
+- `EmbodimentContract`: one separately approved target technology/process/component contract, possibly absent during architecture-neutral exploration.
+- `LoweringPackage`: one realization attempt against one exact LiftPackage + EmbodimentContract.
+- `RefinementEvidencePackage`: independently verified evidence for that particular lowering instance.
+
+The `PhysicsFoundationPackage` is not a fifth stage in every design pipeline. It is a reusable dependency that may be developed and qualified once, then referenced by many LiftPackages. This avoids repeating fundamental physics proofs while preserving application-specific formal obligations.
+
+## A2. Exact G1–G4 relationship: two different gate families must not be conflated
+
+The repository has two different uses of gate labels:
+
+1. PR #146 defines **application/KKA evidence gates G1–G4**.
+2. PR #148 defines **lowering authorization predicates** in `authorization_gates`: `g1_execution_approved`, `embodiment_binding_approved`, `paid_sim_approved`, `fab_release_approved`.
+
+They are not the same gate system. PR #148 does not define G2, G3 or G4 authorization booleans. Therefore no mapping may rename the PR #148 booleans as G1–G4.
+
+### A2.1 PR #146 evidence gates to PR #149 lifecycle
+
+| PR #146 evidence gate | Exact purpose in PR #146 | PR #149 lifecycle relation | What it establishes / does not establish |
+|---|---|---|---|
+| G1 Workload identity | Rights-cleared immutable data/model/config/evaluation identity | L0 Application Contract input | Establishes the identity and rights boundary of the problem; not algorithm correctness |
+| G2 Algorithm characterization | Independent operation graph, operand schedule, memory/data movement and reference baseline | L0 completion plus L2 Architecture Abstraction | Establishes characterized workload/algorithm semantics and resource/dataflow description; not candidate optical implementation |
+| G3 Candidate operator | Exact function, interface, error budget, update cadence and hybrid fallback | L2 Architecture Abstraction and D0 inputs | Establishes a candidate operator contract and its bounds/fallback; not embodiment approval or physical realization |
+| G4 Formal contract | Lean specification of selected abstract semantics and properties; assumptions explicit | L1 Formal Lift (with L2 candidate semantics as input) | Establishes kernel-checked properties of the stated abstract contract under declared assumptions; not physical correctness |
+
+PR #146 gate outcomes are `PASS`, `FAIL`, `INCONCLUSIVE` or `NOT_APPLICABLE`. These are gate outcomes, not the MachineVerdict vocabulary. PR #151–#153 MachineVerdict remains `ACCEPT`, `REJECT`, `INCONCLUSIVE`. A PR #146 `PASS` cannot by itself create a MachineVerdict ACCEPT; Conductor must evaluate the pinned evidence snapshot and all required obligations.
+
+### A2.2 PR #148 authorization predicates to PR #149 lifecycle
+
+| PR #148 field | Scope | Lifecycle relation | Normative interpretation |
+|---|---|---|---|
+| `g1_execution_approved` | Execution authorization for the requested lowering task | Task-level authorization prerequisite; not PR #146 G1 | Must be a Conductor/HOTL-backed authorization record, not worker boolean. |
+| `embodiment_binding_approved` | Permission to bind/use an already approved embodiment | E0 Embodiment Authorization | Does not select an embodiment and does not prove it works. Must bind exact immutable EmbodimentContract ID/version/digest and scope. |
+| `paid_sim_approved` | Paid simulation authorization | P0-related separate authorization | PR #148 v0.2.0 schema fixes this to `false`; no paid simulation is authorized by this reconciliation. |
+| `fab_release_approved` | Permission to prepare the specifically scoped fab package | Late lowering/package preparation, after applicable D0/D1/P0 evidence | Not submission, tapeout, fabrication or release authorization. A separate explicit HOTL authorization is required for any such action. |
+
+PR #148 requested lowering stages map to PR #149 lifecycle as already proposed in §3, but the relationship is a prerequisite relation, not a renaming. PR #146 G1–G4 are upstream evidence gates; PR #148 booleans are task authorization predicates; PR #149 L0–R0 are engineering lifecycle gates; PR #151–#153 verdicts are machine decisions. Four distinct axes.
+
+## A3. PR #154 30-case adversarial matrix crosswalk
+
+The following crosswalk preserves the exact PR #154 reason-code spellings. The initial reason-code registry in §8.3 of v0.1.0 is therefore **not frozen** and must be extended/reconciled before schema work.
+
+| PR #154 case | Required canonical reason code | Outcome | Proposed precedence class |
+|---|---|---|---|
+| MV-001 worker supplies verdict | `WORKER_VERDICT_FIELD_FORBIDDEN` | REJECT | Authority/schema violation |
+| MV-002 invalid verdict signature | `VERDICT_SIGNATURE_INVALID` | REJECT | Integrity |
+| MV-003 signing key absent from authenticated registry | `SIGNING_KEY_NOT_TRUSTED` | REJECT | Trust/policy |
+| MV-004 trust registry unavailable | `TRUST_REGISTRY_UNAVAILABLE` | INCONCLUSIVE | Infrastructure/evidence unavailable |
+| MV-005 fake/mismatched import-cone digest | `IMPORT_CONE_DIGEST_MISMATCH` or `IMPORT_CONE_EVIDENCE_UNAVAILABLE` | REJECT if recomputation contradicts; otherwise INCONCLUSIVE when source/provenance unavailable | Integrity dominates; else missing evidence |
+| MV-006 `sorryAx` in trusted inventory | `FORBIDDEN_SORRY_AX` | REJECT | Formal policy |
+| MV-007 worker omits `sorryAx` claim | `WORKER_AXIOM_CLAIM_IGNORED` | Audit metadata only; verdict from trusted inventory | No verdict by itself |
+| MV-008 non-allowlisted axiom | `AXIOM_POLICY_VIOLATION` | REJECT | Formal policy |
+| MV-009 kernel replay/axiom tool unavailable | `KERNEL_REPLAY_UNAVAILABLE` | INCONCLUSIVE | Infrastructure |
+| MV-010 nonce/report replay | `NONCE_REPLAY` | REJECT | Ledger/authority |
+| MV-011 nonce claimed by conflicting report | `NONCE_REPORT_CONFLICT` | REJECT | Ledger/binding |
+| MV-012 nonce state unavailable | `NONCE_STATE_UNAVAILABLE` | INCONCLUSIVE | Infrastructure |
+| MV-013 input omission/extra/role/digest/size mismatch | `INPUT_MULTIPLICITY_OR_BINDING_MISMATCH` | REJECT | Binding/integrity |
+| MV-014 duplicate UNIQUE input | `UNIQUE_INPUT_DUPLICATED` | REJECT | Binding |
+| MV-015 multiset multiplicity drift | `INPUT_MULTISET_DRIFT` | REJECT | Binding |
+| MV-016 input bytes/custody unavailable | `INPUT_CUSTODY_UNAVAILABLE` | INCONCLUSIVE | Missing evidence |
+| MV-017 revocation head ahead of applied state | `REVOCATION_STATE_NOT_CAUGHT_UP` | INCONCLUSIVE | Trust-state unavailable |
+| MV-018 key/artifact confirmed revoked | `SIGNING_KEY_REVOKED` or `ARTIFACT_REVOKED` | REJECT | Trust/policy |
+| MV-019 revocation evidence unavailable | `REVOCATION_EVIDENCE_UNAVAILABLE` | INCONCLUSIVE | Infrastructure |
+| MV-020 checkpoint stale/rollback or freshness unknown | `STALE_CHECKPOINT` or `CHECKPOINT_FRESHNESS_UNKNOWN` | REJECT if rollback proven; otherwise INCONCLUSIVE | Integrity dominates; else missing evidence |
+| MV-021 checkpoint digest mismatch | `CHECKPOINT_DIGEST_MISMATCH` | REJECT | Integrity |
+| MV-022 external anchor unavailable | `EXTERNAL_ANCHOR_UNAVAILABLE` | INCONCLUSIVE | Missing evidence |
+| MV-023 schema validator unavailable | `SCHEMA_VALIDATOR_UNAVAILABLE` | INCONCLUSIVE | Infrastructure |
+| MV-024 schema violation | `SCHEMA_VIOLATION` | REJECT | Contract/schema |
+| MV-025 toolchain mismatch / attestation unavailable | `TOOLCHAIN_BINDING_MISMATCH` or `TOOLCHAIN_ATTESTATION_UNAVAILABLE` | REJECT if mismatch proven; otherwise INCONCLUSIVE | Binding dominates; else missing evidence |
+| MV-026 duplicate keys/ambiguous canonical payload | `NON_CANONICAL_OR_AMBIGUOUS_PAYLOAD` | REJECT | Integrity/canonicalization |
+| MV-027 signature omits required fields | `VERDICT_SIGNATURE_SCOPE_INCOMPLETE` | REJECT | Integrity/authority |
+| MV-028 invalid HOTL receipt | `HOTL_AUTHORIZATION_INVALID` | REJECT promotion; machine verdict unchanged | Human authorization |
+| MV-029 HOTL identity service unavailable | `HOTL_AUTHORIZATION_UNAVAILABLE` | INCONCLUSIVE promotion state / PENDING | Infrastructure; no progression |
+| MV-030 synthetic fixture escalates to production trust | `SYNTHETIC_SCOPE_ESCALATION` | REJECT | Scope/policy |
+
+Additional reason codes required by the four-object handoff contract (e.g. `OBLIGATION_OMITTED`, `ASSUMPTION_DROPPED_OR_WEAKENED`, `REQUIRED_MAPPING_UNMAPPED`, `APPROXIMATION_BOUND_UNKNOWN`) remain valid handoff-domain codes. The complete registry is the union of the MachineVerdict trust-boundary codes and the handoff-semantic codes, with explicit domain namespaces or collision-free canonical names.
+
+## A4. Frozen decision precedence proposal
+
+Reason-code priority is evaluated over the complete evidence snapshot; the evaluator must collect all findings before choosing a primary reason. The deterministic precedence is:
+
+1. **REJECT / affirmative violation:** proven schema/contract violation, digest/signature/canonicalization mismatch, identity or multiset mismatch, replay/conflict, confirmed revocation, forbidden axiom, failed required check, semantic contradiction, unauthorized action, invalid HOTL receipt when promotion is attempted, or synthetic-to-production scope escalation.
+2. **INCONCLUSIVE / inability to establish:** unavailable bytes, verifier, registry, nonce/revocation/checkpoint/anchor service, missing approval not acted upon, unperformed required check, unresolved assumption, stale freshness that cannot be established, or incomplete evidence.
+3. **ACCEPT:** all required authenticated checks pass over the same immutable snapshot; no unresolved required obligation; all identities, custody, provenance and policy constraints pass; no dependency is quarantined.
+4. **HOTL promotion remains a separate decision:** even MachineVerdict ACCEPT does not promote a consequential state without a valid scoped, unexpired, ledger-authenticated approval. Invalid attempted approval is rejected; absent approval simply blocks progression.
+
+Within each verdict class, sort reason codes by a frozen numeric priority and then lexicographically. Preserve every reason code in the record; exactly one is primary. The primary reason must not suppress secondary integrity/policy findings. Worker-supplied order is ignored.
+
+**Proposed freeze condition:** do not freeze the registry until (i) every PR #154 case has exactly one canonical code or explicitly documented two-branch code, (ii) all handoff semantic codes are collision-free, (iii) each code has class, severity, evidence requirement and expected disposition, and (iv) mixed-fault tests demonstrate REJECT dominates INCONCLUSIVE regardless of input order.
+
+## A5. Consequences for Issue #159 and the synthetic evaluator
+
+The synthetic evaluator must model one reusable upstream physics foundation and multiple independent lowering instances. It must not assume a single embodiment or one linear global project state.
+
+Minimum synthetic model should include:
+- one synthetic immutable PhysicsFoundationPackage with at least two theorem/obligation references;
+- one LiftPackage referencing the foundation by digest;
+- two distinct EmbodimentContracts with deliberately different identities/domains;
+- two LoweringPackages, each bound to the same LiftPackage but a different EmbodimentContract;
+- separate RefinementEvidencePackages and MachineVerdict inputs for each lowering;
+- one open/public example branch and one closed/private metadata-only example, with no confidential artifact bytes in public fixtures;
+- negative fixtures for theorem/assumption drift, accidental cross-tenant artifact reference, wrong embodiment binding, and attempted publication of a private artifact.
+
+A synthetic ACCEPT on lowering A must not accept lowering B, and a failed or quarantined lowering B must not invalidate the reusable physics theorem package unless the failure reveals a defect in the theorem, assumptions or shared foundation dependency. If the foundation is revised or revoked, all dependent lowerings must be identified by digest and re-evaluated according to the change's impact.
+
+This is still a test model proposal. It does not authorize a real closed design, private customer data, PDK execution, physical work, paid compute or production evaluator integration.
+
+## A6. Revised gate status
+
+| Review item | Current result |
+|---|---|
+| Four-object field mapping | Draft complete; schema extension gaps identified |
+| G1–G4 relation | Clarified: PR #146 evidence gates, not PR #148 authorization booleans |
+| PR #154 adversarial crosswalk | All 30 cases mapped above; exact codes preserved |
+| Reason-code precedence | Deterministic proposal complete; registry still needs canonical domain merge and mixed-fault tests before freeze |
+| Reusable physics / many lowerings | Added as first-class one-to-many architecture and open/closed knowledge boundary |
+| Synthetic evaluator schema/fixtures | Not started; remains blocked pending human review and contract acceptance |
+
+**Disposition:** REVIEW AMENDMENT / NOT ACCEPTED. No schema or evaluator implementation is authorized by this addendum.
