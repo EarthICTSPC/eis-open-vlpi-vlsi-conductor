@@ -77,6 +77,11 @@ class WoodRuntimeTests(unittest.TestCase):
         graph["lowerings"][0]["mapped_obligation_ids"] = ["OBL-ENERGY"]
         self.assertEqual(evaluate_lowering(graph, "SYNTH-LOWERING-A")["verdict"], REJECT)
 
+    def test_superseded_foundation_rejects_new_lowering(self):
+        graph = copy.deepcopy(self.graph)
+        graph["foundation"]["state"] = "SUPERSEDED"
+        self.assertEqual(evaluate_lowering(graph, "SYNTH-LOWERING-A")["verdict"], REJECT)
+
     def test_revoked_foundation_rejects(self):
         graph = copy.deepcopy(self.graph)
         graph["foundation"]["state"] = "REVOKED"
