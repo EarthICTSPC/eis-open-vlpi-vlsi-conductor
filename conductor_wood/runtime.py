@@ -59,8 +59,9 @@ def evaluate_lowering(graph: dict[str, Any], lowering_id: str) -> dict[str, Any]
         elif record.get("status")!="PASS": findings.append((INCONCLUSIVE,"REQUIRED_CHECK_NOT_EVALUATED"))
     rank={REJECT:0,INCONCLUSIVE:1,ACCEPT:2}
     verdict=min((v for v,_ in findings),key=lambda v:rank[v]) if findings else ACCEPT
-    codes=sorted({c for v,c in findings if v==verdict})
-    return {"lowering_id":lowering_id,"verdict":verdict,"reason_codes":codes,"foundation_digest":foundation.get("sha256"),"lift_digest":lift.get("sha256"),"embodiment_id":lowering.get("embodiment_id")}
+    codes=sorted({c for _,c in findings})
+    primary=min(findings,key=lambda item:(rank[item[0]],item[1]))[1] if findings else None
+    return {"lowering_id":lowering_id,"verdict":verdict,"primary_reason_code":primary,"reason_codes":codes,"foundation_digest":foundation.get("sha256"),"lift_digest":lift.get("sha256"),"embodiment_id":lowering.get("embodiment_id")}
 
 def evaluate_all(graph: dict[str, Any]) -> list[dict[str, Any]]:
     return [evaluate_lowering(graph,x["lowering_id"]) for x in graph.get("lowerings",[])]
