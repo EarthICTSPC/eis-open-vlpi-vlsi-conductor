@@ -1,0 +1,24 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"EIS Conductor Wood synthetic multi-lowering graph",
+ "type":"object","additionalProperties":false,
+ "required":["scope","foundation","lift","embodiments","lowerings"],
+ "properties":{
+  "scope":{"const":"PUBLIC_ONLY"},
+  "foundation":{"type":"object","required":["foundation_id","sha256","state","theorems"],"properties":{
+   "foundation_id":{"type":"string","minLength":1},"sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+   "state":{"enum":["CANDIDATE","ACCEPTED","SUPERSEDED","REVOKED"]},
+   "theorems":{"type":"array","minItems":1,"items":{"type":"object","required":["theorem_id","statement_sha256","assumption_set_sha256","dependency_closure_sha256","formal_environment_sha256","axiom_policy_id","applicability"],"properties":{
+    "theorem_id":{"type":"string"},"statement_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"assumption_set_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"dependency_closure_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"formal_environment_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"axiom_policy_id":{"type":"string"},"applicability":{"type":"object","required":["application_domains"],"properties":{"application_domains":{"type":"array","items":{"type":"string"}}},"additionalProperties":false}
+   }}}
+  }},
+  "lift":{"type":"object","required":["lift_id","sha256","application_domain","obligations"],"properties":{
+   "lift_id":{"type":"string"},"sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"application_domain":{"type":"string"},
+   "obligations":{"type":"array","minItems":1,"items":{"type":"object","required":["obligation_id","linkage","theorem_id","statement_sha256","assumption_set_sha256"],"properties":{"obligation_id":{"type":"string"},"linkage":{"enum":["DISCHARGED_BY_THEOREM","DEPENDS_ON_THEOREM","OUTSIDE_FOUNDATION"]},"theorem_id":{"type":"string"},"statement_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"assumption_set_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"}}}}
+  }},
+  "embodiments":{"type":"array","minItems":1,"items":{"type":"object","required":["embodiment_id","sha256","classification"],"properties":{"embodiment_id":{"type":"string"},"sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"classification":{"const":"PUBLIC"}}}},
+  "lowerings":{"type":"array","minItems":1,"items":{"type":"object","required":["lowering_id","embodiment_id","embodiment_sha256","mapped_obligation_ids","evidence"],"properties":{"lowering_id":{"type":"string"},"embodiment_id":{"type":"string"},"embodiment_sha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},"mapped_obligation_ids":{"type":"array","items":{"type":"string"}},"evidence":{"type":"array","items":{"type":"object","required":["status"],"properties":{"status":{"enum":["PASS","FAIL","NOT_EVALUATED"]}}}}}}
+  }}
+ },
+ "$comment":"Synthetic public-only contract. Schema validation alone is not acceptance."
+}
