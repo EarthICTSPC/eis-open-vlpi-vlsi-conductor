@@ -1,0 +1,19 @@
+{
+ "scope":"PUBLIC_ONLY",
+ "foundation":{"foundation_id":"SYNTH-PHYSICS-FOUNDATION-001","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","state":"ACCEPTED","theorems":[
+  {"theorem_id":"SYNTH-THEOREM-ENERGY-001","statement_sha256":"1111111111111111111111111111111111111111111111111111111111111111","assumption_set_sha256":"2222222222222222222222222222222222222222222222222222222222222222","dependency_closure_sha256":"3333333333333333333333333333333333333333333333333333333333333333","formal_environment_sha256":"4444444444444444444444444444444444444444444444444444444444444444","axiom_policy_id":"SYNTH-AXIOM-POLICY-001","applicability":{"application_domains":["synthetic-video"]}},
+  {"theorem_id":"SYNTH-THEOREM-BOUND-001","statement_sha256":"5555555555555555555555555555555555555555555555555555555555555555","assumption_set_sha256":"6666666666666666666666666666666666666666666666666666666666666666","dependency_closure_sha256":"7777777777777777777777777777777777777777777777777777777777777777","formal_environment_sha256":"8888888888888888888888888888888888888888888888888888888888888888","axiom_policy_id":"SYNTH-AXIOM-POLICY-001","applicability":{"application_domains":["synthetic-video"]}}
+ ]},
+ "lift":{"lift_id":"SYNTH-LIFT-001","sha256":"9999999999999999999999999999999999999999999999999999999999999999","application_domain":"synthetic-video","obligations":[
+  {"obligation_id":"OBL-ENERGY","linkage":"DISCHARGED_BY_THEOREM","theorem_id":"SYNTH-THEOREM-ENERGY-001","statement_sha256":"1111111111111111111111111111111111111111111111111111111111111111","assumption_set_sha256":"2222222222222222222222222222222222222222222222222222222222222222"},
+  {"obligation_id":"OBL-BOUND","linkage":"DEPENDS_ON_THEOREM","theorem_id":"SYNTH-THEOREM-BOUND-001","statement_sha256":"5555555555555555555555555555555555555555555555555555555555555555","assumption_set_sha256":"6666666666666666666666666666666666666666666666666666666666666666"}
+ ]},
+ "embodiments":[
+  {"embodiment_id":"SYNTH-EMBODIMENT-A","sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","classification":"PUBLIC"},
+  {"embodiment_id":"SYNTH-EMBODIMENT-B","sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","classification":"PUBLIC"}
+ ],
+ "lowerings":[
+  {"lowering_id":"SYNTH-LOWERING-A","embodiment_id":"SYNTH-EMBODIMENT-A","embodiment_sha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","mapped_obligation_ids":["OBL-ENERGY","OBL-BOUND"],"evidence":[{"status":"PASS"}]},
+  {"lowering_id":"SYNTH-LOWERING-B","embodiment_id":"SYNTH-EMBODIMENT-B","embodiment_sha256":"cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc","mapped_obligation_ids":["OBL-ENERGY","OBL-BOUND"],"evidence":[{"status":"NOT_EVALUATED"}]}
+ ]
+}

@@ -1,0 +1,43 @@
+name: EIS Conductor Wood Public-Only Acceptance 001
+
+on:
+  pull_request:
+    paths:
+      - "conductor_wood/**"
+      - ".github/workflows/eis-conductor-wood-acceptance-001.yml"
+  push:
+    branches:
+      - research/eis-conductor-contract-reconciliation-001
+    paths:
+      - "conductor_wood/**"
+      - ".github/workflows/eis-conductor-wood-acceptance-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wood-synthetic-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install schema validator
+        run: python -m pip install "jsonschema>=4.0"
+      - name: Validate synthetic fixture against public schema
+        run: |
+          python - <<'PY'
+          import json
+          from jsonschema import Draft202012Validator
+          schema = json.load(open("conductor_wood/schema/multi-lowering.schema.json"))
+          fixture = json.load(open("conductor_wood/fixtures/shared-foundation-two-lowerings.json"))
+          Draft202012Validator.check_schema(schema)
+          Draft202012Validator(schema).validate(fixture)
+          print("schema and fixture: PASS")
+          PY
+      - name: Run all positive and adversarial Wood tests
+        working-directory: conductor_wood
+        run: python -m unittest discover -v
