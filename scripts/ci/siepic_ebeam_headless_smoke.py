@@ -1,4 +1,5 @@
 # Executed by KLayout's embedded Python via: klayout -b -r <this-file>
+import importlib.util
 import json
 import os
 import sys
@@ -9,10 +10,13 @@ import pya
 pdk_root = os.environ["SIEPIC_PDK_ROOT"]
 tools_root = os.environ["SIEPIC_TOOLS_ROOT"]
 tools_python = os.path.join(tools_root, "klayout_dot_config", "python")
-pdk_klayout = os.path.join(pdk_root, "klayout")
+technology_dir = os.path.join(pdk_root, "klayout", "EBeam")
+technology_file = os.path.join(technology_dir, "EBeam.lyt")
+layer_properties = os.path.join(technology_dir, "EBeam.lyp")
+pdk_initializer = os.path.join(technology_dir, "pymacros", "__init__.py")
 
 sys.path.insert(0, tools_python)
-sys.path.insert(0, pdk_klayout)
+sys.path.insert(0, os.path.join(pdk_root, "klayout"))
 
 result = {
     "schema": "EIS-SIEPIC-HEADLESS-SMOKE-001",
@@ -25,29 +29,53 @@ result = {
 }
 
 try:
+    for required in (technology_file, layer_properties, pdk_initializer):
+        if not os.path.isfile(required):
+            raise RuntimeError("Required pinned PDK file missing: " + required)
+
     import SiEPIC
     result["checks"]["siepic_tools_import"] = {
         "status": "PASS",
         "version": SiEPIC.__version__,
+        "python_path": tools_python,
     }
 
-    import EBeam
+    # Load the technology from its pinned source-tree file, then verify the
+    # KLayout technology registry rather than assuming an autorun GUI macro.
+    loaded_technology = pya.Technology.load(technology_file)
     technology = pya.Technology.technology_by_name("EBeam")
     if technology is None:
-        raise RuntimeError("EBeam technology was not registered")
+        raise RuntimeError("Technology.load did not register EBeam")
+    if loaded_technology is not None and loaded_technology.name != "EBeam":
+        raise RuntimeError("Loaded unexpected technology: " + loaded_technology.name)
+
+    technology.default_base_path = technology_dir
     result["checks"]["ebeam_technology_import"] = {
         "status": "PASS",
         "technology": technology.name,
         "description": technology.description,
+        "base_path": technology.default_base_path,
+        "technology_file": technology_file,
+        "layer_properties_present": os.path.isfile(layer_properties),
     }
+
+    # Execute the PDK's actual autorun initializer explicitly. This invokes
+    # SiEPIC.load_klayout_library and registers the pinned PCell libraries.
+    spec = importlib.util.spec_from_file_location("eis_ebeam_pdk_autorun", pdk_initializer)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Could not create import spec for EBeam PDK initializer")
+    pdk_module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = pdk_module
+    spec.loader.exec_module(pdk_module)
 
     libraries = list(pya.Library.library_names())
     ebeam_libraries = sorted(name for name in libraries if name.startswith("EBeam"))
-    if not ebeam_libraries:
-        raise RuntimeError("No EBeam PCell library registered")
+    if "EBeam" not in ebeam_libraries:
+        raise RuntimeError("Primary EBeam PCell library was not registered; found: " + repr(ebeam_libraries))
     result["checks"]["ebeam_component_libraries"] = {
         "status": "PASS",
         "libraries": ebeam_libraries,
+        "primary_library": "EBeam",
     }
 
     layout = pya.Layout()
@@ -61,7 +89,8 @@ try:
     reopened = pya.Layout()
     reopened.read(output_path)
     reopened_top = reopened.cell("EIS_HEADLESS_ROUNDTRIP")
-    if reopened_top is None or reopened_top.shapes(reopened.layer(pya.LayerInfo(1, 0))).is_empty():
+    reopened_layer = reopened.layer(pya.LayerInfo(1, 0))
+    if reopened_top is None or reopened_top.shapes(reopened_layer).is_empty():
         raise RuntimeError("GDSII round-trip did not preserve the test cell geometry")
     result["checks"]["gdsii_roundtrip"] = {
         "status": "PASS",
@@ -79,4 +108,4 @@ except Exception as exc:
 finally:
     with open("siepic-headless-smoke.json", "w", encoding="utf-8") as stream:
         json.dump(result, stream, indent=2, sort_keys=True)
-        stream.write("\n")
+        stream.write("\\n")
