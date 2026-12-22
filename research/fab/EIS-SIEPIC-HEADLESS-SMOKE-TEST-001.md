@@ -1,6 +1,6 @@
 # EIS-SIEPIC-HEADLESS-SMOKE-TEST-001
 
-Status: first source-pinned headless runtime smoke test; PDK qualification remains OPEN.
+Status: first source-pinned headless runtime smoke test; Run #4 FAIL at KLayout Technology API invocation; PDK qualification remains OPEN.
 Parent: [EIS-OPEN-PIC-FIRST-CONDUCTOR-FLOW-001](../architecture/EIS-OPEN-PIC-FIRST-CONDUCTOR-FLOW-001.md).
 
 ## Purpose
@@ -54,6 +54,25 @@ Do not represent these OPEN items as passed merely because the source import and
 ## Rule discrepancy
 
 The pinned EBeam DRC macro contains a 60 nm Si width threshold and a 70 nm Si spacing threshold (with a tolerance parameter). The macro's nearby comment and the public OpenEBL description do not align cleanly. Keep the discrepancy explicit. Do not rewrite or relabel the upstream rule as a foundry-approved EIS rule. If EIS adds a conservative 70 nm width/spacing contract, label it as an EIS test assumption, not as a foundry interpretation.
+
+## CI run evidence history
+
+### Run #4 — FAIL (runtime API invocation)
+
+- Workflow run: [51195387120](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51195387120)
+- Job: `source-pinned-headless-smoke` (job ID `158124698285`)
+- Head SHA: `d24293e019810c8311345b76b4287edc583fef1a`
+- Artifact: `siepic-ebeam-headless-smoke` (artifact ID `17606781276`)
+- Artifact digest reported by GitHub: `sha256:d6b773e7…` (prefix retained from the run record)
+- Artifact JSON: `status=FAIL`; SiEPIC Tools import check = PASS.
+- Exact error: `TypeError("descriptor 'load' for 'Technology' objects doesn't apply to a 'str' object")`.
+- Traceback location: `scripts/ci/siepic_ebeam_headless_smoke.py:45`, at `pya.Technology.load(technology_file)`.
+- Consequence: no EBeam technology registration, PCell-library registration, or GDSII round-trip pass is established by Run #4.
+- Interpretation: this confirms an incorrect invocation of the KLayout Python binding. It does not confirm the earlier hypothesis that `Technology.load()` loads an object without registering it.
+
+### Run #5 — API probe
+
+Commit `b268640e457f0d4c0dfd1ab19bae3e1f142f6dfd` adds diagnostic capture of the KLayout version and `pya.Technology` API members/method documentation before the existing call. The probe run is pending; no registration fix is accepted until its output establishes the installed API contract.
 
 ## Evidence classification
 
