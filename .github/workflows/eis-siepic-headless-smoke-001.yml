@@ -1,0 +1,57 @@
+name: EIS SiEPIC EBeam headless source smoke 001
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/eis-siepic-headless-smoke-001.yml"
+      - "scripts/ci/siepic_ebeam_headless_smoke.py"
+      - "research/fab/EIS-SIEPIC-HEADLESS-SMOKE-TEST-001.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-pinned-headless-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout EIS scenario
+        uses: actions/checkout@v4
+
+      - name: Install public headless KLayout runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y klayout python3-pip python3-numpy python3-scipy python3-packaging python3-requests python3-yaml
+          klayout -v
+
+      - name: Checkout pinned public SiEPIC sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone https://github.com/SiEPIC/SiEPIC_EBeam_PDK.git "$RUNNER_TEMP/SiEPIC_EBeam_PDK"
+          git -C "$RUNNER_TEMP/SiEPIC_EBeam_PDK" checkout --detach 41e203c440ffc8d6596623e7480e35294796545d
+          git clone https://github.com/SiEPIC/SiEPIC-Tools.git "$RUNNER_TEMP/SiEPIC-Tools"
+          git -C "$RUNNER_TEMP/SiEPIC-Tools" checkout --detach 2fe876ae8748289b48db628aece3a6bd759de059
+          test -s "$RUNNER_TEMP/SiEPIC_EBeam_PDK/LICENSE.md"
+          test -s "$RUNNER_TEMP/SiEPIC-Tools/LICENSE.md"
+          test -s "$RUNNER_TEMP/SiEPIC_EBeam_PDK/klayout/EBeam/EBeam.lyt"
+          test -s "$RUNNER_TEMP/SiEPIC_EBeam_PDK/klayout/EBeam/EBeam.lyp"
+          test -s "$RUNNER_TEMP/SiEPIC_EBeam_PDK/klayout/EBeam/drc/SiEPIC_EBeam_DRC.lydrc"
+          test -s "$RUNNER_TEMP/SiEPIC_EBeam_PDK/klayout/EBeam/pymacros/__init__.py"
+          echo "SIEPIC_PDK_ROOT=$RUNNER_TEMP/SiEPIC_EBeam_PDK" >> "$GITHUB_ENV"
+          echo "SIEPIC_TOOLS_ROOT=$RUNNER_TEMP/SiEPIC-Tools" >> "$GITHUB_ENV"
+
+      - name: Import SiEPIC Tools and EBeam technology in KLayout batch mode
+        run: |
+          klayout -b -r scripts/ci/siepic_ebeam_headless_smoke.py
+
+      - name: Upload headless smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: siepic-ebeam-headless-smoke
+          path: |
+            siepic-headless-smoke.json
+            siepic-headless-smoke.gds
+          if-no-files-found: warn
