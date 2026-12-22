@@ -1,0 +1,61 @@
+# EIS-OPEN-PIC-MZI-COMPONENT-IDENTITY-001
+
+Status: SOURCE-INSPECTED; exact geometric port contract and headless instantiation remain OPEN.
+Parent: EIS-OPEN-PIC-FIRST-CONDUCTOR-FLOW-001.
+PDK source: SiEPIC/SiEPIC_EBeam_PDK at `41e203c440ffc8d6596623e7480e35294796545d`.
+Tool source: SiEPIC/SiEPIC-Tools at `2fe876ae8748289b48db628aece3a6bd759de059`.
+
+## Purpose
+
+Record source-level component candidates for the first passive MZI without assuming that similarly named library components have the same implementation, maturity, port contract, or model provenance. This is not a design acceptance record.
+
+## Source observations
+
+### Primary EBeam library
+
+The pinned PDK initializer loads the following libraries: `EBeam`, `EBeam_Beta`, `EBeam-Dream`, `EBeam-SiN`, and `EBeam-ANT`.
+
+The primary `EBeam` library is loaded from `gds/EBeam` and `pymacros/pcells_EBeam`. Its `Waveguide` PCell:
+- is declared as `Waveguide`;
+- selects a named waveguide type from `load_Waveguides_by_Tech("EBeam")`;
+- accepts a path;
+- delegates geometry generation to SiEPIC-Tools `layout_waveguide4`;
+- therefore depends on the pinned technology's waveguide definitions and the pinned SiEPIC-Tools implementation.
+
+The upstream example `pymacros/Example_scripted_layouts/MZI.py` creates the primary-library cell `ebeam_y_1550` and uses optical pin names `opt1`, `opt2`, and `opt3` in its MZI example. It connects the two Y-branch cells with two waveguide paths. This is evidence of the upstream example's intended component/pin naming, not yet an independently inspected GDS pin geometry or validated EIS contract.
+
+The fixed GDS candidate is `klayout/EBeam/gds/EBeam/ebeam_y_1550.gds`. The corresponding compact-model resource `klayout/EBeam/CML/EBeam/ebeam_y_1550.ice` and lookup/source data are separate artifacts. No optical model is invoked or validated by the first headless smoke test.
+
+### EBeam_Beta MMI
+
+The file `pymacros/pcells_EBeam_Beta/MMI_2x2.py` declares a PCell named `MMI_2x2` in the Beta library. It creates an MMI body and access tapers and inserts four pins named `pin1` through `pin4`. The source places the two input-side pins at the left and two output-side pins at the right, with upper/lower positions determined by the access width parameter.
+
+This is a Beta-library component, not a primary `EBeam` library component. It must not be silently promoted to the first-PIC baseline. Its exact port orientation, layer, pin geometry and parameter constraints still require a headless instantiated-cell inspection.
+
+### EBeam-Dream splitter
+
+The file `pymacros/pcells_EBeam_Dream/ebeam_dream_splitter_1x2_te1550.py` declares a Dream Photonics splitter PCell. Its `produce_impl` loads and flattens the fixed GDS resource `gds/EBeam_Dream/ebeam_dream_splitter_1x2_te1550_BB.gds`. The wrapper source itself does not establish the optical pin labels or port directions. This candidate requires direct inspection of the referenced GDS and its library metadata before any graph contract is frozen.
+
+## Current engineering disposition
+
+1. Keep `EBeam.Waveguide` as the leading routing PCell candidate, subject to a headless instantiation test and extraction of its generated pin/DevRec metadata.
+2. Keep the primary-library `ebeam_y_1550` fixed-GDS cell as the leading splitter/recombiner candidate because the pinned upstream MZI example uses it with `opt1/opt2/opt3`. Do not yet freeze port direction or layer assumptions.
+3. Keep `EBeam_Beta.MMI_2x2` as a separately classified alternative, not a primary-library default.
+4. Keep the Dream 1×2 splitter as a separately classified alternative until its GDS port contract is inspected.
+5. Do not rely on proprietary Lumerical/Ansys compact-model files for the first geometry/netlist acceptance gate.
+
+## Required next test
+
+Extend the headless KLayout CI scenario to instantiate the selected primary-library Y-branch cell and the `EBeam.Waveguide` PCell in a clean layout. Emit machine-readable evidence for:
+- exact library and cell names and PCell parameter declarations;
+- actual generated geometry bounding boxes and layers;
+- extracted pin labels, pin-recognition layer, pin widths, locations and orientations;
+- waveguide type name and generated endpoint pin metadata;
+- a small hierarchical MZI fixture and extracted component/port graph;
+- stable normalized graph output and a GDSII round trip.
+
+The test must fail closed on missing/duplicate pins, missing library/cell, unexpected layer mapping, disconnected arms, or graph mismatch. Keep the expected graph independent of the extraction output. Do not infer an optical transfer function from layout geometry.
+
+## Scope boundary
+
+This source inspection does not establish DRC acceptance, optical performance, process compatibility, foundry qualification, yield, energy efficiency or fabrication readiness. No paid simulation, foundry submission, fabrication or tapeout is authorized. PR #161 remains draft and unmerged; human review/approval remains required.
