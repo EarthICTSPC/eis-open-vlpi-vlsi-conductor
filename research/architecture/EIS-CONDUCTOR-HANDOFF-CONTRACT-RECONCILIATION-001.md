@@ -571,10 +571,13 @@ The CI run on the corrected test commit must pass both schema/fixture validation
 |---|---|
 | Contract A7–A9 | Added to review draft; not human-accepted/frozen |
 | Public fixture JSON parse | PASS |
-| Schema/fixture CI | Pending latest run |
-| Wood unit/adversarial CI | Pending latest run |
+| Schema/fixture CI | PASS — GitHub Actions run #20 |
+| Wood unit/adversarial CI | PASS — 14 tests, run #20 |
 | Local durable ledger | Implemented as local SQLite prototype; not multi-host |
 | Open alpha | NOT RELEASED |
 | Closed security | DEFERRED |
 
 No merge, deployment, production integration, paid compute, PDK execution, simulation, foundry, physical, measurement or release is authorized.
+
+
+**CI evidence:** GitHub Actions run [#20](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51122082283) completed successfully on test commit bb0afee7883f30c5087fe768f3a0260d30d1efbb. Schema validation passed and all 14 unit/adversarial tests passed. A subsequent README-only documentation commit does not alter the tested Python/schema/fixture paths. This is a synthetic Wood vertical-slice pass, not production acceptance or full contract freeze.
