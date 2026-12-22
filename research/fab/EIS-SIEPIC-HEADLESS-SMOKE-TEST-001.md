@@ -70,9 +70,19 @@ The pinned EBeam DRC macro contains a 60 nm Si width threshold and a 70 nm Si sp
 - Consequence: no EBeam technology registration, PCell-library registration, or GDSII round-trip pass is established by Run #4.
 - Interpretation: this confirms an incorrect invocation of the KLayout Python binding. It does not confirm the earlier hypothesis that `Technology.load()` loads an object without registering it.
 
-### Run #5 — API probe
+### API probe — observed (runs #5 and #6)
 
-Commit `b268640e457f0d4c0dfd1ab19bae3e1f142f6dfd` adds diagnostic capture of the KLayout version and `pya.Technology` API members/method documentation before the existing call. The probe run is pending; no registration fix is accepted until its output establishes the installed API contract.
+- Diagnostic commit: `b268640e457f0d4c0dfd1ab19bae3e1f142f6dfd`.
+- Runs: [51198608792](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51198608792) and [51198651611](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51198651611); both completed FAIL at the same old invocation after emitting the probe.
+- Installed runner runtime: `KLayout 0.28.16`.
+- Probe confirms `pya.Technology.create_technology` exists. Its binding documentation says it creates a new empty technology with the given name and that the new technology is already registered.
+- Probe confirms `pya.Technology.load` exists and its documentation says it loads the technology definition from a file; the observed TypeError establishes that it is an instance method, not callable as `pya.Technology.load(path)`.
+- Registration fix now uses `pya.Technology.create_technology("EBeam")`, then `technology.load(technology_file)`, then asserts `technology_by_name("EBeam")` is non-null.
+- The KLayout API probe remains embedded in the JSON evidence. PCell initialization and GDSII round-trip checks are retained.
+- CI now includes an `if: always()` evidence validator requiring `status == "PASS"` and all runtime/PCell/GDSII check statuses before the artifact can be considered a successful job.
+- The JSON writer now emits a real newline terminator.
+
+The registration call is a probe-supported API correction, but it is not yet a runtime pass. Current-head CI must complete and its artifact must be inspected before accepting this gate.
 
 ## Evidence classification
 
