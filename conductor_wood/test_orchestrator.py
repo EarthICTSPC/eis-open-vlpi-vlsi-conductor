@@ -19,7 +19,9 @@ class WoodOrchestrationTests(unittest.TestCase):
             self.assertEqual(got, {"SYNTH-LOWERING-A": ACCEPT, "SYNTH-LOWERING-B": INCONCLUSIVE})
             self.assertTrue(result["ledger_integrity"]["valid"])
             kinds = [x["event_type"] for x in ledger.events()]
-            self.assertEqual(kinds, ["TASK_SNAPSHOT_ACCEPTED", "CONDUCTOR_MACHINE_VERDICT", "CONDUCTOR_MACHINE_VERDICT"])
+            self.assertEqual(kinds, ["TASK_SNAPSHOT_ACCEPTED", "TASK_ACCEPTED", "TASK_EVALUATION_STARTED",
+                                     "CONDUCTOR_MACHINE_VERDICT", "CONDUCTOR_MACHINE_VERDICT",
+                                     "TASK_RECONCILED", "TASK_COMPLETED"])
 
     def test_public_only_denial_precedes_any_ledger_write_or_worker_call(self):
         with tempfile.TemporaryDirectory() as d:
@@ -46,7 +48,7 @@ class WoodOrchestrationTests(unittest.TestCase):
             result = intake_and_evaluate("TASK-004", self.graph, ledger,
                                          lambda g: {"verdict": "ACCEPT", "status": "SUCCESS"})
             self.assertEqual(result["verdicts"][1]["verdict"], INCONCLUSIVE)
-            self.assertEqual(ledger.events()[1]["event_type"], "UNTRUSTED_WORKER_RESULT")
+            self.assertTrue(any(x["event_type"] == "UNTRUSTED_WORKER_RESULT" for x in ledger.events()))
 
     def test_deterministic_verdict_ids_for_same_snapshot(self):
         outputs = []
