@@ -1,6 +1,6 @@
 # EIS-OPEN-PIC-MZI-COMPONENT-IDENTITY-001
 
-Status: SOURCE-INSPECTED; exact geometric port contract and headless instantiation remain OPEN.
+Status: IMPLEMENTED IN CI; runtime evidence PENDING. Exact geometric port contract and extracted-netlist equivalence remain OPEN.
 Parent: EIS-OPEN-PIC-FIRST-CONDUCTOR-FLOW-001.
 PDK source: SiEPIC/SiEPIC_EBeam_PDK at `41e203c440ffc8d6596623e7480e35294796545d`.
 Tool source: SiEPIC/SiEPIC-Tools at `2fe876ae8748289b48db628aece3a6bd759de059`.
@@ -44,15 +44,23 @@ The file `pymacros/pcells_EBeam_Dream/ebeam_dream_splitter_1x2_te1550.py` declar
 4. Keep the Dream 1×2 splitter as a separately classified alternative until its GDS port contract is inspected.
 5. Do not rely on proprietary Lumerical/Ansys compact-model files for the first geometry/netlist acceptance gate.
 
-## Required next test
+## Implemented headless CI test (runtime pending)
 
-Extend the headless KLayout CI scenario to instantiate the selected primary-library Y-branch cell and the `EBeam.Waveguide` PCell in a clean layout. Emit machine-readable evidence for:
+The source-pinned smoke script now instantiates `EBeam.ebeam_y_1550` and two `EBeam.Waveguide` PCells using the upstream MZI example's named `Strip TE 1550 nm, w=500 nm` waveguide type. It extracts the Y-branch optical text pins and Waveguide PCell `pin1/pin2` text pins, builds a two-Y/two-arm hierarchical GDS fixture, and checks that each generated Waveguide PCell endpoint matches the intended Y-branch pin coordinate. The workflow validator now requires the new `mzi_component_instantiation` evidence record in addition to the earlier import and GDS checks.
+
+This is an implementation proposal awaiting execution in GitHub Actions. It is not a PASS until the current-head artifact is downloaded and inspected.
+
+## Acceptance requirements still open
+
+The CI artifact must provide machine-readable evidence for:
 - exact library and cell names and PCell parameter declarations;
 - actual generated geometry bounding boxes and layers;
 - extracted pin labels, pin-recognition layer, pin widths, locations and orientations;
 - waveguide type name and generated endpoint pin metadata;
-- a small hierarchical MZI fixture and extracted component/port graph;
+- a small hierarchical MZI fixture and its independently specified abstract expected graph;
 - stable normalized graph output and a GDSII round trip.
+
+The current test does **not** yet invoke SiEPIC netlist extraction or compare a tool-extracted graph against the expected graph. It checks physical PCell endpoint text coordinates only. Extracted-netlist equivalence is a subsequent gate.
 
 The test must fail closed on missing/duplicate pins, missing library/cell, unexpected layer mapping, disconnected arms, or graph mismatch. Keep the expected graph independent of the extraction output. Do not infer an optical transfer function from layout geometry.
 
