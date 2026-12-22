@@ -512,3 +512,43 @@ This is still a test model proposal. It does not authorize a real closed design,
 | Synthetic evaluator schema/fixtures | Not started; remains blocked pending human review and contract acceptance |
 
 **Disposition:** REVIEW AMENDMENT / NOT ACCEPTED. No schema or evaluator implementation is authorized by this addendum.
+
+
+## A7. Open Conductor alpha boundary and reusable-foundation contract review
+
+**Open alpha scope: PUBLIC_ONLY.** The open alpha accepts only public, rights-cleared, non-confidential inputs and artifacts. A non-public classification is rejected before worker dispatch and before any input value, identifier, digest, filename or metadata is written to public logs. The alpha does not accept private references or proprietary descendants. Closed tenancy, private workers/stores, cross-tenant authorization, geopolitical controls and closed audit/retention requirements are explicitly deferred; this open implementation makes no claim to provide them.
+
+The public-only rule applies to every input and artifact reference in a task graph, not merely the root task. Classification is inherited conservatively: any non-public or unknown classification makes the complete task graph ineligible for public dispatch. Public hashes and metadata are not automatically safe to disclose. Public synthetic fixtures use fabricated identifiers and contain no real private metadata.
+
+The following reusable-foundation rules are normative for future schema/evaluator versions:
+
+1. **Foundation state:** distinguish CANDIDATE, ACCEPTED, SUPERSEDED and REVOKED. Digest identity does not imply acceptance. Only ACCEPTED foundations may satisfy required theorem dependencies.
+2. **Theorem applicability record:** each theorem record binds stable theorem ID, exact statement digest, assumption-set digest, dependency-closure digest, formal-environment digest, axiom-policy identity, and explicit applicability conditions.
+3. **Lift obligation linkage:** each LiftPackage obligation declares DISCHARGED_BY_THEOREM, DEPENDS_ON_THEOREM, or OUTSIDE_FOUNDATION, with exact theorem reference and proposition/instantiation digest where applicable. A package-level reference alone is insufficient.
+4. **Compatibility evaluation:** Conductor evaluates the declared application domain and assumptions against theorem applicability conditions. A mismatch is REJECT; missing/unknown compatibility evidence is INCONCLUSIVE. Matching hashes alone do not establish applicability.
+5. **Impact and revocation:** foundation dependency edges are immutable and queryable. Supersession/revocation blocks new use according to policy and triggers descendant impact review. Historical verdicts remain immutable and are never silently rewritten.
+6. **Reproducibility:** bind Lean, Lake, Mathlib, imported source closure, build configuration, axiom policy and trusted verifier identity. A cached build result is not proof replay; replay evidence must identify the actual verification operation and result.
+
+These rules preserve one accepted reusable foundation supporting many independently evaluated application and embodiment lowerings. They do not require re-proving an unchanged theorem solely because a downstream embodiment changes.
+
+## A8. Open alpha release ladder
+
+The labels are maturity gates, not separate product tracks:
+
+| Milestone | Meaning | Minimum exit evidence |
+|---|---|---|
+| Straw | Public contract and CLI/API shape | Versioned public schema, invariants, runnable synthetic walkthrough |
+| Wood | Minimal local executable Conductor | Public-only intake, immutable package references, worker/result separation, append-only evidence ledger, deterministic three-valued verdict, positive and adversarial tests |
+| Iron | Hardened open single-operator implementation | Canonicalization, digest/custody checks, replay controls appropriate to public-only scope, mixed-fault precedence tests, reproducible CI |
+| Alpha | First usable open release | End-to-end public workflow, documented limitations, no closed-tenant security claim |
+| Beta | Broader open pilot | Independent reproducibility, stable regression and compatibility policy, operational issue triage |
+
+The first Wood implementation is deliberately local and single-operator. It is not a distributed or multi-tenant security boundary. Closed security work is outside the open-alpha critical path.
+
+## A9. Synthetic fixture implementation acceptance
+
+The first executable fixture contains one accepted synthetic foundation with two theorem records, one LiftPackage referencing both, two public EmbodimentContracts, and two independent LoweringPackages. Each lowering has its own evidence and verdict. The fixture must prove that an ACCEPT for lowering A does not accept lowering B.
+
+Adversarial cases include theorem statement/assumption drift, missing applicability evidence, wrong embodiment binding, omitted obligation mapping, non-public input rejection before dispatch, foundation revocation/supersession, and mixed-fault order independence. All identifiers and digests are fabricated synthetic values.
+
+**Scope:** public synthetic tests only. No closed tenant is simulated; no PDK, simulation, paid compute, physical, foundry, measurement, production or release action is authorized.
