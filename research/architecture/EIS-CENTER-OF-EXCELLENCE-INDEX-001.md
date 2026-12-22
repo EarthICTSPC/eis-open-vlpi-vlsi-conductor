@@ -86,6 +86,6 @@ Use consistent search terms and synonyms:
 
 ## Initial candidate pointer
 
-The current PDK research shortlist and provisional first-PIC target are recorded in [EIS-OPEN-PDK-CANDIDATE-SURVEY-001](../fab/EIS-OPEN-PDK-CANDIDATE-SURVEY-001.md). Its candidate is not yet fully qualified. Read the license and DRC caveats before reuse.
+The current PDK research shortlist and provisional first-PIC target are recorded in [EIS-OPEN-PDK-CANDIDATE-SURVEY-001](../fab/EIS-OPEN-PDK-CANDIDATE-SURVEY-001.md), with machine-readable entries in [EIS-OPEN-PDK-RESOURCE-REGISTRY-001.json](../fab/EIS-OPEN-PDK-RESOURCE-REGISTRY-001.json). The primary SiEPIC EBeam candidate is not yet fully qualified. Read the license, rule discrepancy and headless smoke-test caveats before reuse.
 
 **Operating principle: Search GitHub first. Reuse verified knowledge. Add evidence back.**
