@@ -1,0 +1,102 @@
+{
+  "contract_id": "EIS-OPEN-PIC-FIRST-CONDUCTOR-FLOW-001",
+  "version": "0.1.0",
+  "status": "PROPOSED_NOT_CI_VALIDATED",
+  "scope": "PUBLIC_OPEN_ONLY",
+  "intent": "use open CONDUCTOR to reproduce open PDK PIC",
+  "meaning_of_reproduce": "rebuild a versioned open reference PIC design from pinned open inputs and compare normalized design artifacts",
+  "excluded": [
+    "TIAN_PIC",
+    "PTC",
+    "KKA",
+    "TIAN_PHYSICS_LIFTING",
+    "VLPI_LOWERING",
+    "PROPRIETARY_PROCESS_DATA",
+    "PAID_SIMULATION",
+    "FABRICATION",
+    "TAPEOUT",
+    "FOUNDRY_RELEASE"
+  ],
+  "stages": [
+    {
+      "id": "A",
+      "name": "intent_capture",
+      "gate": "human_approved_interpretation"
+    },
+    {
+      "id": "B",
+      "name": "typed_requirements",
+      "gate": "unknowns_explicit"
+    },
+    {
+      "id": "C",
+      "name": "candidate_lean_formalization",
+      "gate": "requirement_trace_complete"
+    },
+    {
+      "id": "D",
+      "name": "lean_kernel_check",
+      "gate": "pinned_build_no_sorry_no_unapproved_axioms"
+    },
+    {
+      "id": "E",
+      "name": "technology_independent_lift",
+      "gate": "functional_graph_invariants"
+    },
+    {
+      "id": "F",
+      "name": "open_pdk_qualification",
+      "gate": "license_provenance_rules_and_tools_approved"
+    },
+    {
+      "id": "G",
+      "name": "component_contract_mapping",
+      "gate": "required_mapping_total"
+    },
+    {
+      "id": "H",
+      "name": "netlist_lowering",
+      "gate": "connectivity_and_parameter_closure"
+    },
+    {
+      "id": "I",
+      "name": "layout_lowering",
+      "gate": "layout_source_and_geometry_digest"
+    },
+    {
+      "id": "J",
+      "name": "physical_verification",
+      "gate": "headless_checks_and_explicit_unknowns"
+    },
+    {
+      "id": "K",
+      "name": "evidence_qualification",
+      "gate": "ledger_binds_all_inputs_outputs_and_tools"
+    },
+    {
+      "id": "L",
+      "name": "layout_serialization",
+      "gate": "gdsii_or_oasis_emitted_and_hashed"
+    },
+    {
+      "id": "M",
+      "name": "replay",
+      "gate": "normalized_design_digest_and_verdict_ids_reproduced"
+    },
+    {
+      "id": "N",
+      "name": "hotl_acceptance",
+      "gate": "human_acceptance_no_fab_authority"
+    }
+  ],
+  "verdict_policy": {
+    "accept": "all mandatory gates pass with valid evidence",
+    "reject": "a mandatory invariant or policy is violated",
+    "inconclusive": "required evidence is missing, stale, unsupported or not reproducible"
+  },
+  "artifact_formats": [
+    "GDSII",
+    "OASIS"
+  ],
+  "final_artifact_is_fabrication_authorization": false
+}
