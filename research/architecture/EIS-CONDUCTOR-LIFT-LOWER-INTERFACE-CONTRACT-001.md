@@ -11,16 +11,16 @@
 
 Define the interface where EIS Conductor joins formal lifting and engineering lowering. The contract is deliberately symmetric about evidence and asymmetric about what each side may claim:
 
-- **Lifting tells us how it works:** derive the application and system description, define semantics and assumptions, construct mathematical/architectural abstractions, and produce explicit proof obligations.
-- **Lowering tells us it works:** map an approved abstraction into a named embodiment, realize components and interfaces, produce implementation artifacts, and obtain independent geometric, electrical/optical, simulation, and eventually measurement evidence.
+- **Lifting tells us how it is specified to work:** derive the application and system description, define semantics and assumptions, construct mathematical/architectural abstractions, and produce explicit proof obligations.
+- **Lowering constructs a named realization and tests whether it works:** map an approved abstraction into a named embodiment, realize components and interfaces, produce implementation artifacts, and obtain the applicable independent structural, physical-model, and—only when separately authorized—measurement evidence.
 
-The Conductor is the controlled interface, not a third source of truth. It preserves identity, meaning, constraints, obligations, provenance and evidence as artifacts cross the theory/practice boundary. It does not make a formal proof into physical evidence or a successful tool run into proof of the original abstraction.
+The Conductor is the controlled boundary governor, not a third source of truth or a fourth technical pillar. It preserves identity, meaning, constraints, obligations, provenance and evidence as artifacts cross the theory/practice boundary. It does not itself prove the handoff correct, turn a formal proof into physical evidence, or turn a successful tool run into proof of the original abstraction. It records the results of independent checks and derives machine verdicts from admissible evidence under pinned contracts and policy.
 
 This document specifies a proposed contract and review tasks. It does not authorize implementation, hardware/topology selection, simulation, paid compute, PDK execution, foundry access, layout generation, fabrication, measurement, tapeout, release or merge.
 
 ## 2. Foundational rule
 
-**Lifting tells us how it works. Lowering tells us it works. Conductor proves that the handoff did not silently change what “it” means.**
+**Lifting specifies what must be true. Lowering constructs and checks a named realization. Conductor preserves the contract and records independently verified evidence across that boundary.**
 
 A complete design-flow record must preserve three distinct propositions:
 
@@ -161,7 +161,7 @@ Conductor must not invent missing assumptions or physical parameters; silently s
 
 Gate names are local to this proposal and must be reconciled with existing EIS G1/G2/G3/G4 and lowering stage names before schema freeze. No existing gate number is silently redefined here.
 
-Machine verdicts remain ACCEPT, REJECT or INCONCLUSIVE. HOTL authorization is a separate state. Only a machine ACCEPT plus valid, scoped, unexpired HOTL approval can authorize a consequential transition.
+Machine verdicts remain exactly ACCEPT, REJECT or INCONCLUSIVE. These verdicts are orthogonal to workflow lifecycle states such as DRAFT, LIFTED, EMBODIMENT_APPROVED, LOWERED, REFINEMENT_VERIFIED and ACCEPTED. A package's self-reported stage does not advance the workflow. A stage transition requires the applicable machine verdict over the pinned evidence snapshot and, where consequential or scope-changing, a separately authenticated, scoped, unexpired HOTL approval. HOTL authorization is not a machine verdict and cannot convert REJECT or INCONCLUSIVE into ACCEPT.
 
 ## 8. Failure and quarantine rules
 
