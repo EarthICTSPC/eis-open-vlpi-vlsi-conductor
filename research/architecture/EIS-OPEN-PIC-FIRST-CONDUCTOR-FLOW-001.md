@@ -31,6 +31,10 @@ Here, reproduce means construct a PIC design from a versioned, openly licensed r
 | M | Replay and custody | Pinned inputs, scripts, evidence and layout | Clean replay reproduces normalized netlist/layout digests and verdict IDs. Byte-identical GDS/OASIS is required only if serializer determinism is established; otherwise compare normalized geometry and record serializer variance. |
 | N | Human acceptance | Complete evidence package | HOTL acceptance or rejection. No automatic tapeout, fab submission or release. |
 
+## Center of Excellence and first PIC candidate
+
+Future EIS designs begin with the [EIS Center of Excellence Index](EIS-CENTER-OF-EXCELLENCE-INDEX-001.md). The first functional PIC target is a passive C-band SOI MZI: one 1×2 MMI, two waveguide arms with a declared path-length offset, and one 2×2 MMI. CORNERSTONE `cspdk.si220` is selected for evaluation because its public source documents this topology and model-backed example. PDK qualification remains OPEN: see [EIS-OPEN-PDK-CANDIDATE-SURVEY-001](../fab/EIS-OPEN-PDK-CANDIDATE-SURVEY-001.md) for MIT scope, proprietary pre-DRC caveat, private-token LVS path and required independent headless checks. This is not foundry qualification or fabrication approval.
+
 ## Formal contract boundary
 
 The formal specification must describe observable design intent and invariants, not merely restate the prompt. At minimum define required external ports and directions; allowed component kinds and parameter domains; graph connectivity and dangling-port rules; required signal paths and prohibited connections; explicit process/layer assumptions; technology-independent geometric constraints; performance requirements only where a model and evidence method exist; and artifact identity/reproducibility conditions.
