@@ -28,6 +28,12 @@ def replay_task(task_id: str, ledger: WoodLedger, crash_hook: Callable[[str],Non
     if sha256_text(raw)!=sp["snapshot_sha256"]: raise ValueError("SNAPSHOT_DIGEST_MISMATCH")
     snapshot=json.loads(raw); allowed,reason=public_only_check(snapshot)
     if not allowed: raise ValueError(reason or "PUBLIC_ONLY_POLICY_VIOLATION")
+    states={e["event_type"] for e in events}
+    if "TASK_ACCEPTED" not in states:
+        ledger.record_lifecycle(task_id,"TASK_ACCEPTED",snapshot_sha256=sp["snapshot_sha256"])
+    if "TASK_EVALUATION_STARTED" not in states:
+        ledger.record_lifecycle(task_id,"TASK_EVALUATION_STARTED",snapshot_sha256=sp["snapshot_sha256"])
+    events=ledger.task_events(task_id)
     records=_verdict_records(task_id,sp["snapshot_sha256"],snapshot)
     existing={e["payload"].get("verdict_id"):e["payload"] for e in events
       if e["event_type"]=="CONDUCTOR_MACHINE_VERDICT"}
