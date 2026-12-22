@@ -56,7 +56,7 @@ class WoodLedger:
     def record_machine_verdict(self, record):
         if record.get("verdict") not in {"ACCEPT","REJECT","INCONCLUSIVE"}:
             raise ValueError("invalid Conductor machine verdict")
-        return self.append("CONDUCTOR_MACHINE_VERDICT",str(record.get("task_id","")),record)
+        return self.append("CONDUCTOR_MACHINE_VERDICT",str(record.get("lowering_id","")),record)
 
     def record_lifecycle(self, task_id, state, **details):
         allowed={"TASK_ACCEPTED","TASK_EVALUATION_STARTED","TASK_COMPLETED","TASK_FAILED","TASK_RECONCILED"}
@@ -70,7 +70,7 @@ class WoodLedger:
           "previous_event_sha256":r["previous_event_sha256"],"event_sha256":r["event_sha256"]} for r in rows]
         return [x for x in out if subject_id is None or x["subject_id"]==subject_id]
 
-    def task_events(self, task_id): return self.events(task_id)
+    def task_events(self, task_id):\n        return [e for e in self.events() if e["subject_id"]==task_id or e["payload"].get("task_id")==task_id]
 
     def verify_chain(self):
         previous=GENESIS; rows=self.events()
