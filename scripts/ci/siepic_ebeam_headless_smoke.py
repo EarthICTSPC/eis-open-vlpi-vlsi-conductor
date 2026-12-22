@@ -40,8 +40,22 @@ try:
         "python_path": tools_python,
     }
 
-    # Load the technology from its pinned source-tree file, then verify the
-    # KLayout technology registry rather than assuming an autorun GUI macro.
+    # Capture the installed KLayout API before selecting a registration path.
+    import subprocess
+    klayout_version = subprocess.check_output(["klayout", "-v"], text=True).strip()
+    technology_api = {
+        "klayout_version": klayout_version,
+        "technology_members": sorted(name for name in dir(pya.Technology) if not name.startswith("__")),
+        "has_create_technology": hasattr(pya.Technology, "create_technology"),
+        "has_load": hasattr(pya.Technology, "load"),
+        "load_doc": getattr(pya.Technology.load, "__doc__", None),
+        "create_technology_doc": getattr(getattr(pya.Technology, "create_technology", None), "__doc__", None),
+    }
+    result["checks"]["klayout_api_probe"] = technology_api
+    print("EIS_KLAYOUT_TECHNOLOGY_API_PROBE=" + json.dumps(technology_api, sort_keys=True))
+
+    # Preserve the existing call for this diagnostic-only run. The probe above
+    # records the installed binding's actual API before any registration fix.
     loaded_technology = pya.Technology.load(technology_file)
     technology = pya.Technology.technology_by_name("EBeam")
     if technology is None:
