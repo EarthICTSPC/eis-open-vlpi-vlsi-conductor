@@ -53,6 +53,35 @@ jobs:
         run: |
           klayout -b -r scripts/ci/siepic_ebeam_headless_smoke.py
 
+      - name: Require PASS status in headless smoke evidence
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s siepic-headless-smoke.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          evidence = json.loads(Path("siepic-headless-smoke.json").read_text(encoding="utf-8"))
+          required = (
+              "siepic_tools_import",
+              "klayout_api_probe",
+              "ebeam_technology_import",
+              "ebeam_component_libraries",
+              "gdsii_roundtrip",
+          )
+          if evidence.get("status") != "PASS":
+              raise SystemExit("Headless smoke evidence status is not PASS: " + repr(evidence.get("status")))
+          checks = evidence.get("checks", {})
+          for name in required:
+              if checks.get(name, {}).get("status") != "PASS" and name != "klayout_api_probe":
+                  raise SystemExit("Required check did not PASS: " + name)
+          if not checks.get("klayout_api_probe", {}).get("klayout_version"):
+              raise SystemExit("KLayout API probe missing version evidence")
+          print("Validated PASS evidence with required runtime, PCell and GDSII checks.")
+          PY
+
       - name: Upload headless smoke evidence
         if: always()
         uses: actions/upload-artifact@v4
