@@ -8,6 +8,8 @@ def canonical_digest(value: Any) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
 
 def public_only_check(graph: dict[str, Any]) -> tuple[bool, str | None]:
+    if graph.get("scope") != "PUBLIC_ONLY":
+        return False, "PUBLIC_ONLY_POLICY_VIOLATION"
     def walk(node: Any) -> bool:
         if isinstance(node, dict):
             if "classification" in node and node["classification"] != "PUBLIC": return False
