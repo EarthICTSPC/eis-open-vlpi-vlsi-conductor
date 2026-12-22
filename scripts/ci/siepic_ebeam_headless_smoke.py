@@ -54,14 +54,23 @@ try:
     result["checks"]["klayout_api_probe"] = technology_api
     print("EIS_KLAYOUT_TECHNOLOGY_API_PROBE=" + json.dumps(technology_api, sort_keys=True))
 
-    # Preserve the existing call for this diagnostic-only run. The probe above
-    # records the installed binding's actual API before any registration fix.
-    loaded_technology = pya.Technology.load(technology_file)
+    # KLayout 0.28.16 exposes load() as an instance method and
+    # create_technology(name) as the registration path. Register first, then
+    # load the pinned technology definition into that registered object.
+    if not hasattr(pya.Technology, "create_technology"):
+        raise RuntimeError("Installed KLayout lacks Technology.create_technology")
     technology = pya.Technology.technology_by_name("EBeam")
     if technology is None:
-        raise RuntimeError("Technology.load did not register EBeam")
-    if loaded_technology is not None and loaded_technology.name != "EBeam":
-        raise RuntimeError("Loaded unexpected technology: " + loaded_technology.name)
+        technology = pya.Technology.create_technology("EBeam")
+    if technology is None:
+        raise RuntimeError("Technology.create_technology returned no EBeam object")
+    technology.load(technology_file)
+    registered_technology = pya.Technology.technology_by_name("EBeam")
+    if registered_technology is None:
+        raise RuntimeError("EBeam technology registration failed")
+    technology = registered_technology
+    if technology.name != "EBeam":
+        raise RuntimeError("Registered unexpected technology: " + technology.name)
 
     technology.default_base_path = technology_dir
     result["checks"]["ebeam_technology_import"] = {
