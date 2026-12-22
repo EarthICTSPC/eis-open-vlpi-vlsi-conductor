@@ -172,10 +172,8 @@ try:
         start = world_point(left_pin, 0)
         finish = world_point(right_pin, separation_dbu)
         mid_x = (start.x + finish.x) / 2.0
-        path = pya.DPath(
-            [start, pya.DPoint(mid_x, start.y), pya.DPoint(mid_x, finish.y), finish],
-            0.5,
-        )
+        path_points = [start, pya.DPoint(mid_x, start.y), pya.DPoint(mid_x, finish.y), finish]
+        path = pya.DPath(path_points, 0.5)
         wg_cell = create_library_cell(
             "Waveguide",
             "EBeam",
@@ -189,10 +187,20 @@ try:
         wg_pin_names = sorted(item["text"] for item in wg_pins)
         if wg_pin_names != ["pin1", "pin2"]:
             raise RuntimeError("Waveguide arm " + str(index) + " pin contract mismatch: " + repr(wg_pin_names))
+        wg_pin_map = {item["text"]: item for item in wg_pins}
+        expected_pin1 = (round(start.x / layout.dbu), round(start.y / layout.dbu))
+        expected_pin2 = (round(finish.x / layout.dbu), round(finish.y / layout.dbu))
+        actual_pin1 = (wg_pin_map["pin1"]["x_dbu"], wg_pin_map["pin1"]["y_dbu"])
+        actual_pin2 = (wg_pin_map["pin2"]["x_dbu"], wg_pin_map["pin2"]["y_dbu"])
+        if actual_pin1 != expected_pin1 or actual_pin2 != expected_pin2:
+            raise RuntimeError(
+                "Waveguide arm " + str(index) + " endpoint mismatch: expected "
+                + repr((expected_pin1, expected_pin2)) + ", got " + repr((actual_pin1, actual_pin2))
+            )
         route_evidence.append({
             "arm": index,
             "connects": [left_name, right_name],
-            "path_um": [[round(point.x, 6), round(point.y, 6)] for point in path.each_point()],
+            "path_um": [[round(point.x, 6), round(point.y, 6)] for point in path_points],
             "waveguide_cell": wg_cell.name,
             "waveguide_pins": wg_pins,
             "bbox_dbu": {
@@ -248,13 +256,14 @@ try:
     reopened = pya.Layout()
     reopened.read(output_path)
     reopened_top = reopened.cell("EIS_PASSIVE_MZI_FIXTURE")
-    if reopened_top is None or reopened_top.each_inst().size() != 4:
+    reopened_instance_count = sum(1 for _ in reopened_top.each_inst()) if reopened_top is not None else 0
+    if reopened_top is None or reopened_instance_count != 4:
         raise RuntimeError("MZI GDSII round-trip did not preserve two Y branches and two waveguide instances")
     result["checks"]["gdsii_roundtrip"] = {
         "status": "PASS",
         "file": output_path,
         "top_cell": reopened_top.name,
-        "instance_count": reopened_top.each_inst().size(),
+        "instance_count": reopened_instance_count,
         "dbu": reopened.dbu,
     }
     layer = layout.layer(pya.LayerInfo(1, 0))
