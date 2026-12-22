@@ -69,6 +69,7 @@ jobs:
               "klayout_api_probe",
               "ebeam_technology_import",
               "ebeam_component_libraries",
+              "mzi_component_instantiation",
               "gdsii_roundtrip",
           )
           if evidence.get("status") != "PASS":
@@ -79,7 +80,7 @@ jobs:
                   raise SystemExit("Required check did not PASS: " + name)
           if not checks.get("klayout_api_probe", {}).get("klayout_version"):
               raise SystemExit("KLayout API probe missing version evidence")
-          print("Validated PASS evidence with required runtime, PCell and GDSII checks.")
+          print("Validated PASS evidence with runtime, component-library, MZI PCell-instantiation and GDSII checks.")
           PY
 
       - name: Upload headless smoke evidence
