@@ -33,7 +33,7 @@ Here, reproduce means construct a PIC design from a versioned, openly licensed r
 
 ## Center of Excellence and first PIC candidate
 
-Future EIS designs begin with the [EIS Center of Excellence Index](EIS-CENTER-OF-EXCELLENCE-INDEX-001.md). The first functional PIC target is a passive C-band SOI MZI: one 1×2 MMI, two waveguide arms with a declared path-length offset, and one 2×2 MMI. CORNERSTONE `cspdk.si220` is selected for evaluation because its public source documents this topology and model-backed example. PDK qualification remains OPEN: see [EIS-OPEN-PDK-CANDIDATE-SURVEY-001](../fab/EIS-OPEN-PDK-CANDIDATE-SURVEY-001.md) for MIT scope, proprietary pre-DRC caveat, private-token LVS path and required independent headless checks. This is not foundry qualification or fabrication approval.
+Future EIS designs begin with the [EIS Center of Excellence Index](EIS-CENTER-OF-EXCELLENCE-INDEX-001.md). The first functional PIC target is a passive 1550 nm-class SOI MZI: a splitter, two waveguide arms with a declared path-length offset, and a recombiner. The primary PDK candidate is SiEPIC EBeam PDK + SiEPIC-Tools, pinned to the public source revisions recorded in [EIS-OPEN-PDK-CANDIDATE-SURVEY-001](../fab/EIS-OPEN-PDK-CANDIDATE-SURVEY-001.md). Its source contains MIT license files, KLayout technology/layer files, a DRC macro and MZI GDS examples. Qualification remains OPEN pending a clean headless install/DRC/netlist smoke test and resolution of the published 60 nm/70 nm rule discrepancy. CORNERSTONE `cspdk.si220` is retained as a secondary candidate. This is not foundry qualification or fabrication approval.
 
 ## Formal contract boundary
 
@@ -74,7 +74,7 @@ def componentIdsUnique (pic : FunctionalPIC) : Prop :=
   (pic.components.map Component.id).Nodup
 
 def hasNoSelfLoop (pic : FunctionalPIC) : Prop :=
-  forall e, e in pic.edges -> e.sourceComponent != e.targetComponent
+  ∀ e ∈ pic.edges, e.sourceComponent ≠ e.targetComponent
 
 structure PICContract where
   design : FunctionalPIC
