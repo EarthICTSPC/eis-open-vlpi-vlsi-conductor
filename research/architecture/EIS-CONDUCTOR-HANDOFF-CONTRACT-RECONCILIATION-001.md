@@ -552,3 +552,29 @@ The first executable fixture contains one accepted synthetic foundation with two
 Adversarial cases include theorem statement/assumption drift, missing applicability evidence, wrong embodiment binding, omitted obligation mapping, non-public input rejection before dispatch, foundation revocation/supersession, and mixed-fault order independence. All identifiers and digests are fabricated synthetic values.
 
 **Scope:** public synthetic tests only. No closed tenant is simulated; no PDK, simulation, paid compute, physical, foundry, measurement, production or release action is authorized.
+
+
+## A10. Implementation status update — public Wood vertical slice
+
+This section supersedes the earlier A6 statement that synthetic evaluator schemas and fixtures had not started.
+
+**Added on the PR #160 branch:**
+- conductor_wood/schema/multi-lowering.schema.json: public synthetic multi-lowering JSON Schema.
+- conductor_wood/fixtures/shared-foundation-two-lowerings.json: one accepted synthetic foundation, two theorem records, one LiftPackage, two public embodiments and two independent lowerings.
+- conductor_wood/runtime.py: local evaluator with independent three-valued verdicts and PUBLIC_ONLY dispatch guard.
+- conductor_wood/ledger.py: local SQLite append-only event ledger separating untrusted worker results from Conductor machine verdicts.
+- conductor_wood/test_runtime.py and .github/workflows/eis-conductor-wood-acceptance-001.yml: positive/adversarial tests and CI workflow.
+
+The CI run on the corrected test commit must pass both schema/fixture validation and the test suite before the Wood slice is considered technically green. An earlier run failed because the test file contained literal escaped newline characters; that defect was corrected and the rerun is the authoritative check. A passing synthetic workflow is not production acceptance and does not freeze the full reason-code registry, implement cryptographic custody, prove theorem applicability beyond the synthetic checks, or provide closed-tenant isolation.
+
+| Gate | Status |
+|---|---|
+| Contract A7–A9 | Added to review draft; not human-accepted/frozen |
+| Public fixture JSON parse | PASS |
+| Schema/fixture CI | Pending latest run |
+| Wood unit/adversarial CI | Pending latest run |
+| Local durable ledger | Implemented as local SQLite prototype; not multi-host |
+| Open alpha | NOT RELEASED |
+| Closed security | DEFERRED |
+
+No merge, deployment, production integration, paid compute, PDK execution, simulation, foundry, physical, measurement or release is authorized.
