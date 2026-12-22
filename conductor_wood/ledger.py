@@ -57,14 +57,13 @@ class WoodLedger:
             db.execute("BEGIN IMMEDIATE")
             prior = db.execute("SELECT event_sha256 FROM events ORDER BY event_id DESC LIMIT 1").fetchone()
             previous = prior["event_sha256"] if prior else GENESIS
-            cursor = db.execute(
-                "INSERT INTO events(event_type,subject_id,payload_json,payload_sha256,previous_event_sha256,event_sha256) "
-                "VALUES(?,?,?,?,?,?)",
-                (event_type, subject_id, raw, payload_hash, previous, "PENDING")
+            next_id = db.execute("SELECT COALESCE(MAX(event_id),0)+1 AS next_id FROM events").fetchone()["next_id"]
+            event_hash = self._event_hash(next_id, event_type, subject_id, payload_hash, previous)
+            db.execute(
+                "INSERT INTO events(event_id,event_type,subject_id,payload_json,payload_sha256,previous_event_sha256,event_sha256) "
+                "VALUES(?,?,?,?,?,?,?)",
+                (next_id, event_type, subject_id, raw, payload_hash, previous, event_hash)
             )
-            event_id = cursor.lastrowid
-            event_hash = self._event_hash(event_id, event_type, subject_id, payload_hash, previous)
-            db.execute("UPDATE events SET event_sha256=? WHERE event_id=?", (event_hash, event_id))
         return event_hash
 
     def record_task_snapshot(self, task_id: str, payload: dict[str, Any]) -> str:
