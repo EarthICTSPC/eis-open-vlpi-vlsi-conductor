@@ -1,4 +1,4 @@
-"Minimal local public-only Conductor Wood reference loop."""
+"""Minimal local public-only Conductor Wood reference loop."""
 from __future__ import annotations
 import json, hashlib
 from typing import Any, Callable
