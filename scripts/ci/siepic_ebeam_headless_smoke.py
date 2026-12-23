@@ -196,8 +196,8 @@ try:
         wg_pin_map = {item["text"]: item for item in wg_pins}
         expected_pin1 = (round(start.x / layout.dbu), round(start.y / layout.dbu))
         expected_pin2 = (round(finish.x / layout.dbu), round(finish.y / layout.dbu))
-        actual_pin1 = (wg_pin_map["opt1"]["x_dbu"], wg_pin_map["pin1"]["y_dbu"])
-        actual_pin2 = (wg_pin_map["opt2"]["x_dbu"], wg_pin_map["pin2"]["y_dbu"])
+        actual_pin1 = (wg_pin_map["opt1"]["x_dbu"], wg_pin_map["opt1"]["y_dbu"])
+        actual_pin2 = (wg_pin_map["opt2"]["x_dbu"], wg_pin_map["opt2"]["y_dbu"])
         if actual_pin1 != expected_pin1 or actual_pin2 != expected_pin2:
             raise RuntimeError(
                 "Waveguide arm " + str(index) + " endpoint mismatch: expected "
@@ -225,9 +225,9 @@ try:
             {"instance": "lower_arm", "library": "EBeam", "cell": "Waveguide"},
         ],
         "connections": [
-            ["splitter_left.opt2", "upper_arm.pin1"],
+            ["splitter_left.opt2", "upper_arm.opt1"],
             ["upper_arm.opt2", "splitter_right.opt3"],
-            ["splitter_left.opt3", "lower_arm.pin1"],
+            ["splitter_left.opt3", "lower_arm.opt1"],
             ["lower_arm.opt2", "splitter_right.opt2"],
         ],
         "note": "Expected abstract connectivity contract; not a SiEPIC-extracted netlist or optical transfer proof.",
