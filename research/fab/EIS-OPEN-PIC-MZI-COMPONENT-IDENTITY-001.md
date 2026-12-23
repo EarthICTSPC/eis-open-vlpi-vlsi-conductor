@@ -99,3 +99,19 @@ Run artifact:
 - The run log shows the script failure and the evidence validator correctly rejected JSON status `FAIL`.
 
 Next repair must inspect the pinned `Waveguide.py` and `layout_waveguide4` output implementation, identify the actual pin-recognition representation (text labels, shape properties, or generated instance/PCell geometry), and make extraction explicit about cell scope and layer. Add diagnostic inventory of all text and shapes on the PinRec layer before changing the assertion. The negative fixture must still reject a missing endpoint. Do not weaken the check to accept an empty set, infer endpoints from the requested path, or mark the test PASS without observed generated pin metadata.
+
+
+## Source-grounded Waveguide pin-label correction (2026-12-23)
+
+The failure was traced to an incorrect EIS expectation, not a missing pin implementation. Inspection of the exact pinned source established:
+
+- `Waveguide.py` delegates geometry to `SiEPIC.utils.layout.layout_waveguide4`.
+- For the selected primitive waveguide type, `layout_waveguide4` delegates to `layout_waveguide3`.
+- `layout_waveguide3` calls `make_pin` at the first and last path points with the optical labels **`opt1`** and **`opt2`**, on the technology's PinRec layer.
+- The PCell source does not generate `pin1` / `pin2` labels for this implementation.
+
+Therefore the previous script's `pin1/pin2` lookup was invalid for this pinned SiEPIC Waveguide PCell. The test now looks for `opt1/opt2` and updates its abstract graph endpoints accordingly. Commits:
+- `50a6292da63b0f32e555c75ad9f16a7afa0ea494` — initial label expectation correction.
+- `2798ab7c5a40ccc626f400fef0777096c4dccbae` — corrected both endpoint coordinate lookups and all expected graph labels.
+
+The script correction is source-grounded but remains **runtime PENDING** until the new GitHub Actions run and its downloaded artifact are inspected. This is not a pass claim. The test must still verify actual endpoint coordinates, component instances, and GDSII round-trip; a label-name match alone is insufficient.
