@@ -82,3 +82,20 @@ Correction committed as `d0b5202115cb816568bcb34b0af44a27028230b8`:
 - Remove a stale second generic round-trip block that expected a non-existent `EIS_HEADLESS_ROUNDTRIP` cell and would have overwritten the MZI GDS after the intended fixture round-trip.
 
 The correction is **not yet runtime-verified**. The next workflow artifact must be inspected for actual instantiated component identity, pin coordinates, route endpoint agreement, preserved four-instance MZI hierarchy, and GDS round-trip before any PASS claim.
+
+
+## Runtime failure after technology-binding correction (2026-12-23)
+
+GitHub Actions run [#51203634705](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51203634705), executing commit `d0b5202115cb816568bcb34b0af44a27028230b8`, completed **FAIL**. The KLayout 0.28.16 install and both pinned SiEPIC checkouts completed; SiEPIC-Tools 0.5.31 and the EBeam PDK initializer loaded. The MZI test then stopped with:
+
+`RuntimeError: Waveguide arm 1 pin contract mismatch: []`
+
+The empty list means the current script's Waveguide endpoint-label extraction found no matching `pin1/pin2` labels in the instantiated Waveguide PCell. This is not evidence that the PCell failed to instantiate, nor evidence of a disconnected optical route: it is evidence that the current extraction assumption is wrong or the expected labels were not generated/visible in the queried cell/layer context. The current artifact must not be treated as an MZI pass.
+
+Run artifact:
+- ID: `17609202061`
+- Name: `siepic-ebeam-headless-smoke`
+- ZIP SHA-256: `5073791179feb2055282555737ac8865a42eb72c1b6b7d8037bce10ddeed92d5`
+- The run log shows the script failure and the evidence validator correctly rejected JSON status `FAIL`.
+
+Next repair must inspect the pinned `Waveguide.py` and `layout_waveguide4` output implementation, identify the actual pin-recognition representation (text labels, shape properties, or generated instance/PCell geometry), and make extraction explicit about cell scope and layer. Add diagnostic inventory of all text and shapes on the PinRec layer before changing the assertion. The negative fixture must still reject a missing endpoint. Do not weaken the check to accept an empty set, infer endpoints from the requested path, or mark the test PASS without observed generated pin metadata.
