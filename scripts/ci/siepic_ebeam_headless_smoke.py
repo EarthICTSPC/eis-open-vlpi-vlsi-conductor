@@ -189,15 +189,15 @@ try:
             raise RuntimeError("Could not instantiate EBeam.Waveguide arm " + str(index))
         waveguide_cells.append(wg_cell)
         top.insert(pya.CellInstArray(wg_cell.cell_index(), pya.Trans()))
-        wg_pins = [item for item in text_shapes(wg_cell) if item["text"] in ("pin1", "pin2")]
+        wg_pins = [item for item in text_shapes(wg_cell) if item["text"] in ("opt1", "opt2")]
         wg_pin_names = sorted(item["text"] for item in wg_pins)
-        if wg_pin_names != ["pin1", "pin2"]:
+        if wg_pin_names != ["opt1", "opt2"]:
             raise RuntimeError("Waveguide arm " + str(index) + " pin contract mismatch: " + repr(wg_pin_names))
         wg_pin_map = {item["text"]: item for item in wg_pins}
         expected_pin1 = (round(start.x / layout.dbu), round(start.y / layout.dbu))
         expected_pin2 = (round(finish.x / layout.dbu), round(finish.y / layout.dbu))
-        actual_pin1 = (wg_pin_map["pin1"]["x_dbu"], wg_pin_map["pin1"]["y_dbu"])
-        actual_pin2 = (wg_pin_map["pin2"]["x_dbu"], wg_pin_map["pin2"]["y_dbu"])
+        actual_pin1 = (wg_pin_map["opt1"]["x_dbu"], wg_pin_map["pin1"]["y_dbu"])
+        actual_pin2 = (wg_pin_map["opt2"]["x_dbu"], wg_pin_map["pin2"]["y_dbu"])
         if actual_pin1 != expected_pin1 or actual_pin2 != expected_pin2:
             raise RuntimeError(
                 "Waveguide arm " + str(index) + " endpoint mismatch: expected "
@@ -226,9 +226,9 @@ try:
         ],
         "connections": [
             ["splitter_left.opt2", "upper_arm.pin1"],
-            ["upper_arm.pin2", "splitter_right.opt3"],
+            ["upper_arm.opt2", "splitter_right.opt3"],
             ["splitter_left.opt3", "lower_arm.pin1"],
-            ["lower_arm.pin2", "splitter_right.opt2"],
+            ["lower_arm.opt2", "splitter_right.opt2"],
         ],
         "note": "Expected abstract connectivity contract; not a SiEPIC-extracted netlist or optical transfer proof.",
     }
