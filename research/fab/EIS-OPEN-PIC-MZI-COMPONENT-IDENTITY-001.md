@@ -67,3 +67,18 @@ The test must fail closed on missing/duplicate pins, missing library/cell, unexp
 ## Scope boundary
 
 This source inspection does not establish DRC acceptance, optical performance, process compatibility, foundry qualification, yield, energy efficiency or fabrication readiness. No paid simulation, foundry submission, fabrication or tapeout is authorized. PR #161 remains draft and unmerged; human review/approval remains required.
+
+## Runtime failure and correction (2026-12-22)
+
+The first MZI instantiation run, GitHub Actions run `51202153230` at script commit `db9317d0955601b52aa8897f84cb68f55dca1f6a`, failed before any splitter PCell or route geometry was instantiated. The downloaded JSON artifact records:
+
+`AttributeError("'NoneType' object has no attribute 'name'")`
+
+The traceback enters pinned SiEPIC-Tools 0.5.31 `create_cell2`; its fallback reads `ly.technology().name`, but the fixture was created with `pya.Layout()` and had no technology association. This is an environment/layout-binding defect, not a component geometry result. No GDS was present in the artifact; no pin or endpoint claim can be made from this run.
+
+Correction committed as `d0b5202115cb816568bcb34b0af44a27028230b8`:
+- Bind the new layout to the already registered EBeam technology through `layout.technology_name = technology.name`, then fail closed unless the association is visible.
+- Use KLayout `Layout.create_cell` overloads directly. The pinned SiEPIC `create_cell2` helper accepts only layout, cell name and library name; it does not accept the PCell parameter dictionary used for Waveguide instantiation.
+- Remove a stale second generic round-trip block that expected a non-existent `EIS_HEADLESS_ROUNDTRIP` cell and would have overwritten the MZI GDS after the intended fixture round-trip.
+
+The correction is **not yet runtime-verified**. The next workflow artifact must be inspected for actual instantiated component identity, pin coordinates, route endpoint agreement, preserved four-instance MZI hierarchy, and GDS round-trip before any PASS claim.
