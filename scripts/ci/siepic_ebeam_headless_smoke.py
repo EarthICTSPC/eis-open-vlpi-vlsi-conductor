@@ -106,12 +106,18 @@ try:
     # resulting geometry in integer database units.
     layout = pya.Layout()
     layout.dbu = 0.001
+    # Layouts created directly with pya.Layout() are not automatically bound
+    # to a technology. SiEPIC create_cell2() relies on ly.technology().name
+    # when library lookup fails, and KLayout resolves technology-specific
+    # libraries through Layout.technology_name.
+    layout.technology_name = technology.name
+    if layout.technology_name != "EBeam" or layout.technology() is None:
+        raise RuntimeError("Could not associate fixture layout with registered EBeam technology")
 
     def create_library_cell(cell_name, library_name, params=None):
-        if hasattr(layout, "create_cell2"):
-            if params is None:
-                return layout.create_cell2(cell_name, library_name)
-            return layout.create_cell2(cell_name, library_name, params)
+        # Use the documented Layout.create_cell overload directly. The
+        # SiEPIC create_cell2 helper in the pinned 0.5.31 source accepts only
+        # (layout, cell_name, library_name), not a PCell parameter dictionary.
         if params is None:
             return layout.create_cell(cell_name, library_name)
         return layout.create_cell(cell_name, library_name, params)
@@ -266,24 +272,6 @@ try:
         "instance_count": reopened_instance_count,
         "dbu": reopened.dbu,
     }
-    layer = layout.layer(pya.LayerInfo(1, 0))
-    top.shapes(layer).insert(pya.Box(0, 0, 1000, 1000))
-    output_path = os.path.abspath("siepic-headless-smoke.gds")
-    layout.write(output_path)
-
-    reopened = pya.Layout()
-    reopened.read(output_path)
-    reopened_top = reopened.cell("EIS_HEADLESS_ROUNDTRIP")
-    reopened_layer = reopened.layer(pya.LayerInfo(1, 0))
-    if reopened_top is None or reopened_top.shapes(reopened_layer).is_empty():
-        raise RuntimeError("GDSII round-trip did not preserve the test cell geometry")
-    result["checks"]["gdsii_roundtrip"] = {
-        "status": "PASS",
-        "file": output_path,
-        "top_cell": reopened_top.name,
-        "dbu": reopened.dbu,
-    }
-
     result["status"] = "PASS"
 except Exception as exc:
     result["status"] = "FAIL"
