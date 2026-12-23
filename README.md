@@ -10,6 +10,10 @@ It is deliberately organized differently from a research article. The **Research
 
 It is not itself a patent and does not provide legal advice.
 
+## Start here: EIS Center of Excellence
+
+**Future EIS designs should search this repository first.** Begin with the [EIS Center of Excellence Index](research/architecture/EIS-CENTER-OF-EXCELLENCE-INDEX-001.md) for reusable architecture, contracts, Lean foundations, PDKs, PIC projects, toolchains, verification methods, evidence and prior decisions. Then consult the [Open PDK Candidate Survey](research/fab/EIS-OPEN-PDK-CANDIDATE-SURVEY-001.md) before selecting a process or component library. External resources must be pinned to immutable revisions and reviewed for license scope and actual verification coverage before reuse.
+
 ## What is being disclosed?
 
 EIS is developing an open framework for physical computation in which the primary object is a **Replicable Unit (RU)**: a bounded, composable physical transformation with an explicit state model, contract, physical realization, verification path, and replication evidence.

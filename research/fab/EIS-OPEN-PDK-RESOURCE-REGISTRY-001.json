@@ -1,0 +1,138 @@
+{
+  "artifact_id": "EIS-OPEN-PDK-RESOURCE-REGISTRY-001",
+  "version": "0.1.0",
+  "status": "PUBLIC_SOURCE_RESEARCH_NOT_QUALIFIED",
+  "reviewed_on": "2026-12-22",
+  "policy": "A public repository or upstream test does not establish EIS qualification. License scope, source revision, toolchain, secrets, paid dependencies, rule-deck provenance and actual EIS smoke tests are separate fields.",
+  "resources": [
+    {
+      "resource_id": "PDK-SIEPIC-EBEAM-001",
+      "resource_type": "photonic_pdk",
+      "canonical_url": "https://github.com/SiEPIC/SiEPIC_EBeam_PDK",
+      "source_revision": "41e203c440ffc8d6596623e7480e35294796545d",
+      "license_status": "MIT",
+      "license_file": "LICENSE.md",
+      "license_file_blob_sha": "e5d16d71c2ff1f40c393ef23a2e01cb850aa9a4d",
+      "license_scope": "Repository project source; review bundled third-party model files and external dependencies independently.",
+      "evidence_class": "SOURCE_REPORTED",
+      "toolchain": [
+        "KLayout",
+        "SiEPIC-Tools"
+      ],
+      "verification_coverage": [
+        "EBeam.lyt",
+        "EBeam.lyp",
+        "KLayout DRC DSL macro",
+        "MZI GDS examples"
+      ],
+      "known_gaps": [
+        "EIS headless install/DRC/netlist extraction not yet run",
+        "PDK DRC macro width/space values differ from OpenEBL public 70nm/70nm statement",
+        "some optical models use Ansys/Lumerical .ice formats"
+      ],
+      "eis_reuse_status": "DISCOVERED_REVIEW_REQUIRED"
+    },
+    {
+      "resource_id": "TOOL-SIEPIC-TOOLS-001",
+      "resource_type": "photonic_design_tool",
+      "canonical_url": "https://github.com/SiEPIC/SiEPIC-Tools",
+      "source_revision": "2fe876ae8748289b48db628aece3a6bd759de059",
+      "license_status": "MIT",
+      "license_file": "LICENSE.md",
+      "license_file_blob_sha": "e5d16d71c2ff1f40c393ef23a2e01cb850aa9a4d",
+      "license_scope": "Repository project source; inspect bundled vendored packages and dependencies independently.",
+      "evidence_class": "SOURCE_REPORTED",
+      "toolchain": [
+        "KLayout",
+        "Python"
+      ],
+      "verification_coverage": [
+        "script-based layout support",
+        "netlist extraction documentation",
+        "layout verification documentation"
+      ],
+      "known_gaps": [
+        "EIS headless install and workflow compatibility not yet demonstrated"
+      ],
+      "eis_reuse_status": "DISCOVERED_REVIEW_REQUIRED"
+    },
+    {
+      "resource_id": "PDK-CORNERSTONE-CSPDK-001",
+      "resource_type": "photonic_pdk",
+      "canonical_url": "https://github.com/gdsfactory/cspdk",
+      "source_revision": "551db9b7802e3a2302d80ddda9d5ef1524f6119c",
+      "license_status": "MIT_FOR_CSPDK_REPOSITORY",
+      "license_file": "LICENSE",
+      "license_file_blob_sha": "51d66f670634c36c56a4fcc0e7ef762a2082f79f",
+      "license_scope": "cspdk software repository only; not blanket rights to separate foundry process data or proprietary DRC deck.",
+      "evidence_class": "SOURCE_REPORTED",
+      "toolchain": [
+        "Python",
+        "gdsfactory",
+        "gdsfactoryplus",
+        "KLayout",
+        "SAX"
+      ],
+      "verification_coverage": [
+        "MZI cells and example",
+        "MMI 1x2/2x2 cells",
+        "SAX optical models",
+        "public DRC workflow",
+        "LVS workflow"
+      ],
+      "known_gaps": [
+        "gdsfactoryplus dependency",
+        "DRC workflow uses GFP_API_KEY",
+        "LVS workflow requires private GFLVS_TOKEN and skips without it"
+      ],
+      "eis_reuse_status": "SECONDARY_CANDIDATE"
+    },
+    {
+      "resource_id": "PDK-CORNERSTONE-OFFICIAL-001",
+      "resource_type": "foundry_process_data",
+      "canonical_url": "https://github.com/cornerstone-uos/cornerstone-pdk",
+      "source_revision": "8ee990c9cfe779afababc51a16a87ba64b7daee1",
+      "license_status": "UNKNOWN_NO_SPDX_METADATA",
+      "license_file": null,
+      "license_scope": "Public repository visibility and process_overview is_public flags do not establish reuse rights.",
+      "evidence_class": "SOURCE_REPORTED",
+      "toolchain": [
+        "KLayout"
+      ],
+      "verification_coverage": [
+        "process_overview.yaml",
+        "layer maps",
+        "DRC script files"
+      ],
+      "known_gaps": [
+        "SOI220P DRC macro is marked CORNERSTONE Proprietary and pre-DRC; full DRC performed by CORNERSTONE team"
+      ],
+      "eis_reuse_status": "REVIEW_REQUIRED_DO_NOT_COPY_DRC"
+    },
+    {
+      "resource_id": "PIC-PASSIVE-MZI-FIRST-001",
+      "resource_type": "reference_design_target",
+      "canonical_url": "https://github.com/SiEPIC/SiEPIC_EBeam_PDK/tree/master/Examples",
+      "source_revision": "41e203c440ffc8d6596623e7480e35294796545d",
+      "license_status": "MIT_PROJECT_LICENSE",
+      "license_scope": "Use upstream example as topology/reference only; reconstruct from pinned PDK cells under EIS contract.",
+      "evidence_class": "SOURCE_REPORTED",
+      "toolchain": [
+        "Lean",
+        "KLayout",
+        "SiEPIC-Tools"
+      ],
+      "verification_coverage": [
+        "formal graph and port invariants planned",
+        "headless DRC planned",
+        "layout-netlist equivalence planned",
+        "GDSII replay planned"
+      ],
+      "known_gaps": [
+        "No EIS implementation or output GDS yet",
+        "exact component port maps to be frozen from source"
+      ],
+      "eis_reuse_status": "SELECTED_FOR_FIRST_OPEN_PIC_EVALUATION"
+    }
+  ]
+}

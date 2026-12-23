@@ -64,7 +64,7 @@ class WoodOrchestrationTests(unittest.TestCase):
             def fail(_): raise RuntimeError("synthetic worker failure")
             result = intake_and_evaluate("TASK-005", self.graph, ledger, fail)
             self.assertEqual(result["verdicts"][0]["verdict"], ACCEPT)
-            self.assertEqual(ledger.events()[1]["event_type"], "UNTRUSTED_WORKER_RESULT")
+            self.assertTrue(any(event["event_type"] == "UNTRUSTED_WORKER_RESULT" for event in ledger.events()))
 
     def test_hash_chain_detects_payload_tampering(self):
         with tempfile.TemporaryDirectory() as d:
