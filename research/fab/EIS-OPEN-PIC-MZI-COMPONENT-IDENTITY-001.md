@@ -115,3 +115,21 @@ Therefore the previous script's `pin1/pin2` lookup was invalid for this pinned S
 - `2798ab7c5a40ccc626f400fef0777096c4dccbae` — corrected both endpoint coordinate lookups and all expected graph labels.
 
 The script correction is source-grounded but remains **runtime PENDING** until the new GitHub Actions run and its downloaded artifact are inspected. This is not a pass claim. The test must still verify actual endpoint coordinates, component instances, and GDSII round-trip; a label-name match alone is insufficient.
+
+
+## MZI fixture runtime acceptance evidence (2026-12-23)
+
+The corrected source-pinned workflow completed successfully:
+
+- Workflow run: [51205013260](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51205013260)
+- Run head SHA: `2798ab7c5a40ccc626f400fef0777096c4dccbae`
+- Artifact ID: `17610220757`
+- Artifact ZIP SHA-256: `cb06fc82f723296bc34d6a8f04c6ebed094c44cbeab04d11a349fdf198e404ce`
+- GDS SHA-256: `829ad0efb259028ac3ca7105be49da27be5738b89a6014b14978edcf9b8730ef`
+- JSON SHA-256: `83e538abed049953048a0375570e06d4b205a70927d8039e47ed33a8fa209755`
+
+The downloaded JSON evidence reports PASS for SiEPIC-Tools import (0.5.31), EBeam technology import, five component libraries, MZI component instantiation, and GDSII write/reopen round-trip. It records two Waveguide arms with observed `opt1/opt2` labels and endpoint coordinates matching the intended splitter pins. The top cell is `EIS_PASSIVE_MZI_FIXTURE`, with DBU 0.001 µm.
+
+**Acceptance boundary:** this closes the current component-instantiation and endpoint-label/coordinate smoke gate in the pinned KLayout runtime. The expected abstract connectivity graph is still authored by the fixture test; it is not a SiEPIC-extracted netlist. No optical transfer/function proof, DRC acceptance, formal graph proof, independent second-engine geometry inspection, foundry qualification or fabrication readiness is claimed. The downloaded GDS and JSON hashes were independently recomputed; a second KLayout/GDS engine was not available in the inspection environment.
+
+**Next gate:** run the pinned SiEPIC netlist extraction against the generated fixture, capture its actual extracted component/port/connection graph, normalize it, and compare it against the EIS expected graph. Include negative fixtures for a missing optical pin, disconnected arm, swapped port, and stale/mismatched GDS hash. Keep extraction output as untrusted evidence until Conductor validates provenance and comparison results.
