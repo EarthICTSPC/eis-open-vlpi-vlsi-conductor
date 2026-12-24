@@ -1,0 +1,56 @@
+name: EIS G5.6 external MCP fence proxy
+on:
+  pull_request:
+    paths:
+      - "conductor_wood/g56_*.py"
+      - "conductor_wood/leases.py"
+      - "conductor_wood/ledger.py"
+      - "tests/mcp-conductor-g56/**"
+      - "research/registry/EIS-MCP-SPECIALIST-REGISTRY-SNAPSHOT-001.json"
+      - ".github/workflows/eis-g56-external-mcp-fence-proxy.yml"
+  push:
+    branches:
+      - "research/eis-g56-external-mcp-fence-proxy-001"
+    paths:
+      - "conductor_wood/g56_*.py"
+      - "conductor_wood/leases.py"
+      - "conductor_wood/ledger.py"
+      - "tests/mcp-conductor-g56/**"
+      - "research/registry/EIS-MCP-SPECIALIST-REGISTRY-SNAPSHOT-001.json"
+      - ".github/workflows/eis-g56-external-mcp-fence-proxy.yml"
+permissions:
+  contents: read
+jobs:
+  external-peer-fencing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run external SondaHub MCP fence proxy race
+        run: node tests/mcp-conductor-g56/scenario.mjs
+      - name: Run G5.5 regression
+        run: node tests/mcp-conductor-g55/scenario.mjs
+      - name: Run G5.4 regression
+        working-directory: conductor_wood
+        run: python run_g54_tests.py
+      - name: Run G4 regression
+        working-directory: conductor_wood
+        run: python run_g4_tests.py
+      - name: Preserve G5.6 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-g56-external-mcp-fence-proxy-${{ github.sha }}
+          path: |
+            g56-evidence/
+            g55-evidence/
+            conductor_wood/g54-evidence/
+            conductor_wood/g4-evidence/
+          if-no-files-found: warn
+          retention-days: 90
