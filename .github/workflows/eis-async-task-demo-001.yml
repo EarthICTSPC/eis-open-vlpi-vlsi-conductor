@@ -1,0 +1,30 @@
+name: EIS async task demo 001
+
+on:
+  push:
+    branches:
+      - "research/eis-async-photonic-mcp-fabric-001"
+    paths:
+      - "examples/async-task-demo-001/**"
+      - ".github/workflows/eis-async-task-demo-001.yml"
+  pull_request:
+    paths:
+      - "examples/async-task-demo-001/**"
+      - ".github/workflows/eis-async-task-demo-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  standard-library-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run asynchronous task demo tests
+        working-directory: examples/async-task-demo-001
+        run: python -W error::ResourceWarning -m unittest -v
