@@ -63,12 +63,15 @@ class Handler(BaseHTTPRequestHandler):
     def forward(self,raw):
         req=urllib.request.Request(UPSTREAM,data=raw,headers={"Content-Type":"application/json","Accept":"application/json, text/event-stream","MCP-Protocol-Version":"2025-03-26"},method="POST")
         try:
-            with urllib.request.urlopen(req,timeout=15) as r: self.send_json(r.status,json.loads(r.read()))
+            with urllib.request.urlopen(req,timeout=15) as r:
+                body=r.read()
+                if r.status==202 and not body:
+                    self.send_response(202); self.end_headers(); return
+                self.send_json(r.status,json.loads(body))
         except urllib.error.HTTPError as e:
             body=e.read()
+            if e.code==202 and not body:
+                self.send_response(202); self.end_headers(); return
             try: obj=json.loads(body)
             except Exception: obj={"upstream_error":body.decode(errors="replace")}
             self.send_json(e.code,obj)
-server=ThreadingHTTPServer(("127.0.0.1",PORT),Handler)
-print(json.dumps({"listening":PORT,"upstream":UPSTREAM,"task":TASK}),flush=True)
-server.serve_forever()
