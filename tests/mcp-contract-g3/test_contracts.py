@@ -118,7 +118,9 @@ class G3ContractTests(unittest.TestCase):
         self.assertEqual(semantic_errors(binding, manifest, task), [])
 
     def test_00_positive_complete_task_attempt_artifact_binding(self):
-        self.assert_valid()
+        Draft202012Validator.check_schema(SIDECAR)
+        Draft202012Validator.check_schema(MANIFEST)
+        self.assert_valid(manifest=self.manifest)
 
     def test_01_reject_manifest_missing_attempt_binding(self):
         bad = copy.deepcopy(self.manifest); del bad["attempt_id"]
