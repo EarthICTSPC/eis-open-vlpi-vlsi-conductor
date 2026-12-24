@@ -172,7 +172,7 @@ def main():
             "artifact_size_bytes": len(artifact),
             "artifact_sha256": hashlib.sha256(artifact).hexdigest(),
             "g4_status": first["status"],
-            "lost_response_retry": "PASS_IDEMPOTENT_NO_DUPLICATE_RECEIPT",
+            "conductor_submission_retry": "PASS_IDEMPOTENT_NO_DUPLICATE_RECEIPT",
             "restart_replay": "PASS",
             "ledger_integrity": restarted.verify_chain(),
             "eis_acceptance": "NOT_ISSUED",
@@ -190,7 +190,7 @@ def main():
         (out / "G5-MCP-RECEIPT.json").write_text(json.dumps(receipt, indent=2) + "\n")
         print(json.dumps({k: report[k] for k in (
             "status", "task_id", "service_task_id", "remote_status", "poll_count",
-            "artifact_sha256", "g4_status", "lost_response_retry", "restart_replay",
+            "artifact_sha256", "g4_status", "conductor_submission_retry", "restart_replay",
             "ledger_integrity", "eis_acceptance"
         )}, indent=2))
 
