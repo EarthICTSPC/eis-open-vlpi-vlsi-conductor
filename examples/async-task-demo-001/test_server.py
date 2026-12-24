@@ -24,27 +24,27 @@ class AsyncDemoTests(unittest.TestCase):
             time.sleep(.01)
         self.fail('task did not reach terminal state')
     def test_submit_poll_retrieve_result(self):
-        status,ack=self.request('/tasks','POST',{'idempotency_key':'k1','operation':'sha256_text','input':'aloha'})
+        status,ack=self.request('/tasks','POST',{'eis_task_id':'EIS-DEMO-1','idempotency_key':'k1','operation':'sha256_text','input':'aloha'})
         self.assertEqual(status,202); self.assertEqual(ack['status'],'queued')
-        final=self.wait_completed(ack['task_id']); self.assertEqual(final['status'],'completed')
+        final=self.wait_completed(ack['service_task_id']); self.assertEqual(final['status'],'completed')
         status,result=self.request(ack['result_url']); self.assertEqual(status,200)
         self.assertEqual(result['result']['sha256'],hashlib.sha256(b'aloha').hexdigest())
     def test_idempotent_duplicate_returns_same_task(self):
-        _,a=self.request('/tasks','POST',{'idempotency_key':'same','operation':'sha256_text','input':'x'})
-        status,b=self.request('/tasks','POST',{'idempotency_key':'same','operation':'sha256_text','input':'x'})
-        self.assertEqual(status,200); self.assertEqual(a['task_id'],b['task_id']); self.assertFalse(b['created'])
+        _,a=self.request('/tasks','POST',{'eis_task_id':'EIS-DEMO-2','idempotency_key':'same','operation':'sha256_text','input':'x'})
+        status,b=self.request('/tasks','POST',{'eis_task_id':'EIS-DEMO-2','idempotency_key':'same','operation':'sha256_text','input':'x'})
+        self.assertEqual(status,200); self.assertEqual(a['service_task_id'],b['service_task_id']); self.assertFalse(b['created'])
     def test_idempotency_key_reuse_with_different_payload_is_rejected(self):
-        _,a=self.request('/tasks','POST',{'idempotency_key':'conflict','operation':'sha256_text','input':'first'})
-        status,b=self.request('/tasks','POST',{'idempotency_key':'conflict','operation':'sha256_text','input':'different'})
+        _,a=self.request('/tasks','POST',{'eis_task_id':'EIS-DEMO-3','idempotency_key':'conflict','operation':'sha256_text','input':'first'})
+        status,b=self.request('/tasks','POST',{'eis_task_id':'EIS-DEMO-3','idempotency_key':'conflict','operation':'sha256_text','input':'different'})
         self.assertEqual(status,400); self.assertEqual(b['error'],'idempotency_key_conflict')
-        self.assertTrue(a['task_id'])
+        self.assertTrue(a['service_task_id'])
     def test_event_history_is_retrievable(self):
-        _,a=self.request('/tasks','POST',{'idempotency_key':'events','operation':'sha256_text','input':'evidence'})
-        self.wait_completed(a['task_id']); _,r=self.request('/tasks/'+a['task_id']+'/events')
+        _,a=self.request('/tasks','POST',{'eis_task_id':'EIS-DEMO-4','idempotency_key':'events','operation':'sha256_text','input':'evidence'})
+        self.wait_completed(a['service_task_id']); _,r=self.request('/tasks/'+a['service_task_id']+'/events')
         kinds=[e['event_type'] for e in r['events']]
         self.assertEqual(kinds[0],'SUBMITTED'); self.assertIn('WORKING',kinds); self.assertIn('COMPLETED',kinds)
     def test_restart_requeues_interrupted_work(self):
-        row,_=self.service.store.submit('recover','sha256_text','restart')
+        row,_=self.service.store.submit('recover','EIS-DEMO-RECOVER','sha256_text','restart')
         with self.service.store.connection() as con:
             con.execute("UPDATE tasks SET status='working' WHERE task_id=?",(row['task_id'],))
         self.service.close()
