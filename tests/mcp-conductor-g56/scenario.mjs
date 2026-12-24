@@ -5,7 +5,7 @@ import {resolve} from "node:path";
 const out=resolve("g56-evidence"),db=resolve(out,"g56-woodledger.sqlite"),endpoint="http://127.0.0.1:3226/mcp",task="EIS-MCP-G56-AWS-KNOWLEDGE-001",proxyLog=resolve(out,"g56-proxy.jsonl");
 await rm(out,{recursive:true,force:true});await mkdir(out,{recursive:true});
 function run(cmd,args,env={}){return new Promise((ok,fail)=>{const p=spawn(cmd,args,{env:{...process.env,...env},stdio:["ignore","pipe","pipe"]});let stdout="",stderr="";p.stdout.on("data",x=>stdout+=x);p.stderr.on("data",x=>stderr+=x);p.on("error",fail);p.on("close",code=>ok({code,stdout,stderr}));});}
-const proxy=spawn("python",["conductor_wood/g56_fence_proxy.py"],{env:{...process.env,EIS_G56_DB:db,EIS_G56_TASK:task,EIS_G56_UPSTREAM:"https://knowledge-mcp.global.api.aws",EIS_G56_DELAY_A_MS:"2600",EIS_G56_PROXY_LOG:proxyLog},stdio:["ignore","pipe","pipe"]});
+const proxy=spawn("python",["conductor_wood/g56_fence_proxy.py"],{env:{...process.env,EIS_G56_DB:db,EIS_G56_TASK:task,EIS_G56_UPSTREAM:"https://knowledge-mcp.global.api.aws",EIS_G56_DELAY_A_MS:"30000",EIS_G56_PROXY_LOG:proxyLog},stdio:["ignore","pipe","pipe"]});
 await new Promise((ok,fail)=>{let b="";const t=setTimeout(()=>fail(Error("proxy startup timeout "+b)),8000);proxy.stdout.on("data",x=>{b+=x;if(b.includes("listening")){clearTimeout(t);ok();}});proxy.stderr.on("data",x=>b+=x);proxy.on("error",fail);proxy.on("close",c=>fail(Error("proxy exited "+c+" "+b)));});
 try{
  const A=run("node",["tests/mcp-conductor-g56/worker.mjs","worker-A",db,endpoint]);
