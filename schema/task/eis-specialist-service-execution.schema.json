@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/task/eis-specialist-service-execution.schema.json",
   "title": "EIS Specialist Service Execution Binding",
-  "description": "Sidecar record binding a remote specialist-service task to the canonical EIS task envelope. It does not replace the EIS task contract, Conductor lifecycle, result envelope, or acceptance authority.",
+  "description": "Sidecar record binding a remote specialist-service task to the canonical EIS task envelope. It does not replace the EIS task contract, Conductor lifecycle, result envelope, or acceptance authority. G3 adds explicit attempt, capability, idempotency, and status-mapping requirements; Conductor performs cross-record semantic validation.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,7 +15,13 @@
     "service_task_id",
     "remote_status",
     "notification_mode",
-    "events"
+    "events",
+    "attempts",
+    "capabilities",
+    "idempotency",
+    "created_at",
+    "current_attempt_id",
+    "status_mapping"
   ],
   "properties": {
     "binding_id": {
@@ -121,21 +127,25 @@
       "additionalProperties": false,
       "required": [
         "key",
-        "scope"
+        "scope",
+        "policy"
       ],
       "properties": {
         "key": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "scope": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "policy": {
           "enum": [
             "deduplicate",
             "return_existing",
             "reject_conflict",
-            "reconcile_before_retry"
+            "reconcile_before_retry",
+            "no_side_effects"
           ]
         }
       }
@@ -190,6 +200,9 @@
         "additionalProperties": false,
         "required": [
           "attempt_id",
+          "service_task_id",
+          "worker_id",
+          "worker_version",
           "status"
         ],
         "properties": {
@@ -197,18 +210,22 @@
             "type": "string"
           },
           "service_task_id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "worker_id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "worker_version": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "status": {
             "enum": [
               "submitted",
               "working",
+              "input_required",
               "succeeded",
               "failed",
               "blocked",
@@ -234,7 +251,8 @@
             "format": "uri-reference"
           }
         }
-      }
+      },
+      "minItems": 1
     },
     "artifact_manifest_ref": {
       "type": "string",
@@ -264,8 +282,21 @@
         },
         "restart_recovery": {
           "type": "boolean"
+        },
+        "produces_artifacts": {
+          "type": "boolean"
         }
-      }
+      },
+      "required": [
+        "tasks_extension",
+        "polling",
+        "notifications",
+        "subscriptions",
+        "cancellation",
+        "durable_service_state",
+        "restart_recovery",
+        "produces_artifacts"
+      ]
     },
     "limitations": {
       "type": "array",
@@ -290,6 +321,89 @@
     "updated_at": {
       "type": "string",
       "format": "date-time"
+    },
+    "current_attempt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status_mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mapping_version",
+        "remote_status",
+        "attempt_status",
+        "mapping_rule_ref"
+      ],
+      "properties": {
+        "mapping_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remote_status": {
+          "enum": [
+            "submitted",
+            "acknowledged",
+            "working",
+            "input_required",
+            "completed",
+            "failed",
+            "cancelled",
+            "expired",
+            "unknown"
+          ]
+        },
+        "attempt_status": {
+          "enum": [
+            "submitted",
+            "working",
+            "input_required",
+            "succeeded",
+            "failed",
+            "blocked",
+            "inconclusive",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "mapping_rule_ref": {
+          "type": "string",
+          "format": "uri-reference"
+        }
+      }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "capabilities": {
+            "properties": {
+              "produces_artifacts": {
+                "const": true
+              }
+            },
+            "required": [
+              "produces_artifacts"
+            ]
+          }
+        },
+        "required": [
+          "capabilities"
+        ]
+      },
+      "then": {
+        "required": [
+          "artifact_manifest_ref"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "artifact_manifest_ref"
+          ]
+        }
+      }
+    }
+  ]
 }
