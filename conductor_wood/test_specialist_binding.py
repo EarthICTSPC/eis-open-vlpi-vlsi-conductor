@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 from ledger import WoodLedger
-from orchestrator import intake_and_evaluate
+from orchestrator import intake_and_evaluate, replay_task
 from specialist_binding import bind_specialist_result
 
 FIXTURE = Path("fixtures/shared-foundation-two-lowerings.json")
@@ -124,7 +124,8 @@ def make_records(task=None, produces=True):
 class G4SpecialistBindingTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.ledger = WoodLedger(str(Path(self.tmp.name) / "wood.sqlite3"))
+        self.db_path = str(Path(self.tmp.name) / "wood.sqlite3")
+        self.ledger = WoodLedger(self.db_path)
         fixture = json.loads(FIXTURE.read_text())
         self.task, self.binding, self.manifest, self.artifact_bytes = make_records()
         fixture["specialist_task"] = self.task
@@ -238,6 +239,31 @@ class G4SpecialistBindingTests(unittest.TestCase):
         result = self.submit(binding=bad)
         self.assertEqual(result["status"], "REJECTED")
         self.assertIn("REMOTE_STATUS_MAPPING_NOT_PERMITTED", result["reason_codes"])
+
+    def test_13_specialist_validation_does_not_issue_or_change_machine_verdict(self):
+        before = [e["payload"]["verdict_id"] for e in self.ledger.task_events(self.task["task_id"])
+                  if e["event_type"] == "CONDUCTOR_MACHINE_VERDICT"]
+        result = self.submit()
+        replay = replay_task(self.task["task_id"], self.ledger)
+        after = [e["payload"]["verdict_id"] for e in self.ledger.task_events(self.task["task_id"])
+                 if e["event_type"] == "CONDUCTOR_MACHINE_VERDICT"]
+        self.assertEqual(result["eis_acceptance"], "NOT_ISSUED")
+        self.assertEqual(before, after)
+        self.assertEqual(before, [v["verdict_id"] for v in replay["verdicts"]])
+
+    def test_14_restart_replay_preserves_binding_and_ledger_integrity(self):
+        first = self.submit()
+        restarted = WoodLedger(self.db_path)
+        replay = replay_task(self.task["task_id"], restarted)
+        second = bind_specialist_result(
+            self.task["task_id"], self.task, self.binding, self.manifest,
+            self.artifact_bytes, restarted
+        )
+        self.assertTrue(restarted.verify_chain()["valid"])
+        self.assertEqual(first["submission_sha256"], second["submission_sha256"])
+        self.assertTrue(second["idempotent_replay"])
+        self.assertEqual(first["status"], "VALIDATED_FOR_EXAMINATION")
+        self.assertEqual(len(replay["verdicts"]), 2)
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
