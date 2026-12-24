@@ -33,7 +33,7 @@ Connect the previously isolated G2 raw MCP Tasks client to the G4 specialist bin
 
 ## Evidence
 
-The successful [G5 workflow run](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51602792408) preserves the full MCP request/response trace, exported receipt, G4 test report, G5 result report, pinned toolchain versions and source/schema SHA-256 values. The uploaded artifact (ID `17773808595`) has SHA-256 `646cd93f1db1a991ef570bf9066ef67d701856fd809f2b28461085b908b1ea65`; it was downloaded and inspected. See `evidence/mcp-conductor-g5/G5-MCP-TO-CONDUCTOR-E2E-001.md`.
+The final corrected PR workflow run [51603158635](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51603158635) passed. It preserves the full MCP request/response trace, exported receipt, G4 test report, G5 result report, pinned toolchain versions and source/schema SHA-256 values. The uploaded artifact (ID `17774929528`) has SHA-256 `b9f009e3be5efcbb047f1fd4847cb35b48d84a8657e240c003de25b345dbd33c`; it was downloaded and inspected. The corrected sidecar does not fabricate remote event IDs; observed polls remain in the receipt. See `evidence/mcp-conductor-g5/G5-MCP-TO-CONDUCTOR-E2E-001.md`.
 
 ## Explicit nonclaims
 
