@@ -1,7 +1,7 @@
 # EIS-G5.1-ADVERSARIAL-RECOVERY-CUSTODY-001
 
 **Gate:** G5.1 — adversarial recovery and artifact custody  
-**Status:** Implementation / CI evidence pending  
+**Status:** PASS — synthetic fault-injection model only; see inspected CI evidence  
 **Base:** `research/eis-mcp-to-conductor-g5-e2e-001`  
 **Scope:** Deterministic fault-injection model, durable synthetic service registry, Conductor SQLite ledger, and existing G4 artifact verifier.
 
@@ -32,6 +32,10 @@ G5 established a successful synthetic MCP Tasks exchange and local Conductor bin
 ## Test architecture
 
 `conductor_wood/recovery.py` supplies append-only Conductor intent/observation/ambiguity/reconciliation primitives. `conductor_wood/test_g51_recovery.py` uses a SQLite-backed synthetic remote service and the real G4 `bind_specialist_result` adapter. The service database survives service-object recreation; the crash-window test writes the remote identity journal to disk, discards in-memory state, reloads it and reconciles against a newly opened Conductor ledger. The artifact-corruption case reuses the G5 sidecar/manifest construction and passes tampered bytes to G4.
+
+## Evidence
+
+The final tested commit `85e4ed711141da6b6aca12ab8411c032d60bea03` passed the G5.1 push and PR workflows. The G4 regression suite passed 44 tests; G5.1 passed 11 adversarial tests. The uploaded artifact (ID `17775583494`) has SHA-256 `d26ec0ab6538819d893679164669af9dacf75396172d5e32eefd10bab1221ac6`; it was downloaded and inspected. See `evidence/mcp-conductor-g51/G5.1-ADVERSARIAL-RECOVERY-CUSTODY-001.md`.
 
 ## Acceptance criteria
 
