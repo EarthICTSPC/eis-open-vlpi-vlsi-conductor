@@ -2,7 +2,7 @@
 
 **Earth ICT, SPC (EIS)**  
 **Version:** 0.1.0  
-**Status:** DRAFT — test plan and acceptance contract; G1 fixture smoke PASS; G2+ not yet executed  
+**Status:** DRAFT — test plan and acceptance contract; G1 and G2 PASS; G3+ not yet executed  
 **Branch:** `research/eis-async-photonic-mcp-fabric-001`  
 **Related:** PR #162 — EIS asynchronous photonic MCP fabric
 
@@ -187,8 +187,8 @@ Do not publish secrets, tokens, private prompts, NDA material or provider data n
 
 - **G0 — Plan review:** this matrix and scope reviewed; protocol revision and fixture selected.
 - **G1 — Fixture smoke: PASS (2026-12-23).** Inspector 2.20.0 modern Tasks fixture built and started; `server/discover` returned HTTP 200 and advertised protocol `2026-07-28` plus `io.modelcontextprotocol/tasks`; `tools/list` returned HTTP 200 and exposed `modern_task`, `modern_input_task`, and `modern_loop_task`. Evidence: `evidence/mcp-inspector-g1/G1-INSPECTOR-FIXTURE-SMOKE-001.md`; Actions run [51492812931](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51492812931). This is fixture smoke only, not task execution or EIS adapter conformance.
-- **G2 — Client round trip:** initialize, create, poll and retrieve pass for the isolated EIS adapter.
-- **G3 — Contract validation:** sidecar mapping and negative fixtures pass; unresolved schema questions remain explicitly open.
+- **G2 — Isolated client round trip: PASS (2026-12-23).** A raw HTTP/JSON-RPC client negotiated protocol `2026-07-28`, declared `io.modelcontextprotocol/tasks`, invoked `modern_task`, received a remote task handle, polled it three times (`working`, `working`, `completed`) using `Mcp-Name` equal to the task ID, and retrieved the inline result. Synthetic EIS correlation marker survived. Evidence: `evidence/mcp-inspector-g2/G2-ISOLATED-CLIENT-ROUNDTRIP-001.md`; Actions run [51493888006](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51493888006). This is not a production adapter, durable Conductor identity mapping, or EIS acceptance.
+- **G3 — EIS contract validation:** next. Validate task/service/attempt identity sidecar and artifact manifest; add negative fixtures for missing attempt binding, producer-supplied acceptance, missing capability declaration, unmapped remote states, invalid idempotency and conditional artifact/input requirements. No schema changes are assumed by G2.
 - **G4 — Conductor integration:** only after G0–G3, test canonical ledger, restart/reconciliation, idempotency and authority invariants against a synthetic Conductor environment.
 - **G5 — Expanded protocol suite:** run applicable MCP Conformance server/client scenarios and report exact coverage, including Tasks gaps.
 
