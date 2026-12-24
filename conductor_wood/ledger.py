@@ -1,8 +1,9 @@
 """Append-only hash-chained local SQLite ledger for public Wood events."""
 from __future__ import annotations
 import hashlib, json, sqlite3
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterator
 GENESIS = "0" * 64
 
 def canonical_json(value: Any) -> str:
@@ -27,8 +28,15 @@ class WoodLedger:
               BEGIN SELECT RAISE(ABORT,'append-only ledger'); END;
             """)
 
-    def _connect(self):
-        db=sqlite3.connect(self.database, timeout=30); db.row_factory=sqlite3.Row; return db
+    @contextmanager
+    def _connect(self) -> Iterator[sqlite3.Connection]:
+        db=sqlite3.connect(self.database, timeout=30)
+        db.row_factory=sqlite3.Row
+        try:
+            with db:
+                yield db
+        finally:
+            db.close()
 
     @staticmethod
     def _event_hash(event_id, event_type, subject_id, payload_sha256, previous_event_sha256):
