@@ -2,6 +2,7 @@
 import json
 import multiprocessing
 import os
+import sqlite3
 import shutil
 import tempfile
 import unittest
@@ -21,16 +22,19 @@ class G54LeaseFencingTests(unittest.TestCase):
 
     def tearDown(self):
         os.makedirs("g54-evidence", exist_ok=True)
-        state = inspect_lease_state(self.db, self.task)
         stem = self.id().split(".")[-1]
-        shutil.copy2(self.db, os.path.join("g54-evidence", stem + ".sqlite"))
-        summary = {
-            "test": self.id(),
-            "chain": state["chain"],
-            "event_types": [event["event_type"] for event in state["events"]],
-            "remote_task": state["remote_task"],
-            "lease": state["lease"],
-        }
+        try:
+            state = inspect_lease_state(self.db, self.task)
+            shutil.copy2(self.db, os.path.join("g54-evidence", stem + ".sqlite"))
+            summary = {
+                "test": self.id(),
+                "chain": state["chain"],
+                "event_types": [event["event_type"] for event in state["events"]],
+                "remote_task": state["remote_task"],
+                "lease": state["lease"],
+            }
+        except sqlite3.OperationalError as exc:
+            summary = {"test": self.id(), "evidence_error": str(exc)}
         with open(os.path.join("g54-evidence", stem + ".json"), "w", encoding="utf-8") as f:
             json.dump(summary, f, sort_keys=True, indent=2)
         self.tmp.cleanup()
