@@ -168,7 +168,8 @@ def proxy_forward_transaction(database, task_id, worker_id, fencing_token, fenci
                      and lease["fencing_token"] == fencing_token
                      and lease["expires_at_ms"] > now_ms)
         payload = {"task_id":task_id,"worker_id":worker_id,
-                   "fencing_token":fencing_token,"request_id":request_id,
+                   "fencing_token":fencing_token,"fencing_epoch":fencing_epoch,
+                   "idempotency_key":idempotency_key,"request_id":request_id,
                    "checked_at_ms":now_ms,"decision":"ALLOW" if valid else "REJECT"}
         if not valid:
             payload["reason"] = "STALE_OR_EXPIRED_FENCING_TOKEN"
