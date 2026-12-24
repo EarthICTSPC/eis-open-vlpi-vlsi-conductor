@@ -65,3 +65,20 @@ Exercise the EIS WoodLedger-backed fence proxy against an independently operated
 - No exactly-once guarantee beyond the observed remote state and provider request inspector.
 - No MCP Tasks, cancellation, terminal-state, network-partition, or proxy-restart race tested.
 - Provider request inspector is provider-reported evidence, not independently attested server telemetry.
+
+## Execution status — BLOCKED
+
+First CI attempt: workflow run #1, tested commit `a17ce0b60e5b6bba4362dc0a07a08d3b22a77b58`.
+
+The external Mockbird endpoint returned Cloudflare HTTP 403 error 1010 (`browser_signature_banned`) on MCP initialize. The response explicitly instructed clients not to retry. EIS will respect the peer's access restriction; no User-Agent spoofing, proxy rotation, or bypass attempt will be made.
+
+No remote project, resource, or record was created. The race did not execute. G5.4 and G4 steps were skipped because the first test step failed.
+
+This is an external peer access/policy block, not a fencing pass or a demonstrated fencing defect. The harness remains unvalidated against this peer.
+
+Other candidate notes:
+- ReqRes has persistent CRUD and auto-expiring projects, but its terms require organisations using the service for commercial development/testing (including shared CI) to use a paid plan or team/company licence. Do not use the free tier for EIS CI without permission/licensing.
+- SondaHub public write tools are explicitly simulated and carry changes in a client session token; they do not satisfy the persistent remote-side-effect criterion.
+- MockAPI offers stateful CRUD over MCP but requires an API key or user OAuth. No credential is available in this workflow.
+
+Next action is to obtain provider-approved access to a write-capable independent MCP peer or an EIS-authorized credential for a suitable service. EIS acceptance remains `NOT_ISSUED`.
