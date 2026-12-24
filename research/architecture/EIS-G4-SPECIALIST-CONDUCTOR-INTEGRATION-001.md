@@ -51,13 +51,13 @@ For each declared artifact, the integration requires bytes keyed by artifact ID 
 
 ## 6. G4 verification
 
-Final CI run: [51601757243](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51601757243)  
-Tested commit: `82d02842bc3b69e46b0e6a2e3a5aafd1ed2c0f4a`  
+Final CI run: [51601913734](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51601913734)  
+Tested commit: `5e1b3c6e961df8a171e488ff06fafe6040b86d27`  
 Job: `159491986222`  
 Result: **44 tests passed; 0 failures; 0 errors.**  
 Runtime: CPython 3.13.18; `jsonschema==4.25.1`.  
-Uploaded report artifact: `17774607956`  
-Artifact SHA-256: `f08bfda0287c3c2352df29fe493210c209b0a70bfea80224bce62f7ab940724d`
+Uploaded report artifact: `17774478575`  
+Artifact SHA-256: `d2a5f672443ed0526efc0f659844aa51b5b2a97ba5c976658d7692bc3857de8d`
 
 Coverage includes the existing Wood runtime/orchestration/recovery suites and G4 integration cases for:
 
