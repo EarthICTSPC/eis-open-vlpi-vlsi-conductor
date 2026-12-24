@@ -22,4 +22,4 @@ class H(BaseHTTPRequestHandler):
    self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
   except Exception as e:
    body=json.dumps({"error":str(e)}).encode();self.send_response(502);self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
-ThreadingHTTPServer(("127.0.0.1",3237),H).serve_forever()
+print("G56_RELAY_READY",flush=True)\nThreadingHTTPServer(("127.0.0.1",3237),H).serve_forever()
