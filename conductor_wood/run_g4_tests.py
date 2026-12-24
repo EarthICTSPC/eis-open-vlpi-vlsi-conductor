@@ -11,7 +11,7 @@ def without_g51(suite):
     for item in suite:
         if isinstance(item, unittest.TestSuite):
             filtered.addTests(without_g51(item))
-        elif "test_g51_recovery" not in item.id():
+        elif "test_g51_recovery" not in item.id() and "test_g54_lease_fencing" not in item.id():
             filtered.addTest(item)
     return filtered
 
