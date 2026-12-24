@@ -30,7 +30,7 @@ The current snapshot is a small candidate record, not a claim to have enumerated
 | Idempotency enforcement | unknown |
 | Fence support | proxy_only (EIS proxy under test); provider_native unknown |
 | Snapshot date | 2026-12-24 |
-| Verification status | TESTED only for connection, tool discovery and read-only search if G5.6 artifact passes |
+| Verification status | NOT_TESTED pending G5.6 CI artifact |
 | Evidence artifact | pending G5.6 CI artifact |
 | Authority | never |
 
