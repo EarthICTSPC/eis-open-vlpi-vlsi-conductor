@@ -24,7 +24,7 @@ Poll the returned `status_url`, then retrieve `result_url` and `/tasks/{task_id}
 
 - asynchronous acknowledgement and durable task ID;
 - later status and result retrieval by task ID;
-- idempotent duplicate submission returns the original task;
+- idempotent duplicate submission returns the original task, while key reuse with a different payload is rejected;
 - append-only event history;
 - SQLite-backed restart recovery for interrupted `working` tasks.
 
