@@ -1,0 +1,38 @@
+{
+  "artifact": "EIS-MCP-SPECIALIST-REGISTRY-SNAPSHOT-001",
+  "snapshot_date": "2026-12-24",
+  "purpose": "Research snapshot of candidate MCP specialist peers; registry listing is not verification evidence.",
+  "authority_invariant": "never",
+  "entries": [
+    {
+      "name": "SondaHub public MCP test server",
+      "endpoint": "https://api.sondahub.com/mcp",
+      "source": "https://www.sondahub.com/mcp-server/",
+      "mcp_layer": "hosted_agent",
+      "transport": "streamable_http",
+      "tasks_support": "absent",
+      "recovery_owner": "unknown",
+      "idempotency_enforcement": "unknown",
+      "fence_support": "none",
+      "auth": "none",
+      "verification_status": "TESTED",
+      "verification_artifact": "G5.6 CI artifact; see PR #170",
+      "verification_scope": "external MCP peer behind EIS fence proxy; simulated write only"
+    },
+    {
+      "name": "Arsel MCP Server",
+      "endpoint": "https://api.arsel.ai/mcp",
+      "source": "https://arsel.ai/docs/mcp",
+      "mcp_layer": "hosted_agent",
+      "transport": "streamable_http",
+      "tasks_support": "NOT_TESTED",
+      "recovery_owner": "unknown",
+      "idempotency_enforcement": "unknown",
+      "fence_support": "none",
+      "auth": "oauth_2_0",
+      "verification_status": "NOT_TESTED",
+      "verification_artifact": null,
+      "notes": "Not selected: OAuth/account setup and email-marketing write surface are unnecessary for this safe integration gate."
+    }
+  ]
+}
