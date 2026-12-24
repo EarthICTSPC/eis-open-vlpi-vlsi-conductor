@@ -218,6 +218,9 @@ class G4SpecialistBindingTests(unittest.TestCase):
 
     def test_10_no_artifact_task_can_bind_without_manifest(self):
         task, binding, manifest, artifacts = make_records(produces=False)
+        task["task_id"] = "G4-NO-ARTIFACT"
+        binding["eis_task_id"] = "G4-NO-ARTIFACT"
+        binding["idempotency"]["scope"] = "G4-NO-ARTIFACT"
         fixture = json.loads(FIXTURE.read_text())
         fixture["specialist_task"] = task
         intake_and_evaluate("G4-NO-ARTIFACT", fixture, self.ledger)
