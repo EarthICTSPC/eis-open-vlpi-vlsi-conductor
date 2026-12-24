@@ -33,7 +33,7 @@ Connect the previously isolated G2 raw MCP Tasks client to the G4 specialist bin
 
 ## Evidence
 
-The final corrected PR workflow run [51603158635](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51603158635) passed. It preserves the full MCP request/response trace, exported receipt, G4 test report, G5 result report, pinned toolchain versions and source/schema SHA-256 values. The uploaded artifact (ID `17774929528`) has SHA-256 `b9f009e3be5efcbb047f1fd4847cb35b48d84a8657e240c003de25b345dbd33c`; it was downloaded and inspected. The corrected sidecar does not fabricate remote event IDs; observed polls remain in the receipt. See `evidence/mcp-conductor-g5/G5-MCP-TO-CONDUCTOR-E2E-001.md`.
+The final corrected PR workflow run [51603486942](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51603486942) passed. It preserves the full MCP request/response trace, exported receipt, G4 test report, G5 result report, pinned toolchain versions and source/schema SHA-256 values. The uploaded artifact (ID `17775121864`) has SHA-256 `c3dcbfb07bcc7c786fb600ea935002c2f83ed3a380cacaca68d94677f2c00971`; it was downloaded and inspected. The corrected sidecar does not fabricate remote event IDs; observed polls remain in the receipt. The retry is explicitly scoped to a repeated Conductor receipt after append, not a lost response after remote MCP task creation. See `evidence/mcp-conductor-g5/G5-MCP-TO-CONDUCTOR-E2E-001.md`.
 
 ## Explicit nonclaims
 
