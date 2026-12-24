@@ -5,7 +5,19 @@ import sys
 import unittest
 from pathlib import Path
 
+def without_g51(suite):
+    """Keep the historical G4 report scoped to G4; G5.1 runs separately."""
+    filtered = unittest.TestSuite()
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            filtered.addTests(without_g51(item))
+        elif "test_g51_recovery" not in item.id():
+            filtered.addTest(item)
+    return filtered
+
+
 suite = unittest.defaultTestLoader.discover(".", pattern="test_*.py")
+suite = without_g51(suite)
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 report = {
     "gate": "G4",
