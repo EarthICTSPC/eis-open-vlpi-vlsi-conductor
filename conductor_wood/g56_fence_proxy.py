@@ -10,7 +10,7 @@ from ledger import WoodLedger
 from leases import proxy_forward_transaction
 
 DB=os.environ["EIS_G56_DB"]
-TASK=os.environ.get("EIS_G56_TASK","EIS-MCP-G56-AWS-KNOWLEDGE-001")
+TASK=os.environ.get("EIS_G56_TASK","EIS-MCP-G56-AWS-KNOWLEDGE-001")\nATTEMPT=os.environ.get("EIS_G56_ATTEMPT","g56-attempt-001")\nIDEMPOTENCY_KEY=os.environ.get("EIS_G56_IDEMPOTENCY_KEY","g56-readonly-search-001")
 UPSTREAM=os.environ.get("EIS_G56_UPSTREAM","https://knowledge-mcp.global.api.aws")
 PORT=int(os.environ.get("EIS_G56_PROXY_PORT","3226"))
 DELAY_MS=int(os.environ.get("EIS_G56_DELAY_A_MS","1800"))
@@ -41,7 +41,7 @@ class Handler(BaseHTTPRequestHandler):
         if any(k not in fence for k in required):
             ledger.append("EIS_FENCE_PROXY_REJECTED",TASK,{"task_id":TASK,"request_id":rid,"decision":"REJECT","reason":"FENCE_METADATA_MISSING","method":method})
             self.send_json(403,rpc_error(rid,-32003,"EIS_FENCE_METADATA_MISSING")); return
-        if fence["taskId"]!=TASK or not isinstance(fence["token"],int) or not isinstance(fence["epoch"],int) or fence["epoch"]!=fence["token"]:
+        if fence["taskId"]!=TASK or fence["attemptId"]!=ATTEMPT or fence["idempotencyKey"]!=IDEMPOTENCY_KEY or not isinstance(fence["token"],int) or not isinstance(fence["epoch"],int) or fence["epoch"]!=fence["token"]:
             ledger.append("EIS_FENCE_PROXY_REJECTED",TASK,{"task_id":TASK,"request_id":rid,"decision":"REJECT","reason":"FENCE_METADATA_INVALID","fence":fence})
             self.send_json(403,rpc_error(rid,-32003,"EIS_FENCE_METADATA_INVALID")); return
         if fence["workerId"]=="worker-A":
@@ -72,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
                 return {"status":e.code,"body":body.decode("utf-8","replace"),
                         "headers":dict(e.headers),"response_sha256":hashlib.sha256(body).hexdigest()}
         try:
-            decision=proxy_forward_transaction(DB,TASK,fence["workerId"],fence["token"],int(time.time()*1000),str(rid),upstream)
+            decision=proxy_forward_transaction(DB,TASK,fence["workerId"],fence["token"],fence["epoch"],fence["idempotencyKey"],int(time.time()*1000),str(rid),upstream)
             if decision["status"]=="REJECTED":
                 self.send_json(403,rpc_error(rid,-32003,decision["reason"])); return
             response=decision["response"]
