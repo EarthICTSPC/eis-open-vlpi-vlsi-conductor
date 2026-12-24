@@ -7,6 +7,7 @@ import sqlite3
 import sys
 import tempfile
 import unittest
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,17 +20,27 @@ from run_g5_e2e import TASK_ID, task_contract, prepare_ledger, records_from_rece
 from specialist_binding import bind_specialist_result
 
 
+@contextmanager
+def sqlite_connection(path: str):
+    db = sqlite3.connect(path, timeout=10)
+    try:
+        with db:
+            yield db
+    finally:
+        db.close()
+
+
 class DurableSyntheticService:
     """SQLite-backed stand-in, not an MCP protocol server or provider."""
     def __init__(self, path: Path):
         self.path = str(path)
-        with sqlite3.connect(self.path) as db:
+        with sqlite_connection(self.path) as db:
             db.execute("""CREATE TABLE IF NOT EXISTS tasks(
                 task_id TEXT PRIMARY KEY, idempotency_key TEXT UNIQUE NOT NULL,
                 status TEXT NOT NULL, result BLOB)""")
 
     def create_task(self, key: str) -> tuple[str, bool]:
-        with sqlite3.connect(self.path, timeout=10) as db:
+        with sqlite_connection(self.path) as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT task_id FROM tasks WHERE idempotency_key=?", (key,)).fetchone()
             if row:
@@ -40,18 +51,18 @@ class DurableSyntheticService:
             return task_id, True
 
     def complete(self, task_id: str, result: bytes) -> None:
-        with sqlite3.connect(self.path) as db:
+        with sqlite_connection(self.path) as db:
             db.execute("UPDATE tasks SET status='completed', result=? WHERE task_id=?",
                        (result, task_id))
 
     def get(self, task_id: str):
-        with sqlite3.connect(self.path) as db:
+        with sqlite_connection(self.path) as db:
             row = db.execute("SELECT task_id,status,result FROM tasks WHERE task_id=?",
                              (task_id,)).fetchone()
         return None if row is None else {"task_id": row[0], "status": row[1], "result": row[2]}
 
     def task_count(self) -> int:
-        with sqlite3.connect(self.path) as db:
+        with sqlite_connection(self.path) as db:
             return db.execute("SELECT COUNT(*) FROM tasks").fetchone()[0]
 
 
