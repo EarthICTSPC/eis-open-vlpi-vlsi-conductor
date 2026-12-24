@@ -1,0 +1,129 @@
+name: EIS G5 MCP-to-Conductor end-to-end synthetic test
+
+on:
+  push:
+    branches:
+      - "research/eis-mcp-to-conductor-g5-e2e-001"
+    paths:
+      - "tests/mcp-conductor-g5/**"
+      - "conductor_wood/**"
+      - "schema/task/eis-specialist-service-execution.schema.json"
+      - "schema/evidence/eis-artifact-manifest.schema.json"
+      - ".github/workflows/eis-mcp-to-conductor-g5-e2e.yml"
+  pull_request:
+    paths:
+      - "tests/mcp-conductor-g5/**"
+      - "conductor_wood/**"
+      - "schema/task/eis-specialist-service-execution.schema.json"
+      - "schema/evidence/eis-artifact-manifest.schema.json"
+      - ".github/workflows/eis-mcp-to-conductor-g5-e2e.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mcp-to-conductor-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout EIS G5 branch
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned MCP Inspector release
+        uses: actions/checkout@v4
+        with:
+          repository: modelcontextprotocol/inspector
+          ref: 635d44578c626287ecc31344199f28aaa1372c36
+          path: inspector
+
+      - name: Set up pinned Node runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+
+      - name: Set up Python runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned Python validator
+        run: python -m pip install jsonschema==4.25.1
+
+      - name: Verify pinned inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C inspector rev-parse HEAD)" = "635d44578c626287ecc31344199f28aaa1372c36"
+          sha256sum tests/mcp-conductor-g5/roundtrip.mjs | tee g5-client-sha256.txt
+          sha256sum conductor_wood/run_g5_e2e.py | tee g5-runner-sha256.txt
+          sha256sum schema/task/eis-specialist-service-execution.schema.json schema/evidence/eis-artifact-manifest.schema.json | tee g5-schema-sha256.txt
+          {
+            echo "Inspector commit: $(git -C inspector rev-parse HEAD)"
+            echo "Node: $(node --version)"
+            echo "npm: $(npm --version)"
+            echo "Python: $(python --version)"
+          } | tee g5-environment.txt
+
+      - name: Install pinned Inspector dependencies
+        run: npm ci --prefix inspector
+
+      - name: Build Inspector composable test server
+        run: npm run test-servers:build --prefix inspector/clients/web
+
+      - name: Start modern Tasks fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          node inspector/test-servers/build/server-composable.js \
+            --config inspector/test-servers/configs/tasks-modern-http.json \
+            > g5-inspector-server.log 2>&1 &
+          echo $! > g5-inspector-server.pid
+
+      - name: Wait for MCP fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if curl --silent --show-error --fail http://127.0.0.1:3222/ >/dev/null 2>&1; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat g5-inspector-server.log
+          exit 1
+
+      - name: Run G4 contract suite
+        working-directory: conductor_wood
+        run: python run_g4_tests.py
+
+      - name: Run G5 live MCP-to-Conductor round trip
+        run: python conductor_wood/run_g5_e2e.py
+
+      - name: Capture fixture log
+        if: always()
+        run: if [ -f g5-inspector-server.log ]; then cat g5-inspector-server.log; fi
+
+      - name: Stop fixture
+        if: always()
+        shell: bash
+        run: |
+          if [ -f g5-inspector-server.pid ]; then
+            kill "$(cat g5-inspector-server.pid)" 2>/dev/null || true
+          fi
+
+      - name: Preserve G5 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-mcp-to-conductor-g5-${{ github.sha }}
+          path: |
+            g5-evidence/
+            conductor_wood/g4-evidence/
+            g5-inspector-server.log
+            g5-client-sha256.txt
+            g5-runner-sha256.txt
+            g5-schema-sha256.txt
+            g5-environment.txt
+          if-no-files-found: warn
+          retention-days: 90
