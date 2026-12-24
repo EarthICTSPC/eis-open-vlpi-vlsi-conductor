@@ -149,3 +149,48 @@ def inspect_lease_state(database, task_id):
                 "events":ledger.task_events(task_id),"chain":ledger.verify_chain()}
     finally:
         db.close()
+
+
+def proxy_forward_transaction(database, task_id, worker_id, fencing_token, fencing_epoch, idempotency_key, now_ms, request_id, forward):
+    """Authorize a single MCP side effect and hold SQLite's write lock through forwarding.
+
+    Lease takeover uses the same SQLite write lock. Thus a request cannot be
+    admitted under token N, have the lease handed to N+1, and only then be
+    forwarded by this single-host proxy. Requests delayed before this function
+    are revalidated against the current lease and rejected when stale.
+    """
+    _init(database)
+    db = _connect(database)
+    try:
+        db.execute("BEGIN IMMEDIATE")
+        lease = db.execute("SELECT * FROM lease_state WHERE task_id=?", (task_id,)).fetchone()
+        valid = bool(lease and lease["owner"] == worker_id
+                     and lease["fencing_token"] == fencing_token
+                     and lease["expires_at_ms"] > now_ms)
+        payload = {"task_id":task_id,"worker_id":worker_id,
+                   "fencing_token":fencing_token,"fencing_epoch":fencing_epoch,
+                   "idempotency_key":idempotency_key,"request_id":request_id,
+                   "checked_at_ms":now_ms,"decision":"ALLOW" if valid else "REJECT"}
+        if not valid:
+            payload["reason"] = "STALE_OR_EXPIRED_FENCING_TOKEN"
+            _append_in_transaction(db,"EIS_FENCE_PROXY_REJECTED",task_id,payload)
+            db.commit()
+            return {"status":"REJECTED","reason":payload["reason"]}
+        _append_in_transaction(db,"EIS_FENCE_PROXY_AUTHORIZED",task_id,payload)
+        try:
+            response = forward()
+            _append_in_transaction(db,"EIS_FENCE_PROXY_FORWARDED",task_id,{
+                **payload,"upstream_status":response.get("status"),
+                "response_sha256":response.get("response_sha256")})
+            db.commit()
+            return {"status":"FORWARDED","response":response}
+        except Exception as exc:
+            _append_in_transaction(db,"EIS_FENCE_PROXY_UPSTREAM_ERROR",task_id,{
+                **payload,"error":str(exc)})
+            db.commit()
+            raise
+    except Exception:
+        if db.in_transaction: db.rollback()
+        raise
+    finally:
+        db.close()
