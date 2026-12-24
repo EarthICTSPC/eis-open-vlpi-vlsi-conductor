@@ -42,6 +42,7 @@ jobs:
           set -euo pipefail
           test "$(git -C inspector rev-parse HEAD)" = "635d44578c626287ecc31344199f28aaa1372c36"
           sha256sum inspector/test-servers/configs/tasks-modern-http.json | tee g2-fixture-sha256.txt
+          sha256sum tests/mcp-inspector-g2/roundtrip.mjs | tee g2-client-sha256.txt
           {
             echo "Inspector release: 2.20.0"
             echo "Inspector commit: $(git -C inspector rev-parse HEAD)"
@@ -90,6 +91,7 @@ jobs:
             g2-evidence/
             g2-inspector-server.log
             g2-fixture-sha256.txt
+            g2-client-sha256.txt
             g2-environment.txt
           if-no-files-found: warn
           retention-days: 90
