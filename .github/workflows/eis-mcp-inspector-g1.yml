@@ -24,19 +24,17 @@ jobs:
       - name: Checkout EIS branch
         uses: actions/checkout@v4
 
-      - name: Set up pinned Node runtime
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24.22.1"
-          cache: npm
-          cache-dependency-path: inspector/package-lock.json
-
       - name: Checkout pinned MCP Inspector release
         uses: actions/checkout@v4
         with:
           repository: modelcontextprotocol/inspector
           ref: 635d44578c626287ecc31344199f28aaa1372c36
           path: inspector
+
+      - name: Set up pinned Node runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
 
       - name: Verify Inspector pin and fixture provenance
         shell: bash
