@@ -272,5 +272,25 @@ class G4SpecialistBindingTests(unittest.TestCase):
         self.assertEqual(result["status"], "REJECTED")
         self.assertTrue(any(code.startswith("SIDECAR:") for code in result["reason_codes"]))
 
+    def test_16_scoped_idempotency_deduplicates_across_binding_ids(self):
+        first = self.submit()
+        alternate = copy.deepcopy(self.binding)
+        alternate["binding_id"] = "G4-BINDING-RETRY-ALIAS"
+        second = self.submit(binding=alternate)
+        received = [e for e in self.ledger.task_events(self.task["task_id"])
+                    if e["event_type"] == "SPECIALIST_SUBMISSION_RECEIVED"]
+        self.assertEqual(len(received), 1)
+        self.assertTrue(second["idempotent_replay"])
+        self.assertEqual(first["status"], second["status"])
+
+    def test_17_scoped_idempotency_key_conflict_rejected_across_binding_ids(self):
+        self.submit()
+        alternate = copy.deepcopy(self.binding)
+        alternate["binding_id"] = "G4-BINDING-CONFLICT"
+        alternate["remote_status"] = "failed"
+        result = self.submit(binding=alternate)
+        self.assertEqual(result["status"], "REJECTED")
+        self.assertIn("IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_SUBMISSION", result["reason_codes"])
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
