@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """G5.6 EIS fence proxy. All specialist tools/call requests pass this boundary."""
 from __future__ import annotations
-import hashlib, json, os, sys, time, urllib.error, urllib.request
+import hashlib, json, os, sqlite3, sys, time, urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
