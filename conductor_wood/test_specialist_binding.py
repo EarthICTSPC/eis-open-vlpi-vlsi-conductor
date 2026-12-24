@@ -265,5 +265,12 @@ class G4SpecialistBindingTests(unittest.TestCase):
         self.assertEqual(first["status"], "VALIDATED_FOR_EXAMINATION")
         self.assertEqual(len(replay["verdicts"]), 2)
 
+    def test_15_malformed_untrusted_structure_is_rejected_without_crash(self):
+        bad = copy.deepcopy(self.binding)
+        bad["attempts"] = None
+        result = self.submit(binding=bad)
+        self.assertEqual(result["status"], "REJECTED")
+        self.assertTrue(any(code.startswith("SIDECAR:") for code in result["reason_codes"]))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
