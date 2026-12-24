@@ -1,7 +1,7 @@
 # EIS-MCP-TO-CONDUCTOR-E2E-001 — G5
 
 **Gate:** G5 — end-to-end MCP-to-Conductor synthetic integration  
-**Status:** Implementation branch; CI evidence pending  
+**Status:** PASS — synthetic MCP Tasks transport-to-Conductor integration; see the G5 CI evidence record  
 **Base:** `research/eis-g4-specialist-conductor-integration-001`  
 **Scope:** Public synthetic tasks and the pinned MCP Inspector modern-Tasks fixture only.
 
@@ -33,7 +33,7 @@ Connect the previously isolated G2 raw MCP Tasks client to the G4 specialist bin
 
 ## Evidence
 
-The workflow preserves the full MCP request/response trace, the exported receipt, G4 test report, G5 result report, pinned toolchain versions and source/schema SHA-256 values as a GitHub Actions artifact. CI must pass before G5 can be called PASS.
+The successful [G5 workflow run](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51602792408) preserves the full MCP request/response trace, exported receipt, G4 test report, G5 result report, pinned toolchain versions and source/schema SHA-256 values. The uploaded artifact (ID `17773808595`) has SHA-256 `646cd93f1db1a991ef570bf9066ef67d701856fd809f2b28461085b908b1ea65`; it was downloaded and inspected. See `evidence/mcp-conductor-g5/G5-MCP-TO-CONDUCTOR-E2E-001.md`.
 
 ## Explicit nonclaims
 
