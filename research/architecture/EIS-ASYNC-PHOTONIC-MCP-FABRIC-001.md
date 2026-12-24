@@ -120,7 +120,7 @@ All service classes use the same EIS task and artifact contracts, with service-s
 
 ## 8. Minimum task contract
 
-Every EIS-managed task should record, at minimum:
+The canonical EIS task envelope remains governed by EIS-AGENT-TASK-RESULT-CONTRACT-001 and its EIS-AGENT-TASK-001 JSON Schema (currently under review on PR #161). This architecture does not define a competing task envelope. The following are additional asynchronous interoperability requirements; service-specific remote task identity and execution state belong in the specialist-service execution sidecar.
 
 - task_id: stable EIS task identifier.
 - task_contract_id and version.
