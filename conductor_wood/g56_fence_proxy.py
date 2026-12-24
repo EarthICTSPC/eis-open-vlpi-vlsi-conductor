@@ -10,7 +10,9 @@ from ledger import WoodLedger
 from leases import proxy_forward_transaction
 
 DB=os.environ["EIS_G56_DB"]
-TASK=os.environ.get("EIS_G56_TASK","EIS-MCP-G56-AWS-KNOWLEDGE-001")\nATTEMPT=os.environ.get("EIS_G56_ATTEMPT","g56-attempt-001")\nIDEMPOTENCY_KEY=os.environ.get("EIS_G56_IDEMPOTENCY_KEY","g56-readonly-search-001")
+TASK=os.environ.get("EIS_G56_TASK","EIS-MCP-G56-AWS-KNOWLEDGE-001")
+ATTEMPT=os.environ.get("EIS_G56_ATTEMPT","g56-attempt-001")
+IDEMPOTENCY_KEY=os.environ.get("EIS_G56_IDEMPOTENCY_KEY","g56-readonly-search-001")
 UPSTREAM=os.environ.get("EIS_G56_UPSTREAM","https://knowledge-mcp.global.api.aws")
 PORT=int(os.environ.get("EIS_G56_PROXY_PORT","3226"))
 DELAY_MS=int(os.environ.get("EIS_G56_DELAY_A_MS","1800"))
