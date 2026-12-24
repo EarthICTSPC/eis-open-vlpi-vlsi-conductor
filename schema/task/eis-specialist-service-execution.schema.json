@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/task/eis-specialist-service-execution.schema.json",
+  "title": "EIS Specialist Service Execution Binding",
+  "description": "Sidecar record binding a remote specialist-service task to the canonical EIS task envelope. It does not replace the EIS task contract, Conductor lifecycle, result envelope, or acceptance authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "binding_id",
+    "version",
+    "eis_task_id",
+    "eis_task_contract_ref",
+    "service_id",
+    "interface_type",
+    "service_task_id",
+    "remote_status",
+    "notification_mode",
+    "events"
+  ],
+  "properties": {
+    "binding_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string"
+    },
+    "eis_task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "eis_task_contract_ref": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "eis_task_contract_version": {
+      "type": "string"
+    },
+    "eis_task_schema_ref": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "service_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "interface_type": {
+      "enum": [
+        "mcp_native",
+        "adapter_mediated",
+        "http_api",
+        "queue_worker",
+        "human_lab",
+        "other"
+      ]
+    },
+    "provider": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "adapter_version": {
+      "type": "string"
+    },
+    "protocol": {
+      "type": "string"
+    },
+    "protocol_revision": {
+      "type": "string"
+    },
+    "service_task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "remote_status": {
+      "enum": [
+        "submitted",
+        "acknowledged",
+        "working",
+        "input_required",
+        "completed",
+        "failed",
+        "cancelled",
+        "expired",
+        "unknown"
+      ]
+    },
+    "notification_mode": {
+      "enum": [
+        "push_event",
+        "subscription",
+        "polling",
+        "none",
+        "unknown"
+      ]
+    },
+    "polling": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status_uri": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "result_uri": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "recommended_interval_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "idempotency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "scope"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "policy": {
+          "enum": [
+            "deduplicate",
+            "return_existing",
+            "reject_conflict",
+            "reconcile_before_retry"
+          ]
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "event_type",
+          "occurred_at"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "event_type": {
+            "type": "string"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "enum": [
+              "service",
+              "adapter",
+              "conductor",
+              "human"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "event_sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        }
+      }
+    },
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attempt_id",
+          "status"
+        ],
+        "properties": {
+          "attempt_id": {
+            "type": "string"
+          },
+          "service_task_id": {
+            "type": "string"
+          },
+          "worker_id": {
+            "type": "string"
+          },
+          "worker_version": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "submitted",
+              "working",
+              "succeeded",
+              "failed",
+              "blocked",
+              "inconclusive",
+              "cancelled",
+              "unknown"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "resource_usage": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "result_manifest_ref": {
+            "type": "string",
+            "format": "uri-reference"
+          }
+        }
+      }
+    },
+    "artifact_manifest_ref": {
+      "type": "string",
+      "format": "uri-reference"
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tasks_extension": {
+          "type": "boolean"
+        },
+        "polling": {
+          "type": "boolean"
+        },
+        "notifications": {
+          "type": "boolean"
+        },
+        "subscriptions": {
+          "type": "boolean"
+        },
+        "cancellation": {
+          "type": "boolean"
+        },
+        "durable_service_state": {
+          "type": "boolean"
+        },
+        "restart_recovery": {
+          "type": "boolean"
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "producer_reported_status": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "blocked",
+        "inconclusive",
+        "cancelled",
+        "not_reported"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
