@@ -1,5 +1,10 @@
 name: EIS G5.7 disposable MCP write-side-effect fencing
 on:
+  pull_request:
+    paths:
+      - "conductor_wood/g57_fence_proxy.py"
+      - "tests/mcp-conductor-g57/**"
+      - ".github/workflows/eis-g57-disposable-write-side-effect.yml"
   push:
     branches:
       - "research/eis-g57-disposable-write-side-effect-001"
