@@ -31,13 +31,13 @@ The earlier run #5 (`51477606942`) failed because it executed an intermediate br
 
 ## Source digests
 
-SHA-256 values computed over the local files used for the passing five-test run:
+SHA-256 values recomputed from the exact source file contents fetched from the GitHub branch at the tested head commit:
 
 | File | SHA-256 |
 |---|---|
-| `server.py` | `0192113f44004d6a67d89392a3f0fe096790d546e658452061c29f1adb2f3a09` |
-| `test_server.py` | `be29e980f1954ddf5edda0f31d39a9accf0e0f825b2a4269a46204e61aee6406` |
-| `README.md` | `94f8202c89bfd41c10e62649bc9390ade1b26e675bc2c74760dba52c0c3d4fa3` |
+| `server.py` | `c267253bb03b7d8bec86005bc462b311d297dd8be06218fcec7040f90aa532f5` |
+| `test_server.py` | `37f5248ce31ab7100d247e3337861ab53bd90efafe528461c380362ad16083df` |
+
 
 ## Evidence boundary
 
