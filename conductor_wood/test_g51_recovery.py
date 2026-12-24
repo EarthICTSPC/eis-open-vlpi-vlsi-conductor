@@ -143,6 +143,16 @@ class G51RecoveryCustodyTests(unittest.TestCase):
         self.assertEqual(outcome["status"], "REJECTED")
         self.assertEqual(outcome["reason"], "JOURNAL_IDENTITY_MISMATCH")
 
+    def test_journal_conflicting_with_already_recorded_remote_id_is_rejected(self):
+        record_remote_task_observed(self.ledger, self.task_id, self.attempt, "remote-ledger")
+        outcome = reconcile_remote_task(
+            self.ledger, self.task_id, self.attempt,
+            {"task_id": self.task_id, "attempt_id": self.attempt,
+             "service_task_id": "remote-journal"}
+        )
+        self.assertEqual(outcome["status"], "REJECTED")
+        self.assertEqual(outcome["reason"], "JOURNAL_LEDGER_IDENTITY_CONFLICT")
+
     def test_conflicting_remote_task_ids_are_rejected(self):
         record_remote_task_observed(self.ledger, self.task_id, self.attempt, "remote-one")
         with self.assertRaises(ValueError):
