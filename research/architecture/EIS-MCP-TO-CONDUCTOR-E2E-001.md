@@ -17,7 +17,7 @@ Connect the previously isolated G2 raw MCP Tasks client to the G4 specialist bin
 4. The client verifies the terminal result contains the canonical EIS correlation marker and exports a local receipt plus synthetic artifact bytes.
 5. The Python integration runner constructs the G3 sidecar and artifact manifest from the receipt, then calls the existing G4 `bind_specialist_result` adapter.
 6. G4 validates canonical task snapshot, EIS/service/attempt/worker identity, status mapping, input bindings, schemas, scoped idempotency, artifact digest and byte size, then appends the validation/custody events.
-7. The runner simulates a lost response by resubmitting the identical receipt, closes/reopens SQLite, replays the task, and verifies the hash chain and absence of duplicate submission receipts.
+7. The runner resubmits the identical receipt after the Conductor ledger append (a Conductor-caller retry boundary), closes/reopens SQLite, replays the task, and verifies the hash chain and absence of duplicate submission receipts.
 
 ## Acceptance criteria
 
@@ -28,7 +28,7 @@ Connect the previously isolated G2 raw MCP Tasks client to the G4 specialist bin
 - Conductor binding references the exact canonical EIS task, remote service task and attempt.
 - G4 independently hashes the returned artifact bytes and verifies declared size.
 - The result is `VALIDATED_FOR_EXAMINATION`, never EIS accepted.
-- Repeating the same submission after the first ledger append is idempotent and does not duplicate `SPECIALIST_SUBMISSION_RECEIVED`.
+- Repeating the same submission after the first Conductor ledger append is idempotent and does not duplicate `SPECIALIST_SUBMISSION_RECEIVED`.
 - SQLite restart/replay succeeds and the ledger hash chain verifies.
 
 ## Evidence
@@ -37,6 +37,6 @@ The final corrected PR workflow run [51603158635](https://github.com/EarthICTSPC
 
 ## Explicit nonclaims
 
-This gate does not test an external provider, a production MCP server, remote artifact URI retrieval/streaming, distributed leases or fencing, cancellation, push notifications, service-side durable restart recovery, production multi-process concurrency, signed evidence, external ledger anchoring, EIS acceptance, HOTL approval or release. The receipt-to-adapter handoff is a local file boundary within one CI job. The Inspector fixture's service capabilities must not be represented as production guarantees.
+This gate does not test an external provider, a production MCP server, remote artifact URI retrieval/streaming, duplicate remote `tools/call` delivery, a lost response immediately after remote task creation, a crash between remote task creation and Conductor binding, remote task restart recovery, or an end-to-end corrupted-artifact injection (G4 tests artifact mismatch separately). It also does not test distributed leases or fencing, cancellation, push notifications, production multi-process concurrency, signed evidence, external ledger anchoring, EIS acceptance, HOTL approval or release. The receipt-to-adapter handoff is a local file boundary within one CI job. The Inspector fixture's service capabilities must not be represented as production guarantees.
 
 **G5 PASS**, if achieved, means only that the synthetic MCP Tasks transport and G4 Conductor binding work together end-to-end under the tested conditions.
