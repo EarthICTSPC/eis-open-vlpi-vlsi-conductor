@@ -13,6 +13,7 @@ const clientCapabilities = {
   extensions: { "io.modelcontextprotocol/tasks": {} }
 };
 const requestMeta = {
+  "io.modelcontextprotocol/protocolVersion": protocolVersion,
   "io.modelcontextprotocol/clientInfo": {
     name: "eis-mcp-g2-isolated-client",
     version: "0.1.0"
