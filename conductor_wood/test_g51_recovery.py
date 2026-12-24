@@ -115,9 +115,14 @@ class G51RecoveryCustodyTests(unittest.TestCase):
 
     def test_crash_after_remote_create_before_ledger_binding_recovers_from_durable_journal(self):
         remote_id, _ = self.service.create_task(self.key)
-        journal = {"task_id": self.task_id, "attempt_id": self.attempt,
-                   "service_task_id": remote_id}
-        # Simulate process death: create a fresh ledger connection/object.
+        journal_path = self.root / "client-journal.json"
+        journal_path.write_text(json.dumps({
+            "task_id": self.task_id, "attempt_id": self.attempt,
+            "idempotency_key": self.key, "service_task_id": remote_id,
+        }) + "\\n")
+        # Simulate process death: discard the in-memory state, reload the
+        # journal bytes from disk, and open a fresh Conductor ledger object.
+        journal = json.loads(journal_path.read_text())
         restarted = WoodLedger(str(self.db))
         outcome = reconcile_remote_task(restarted, self.task_id, self.attempt, journal)
         self.assertEqual(outcome["status"], "RECONCILED")
@@ -149,7 +154,7 @@ class G51RecoveryCustodyTests(unittest.TestCase):
         outcome = reconcile_remote_task(
             self.ledger, self.task_id, self.attempt,
             {"task_id": self.task_id, "attempt_id": "other-attempt",
-             "service_task_id": "remote-wrong"}
+             "idempotency_key": self.key, "service_task_id": "remote-wrong"}
         )
         self.assertEqual(outcome["status"], "REJECTED")
         self.assertEqual(outcome["reason"], "JOURNAL_IDENTITY_MISMATCH")
@@ -159,7 +164,7 @@ class G51RecoveryCustodyTests(unittest.TestCase):
         outcome = reconcile_remote_task(
             self.ledger, self.task_id, self.attempt,
             {"task_id": self.task_id, "attempt_id": self.attempt,
-             "service_task_id": "remote-journal"}
+             "idempotency_key": self.key, "service_task_id": "remote-journal"}
         )
         self.assertEqual(outcome["status"], "REJECTED")
         self.assertEqual(outcome["reason"], "JOURNAL_LEDGER_IDENTITY_CONFLICT")
