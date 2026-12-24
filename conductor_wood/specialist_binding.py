@@ -189,6 +189,8 @@ def bind_specialist_result(
         if previous and previous.get("status") != "INCONCLUSIVE":
             return {**previous, "idempotent_replay": True,
                     "eis_acceptance": "NOT_ISSUED"}
+        binding_id = prior_binding_id
+        prior = _prior_submission(ledger, task_id, binding_id)
     elif prior:
         previous = _last_validation(ledger, task_id, binding_id)
         if previous and previous.get("status") != "INCONCLUSIVE":
