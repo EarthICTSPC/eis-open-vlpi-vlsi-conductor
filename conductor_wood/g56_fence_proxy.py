@@ -13,7 +13,8 @@ DB=os.environ["EIS_G56_DB"]
 TASK=os.environ.get("EIS_G56_TASK","EIS-MCP-G56-AWS-KNOWLEDGE-001")
 UPSTREAM=os.environ.get("EIS_G56_UPSTREAM","https://knowledge-mcp.global.api.aws")
 PORT=int(os.environ.get("EIS_G56_PROXY_PORT","3226"))
-DELAY_MS=int(os.environ.get("EIS_G56_DELAY_A_MS","1800"))\nLOG_PATH=os.environ.get("EIS_G56_PROXY_LOG","g56-proxy.jsonl")
+DELAY_MS=int(os.environ.get("EIS_G56_DELAY_A_MS","1800"))
+LOG_PATH=os.environ.get("EIS_G56_PROXY_LOG","g56-proxy.jsonl")
 ledger=WoodLedger(DB)
 
 def rpc_error(request_id, code, message):
@@ -40,10 +41,11 @@ class Handler(BaseHTTPRequestHandler):
         if any(k not in fence for k in required):
             ledger.append("EIS_FENCE_PROXY_REJECTED",TASK,{"task_id":TASK,"request_id":rid,"decision":"REJECT","reason":"FENCE_METADATA_MISSING","method":method})
             self.send_json(403,rpc_error(rid,-32003,"EIS_FENCE_METADATA_MISSING")); return
-        if fence["taskId"]!=TASK or not isinstance(fence["token"],int) or not isinstance(fence["epoch"],int) or fence["epoch"]!=fence["token"]):
+        if fence["taskId"]!=TASK or not isinstance(fence["token"],int) or not isinstance(fence["epoch"],int) or fence["epoch"]!=fence["token"]:
             ledger.append("EIS_FENCE_PROXY_REJECTED",TASK,{"task_id":TASK,"request_id":rid,"decision":"REJECT","reason":"FENCE_METADATA_INVALID","fence":fence})
             self.send_json(403,rpc_error(rid,-32003,"EIS_FENCE_METADATA_INVALID")); return
         if fence["workerId"]=="worker-A":
+            with open(LOG_PATH,"a",encoding="utf-8") as log: log.write(json.dumps({"event":"REQUEST_HELD_BEFORE_AUTHORIZATION","worker":fence["workerId"],"token":fence["token"]})+"\n")
             time.sleep(DELAY_MS/1000)
         def upstream():
             headers={k:v for k,v in self.headers.items() if k.lower() not in {"host","content-length","connection"}}
