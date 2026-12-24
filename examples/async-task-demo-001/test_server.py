@@ -33,6 +33,11 @@ class AsyncDemoTests(unittest.TestCase):
         _,a=self.request('/tasks','POST',{'idempotency_key':'same','operation':'sha256_text','input':'x'})
         status,b=self.request('/tasks','POST',{'idempotency_key':'same','operation':'sha256_text','input':'x'})
         self.assertEqual(status,200); self.assertEqual(a['task_id'],b['task_id']); self.assertFalse(b['created'])
+    def test_idempotency_key_reuse_with_different_payload_is_rejected(self):
+        _,a=self.request('/tasks','POST',{'idempotency_key':'conflict','operation':'sha256_text','input':'first'})
+        status,b=self.request('/tasks','POST',{'idempotency_key':'conflict','operation':'sha256_text','input':'different'})
+        self.assertEqual(status,400); self.assertEqual(b['error'],'idempotency_key_conflict')
+        self.assertTrue(a['task_id'])
     def test_event_history_is_retrievable(self):
         _,a=self.request('/tasks','POST',{'idempotency_key':'events','operation':'sha256_text','input':'evidence'})
         self.wait_completed(a['task_id']); _,r=self.request('/tasks/'+a['task_id']+'/events')
