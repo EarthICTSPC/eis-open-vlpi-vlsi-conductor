@@ -54,6 +54,8 @@ def _semantic_errors(task: dict[str, Any], binding: dict[str, Any],
                      manifest: dict[str, Any] | None) -> list[str]:
     errors: list[str] = []
     task_id = task.get("task_id")
+    if binding.get("idempotency", {}).get("scope") != task_id:
+        errors.append("IDEMPOTENCY_SCOPE_MISMATCH")
     if task_id != binding.get("eis_task_id"):
         errors.append("EIS_TASK_ID_MISMATCH")
 
@@ -147,27 +149,59 @@ def bind_specialist_result(
         raise ValueError("BINDING_ID_REQUIRED")
     submission = {"binding": binding, "manifest": manifest}
     submission_sha = sha256_text(canonical_json(submission))
+    idempotency = binding.get("idempotency", {})
+    idempotency_material = {
+        "task_contract": task_contract,
+        "binding": {k: v for k, v in binding.items() if k != "binding_id"},
+        "manifest": manifest,
+    }
+    idempotency_sha = sha256_text(canonical_json(idempotency_material))
     prior = _prior_submission(ledger, task_id, binding_id)
-    if prior:
-        prior_sha = prior[0]["payload"].get("submission_sha256")
-        if prior_sha != submission_sha:
+    task_history = ledger.task_events(task_id)
+    idem_prior = [e for e in task_history
+                  if e["event_type"] == "SPECIALIST_SUBMISSION_RECEIVED"
+                  and e["payload"].get("idempotency_key") == idempotency.get("key")
+                  and e["payload"].get("idempotency_scope") == idempotency.get("scope")]
+    if prior and prior[0]["payload"].get("submission_sha256") != submission_sha:
+        ledger.append("SPECIALIST_SUBMISSION_REJECTED", task_id, {
+            "binding_id": binding_id,
+            "submission_sha256": submission_sha,
+            "reason_codes": ["BINDING_ID_REUSED_WITH_DIFFERENT_SUBMISSION"],
+        })
+        return {"status": "REJECTED",
+                "reason_codes": ["BINDING_ID_REUSED_WITH_DIFFERENT_SUBMISSION"],
+                "eis_acceptance": "NOT_ISSUED"}
+    if idem_prior:
+        prior_idem_sha = idem_prior[0]["payload"].get("idempotency_sha256")
+        if prior_idem_sha != idempotency_sha:
             ledger.append("SPECIALIST_SUBMISSION_REJECTED", task_id, {
                 "binding_id": binding_id,
+                "idempotency_key": idempotency.get("key"),
+                "idempotency_scope": idempotency.get("scope"),
                 "submission_sha256": submission_sha,
-                "reason_codes": ["BINDING_ID_REUSED_WITH_DIFFERENT_SUBMISSION"],
+                "reason_codes": ["IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_SUBMISSION"],
             })
             return {"status": "REJECTED",
-                    "reason_codes": ["BINDING_ID_REUSED_WITH_DIFFERENT_SUBMISSION"],
+                    "reason_codes": ["IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_SUBMISSION"],
                     "eis_acceptance": "NOT_ISSUED"}
+        prior_binding_id = idem_prior[0]["payload"].get("binding_id")
+        previous = _last_validation(ledger, task_id, prior_binding_id)
+        if previous and previous.get("status") != "INCONCLUSIVE":
+            return {**previous, "idempotent_replay": True,
+                    "eis_acceptance": "NOT_ISSUED"}
+    elif prior:
         previous = _last_validation(ledger, task_id, binding_id)
         if previous and previous.get("status") != "INCONCLUSIVE":
             return {**previous, "idempotent_replay": True,
                     "eis_acceptance": "NOT_ISSUED"}
 
-    if not prior:
+    if not prior and not idem_prior:
         ledger.append("SPECIALIST_SUBMISSION_RECEIVED", task_id, {
             "binding_id": binding_id,
             "submission_sha256": submission_sha,
+            "idempotency_sha256": idempotency_sha,
+            "idempotency_key": idempotency.get("key"),
+            "idempotency_scope": idempotency.get("scope"),
             "remote_event_sequences": [
                 e.get("sequence") for e in binding.get("events", [])
             ],
