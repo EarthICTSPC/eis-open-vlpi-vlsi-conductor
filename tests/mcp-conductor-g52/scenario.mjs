@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 import { spawn } from "node:child_process";
-import { readFile, writeFile, rm } from "node:fs/promises";
-import { setTimeout as delay } from "node:timers/promises";
+import { readFile, writeFile, rm, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const root = process.cwd();
-const dir = resolve("g52-evidence");
+const dir = resolve("g53-evidence");
 await rm(dir, { recursive: true, force: true });
-await import("node:fs/promises").then(fs => fs.mkdir(dir, { recursive: true }));
+await mkdir(dir, { recursive: true });
 const client = resolve("tests/mcp-conductor-g52/client.mjs");
 const proxy = resolve("tests/mcp-conductor-g52/fault-proxy.mjs");
 function run(cmd, args, env = {}) {
@@ -33,71 +32,92 @@ async function startProxy(mode, log) {
   return p;
 }
 async function stop(p) { p.kill("SIGTERM"); await new Promise(r => p.once("close", r)); }
+async function inspect(db) {
+  const result = await run("python", ["conductor_wood/g52_ledger_bridge.py",
+    "--db", db, "--task", "EIS-MCP-G53-TRANSPORT-001",
+    "--attempt", "g53-attempt-001", "--key", "g53-idempotency-EIS-MCP-G53-TRANSPORT-001",
+    "inspect"]);
+  if (result.code !== 0) throw new Error("ledger inspect failed: " + result.stderr);
+  return JSON.parse(result.stdout.trim());
+}
 const endpoint = "http://127.0.0.1:3223/mcp";
-const createJournal = resolve(dir, "lost-create-journal.json");
+const createDb = resolve(dir, "lost-create-woodledger.sqlite");
 const createLog = resolve(dir, "lost-create-proxy.jsonl");
 let proxyProc = await startProxy("drop_create_response", createLog);
-const create1 = await run("node", [client, endpoint, createJournal, "create"]);
-if (create1.code !== 20) throw new Error("lost-create first process expected INCONCLUSIVE/20: " + JSON.stringify(create1));
-const create2 = await run("node", [client, endpoint, createJournal, "resume"]);
+const create1 = await run("node", [client, endpoint, createDb, "create"]);
+if (create1.code !== 20) throw new Error("lost-create expected INCONCLUSIVE/20: " + JSON.stringify(create1));
+const create2 = await run("node", [client, endpoint, createDb, "resume"]);
 if (create2.code !== 20) throw new Error("lost-create restart expected INCONCLUSIVE/20: " + JSON.stringify(create2));
 await stop(proxyProc);
-const cj = JSON.parse(await readFile(createJournal, "utf8"));
+const createLedger = await inspect(createDb);
 const createEvents = (await readFile(createLog, "utf8")).trim().split("\n").filter(Boolean).map(JSON.parse);
 const createCalls = createEvents.filter(x => x.method === "tools/call");
-if (cj.phase !== "AMBIGUOUS_CREATE" || cj.remote_create_attempts !== 1 || createCalls.length !== 1 ||
+const createTypes = createLedger.events.map(x => x.event_type);
+if (createLedger.chain.valid !== true ||
+    createTypes.filter(x => x === "REMOTE_TASK_CREATE_INTENT").length !== 1 ||
+    createTypes.filter(x => x === "REMOTE_TASK_CREATE_AMBIGUOUS").length !== 1 ||
+    createTypes.includes("REMOTE_TASK_ID_OBSERVED") ||
+    createCalls.length !== 1 ||
     !createEvents.some(x => x.event === "RESPONSE_DROPPED_AFTER_UPSTREAM_EXECUTION" && x.method === "tools/call" && x.remote_task_id))
-  throw new Error("lost-create invariant failed");
+  throw new Error("WoodLedger lost-create invariant failed");
 
-const pollJournal = resolve(dir, "lost-poll-journal.json");
+const pollDb = resolve(dir, "lost-poll-woodledger.sqlite");
 const pollLog = resolve(dir, "lost-poll-proxy.jsonl");
 proxyProc = await startProxy("drop_first_poll_response", pollLog);
-const poll1 = await run("node", [client, endpoint, pollJournal, "create"]);
-if (poll1.code !== 21) throw new Error("lost-poll first process expected interrupted/21: " + JSON.stringify(poll1));
-const beforeRestart = JSON.parse(await readFile(pollJournal, "utf8"));
-if (beforeRestart.phase !== "POLL_INTERRUPTED" || !beforeRestart.service_task_id) throw new Error("remote ID not durably journaled");
-const poll2 = await run("node", [client, endpoint, pollJournal, "resume"]);
+const poll1 = await run("node", [client, endpoint, pollDb, "create"]);
+if (poll1.code !== 21) throw new Error("lost-poll expected interrupted/21: " + JSON.stringify(poll1));
+const ledgerBeforeRestart = await inspect(pollDb);
+const observed = ledgerBeforeRestart.events.filter(x => x.event_type === "REMOTE_TASK_ID_OBSERVED");
+if (ledgerBeforeRestart.chain.valid !== true || observed.length !== 1)
+  throw new Error("remote ID not durably recorded in WoodLedger");
+const remoteId = observed[0].payload.service_task_id;
+const poll2 = await run("node", [client, endpoint, pollDb, "resume"]);
 if (poll2.code !== 0) throw new Error("poll restart did not complete: " + JSON.stringify(poll2));
 await stop(proxyProc);
-const pj = JSON.parse(await readFile(pollJournal, "utf8"));
+const pollLedger = await inspect(pollDb);
 const pollEvents = (await readFile(pollLog, "utf8")).trim().split("\n").filter(Boolean).map(JSON.parse);
 const pollCalls = pollEvents.filter(x => x.method === "tools/call");
 const getCalls = pollEvents.filter(x => x.method === "tasks/get");
-if (pj.phase !== "COMPLETE" || pj.service_task_id !== beforeRestart.service_task_id ||
+if (pollLedger.chain.valid !== true ||
+    pollLedger.events.filter(x => x.event_type === "REMOTE_TASK_CREATE_INTENT").length !== 1 ||
+    pollLedger.events.filter(x => x.event_type === "REMOTE_TASK_ID_OBSERVED").length !== 1 ||
+    pollLedger.events.filter(x => x.event_type === "REMOTE_TASK_CREATE_AMBIGUOUS").length !== 0 ||
+    pollLedger.events.filter(x => x.event_type === "REMOTE_TASK_ID_OBSERVED")[0].payload.service_task_id !== remoteId ||
     pollCalls.length !== 1 || getCalls.length < 2 ||
     !pollEvents.some(x => x.event === "RESPONSE_DROPPED_AFTER_UPSTREAM_EXECUTION" && x.method === "tasks/get"))
-  throw new Error("poll-resume invariant failed");
+  throw new Error("WoodLedger poll-resume invariant failed");
 
 const result = {
-  test: "EIS-G52-LIVE-MCP-TRANSPORT-FAULT-INJECTION-001",
+  test: "EIS-G53-LIVE-MCP-CONDUCTOR-LEDGER-RECOVERY-001",
   status: "PASS",
-  scope: "Pinned synthetic MCP Inspector modern-Tasks server via live HTTP fault-injection proxy",
+  scope: "Live MCP Streamable HTTP transport + pinned Inspector fixture + append-only SQLite WoodLedger",
   lost_create_response: {
     status: "INCONCLUSIVE",
-    proxy_confirmed_upstream_create_response_dropped: true,
-    remote_task_created_upstream: true,
-    remote_id_not_delivered_to_client: true,
-    durable_create_intents: 1,
+    durable_ledger_events: createTypes,
+    chain_valid: createLedger.chain.valid,
     tools_call_forwarded: createCalls.length,
     restart_automatic_retry: false
   },
   lost_poll_response: {
     first_process: "POLL_INTERRUPTED",
-    restart: "RESUMED_SAME_REMOTE_TASK",
-    service_task_id: pj.service_task_id,
+    restart: "RESUMED_FROM_WOODLEDGER",
+    service_task_id: remoteId,
+    durable_ledger_events: pollLedger.events.map(x => x.event_type),
+    chain_valid: pollLedger.chain.valid,
     tools_call_forwarded: pollCalls.length,
     tasks_get_forwarded: getCalls.length,
-    final_status: pj.phase
+    final_status: "COMPLETE"
   },
   limitations: [
     "Inspector fixture is synthetic, not a production provider.",
-    "The create-loss case deliberately remains INCONCLUSIVE; no provider lookup by idempotency key is assumed.",
-    "No exactly-once guarantee, distributed leases/fencing, external artifact retrieval, signatures, external anchoring, EIS acceptance or HOTL approval."
+    "Lost create remains INCONCLUSIVE because no provider-side lookup by idempotency key is assumed.",
+    "Single-process CI test; no distributed lease/fencing or concurrent writers.",
+    "No exactly-once guarantee, external artifact retrieval, signed receipts, external anchoring, EIS acceptance or HOTL approval."
   ]
 };
-await writeFile(resolve(dir, "G52-TRANSPORT-FAULT-RESULT.json"), JSON.stringify(result, null, 2) + "\n");
-await writeFile(resolve(dir, "G52-LOST-CREATE-CLIENT-1.json"), create1.stdout);
-await writeFile(resolve(dir, "G52-LOST-CREATE-CLIENT-RESTART.json"), create2.stdout);
-await writeFile(resolve(dir, "G52-LOST-POLL-CLIENT-1.json"), poll1.stdout);
-await writeFile(resolve(dir, "G52-LOST-POLL-CLIENT-RESTART.json"), poll2.stdout);
+await writeFile(resolve(dir, "G53-LEDGER-RECOVERY-RESULT.json"), JSON.stringify(result, null, 2) + "\n");
+await writeFile(resolve(dir, "G53-LOST-CREATE-CLIENT-1.json"), create1.stdout);
+await writeFile(resolve(dir, "G53-LOST-CREATE-CLIENT-RESTART.json"), create2.stdout);
+await writeFile(resolve(dir, "G53-LOST-POLL-CLIENT-1.json"), poll1.stdout);
+await writeFile(resolve(dir, "G53-LOST-POLL-CLIENT-RESTART.json"), poll2.stdout);
 process.stdout.write(JSON.stringify(result, null, 2) + "\n");
