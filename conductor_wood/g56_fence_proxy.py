@@ -63,7 +63,7 @@ class Handler(BaseHTTPRequestHandler):
    log({"event":"FORWARDED","task_id":task,"worker_id":worker,"token":token,"epoch":epoch,"tool":tool,"idempotency_key":key,"upstream_status":status,"request_sha256":digest})
    self.send_response(status)
    for h in ["Content-Type","X-Sondahub-Session","MCP-Protocol-Version"]:
-    if h in headers:self.send_header(h,headers[h])
+    if header_value(headers,h):self.send_header(h,header_value(headers,h))
    self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body)
   except Exception:
    d.rollback();raise
