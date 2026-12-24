@@ -25,13 +25,13 @@ G5 established a successful synthetic MCP Tasks exchange and local Conductor bin
 - Record `REMOTE_TASK_ID_OBSERVED` only after the ID is received or recovered from a durable journal.
 - Record `REMOTE_TASK_CREATE_AMBIGUOUS` when the response outcome cannot be established.
 - Ambiguous create without a durable remote ID returns `INCONCLUSIVE`; automatic retry is explicitly false.
-- A journal must match EIS task ID, attempt ID and remote task ID. Any mismatch against the ledger is REJECTED.
+- A disk-persisted journal must match EIS task ID, attempt ID, the original idempotency key and remote task ID. Any mismatch against the ledger is REJECTED.
 - The recovery functions never dispatch a remote create request. Dispatch and reconciliation remain separate actions.
 - The remote synthetic registry deduplicates only because its own test contract implements a unique idempotency key. MCP core does not confer that property.
 
 ## Test architecture
 
-`conductor_wood/recovery.py` supplies append-only Conductor intent/observation/ambiguity/reconciliation primitives. `conductor_wood/test_g51_recovery.py` uses a SQLite-backed synthetic remote service and the real G4 `bind_specialist_result` adapter. The service database survives object/process recreation. The artifact-corruption case reuses the G5 sidecar/manifest construction and passes tampered bytes to G4.
+`conductor_wood/recovery.py` supplies append-only Conductor intent/observation/ambiguity/reconciliation primitives. `conductor_wood/test_g51_recovery.py` uses a SQLite-backed synthetic remote service and the real G4 `bind_specialist_result` adapter. The service database survives service-object recreation; the crash-window test writes the remote identity journal to disk, discards in-memory state, reloads it and reconciles against a newly opened Conductor ledger. The artifact-corruption case reuses the G5 sidecar/manifest construction and passes tampered bytes to G4.
 
 ## Acceptance criteria
 
