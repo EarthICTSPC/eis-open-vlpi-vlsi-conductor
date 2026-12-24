@@ -11,7 +11,7 @@ try{
  const A=run("node",["tests/mcp-conductor-g55/worker.mjs","worker-A",db,"http://127.0.0.1:3225/mcp"]);
  const proxyLogPath=resolve(out,"proxy.jsonl");
  let held=false;
- for(let i=0;i<100;i++){try{const lines=(await readFile(proxyLogPath,"utf8")).trim().split("\\n").filter(Boolean);held=lines.some(line=>JSON.parse(line).event==="REQUEST_HELD_BEFORE_RECEIVER");}catch{}if(held)break;await new Promise(r=>setTimeout(r,25));}
+ for(let i=0;i<100;i++){try{const lines=(await readFile(proxyLogPath,"utf8")).trim().split("\n").filter(Boolean);held=lines.some(line=>JSON.parse(line).event==="REQUEST_HELD_BEFORE_RECEIVER");}catch{}if(held)break;await new Promise(r=>setTimeout(r,25));}
  if(!held)throw Error("worker A request did not reach delay proxy before takeover");
  const B=await run("node",["tests/mcp-conductor-g55/worker.mjs","worker-B",db,"http://127.0.0.1:3224/mcp"]),a=await A;
  if(B.code!==0||a.code!==0)throw Error("worker failure A="+JSON.stringify(a)+" B="+JSON.stringify(B));
