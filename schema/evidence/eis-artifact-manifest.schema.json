@@ -186,7 +186,12 @@
           "type": "string",
           "minLength": 1
         }
-      }
+      },
+      "required": [
+        "attempt_id",
+        "worker_id",
+        "worker_version"
+      ]
     },
     "producer_assessment": {
       "enum": [
