@@ -64,6 +64,7 @@ const created = await rpc("tools/call", {
 if (created.resultType !== "task" || typeof created.taskId !== "string" || !created.taskId)
   throw new Error("Expected remote CreateTaskResult");
 const remoteTaskId = created.taskId;
+if (remoteTaskId === taskId) throw new Error("Remote MCP task ID must differ from canonical EIS task ID");
 const polls = [];
 let terminal;
 for (let i = 0; i < 20; i++) {
