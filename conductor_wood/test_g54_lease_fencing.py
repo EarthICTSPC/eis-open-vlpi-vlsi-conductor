@@ -1,12 +1,17 @@
 """G5.4 concurrent lease/fencing adversarial tests (synthetic receiver)."""
 import json
+import multiprocessing
 import os
 import shutil
 import tempfile
-import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from leases import acquire_lease, renew_lease, release_lease, fenced_remote_create, inspect_lease_state
+
+def _competing_worker(database, task_id, worker_id, barrier, result_queue):
+    barrier.wait(timeout=15)
+    result_queue.put(acquire_lease(database, task_id, worker_id, 1000, 100))
+
 
 class G54LeaseFencingTests(unittest.TestCase):
     def setUp(self):
@@ -32,12 +37,20 @@ class G54LeaseFencingTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_two_workers_race_only_one_lease_granted(self):
-        barrier = threading.Barrier(2)
-        def compete(worker):
-            barrier.wait()
-            return acquire_lease(self.db, self.task, worker, 1000, 100)
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            a, b = list(pool.map(compete, ["worker-A", "worker-B"]))
+        ctx = multiprocessing.get_context("spawn")
+        barrier = ctx.Barrier(2)
+        results = ctx.Queue()
+        workers = [
+            ctx.Process(target=_competing_worker,
+                        args=(self.db, self.task, worker, barrier, results))
+            for worker in ("worker-A", "worker-B")
+        ]
+        for worker in workers:
+            worker.start()
+        a, b = results.get(timeout=20), results.get(timeout=20)
+        for worker in workers:
+            worker.join(timeout=20)
+            self.assertEqual(worker.exitcode, 0)
         self.assertEqual(sorted([a["status"], b["status"]]), ["ACQUIRED", "LEASE_HELD"])
         self.assertEqual(sum(x["status"] == "ACQUIRED" for x in (a,b)), 1)
         self.assertTrue(inspect_lease_state(self.db, self.task)["chain"]["valid"])
