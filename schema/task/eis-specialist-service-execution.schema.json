@@ -21,7 +21,8 @@
     "idempotency",
     "created_at",
     "current_attempt_id",
-    "status_mapping"
+    "status_mapping",
+    "input_bindings"
   ],
   "properties": {
     "binding_id": {
@@ -369,6 +370,27 @@
         "mapping_rule_ref": {
           "type": "string",
           "format": "uri-reference"
+        }
+      }
+    },
+    "input_bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_id",
+          "sha256"
+        ],
+        "properties": {
+          "artifact_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
         }
       }
     }
