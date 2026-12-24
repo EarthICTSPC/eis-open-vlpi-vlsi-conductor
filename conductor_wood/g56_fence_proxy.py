@@ -40,7 +40,7 @@ class Handler(BaseHTTPRequestHandler):
         if any(k not in fence for k in required):
             ledger.append("EIS_FENCE_PROXY_REJECTED",TASK,{"task_id":TASK,"request_id":rid,"decision":"REJECT","reason":"FENCE_METADATA_MISSING","method":method})
             self.send_json(403,rpc_error(rid,-32003,"EIS_FENCE_METADATA_MISSING")); return
-        if fence["taskId"]!=TASK or not isinstance(fence["token"],int) or not isinstance(fence["epoch"],int):
+        if fence["taskId"]!=TASK or not isinstance(fence["token"],int) or not isinstance(fence["epoch"],int) or fence["epoch"]!=fence["token"]):
             ledger.append("EIS_FENCE_PROXY_REJECTED",TASK,{"task_id":TASK,"request_id":rid,"decision":"REJECT","reason":"FENCE_METADATA_INVALID","fence":fence})
             self.send_json(403,rpc_error(rid,-32003,"EIS_FENCE_METADATA_INVALID")); return
         if fence["workerId"]=="worker-A":
