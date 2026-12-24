@@ -66,7 +66,7 @@ class Handler(BaseHTTPRequestHandler):
             with urllib.request.urlopen(req,timeout=15) as r:
                 body=r.read()
                 if r.status==202 and not body:
-                    self.send_response(202); self.end_headers(); return
+                    self.send_response(202); self.send_header("Content-Length","0"); self.end_headers(); return
                 self.send_json(r.status,json.loads(body))
         except urllib.error.HTTPError as e:
             body=e.read()
