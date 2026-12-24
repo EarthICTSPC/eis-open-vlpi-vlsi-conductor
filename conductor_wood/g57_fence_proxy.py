@@ -75,3 +75,7 @@ class Handler(BaseHTTPRequestHandler):
             try: obj=json.loads(body)
             except Exception: obj={"upstream_error":body.decode(errors="replace")}
             self.send_json(e.code,obj)
+
+server=ThreadingHTTPServer(("127.0.0.1",PORT),Handler)
+print(json.dumps({"listening":PORT,"service":"EIS-G57-WoodLedger-Fence-Proxy","upstream":UPSTREAM,"ledger":DB}),flush=True)
+server.serve_forever()
