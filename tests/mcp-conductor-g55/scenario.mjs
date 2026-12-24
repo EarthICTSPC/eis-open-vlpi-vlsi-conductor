@@ -9,10 +9,13 @@ async function start(file,env){const p=spawn("node",[file],{cwd:root,env:{...pro
 const env={EIS_G55_DB:db,EIS_G55_TASK:task,EIS_G55_KEY:key},receiver=await start("tests/mcp-conductor-g55/fenced-mcp-server.mjs",env),proxy=await start("tests/mcp-conductor-g55/delay-proxy.mjs",{...env,EIS_G55_PROXY_LOG:resolve(out,"proxy.jsonl"),EIS_G55_DELAY_MS:"700"});
 try{
  const A=run("node",["tests/mcp-conductor-g55/worker.mjs","worker-A",db,"http://127.0.0.1:3225/mcp"]);
- await new Promise(r=>setTimeout(r,150));
+ const proxyLogPath=resolve(out,"proxy.jsonl");
+ let held=false;
+ for(let i=0;i<100;i++){try{const lines=(await readFile(proxyLogPath,"utf8")).trim().split("\\n").filter(Boolean);held=lines.some(line=>JSON.parse(line).event==="REQUEST_HELD_BEFORE_RECEIVER");}catch{}if(held)break;await new Promise(r=>setTimeout(r,25));}
+ if(!held)throw Error("worker A request did not reach delay proxy before takeover");
  const B=await run("node",["tests/mcp-conductor-g55/worker.mjs","worker-B",db,"http://127.0.0.1:3224/mcp"]),a=await A;
  if(B.code!==0||a.code!==0)throw Error("worker failure A="+JSON.stringify(a)+" B="+JSON.stringify(B));
- const log=(await readFile(resolve(out,"proxy.jsonl"),"utf8")).trim().split("\n").filter(Boolean).map(JSON.parse);
+ const log=(await readFile(proxyLogPath,"utf8")).trim().split("\n").filter(Boolean).map(JSON.parse);
  if(!log.some(x=>x.event==="REQUEST_HELD_BEFORE_RECEIVER"&&x.worker==="worker-A"))throw Error("worker A request was not held");
  if(!log.some(x=>x.event==="RECEIVER_RESPONSE"&&x.worker==="worker-A"&&x.body.includes("STALE_OR_EXPIRED_FENCING_TOKEN")))throw Error("stale request not rejected by MCP receiver");
  const resume=await run("node",["tests/mcp-conductor-g55/worker.mjs","resume",db,"http://127.0.0.1:3224/mcp"]);if(resume.code!==0)throw Error("restart recovery failed: "+JSON.stringify(resume));
