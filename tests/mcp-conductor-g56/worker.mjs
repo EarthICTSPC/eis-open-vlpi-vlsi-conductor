@@ -36,4 +36,5 @@ if(mode==="worker-A"||mode==="worker-B"){
  if(mode==="worker-A"&&result.http===403&&result.error?.message==="STALE_OR_EXPIRED_FENCING_TOKEN")process.exit(0);
  if(mode==="worker-B"&&result.http===200&&result.result?.content)process.exit(0);
  process.exit(2);
-}else throw Error("unknown worker");
+}else if(mode==="missing"){await handshake();const result=await rpc("tools/call",{name:"aws___search_documentation",arguments:{search_phrase:"AWS Lambda documentation",limit:1}});console.log(JSON.stringify({worker:mode,result}));process.exit(result.http===403&&result.error?.message==="EIS_FENCE_METADATA_MISSING"?0:2);}
+else throw Error("unknown worker");
