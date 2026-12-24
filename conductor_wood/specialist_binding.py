@@ -177,7 +177,9 @@ def bind_specialist_result(
     errors = _schema_errors(binding, SIDECAR_SCHEMA, "SIDECAR")
     if manifest is not None:
         errors.extend(_schema_errors(manifest, MANIFEST_SCHEMA, "MANIFEST"))
-    errors.extend(_semantic_errors(task_contract, binding, manifest))
+    # Do not traverse malformed untrusted structures after schema failure.
+    if not errors:
+        errors.extend(_semantic_errors(task_contract, binding, manifest))
 
     custody_checks = []
     missing_artifacts = []
