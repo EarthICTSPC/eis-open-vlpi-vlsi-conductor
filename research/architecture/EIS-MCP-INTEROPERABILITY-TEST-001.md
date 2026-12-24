@@ -2,7 +2,7 @@
 
 **Earth ICT, SPC (EIS)**  
 **Version:** 0.1.0  
-**Status:** DRAFT — test plan and acceptance contract; tests not yet executed  
+**Status:** DRAFT — test plan and acceptance contract; G1 fixture smoke PASS; G2+ not yet executed  
 **Branch:** `research/eis-async-photonic-mcp-fabric-001`  
 **Related:** PR #162 — EIS asynchronous photonic MCP fabric
 
@@ -186,7 +186,7 @@ Do not publish secrets, tokens, private prompts, NDA material or provider data n
 ## 9. Acceptance gates and sequence
 
 - **G0 — Plan review:** this matrix and scope reviewed; protocol revision and fixture selected.
-- **G1 — Fixture smoke:** Inspector modern Tasks fixture starts; capabilities and transport are captured.
+- **G1 — Fixture smoke: PASS (2026-12-23).** Inspector 2.20.0 modern Tasks fixture built and started; `server/discover` returned HTTP 200 and advertised protocol `2026-07-28` plus `io.modelcontextprotocol/tasks`; `tools/list` returned HTTP 200 and exposed `modern_task`, `modern_input_task`, and `modern_loop_task`. Evidence: `evidence/mcp-inspector-g1/G1-INSPECTOR-FIXTURE-SMOKE-001.md`; Actions run [51492812931](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51492812931). This is fixture smoke only, not task execution or EIS adapter conformance.
 - **G2 — Client round trip:** initialize, create, poll and retrieve pass for the isolated EIS adapter.
 - **G3 — Contract validation:** sidecar mapping and negative fixtures pass; unresolved schema questions remain explicitly open.
 - **G4 — Conductor integration:** only after G0–G3, test canonical ledger, restart/reconciliation, idempotency and authority invariants against a synthetic Conductor environment.
