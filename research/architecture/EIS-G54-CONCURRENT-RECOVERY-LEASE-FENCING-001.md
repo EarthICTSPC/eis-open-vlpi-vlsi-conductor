@@ -11,7 +11,7 @@ Extend G5.3 sequential process-restart recovery with adversarial contention. Est
 
 ## Contract and scenarios
 
-1. Two workers race to acquire the same task lease. SQLite write serialization ensures exactly one receives ACQUIRED; the other receives LEASE_HELD.
+1. Two separate OS worker processes race to acquire the same task lease. SQLite write serialization ensures exactly one receives ACQUIRED; the other receives LEASE_HELD.
 2. The lease owner may renew only while its owner/token pair remains current and unexpired.
 3. After expiry, a competing worker takes over with a strictly greater fencing token.
 4. The old worker's stale token is rejected by the synthetic receiver. Stale renewal and release are also rejected.
