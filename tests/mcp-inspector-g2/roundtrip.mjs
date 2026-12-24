@@ -60,12 +60,21 @@ async function rpc(method, params, { taskId } = {}) {
   };
   if (taskId) headers["Mcp-Name"] = taskId;
 
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers,
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15000)
-  });
+  let response;
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    try {
+      response = await fetch(endpoint, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(15000)
+      });
+      break;
+    } catch (error) {
+      if (attempt === 29) throw new Error(`Fixture did not become reachable after 30 attempts: ${error instanceof Error ? error.message : String(error)}`);
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
   const raw = await response.text();
   const payload = parseResponseBody(raw, response.headers.get("content-type") ?? "");
   const trace = {
