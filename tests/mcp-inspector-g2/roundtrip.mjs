@@ -59,7 +59,12 @@ async function rpc(method, params, { taskId } = {}) {
     "MCP-Protocol-Version": protocolVersion,
     "Mcp-Method": method
   };
+  // 2026-07-28 Streamable HTTP routes named tools/call by tool name
+  // and Tasks methods by the taskId being addressed.
   if (taskId) headers["Mcp-Name"] = taskId;
+  else if (method === "tools/call" && typeof params.name === "string") {
+    headers["Mcp-Name"] = params.name;
+  }
 
   let response;
   for (let attempt = 0; attempt < 30; attempt += 1) {
