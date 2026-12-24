@@ -26,6 +26,7 @@ def valid_records():
         "service_id": "synthetic-worker", "interface_type": "mcp_native",
         "service_task_id": "remote-task-001", "remote_status": "completed",
         "notification_mode": "polling", "current_attempt_id": "attempt-001",
+        "artifact_manifest_ref": "manifest:manifest-001",
         "attempts": [{
             "attempt_id": "attempt-001", "service_task_id": "remote-task-001",
             "worker_id": "worker-001", "worker_version": "0.1.0", "status": "succeeded",
