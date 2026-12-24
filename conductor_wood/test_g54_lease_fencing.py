@@ -5,7 +5,6 @@ import os
 import shutil
 import tempfile
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 from leases import acquire_lease, renew_lease, release_lease, fenced_remote_create, inspect_lease_state
 
 def _competing_worker(database, task_id, worker_id, barrier, result_queue):
