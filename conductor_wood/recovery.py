@@ -77,6 +77,11 @@ def reconcile_remote_task(
 ) -> dict[str, Any]:
     """Reconcile only from a durable ID; never initiates or retries remote create."""
     events = _events(ledger, task_id)
+    intents = [e for e in events if e["event_type"] == "REMOTE_TASK_CREATE_INTENT"
+               and e["payload"].get("attempt_id") == attempt_id]
+    if not intents:
+        return {"status": "REJECTED", "reason": "CREATE_INTENT_NOT_FOUND"}
+    expected_key = intents[0]["payload"].get("idempotency_key")
     observed = [e for e in events if e["event_type"] == "REMOTE_TASK_ID_OBSERVED"
                 and e["payload"].get("attempt_id") == attempt_id]
     if observed:
@@ -86,6 +91,7 @@ def reconcile_remote_task(
         if (durable_journal_entry is not None
                 and (durable_journal_entry.get("task_id") != task_id
                      or durable_journal_entry.get("attempt_id") != attempt_id
+                     or durable_journal_entry.get("idempotency_key") != expected_key
                      or durable_journal_entry.get("service_task_id") != remote_id)):
             return {"status": "REJECTED", "reason": "JOURNAL_LEDGER_IDENTITY_CONFLICT"}
         return {"status": "RECONCILED", "service_task_id": remote_id,
@@ -95,6 +101,7 @@ def reconcile_remote_task(
     if durable_journal_entry is not None:
         if (durable_journal_entry.get("task_id") != task_id
                 or durable_journal_entry.get("attempt_id") != attempt_id
+                or durable_journal_entry.get("idempotency_key") != expected_key
                 or not durable_journal_entry.get("service_task_id")):
             return {"status": "REJECTED", "reason": "JOURNAL_IDENTITY_MISMATCH"}
         recorded = record_remote_task_observed(
