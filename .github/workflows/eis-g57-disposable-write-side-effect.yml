@@ -1,0 +1,45 @@
+name: EIS G5.7 disposable MCP write-side-effect fencing
+on:
+  push:
+    branches:
+      - "research/eis-g57-disposable-write-side-effect-001"
+    paths:
+      - "conductor_wood/leases.py"
+      - "conductor_wood/ledger.py"
+      - "conductor_wood/g57_fence_proxy.py"
+      - "tests/mcp-conductor-g57/**"
+      - ".github/workflows/eis-g57-disposable-write-side-effect.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  g57-write-side-effect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run G5.7 real remote side-effect race
+        run: node tests/mcp-conductor-g57/scenario.mjs
+      - name: Run G5.4 lease/fencing regression
+        working-directory: conductor_wood
+        run: python run_g54_tests.py
+      - name: Run G4 specialist binding regression
+        working-directory: conductor_wood
+        run: python run_g4_tests.py
+      - name: Preserve G5.7 and regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-g57-disposable-write-side-effect-${{ github.sha }}
+          path: |
+            g57-evidence/
+            conductor_wood/g54-evidence/
+            conductor_wood/g4-evidence/
+          if-no-files-found: warn
+          retention-days: 90
