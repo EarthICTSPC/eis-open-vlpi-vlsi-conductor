@@ -77,11 +77,17 @@ def reconcile_remote_task(
 ) -> dict[str, Any]:
     """Reconcile only from a durable ID; never initiates or retries remote create."""
     events = _events(ledger, task_id)
-    observed = [e for e in events if e["event_type"] == "REMOTE_TASK_ID_OBSERVED"]
+    observed = [e for e in events if e["event_type"] == "REMOTE_TASK_ID_OBSERVED"
+                and e["payload"].get("attempt_id") == attempt_id]
     if observed:
         remote_id = observed[0]["payload"]["service_task_id"]
         if any(e["payload"]["service_task_id"] != remote_id for e in observed):
             return {"status": "REJECTED", "reason": "CONFLICTING_REMOTE_TASK_IDS"}
+        if (durable_journal_entry is not None
+                and (durable_journal_entry.get("task_id") != task_id
+                     or durable_journal_entry.get("attempt_id") != attempt_id
+                     or durable_journal_entry.get("service_task_id") != remote_id)):
+            return {"status": "REJECTED", "reason": "JOURNAL_LEDGER_IDENTITY_CONFLICT"}
         return {"status": "RECONCILED", "service_task_id": remote_id,
                 "source": "CONDUCTOR_LEDGER"}
     ambiguous = any(e["event_type"] == "REMOTE_TASK_CREATE_AMBIGUOUS"
