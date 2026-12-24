@@ -45,7 +45,7 @@ class Handler(BaseHTTPRequestHandler):
             ledger.append("EIS_FENCE_PROXY_REJECTED",TASK,{"task_id":TASK,"request_id":rid,"decision":"REJECT","reason":"FENCE_METADATA_INVALID","fence":fence})
             self.send_json(403,rpc_error(rid,-32003,"EIS_FENCE_METADATA_INVALID")); return
         if fence["workerId"]=="worker-A":
-            with open(LOG_PATH,"a",encoding="utf-8") as log: log.write(json.dumps({"event":"REQUEST_HELD_BEFORE_AUTHORIZATION","worker":fence["workerId"],"token":fence["token"]})+"\\n")
+            with open(LOG_PATH,"a",encoding="utf-8") as log: log.write(json.dumps({"event":"REQUEST_HELD_BEFORE_AUTHORIZATION","worker":fence["workerId"],"token":fence["token"]})+"\n")
             # Wait for a newer fencing token to be durably installed before revalidating A.
             deadline=time.monotonic()+DELAY_MS/1000
             takeover=False
