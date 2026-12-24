@@ -13,7 +13,7 @@ DB=os.environ["EIS_G56_DB"]
 TASK=os.environ.get("EIS_G56_TASK","EIS-MCP-G56-AWS-KNOWLEDGE-001")
 UPSTREAM=os.environ.get("EIS_G56_UPSTREAM","https://knowledge-mcp.global.api.aws")
 PORT=int(os.environ.get("EIS_G56_PROXY_PORT","3226"))
-DELAY_MS=int(os.environ.get("EIS_G56_DELAY_A_MS","1800"))
+DELAY_MS=int(os.environ.get("EIS_G56_DELAY_A_MS","1800"))\nLOG_PATH=os.environ.get("EIS_G56_PROXY_LOG","g56-proxy.jsonl")
 ledger=WoodLedger(DB)
 
 def rpc_error(request_id, code, message):
