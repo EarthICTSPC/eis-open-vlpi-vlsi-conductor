@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""EIS Async Task Demo 001: durable SQLite task IDs with polling retrieval.
+"""EIS Async Task Demo 001: durable SQLite service-task IDs with polling retrieval.
 
 This is a small standard-library prototype. It demonstrates an asynchronous
-service interface, not MCP Tasks conformance, push notifications, or EIS acceptance.
+specialist-service interface, not MCP Tasks conformance, push notifications, or EIS acceptance.
 """
 from __future__ import annotations
 import argparse
@@ -52,6 +52,7 @@ class TaskStore:
             CREATE TABLE IF NOT EXISTS tasks (
               task_id TEXT PRIMARY KEY,
               idempotency_key TEXT NOT NULL UNIQUE,
+              eis_task_id TEXT NOT NULL,
               operation TEXT NOT NULL,
               input_text TEXT NOT NULL,
               status TEXT NOT NULL CHECK(status IN ('queued','working','completed','failed')),
@@ -80,17 +81,17 @@ class TaskStore:
                             (row['task_id'], 'RECOVERED_TO_QUEUE', now(), json.dumps({'reason':'service_restart'})))
             return len(rows)
 
-    def submit(self, key: str, operation: str, input_text: str):
+    def submit(self, key: str, eis_task_id: str, operation: str, input_text: str):
         with self.connection() as con:
             existing = con.execute("SELECT * FROM tasks WHERE idempotency_key=?", (key,)).fetchone()
             if existing:
-                if existing['operation'] != operation or existing['input_text'] != input_text:
+                if existing['eis_task_id'] != eis_task_id or existing['operation'] != operation or existing['input_text'] != input_text:
                     raise ValueError('idempotency_key_conflict')
                 return dict(existing), False
-            task_id = 'EIS-' + uuid.uuid4().hex
+            task_id = 'SVC-' + uuid.uuid4().hex
             stamp = now()
-            con.execute("INSERT INTO tasks(task_id,idempotency_key,operation,input_text,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?)",
-                        (task_id,key,operation,input_text,'queued',stamp,stamp))
+            con.execute("INSERT INTO tasks(task_id,idempotency_key,eis_task_id,operation,input_text,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)",
+                        (task_id,key,eis_task_id,operation,input_text,'queued',stamp,stamp))
             con.execute("INSERT INTO task_events(task_id,event_type,occurred_at,detail) VALUES(?,?,?,?)",
                         (task_id,'SUBMITTED',stamp,'{}'))
             return dict(con.execute("SELECT * FROM tasks WHERE task_id=?", (task_id,)).fetchone()), True
@@ -129,6 +130,7 @@ class TaskStore:
             row=con.execute("SELECT * FROM tasks WHERE task_id=?",(task_id,)).fetchone()
             if not row: return None
             data=dict(row)
+            data['service_task_id']=data.pop('task_id')
             data.pop('input_text',None); data.pop('idempotency_key',None)
             data['result']=json.loads(data.pop('result_json')) if data.get('result_json') else None
             return data
@@ -197,10 +199,11 @@ class Handler(BaseHTTPRequestHandler):
         try:
             n=int(self.headers.get('Content-Length','0'))
             body=json.loads(self.rfile.read(n))
-            key=body['idempotency_key']; op=body['operation']; value=body['input']
-            if not isinstance(key,str) or not key or op!='sha256_text' or not isinstance(value,str): raise ValueError('invalid_task_request')
-            task,created=self.server.service.store.submit(key,op,value)
-            return self.send_json(202 if created else 200,{'task_id':task['task_id'],'status':task['status'],'created':created,'status_url':f"/tasks/{task['task_id']}",'result_url':f"/tasks/{task['task_id']}/result"})
+            eis_task_id=body['eis_task_id']; key=body['idempotency_key']; op=body['operation']; value=body['input']
+            if not isinstance(eis_task_id,str) or not eis_task_id or not isinstance(key,str) or not key or op!='sha256_text' or not isinstance(value,str): raise ValueError('invalid_task_request')
+            task,created=self.server.service.store.submit(key,eis_task_id,op,value)
+            sid=task['task_id']
+            return self.send_json(202 if created else 200,{'eis_task_id':eis_task_id,'service_task_id':sid,'status':task['status'],'created':created,'status_url':f"/tasks/{sid}",'result_url':f"/tasks/{sid}/result"})
         except Exception as exc: return self.send_json(400,{'error':str(exc)})
     def log_message(self,*args): pass
 
