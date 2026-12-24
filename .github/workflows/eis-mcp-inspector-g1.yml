@@ -1,0 +1,97 @@
+name: EIS MCP Inspector G1 fixture smoke
+
+on:
+  push:
+    branches:
+      - "research/eis-async-photonic-mcp-fabric-001"
+    paths:
+      - "tests/mcp-inspector-g1/**"
+      - ".github/workflows/eis-mcp-inspector-g1.yml"
+  pull_request:
+    paths:
+      - "tests/mcp-inspector-g1/**"
+      - ".github/workflows/eis-mcp-inspector-g1.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspector-modern-tasks-fixture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout EIS branch
+        uses: actions/checkout@v4
+
+      - name: Set up pinned Node runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+          cache: npm
+          cache-dependency-path: inspector/package-lock.json
+
+      - name: Checkout pinned MCP Inspector release
+        uses: actions/checkout@v4
+        with:
+          repository: modelcontextprotocol/inspector
+          ref: 635d44578c626287ecc31344199f28aaa1372c36
+          path: inspector
+
+      - name: Verify Inspector pin and fixture provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C inspector rev-parse HEAD)" = "635d44578c626287ecc31344199f28aaa1372c36"
+          sha256sum inspector/test-servers/configs/tasks-modern-http.json | tee g1-fixture-sha256.txt
+          {
+            echo "Inspector release: 2.20.0"
+            echo "Inspector commit: $(git -C inspector rev-parse HEAD)"
+            echo "Fixture: test-servers/configs/tasks-modern-http.json"
+            echo "Node: $(node --version)"
+            echo "npm: $(npm --version)"
+          } | tee g1-environment.txt
+
+      - name: Install pinned Inspector dependencies
+        run: npm ci --prefix inspector
+
+      - name: Build Inspector composable test server
+        run: npm run test-servers:build --prefix inspector/clients/web
+
+      - name: Start modern Tasks fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          node inspector/test-servers/build/server-composable.js \
+            --config inspector/test-servers/configs/tasks-modern-http.json \
+            > g1-inspector-server.log 2>&1 &
+          echo $! > g1-inspector-server.pid
+
+      - name: Interrogate fixture over Streamable HTTP
+        run: node tests/mcp-inspector-g1/smoke.mjs http://127.0.0.1:3222/mcp
+
+      - name: Capture fixture startup log
+        if: always()
+        run: |
+          if [ -f g1-inspector-server.log ]; then cat g1-inspector-server.log; fi
+
+      - name: Stop fixture
+        if: always()
+        shell: bash
+        run: |
+          if [ -f g1-inspector-server.pid ]; then
+            kill "$(cat g1-inspector-server.pid)" 2>/dev/null || true
+          fi
+
+      - name: Preserve G1 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-mcp-inspector-g1-${{ github.sha }}
+          path: |
+            g1-evidence/
+            g1-inspector-server.log
+            g1-fixture-sha256.txt
+            g1-environment.txt
+          if-no-files-found: warn
+          retention-days: 90
