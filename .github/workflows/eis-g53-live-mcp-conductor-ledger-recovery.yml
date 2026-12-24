@@ -1,0 +1,124 @@
+name: EIS G5.3 live MCP Conductor ledger recovery
+
+on:
+  push:
+    branches:
+      - "research/eis-g53-live-mcp-conductor-ledger-recovery-001"
+    paths:
+      - "tests/mcp-conductor-g52/**"
+      - "conductor_wood/g52_ledger_bridge.py"
+      - "conductor_wood/recovery.py"
+      - "conductor_wood/ledger.py"
+      - ".github/workflows/eis-g53-live-mcp-conductor-ledger-recovery.yml"
+  pull_request:
+    paths:
+      - "tests/mcp-conductor-g52/**"
+      - "conductor_wood/g52_ledger_bridge.py"
+      - "conductor_wood/recovery.py"
+      - "conductor_wood/ledger.py"
+      - ".github/workflows/eis-g53-live-mcp-conductor-ledger-recovery.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  live-ledger-recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout EIS G5.3 branch
+        uses: actions/checkout@v4
+
+      - name: Checkout pinned MCP Inspector release
+        uses: actions/checkout@v4
+        with:
+          repository: modelcontextprotocol/inspector
+          ref: 635d44578c626287ecc31344199f28aaa1372c36
+          path: inspector
+
+      - name: Set up pinned Node runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+
+      - name: Set up Python runtime
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install pinned Python validator
+        run: python -m pip install jsonschema==4.25.1
+
+      - name: Verify pinned inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C inspector rev-parse HEAD)" = "635d44578c626287ecc31344199f28aaa1372c36"
+          sha256sum tests/mcp-conductor-g52/*.mjs conductor_wood/g52_ledger_bridge.py | tee g53-client-bridge-sha256.txt
+          sha256sum conductor_wood/recovery.py conductor_wood/specialist_binding.py conductor_wood/ledger.py | tee g53-conductor-sha256.txt
+          {
+            echo "Inspector commit: $(git -C inspector rev-parse HEAD)"
+            echo "Node: $(node --version)"
+            echo "npm: $(npm --version)"
+            echo "Python: $(python --version)"
+          } | tee g53-environment.txt
+
+      - name: Install pinned Inspector dependencies
+        run: npm ci --prefix inspector
+
+      - name: Build Inspector composable test server
+        run: npm run test-servers:build --prefix inspector/clients/web
+
+      - name: Start modern Tasks fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          node inspector/test-servers/build/server-composable.js \
+            --config inspector/test-servers/configs/tasks-modern-http.json \
+            > g53-inspector-server.log 2>&1 &
+          echo $! > g53-inspector-server.pid
+
+      - name: Wait for MCP fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 30); do
+            if (echo > /dev/tcp/127.0.0.1/3222) >/dev/null 2>&1; then exit 0; fi
+            sleep 1
+          done
+          cat g53-inspector-server.log
+          exit 1
+
+      - name: Run G4 regression suite
+        working-directory: conductor_wood
+        run: python run_g4_tests.py
+
+      - name: Run G5.3 live MCP to WoodLedger recovery
+        run: node tests/mcp-conductor-g52/scenario.mjs
+
+      - name: Capture fixture log
+        if: always()
+        run: if [ -f g53-inspector-server.log ]; then cat g53-inspector-server.log; fi
+
+      - name: Preserve G5.3 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-g53-live-mcp-conductor-ledger-recovery-${{ github.sha }}
+          path: |
+            g53-evidence/
+            conductor_wood/g4-evidence/
+            g53-inspector-server.log
+            g53-client-bridge-sha256.txt
+            g53-conductor-sha256.txt
+            g53-environment.txt
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Stop fixture
+        if: always()
+        shell: bash
+        run: |
+          if [ -f g53-inspector-server.pid ]; then
+            kill "$(cat g53-inspector-server.pid)" 2>/dev/null || true
+          fi
