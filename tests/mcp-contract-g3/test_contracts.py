@@ -162,6 +162,16 @@ class G3ContractTests(unittest.TestCase):
         binding.pop("artifact_manifest_ref", None)
         self.assert_valid(binding=binding, manifest=None, task=task)
 
+    def test_10_reject_completed_mapped_to_failed(self):
+        bad = copy.deepcopy(self.binding)
+        bad["status_mapping"]["attempt_status"] = "failed"
+        self.assertTrue(semantic_errors(bad, self.manifest, TASK))
+
+    def test_11_reject_manifest_service_task_mismatch(self):
+        bad = copy.deepcopy(self.manifest)
+        bad["service_task_id"] = "different-remote-task"
+        self.assertTrue(semantic_errors(self.binding, bad, TASK))
+
 if __name__ == "__main__":
     result = unittest.TextTestRunner(verbosity=2).run(
         unittest.defaultTestLoader.loadTestsFromTestCase(G3ContractTests)
