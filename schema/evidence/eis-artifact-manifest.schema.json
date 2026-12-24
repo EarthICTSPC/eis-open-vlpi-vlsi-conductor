@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/evidence/eis-artifact-manifest.schema.json",
   "title": "EIS Specialist Artifact Manifest",
-  "description": "Transport/custody manifest for artifacts submitted by a specialist service. It supplements, and does not replace, the EIS evidence schema or Conductor result/acceptance record. Producer hashes must be independently recomputed before acceptance. Producer manifests are bound to one EIS attempt. EIS acceptance is deliberately absent and is recorded only by a Conductor-owned decision record.",
+  "description": "Transport/custody manifest for artifacts submitted by a specialist service. It supplements, and does not replace, the EIS evidence schema or Conductor result/acceptance record. Producer hashes must be independently recomputed before acceptance. Producer manifests are bound to one EIS attempt. EIS acceptance is deliberately absent and is recorded only by a Conductor-owned decision record. Examiner assessments and EIS acceptance are prohibited producer fields; they belong to independent examiner and Conductor records.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -195,16 +195,6 @@
     },
     "producer_assessment": {
       "enum": [
-        "pass",
-        "fail",
-        "partial",
-        "inconclusive",
-        "not_tested"
-      ]
-    },
-    "examiner_assessment": {
-      "enum": [
-        "pending",
         "pass",
         "fail",
         "partial",
