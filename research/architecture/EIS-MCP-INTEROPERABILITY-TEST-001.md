@@ -149,22 +149,31 @@ Any missing trace, unpinned dependency, unverified capability, identity mismatch
 
 It does not prove server conformance across the full MCP specification, client conformance across all Tasks scenarios, durable production service state, distributed leases/fencing, exactly-once execution, EIS ledger recovery, artifact custody against adversarial producers, provider/model capability, physical photonic computation, or EIS acceptance.
 
-## 7. Schema review items to resolve before broadening the experiment
+## 7. G3 schema review disposition
 
-The current PR #162 sidecar and artifact-manifest schemas are draft integration records. The following are explicit review questions, not claims that a fix has already been implemented:
+G3 resolved the schema-level authority and binding questions through versioned schema changes and synthetic positive/negative fixtures.
 
-1. Define a normative mapping between remote task states (for example, `completed`) and EIS attempt states (for example, `succeeded`, `blocked`, `inconclusive`). Preserve the raw remote value.
-2. Bind every artifact manifest to an EIS `attempt_id`, not only task and service-task IDs.
-3. Keep EIS acceptance exclusively in a Conductor-owned decision record. A producer manifest must not be able to assert authoritative acceptance.
-4. Decide which capability declaration fields are mandatory at service registration and which are task-specific; enforce the distinction.
-5. Require scoped idempotency for operations that may be retried or have side effects; define behavior where idempotency is unsupported.
-6. Require timestamps and input bindings conditionally where the task contract contains inputs.
-7. Require an artifact manifest conditionally when the service claims to produce artifacts.
-8. Bind worker identity/version and execution identity to the attempt record where available and required.
-9. Define correlation between remote event sequence/IDs and the Conductor ledger's own sequence/IDs. Never conflate the two sequence spaces.
-10. Define canonical serialization and digest scope for sidecars/manifests before using their hashes as evidence.
+1. **Remote status mapping — RESOLVED AT CONTRACT LEVEL.** The sidecar preserves raw `remote_status` and requires a versioned `status_mapping` record with explicit `attempt_status` and mapping-rule reference. Cross-record tests reject mismatched observations and invalid mappings such as remote `completed` mapped to EIS `failed`.
+2. **Attempt binding — RESOLVED.** Every sidecar has a current attempt and an attempt list. Artifact manifests require `attempt_id`; the validator fixture checks that it matches the current EIS attempt.
+3. **Acceptance authority — RESOLVED.** Producer manifests prohibit both `eis_acceptance` and `examiner_assessment`. Producer self-assessment remains separate. EIS acceptance belongs to the Conductor-owned decision record; examiner assessment belongs to an independent examiner record.
+4. **Capability declaration — RESOLVED AT CONTRACT LEVEL.** The sidecar requires an explicit capability object with declared boolean support for Tasks, polling, notifications, subscriptions, cancellation, durable service state, restart recovery, and artifact production.
+5. **Idempotency declaration — RESOLVED AT CONTRACT LEVEL.** The sidecar requires a scoped key and explicit policy. Runtime duplicate-submission and side-effect behavior remains a Conductor/runtime test, not a schema-only claim.
+6. **Timestamps and input bindings — RESOLVED AT CONTRACT LEVEL.** Sidecar and artifact manifest require creation timestamps and input-binding arrays. Cross-record validation checks exact input identity/digest correspondence; empty arrays are valid only when the canonical task has no inputs.
+7. **Conditional artifact manifest — RESOLVED.** `capabilities.produces_artifacts=true` requires `artifact_manifest_ref`; false forbids it. Positive/negative fixtures exercise both sides.
+8. **Worker/execution identity — RESOLVED.** Attempts require worker ID/version and service-task identity. Artifact-manifest execution requires attempt ID, worker ID and worker version.
+9. **Remote event vs Conductor ledger sequence — DEFERRED TO G4.** External service event sequence/IDs remain distinct from Conductor ledger sequence/IDs. Runtime correlation and append-only preservation require Conductor integration.
+10. **Canonical serialization/digest scope — DEFERRED TO G4 ARTIFACT CUSTODY.** The current G3 checks validate schema and declared digest syntax/bindings; they do not canonicalize records or independently hash retrieved artifact bytes.
 
-No schema changes are made by this test-plan artifact. Resolve these items through reviewed, versioned schema changes and negative fixtures.
+### G3 implementation and evidence
+
+- Updated `schema/task/eis-specialist-service-execution.schema.json`.
+- Updated `schema/evidence/eis-artifact-manifest.schema.json`.
+- Added `tests/mcp-contract-g3/test_contracts.py` and `.github/workflows/eis-mcp-contract-g3.yml`.
+- **Final G3 CI: PASS — 13 tests, 0 failures, 0 errors.** CPython 3.13.18; `jsonschema==4.25.1`; Draft 2020-12 meta-validation; two positive cases and eleven adversarial/negative cases.
+- Evidence: `evidence/mcp-contract-g3/G3-CONTRACT-VALIDATION-001.md`; [Actions run 51598539244](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51598539244); tested commit `4e260b4670f15db5bd6bd8642924ed51133cc3c2`; uploaded artifact `17774115449`, SHA-256 `84c20f0e5bca55abb0863a12e48fca62052e241afc598f30aba431f1ce195a76`.
+- Initial failing CI and intermediate report-generation defect are preserved in workflow history; neither is counted as a pass.
+
+**G3 disposition:** PASS for synthetic EIS schema and cross-record contract validation. This is not production Conductor enforcement, runtime idempotency, artifact-byte custody, recovery, provider conformance, or EIS acceptance.
 
 ## 8. Reproducibility and evidence record
 
@@ -188,7 +197,7 @@ Do not publish secrets, tokens, private prompts, NDA material or provider data n
 - **G0 — Plan review:** this matrix and scope reviewed; protocol revision and fixture selected.
 - **G1 — Fixture smoke: PASS (2026-12-23).** Inspector 2.20.0 modern Tasks fixture built and started; `server/discover` returned HTTP 200 and advertised protocol `2026-07-28` plus `io.modelcontextprotocol/tasks`; `tools/list` returned HTTP 200 and exposed `modern_task`, `modern_input_task`, and `modern_loop_task`. Evidence: `evidence/mcp-inspector-g1/G1-INSPECTOR-FIXTURE-SMOKE-001.md`; Actions run [51492812931](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51492812931). This is fixture smoke only, not task execution or EIS adapter conformance.
 - **G2 — Isolated client round trip: PASS (2026-12-23).** A raw HTTP/JSON-RPC client negotiated protocol `2026-07-28`, declared `io.modelcontextprotocol/tasks`, invoked `modern_task`, received a remote task handle, polled it three times (`working`, `working`, `completed`) using `Mcp-Name` equal to the task ID, and retrieved the inline result. Synthetic EIS correlation marker survived. Evidence: `evidence/mcp-inspector-g2/G2-ISOLATED-CLIENT-ROUNDTRIP-001.md`; Actions run [51493888006](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51493888006). This is not a production adapter, durable Conductor identity mapping, or EIS acceptance.
-- **G3 — EIS contract validation:** next. Validate task/service/attempt identity sidecar and artifact manifest; add negative fixtures for missing attempt binding, producer-supplied acceptance, missing capability declaration, unmapped remote states, invalid idempotency and conditional artifact/input requirements. No schema changes are assumed by G2.
+- **G3 — EIS contract validation: PASS (2026-12-24), synthetic schema/cross-record scope.** Thirteen positive/negative cases passed under CPython 3.13.18 and jsonschema 4.25.1. Sidecar and artifact-manifest schemas now enforce attempt binding, explicit capability/idempotency declarations, raw-to-EIS status mapping, input bindings, conditional artifact manifests, and producer/authority separation. Evidence: `evidence/mcp-contract-g3/G3-CONTRACT-VALIDATION-001.md`; [Actions run 51598539244](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/51598539244). Runtime idempotency, artifact-byte hash recomputation, ledger event correlation and production Conductor enforcement remain NOT_TESTED and are not implied by this pass.
 - **G4 — Conductor integration:** only after G0–G3, test canonical ledger, restart/reconciliation, idempotency and authority invariants against a synthetic Conductor environment.
 - **G5 — Expanded protocol suite:** run applicable MCP Conformance server/client scenarios and report exact coverage, including Tasks gaps.
 
