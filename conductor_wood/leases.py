@@ -30,6 +30,7 @@ def _append_in_transaction(db, event_type, task_id, payload):
 def _init(database):
     if database != ":memory:":
         Path(database).parent.mkdir(parents=True, exist_ok=True)
+    WoodLedger(database)  # Ensure the append-only event table exists before atomic lease events.
     db = _connect(database)
     try:
         db.executescript("""
