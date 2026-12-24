@@ -130,6 +130,10 @@ class G3ContractTests(unittest.TestCase):
         bad = copy.deepcopy(self.manifest); bad["eis_acceptance"] = "accepted"
         self.assertTrue(schema_errors(bad, MANIFEST))
 
+    def test_02b_reject_producer_supplied_examiner_assessment(self):
+        bad = copy.deepcopy(self.manifest); bad["examiner_assessment"] = "pass"
+        self.assertTrue(schema_errors(bad, MANIFEST))
+
     def test_03_reject_missing_capability_declaration(self):
         bad = copy.deepcopy(self.binding); del bad["capabilities"]
         self.assertTrue(schema_errors(bad, SIDECAR))
