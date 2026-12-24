@@ -2,14 +2,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/evidence/eis-artifact-manifest.schema.json",
   "title": "EIS Specialist Artifact Manifest",
-  "description": "Content-addressed manifest for artifacts submitted by an EIS specialist service. Producer hashes must be independently recomputed before acceptance.",
+  "description": "Transport/custody manifest for artifacts submitted by a specialist service. It supplements, and does not replace, the EIS evidence schema or Conductor result/acceptance record. Producer hashes must be independently recomputed before acceptance.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "manifest_id",
     "version",
-    "task_id",
     "created_at",
+    "eis_task_id",
+    "service_task_id",
     "producer",
     "artifacts"
   ],
@@ -18,9 +19,6 @@
       "type": "string"
     },
     "version": {
-      "type": "string"
-    },
-    "task_id": {
       "type": "string"
     },
     "created_at": {
@@ -203,6 +201,12 @@
         "blocked",
         "human_review_required"
       ]
+    },
+    "eis_task_id": {
+      "type": "string"
+    },
+    "service_task_id": {
+      "type": "string"
     }
   }
 }
