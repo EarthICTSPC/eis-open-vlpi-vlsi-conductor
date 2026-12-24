@@ -35,7 +35,7 @@ class Handler(BaseHTTPRequestHandler):
         if method=="initialize":
             self.send({"jsonrpc":"2.0","id":rid,"result":{"protocolVersion":"2025-03-26","capabilities":{"tools":{}},"serverInfo":{"name":"EIS-G57-Disposable-Specialist","version":"0.1.0"}}}); return
         if method=="notifications/initialized":
-            self.send({},202); return
+            self.send_response(202); self.end_headers(); return
         if method=="tools/list":
             tools=[
               {"name":"create_test_object","description":"Create one disposable test object","inputSchema":{"type":"object","properties":{"object_id":{"type":"string"},"value":{"type":"string"}},"required":["object_id","value"]}},
