@@ -1,23 +1,31 @@
 #!/usr/bin/env node
-import { readFile, writeFile, mkdir } from "node:fs/promises";
-import { dirname } from "node:path";
+import { spawnSync } from "node:child_process";
 
-const [endpoint, journalPath, action] = process.argv.slice(2);
-if (!endpoint || !journalPath || !["create", "resume"].includes(action))
-  throw new Error("usage: client.mjs ENDPOINT JOURNAL create|resume");
-const TASK_ID = "EIS-MCP-G52-TRANSPORT-001";
-const ATTEMPT_ID = "g52-attempt-001";
-const KEY = "g52-idempotency-" + TASK_ID;
+const [endpoint, database, action] = process.argv.slice(2);
+if (!endpoint || !database || !["create", "resume"].includes(action))
+  throw new Error("usage: client.mjs ENDPOINT LEDGER_DB create|resume");
+
+const TASK_ID = "EIS-MCP-G53-TRANSPORT-001";
+const ATTEMPT_ID = "g53-attempt-001";
+const KEY = "g53-idempotency-" + TASK_ID;
+const BRIDGE = "conductor_wood/g52_ledger_bridge.py";
 const protocolVersion = "2026-07-28";
 const meta = {
   "io.modelcontextprotocol/protocolVersion": protocolVersion,
-  "io.modelcontextprotocol/clientInfo": { name: "eis-g52-fault-client", version: "0.1.0" },
+  "io.modelcontextprotocol/clientInfo": { name: "eis-g53-woodledger-client", version: "0.1.0" },
   "io.modelcontextprotocol/clientCapabilities": { extensions: { "io.modelcontextprotocol/tasks": {} } }
 };
 let rpcId = 0;
-async function persist(value) {
-  await mkdir(dirname(journalPath), { recursive: true });
-  await writeFile(journalPath, JSON.stringify(value, null, 2) + "\n");
+
+function ledger(command, extra = {}) {
+  const args = [BRIDGE, "--db", database, "--task", TASK_ID,
+    "--attempt", ATTEMPT_ID, "--key", KEY, command];
+  if (extra.remoteId) args.push("--remote-id", extra.remoteId);
+  if (extra.reason) args.push("--reason", extra.reason);
+  const result = spawnSync("python", args, { encoding: "utf8" });
+  if (result.status !== 0) throw new Error("WoodLedger " + command + " failed: " + result.stderr);
+  try { return JSON.parse(result.stdout.trim()); }
+  catch { throw new Error("WoodLedger returned invalid JSON: " + result.stdout); }
 }
 async function rpc(method, params, taskName = null) {
   const id = ++rpcId;
@@ -44,73 +52,76 @@ async function rpc(method, params, taskName = null) {
     throw new Error(method + " invalid response HTTP " + response.status + ": " + raw.slice(0, 500));
   return payload.result;
 }
-async function poll(remoteId, journal) {
+async function poll(remoteId) {
   try {
     for (let i = 0; i < 20; i++) {
       const state = await rpc("tasks/get", { taskId: remoteId }, remoteId);
       if (state.taskId !== remoteId) throw new Error("remote task identity changed");
-      journal.last_remote_status = state.status;
-      journal.phase = "REMOTE_ID_KNOWN";
-      await persist(journal);
       if (state.status === "completed") {
-        journal.phase = "COMPLETE";
-        journal.result_text = (state.result?.content ?? []).filter(x => x.type === "text").map(x => x.text).join("\n");
-        await persist(journal);
         process.stdout.write(JSON.stringify({ status: "COMPLETE", service_task_id: remoteId }) + "\n");
         return 0;
       }
-      if (["failed", "cancelled"].includes(state.status)) throw new Error("remote task terminal status " + state.status);
-      await new Promise(resolve => setTimeout(resolve, Number.isInteger(state.pollIntervalMs) ? Math.max(100, state.pollIntervalMs) : 500));
+      if (["failed", "cancelled"].includes(state.status))
+        throw new Error("remote task terminal status " + state.status);
+      await new Promise(resolve => setTimeout(resolve,
+        Number.isInteger(state.pollIntervalMs) ? Math.max(100, state.pollIntervalMs) : 500));
     }
     throw new Error("poll limit exceeded");
   } catch (error) {
-    journal.phase = "POLL_INTERRUPTED";
-    journal.poll_error = String(error);
-    await persist(journal);
-    process.stdout.write(JSON.stringify({ status: "POLL_INTERRUPTED", service_task_id: remoteId }) + "\n");
+    process.stdout.write(JSON.stringify({
+      status: "POLL_INTERRUPTED", service_task_id: remoteId,
+      ledger_state: ledger("reconcile").status, error: String(error)
+    }) + "\n");
     return 21;
   }
 }
+
 if (action === "resume") {
-  const journal = JSON.parse(await readFile(journalPath, "utf8"));
-  if (journal.phase === "AMBIGUOUS_CREATE") {
+  const recovered = ledger("reconcile");
+  if (recovered.status === "INCONCLUSIVE") {
     process.stdout.write(JSON.stringify({
-      status: "INCONCLUSIVE", reason: "CREATE_RESPONSE_LOST_REMOTE_ID_UNKNOWN",
-      automatic_retry_permitted: false, remote_create_attempts: journal.remote_create_attempts
+      status: "INCONCLUSIVE", reason: recovered.reason,
+      automatic_retry_permitted: recovered.automatic_retry_permitted,
+      source: "WOODLEDGER"
     }) + "\n");
     process.exit(20);
   }
-  if (!["REMOTE_ID_KNOWN", "POLL_INTERRUPTED"].includes(journal.phase) || !journal.service_task_id)
-    throw new Error("journal is not safely resumable");
-  process.exit(await poll(journal.service_task_id, journal));
+  if (recovered.status !== "RECONCILED" || !recovered.service_task_id)
+    throw new Error("WoodLedger does not contain a safely resumable remote task: " + JSON.stringify(recovered));
+  process.stdout.write(JSON.stringify({
+    status: "RESUMING_FROM_WOODLEDGER",
+    service_task_id: recovered.service_task_id,
+    source: recovered.source
+  }) + "\n");
+  process.exit(await poll(recovered.service_task_id));
 }
-let journal = {
-  task_id: TASK_ID, attempt_id: ATTEMPT_ID, idempotency_key: KEY,
-  phase: "CREATE_INTENT", remote_create_attempts: 1, created_at: new Date().toISOString()
-};
-await persist(journal);
+
+const discovery = await rpc("server/discover", {});
+if (!discovery.capabilities?.extensions?.["io.modelcontextprotocol/tasks"])
+  throw new Error("Tasks extension not advertised");
+
+// Commit Conductor intent before attempting the remote create call.
+const intent = ledger("begin");
+if (!["INTENT_RECORDED", "INTENT_ALREADY_RECORDED"].includes(intent.status))
+  throw new Error("unexpected create-intent result " + JSON.stringify(intent));
 try {
-  const discovery = await rpc("server/discover", {});
-  if (!discovery.capabilities?.extensions?.["io.modelcontextprotocol/tasks"])
-    throw new Error("Tasks extension not advertised");
   const created = await rpc("tools/call", {
     name: "modern_task",
-    arguments: { message: "EIS-G52:" + TASK_ID + " synthetic transport fault test" }
+    arguments: { message: "EIS-G53:" + TASK_ID + " synthetic ledger integration fault test" }
   });
   if (created.resultType !== "task" || typeof created.taskId !== "string" || !created.taskId)
     throw new Error("expected modern Tasks remote handle");
   if (created.taskId === TASK_ID) throw new Error("remote ID must differ from EIS task ID");
-  journal.phase = "REMOTE_ID_KNOWN";
-  journal.service_task_id = created.taskId;
-  await persist(journal);
-  process.exit(await poll(created.taskId, journal));
+  ledger("observe", { remoteId: created.taskId });
+  process.exit(await poll(created.taskId));
 } catch (error) {
-  journal.phase = "AMBIGUOUS_CREATE";
-  journal.create_error = String(error);
-  await persist(journal);
+  ledger("ambiguous", { reason: "MCP_CREATE_RESPONSE_LOST_OR_UNTRUSTWORTHY" });
   process.stdout.write(JSON.stringify({
-    status: "INCONCLUSIVE", reason: "CREATE_RESPONSE_LOST_OR_UNTRUSTWORTHY",
-    automatic_retry_permitted: false, remote_create_attempts: journal.remote_create_attempts
+    status: "INCONCLUSIVE",
+    reason: "CREATE_RESPONSE_LOST_OR_UNTRUSTWORTHY",
+    automatic_retry_permitted: false,
+    source: "WOODLEDGER",
+    error: String(error)
   }) + "\n");
   process.exit(20);
 }
