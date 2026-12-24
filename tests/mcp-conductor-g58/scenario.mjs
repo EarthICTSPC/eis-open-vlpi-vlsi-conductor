@@ -21,7 +21,7 @@ function start(cmd,args,env={}) {
 function waitReady(p,label) {
  return new Promise((ok,fail)=>{let b="";const t=setTimeout(()=>fail(Error(label+" startup timeout "+b)),8000);
  p.stdout.on("data",x=>{b+=x;if(b.includes("listening")){clearTimeout(t);ok();}});
- p.on("error",fail);p.on("close",c=>fail(Error(label+" exited "+c+" "+b));});
+ p.on("error",fail);p.on("close",c=>fail(Error(label+" exited "+c+" "+b)));});
 }
 function run(cmd,args) {
  return new Promise((ok,fail)=>{const p=spawn(cmd,args,{stdio:["ignore","pipe","pipe"]});let stdout="",stderr="";
@@ -66,13 +66,17 @@ function filteredArgs(name,candidates) {
  return out;
 }
 function fence(worker,token,key) {return {"com.earthictspc/eisFence":{taskId:TASK,attemptId:ATTEMPT,workerId:worker,token,epoch:token,idempotencyKey:key}};}
-async function callTool(worker,token,name,candidates,key) {
+async function callRawTool(worker,token,name,candidates,key) {
  const args=filteredArgs(name,candidates);
  const r=await rpc("tools/call",{name,arguments:args,_meta:fence(worker,token,key)});
- if(r.status!==200)throw Error(name+" HTTP "+r.status+" "+stringify(r.body));
- if(r.body.error)throw Error(name+" JSON-RPC error "+stringify(r.body.error));
- if(r.body.result?.isError)throw Error(name+" tool error "+stringify(payloadOf(r)));
  return {http:r.status,body:r.body,output:payloadOf(r),raw:r.raw,sha256:crypto.createHash("sha256").update(r.raw).digest("hex")};
+}
+async function callTool(worker,token,name,candidates,key) {
+ const r=await callRawTool(worker,token,name,candidates,key);
+ if(r.http!==200)throw Error(name+" HTTP "+r.http+" "+stringify(r.body));
+ if(r.body.error)throw Error(name+" JSON-RPC error "+stringify(r.body.error));
+ if(r.body.result?.isError)throw Error(name+" tool error "+stringify(r.output));
+ return r;
 }
 function recordArray(v) {
  if(Array.isArray(v))return v;
@@ -119,8 +123,8 @@ try {
  const rel=await release("bootstrap",1);if(rel.status!=="RELEASED")throw Error("Bootstrap lease release failed");
  const a=await lease("worker-A",1400);if(a.status!=="ACQUIRED"||a.fencing_token!==2)throw Error("Worker A lease failed");
  const staleMarker=RUN+"_STALE_CREATE";
- const staleUpdate=callTool("worker-A",2,"write_record",{project:projectId,adminKey,resource:RESOURCE,method:"PATCH",id:String(createdId),body:{value:"STALE_UPDATE"}},"g58-stale-update");
- const staleCreate=callTool("worker-A",2,"write_record",{project:projectId,adminKey,resource:RESOURCE,method:"POST",body:{marker:staleMarker,value:"STALE_CREATE"}},"g58-stale-create");
+ const staleUpdate=callRawTool("worker-A",2,"write_record",{project:projectId,adminKey,resource:RESOURCE,method:"PATCH",id:String(createdId),body:{value:"STALE_UPDATE"}},"g58-stale-update");
+ const staleCreate=callRawTool("worker-A",2,"write_record",{project:projectId,adminKey,resource:RESOURCE,method:"POST",body:{marker:staleMarker,value:"STALE_CREATE"}},"g58-stale-create");
  let held=false;
  for(let i=0;i<200;i++){try{const lines=(await readFile(LOG,"utf8")).trim().split("\n").filter(Boolean).map(JSON.parse);held=lines.filter(x=>x.event==="REQUEST_HELD_BEFORE_AUTHORIZATION").length===2;}catch{}if(held)break;await new Promise(r=>setTimeout(r,25));}
  if(!held)throw Error("Both stale writes did not reach the proxy hold point");
