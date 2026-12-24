@@ -1,5 +1,7 @@
 """G5.4 concurrent lease/fencing adversarial tests (synthetic receiver)."""
+import json
 import os
+import shutil
 import tempfile
 import threading
 import unittest
@@ -14,6 +16,19 @@ class G54LeaseFencingTests(unittest.TestCase):
         self.key = "eis-g54-idempotency-001"
 
     def tearDown(self):
+        os.makedirs("g54-evidence", exist_ok=True)
+        state = inspect_lease_state(self.db, self.task)
+        stem = self.id().split(".")[-1]
+        shutil.copy2(self.db, os.path.join("g54-evidence", stem + ".sqlite"))
+        summary = {
+            "test": self.id(),
+            "chain": state["chain"],
+            "event_types": [event["event_type"] for event in state["events"]],
+            "remote_task": state["remote_task"],
+            "lease": state["lease"],
+        }
+        with open(os.path.join("g54-evidence", stem + ".json"), "w", encoding="utf-8") as f:
+            json.dump(summary, f, sort_keys=True, indent=2)
         self.tmp.cleanup()
 
     def test_two_workers_race_only_one_lease_granted(self):
