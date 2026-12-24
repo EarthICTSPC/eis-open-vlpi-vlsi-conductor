@@ -119,7 +119,7 @@ class G51RecoveryCustodyTests(unittest.TestCase):
         journal_path.write_text(json.dumps({
             "task_id": self.task_id, "attempt_id": self.attempt,
             "idempotency_key": self.key, "service_task_id": remote_id,
-        }) + "\\n")
+        }) + "\n")
         # Simulate process death: discard the in-memory state, reload the
         # journal bytes from disk, and open a fresh Conductor ledger object.
         journal = json.loads(journal_path.read_text())
