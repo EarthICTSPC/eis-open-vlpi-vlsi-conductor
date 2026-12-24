@@ -9,7 +9,7 @@ async function rpc(method,params={},fence=null){
  if(session)headers["Mcp-Session-Id"]=session;
  if(method==="tools/call")headers["Mcp-Name"]=params.name;
  const body={jsonrpc:"2.0",id:++id,method,params:{...params}};
- if(fence)body.params._meta={"com.earthictspc/eisFence":fence};
+ if(fence)body.params._meta={"io.modelcontextprotocol/protocolVersion":"2025-03-26","io.modelcontextprotocol/clientInfo":{name:"eis-g56-fence-proxy",version:"0.1.0"},"com.earthictspc/eisFence":fence};
  const r=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify(body),signal:AbortSignal.timeout(45000)});
  const sid=r.headers.get("mcp-session-id");if(sid)session=sid;
  const raw=await r.text();let j;try{j=JSON.parse(raw)}catch{throw Error("non-JSON MCP response "+r.status+" "+raw.slice(0,300));}
