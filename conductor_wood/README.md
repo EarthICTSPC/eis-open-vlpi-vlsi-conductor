@@ -41,3 +41,27 @@ HOTL identity/approval, closed tenancy, private data handling, or physical/paid
 execution.
 
 **Theory once. Engineering many times. Evidence every time.**
+
+
+## Specialist service result binding — G4
+
+The G4 synthetic adapter in `specialist_binding.py` binds a specialist sidecar and
+artifact manifest to a canonical task snapshot and the existing `WoodLedger`.
+It validates task/service/attempt/worker identity, explicit remote-to-EIS status
+mapping, scoped idempotency and input bindings. When artifact bytes are supplied,
+it independently recomputes SHA-256 and byte size before recording custody.
+
+A valid specialist submission is labelled `VALIDATED_FOR_EXAMINATION`, never
+EIS-accepted. Missing artifact bytes yield `INCONCLUSIVE`; mismatches or invalid
+records yield `REJECTED`. Remote service event sequence values are preserved
+separately from local Conductor ledger event IDs.
+
+Run the complete synthetic suite from this directory:
+
+```bash
+python run_g4_tests.py
+```
+
+This is not a live MCP transport adapter, production artifact downloader,
+distributed scheduler, signed ledger or release authority. See
+`research/architecture/EIS-G4-SPECIALIST-CONDUCTOR-INTEGRATION-001.md`.
