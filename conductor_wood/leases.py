@@ -151,7 +151,7 @@ def inspect_lease_state(database, task_id):
         db.close()
 
 
-def proxy_forward_transaction(database, task_id, worker_id, fencing_token, now_ms, request_id, forward):
+def proxy_forward_transaction(database, task_id, worker_id, fencing_token, fencing_epoch, idempotency_key, now_ms, request_id, forward):
     """Authorize a single MCP side effect and hold SQLite's write lock through forwarding.
 
     Lease takeover uses the same SQLite write lock. Thus a request cannot be
