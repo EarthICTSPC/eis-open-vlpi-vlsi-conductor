@@ -1,0 +1,441 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/task/eis-task-envelope.schema.json",
+  "title": "EIS Asynchronous Task Envelope",
+  "description": "Orchestration and provenance envelope for an EIS specialist-service task. Operational completion is not engineering acceptance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "task_contract",
+    "requester",
+    "specialist_service",
+    "created_at",
+    "inputs",
+    "requested_outputs",
+    "status",
+    "events",
+    "idempotency"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_contract": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "uri"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "requester": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "principal_id"
+      ],
+      "properties": {
+        "principal_id": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string"
+        }
+      }
+    },
+    "specialist_service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_id",
+        "interface_type"
+      ],
+      "properties": {
+        "service_id": {
+          "type": "string"
+        },
+        "interface_type": {
+          "enum": [
+            "mcp_native",
+            "adapter_mediated",
+            "http_api",
+            "queue_worker",
+            "human_lab",
+            "other"
+          ]
+        },
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "adapter_version": {
+          "type": "string"
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "protocol_revision": {
+          "type": "string"
+        }
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "deadline": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifactRef"
+      }
+    },
+    "requested_outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_type"
+        ],
+        "properties": {
+          "artifact_type": {
+            "type": "string"
+          },
+          "schema_uri": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "required": {
+            "type": "boolean",
+            "default": true
+          },
+          "acceptance_contract_ref": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task_id",
+          "required_status"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "required_status": {
+            "enum": [
+              "completed"
+            ]
+          }
+        }
+      }
+    },
+    "idempotency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "scope"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string"
+        },
+        "policy": {
+          "enum": [
+            "deduplicate",
+            "return_existing",
+            "reject_duplicate"
+          ]
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mcp_native": {
+          "type": "boolean"
+        },
+        "tasks_extension": {
+          "type": "boolean"
+        },
+        "polling": {
+          "type": "boolean"
+        },
+        "notifications": {
+          "type": "boolean"
+        },
+        "subscriptions": {
+          "type": "boolean"
+        },
+        "cancellation": {
+          "type": "boolean"
+        },
+        "durable_state": {
+          "type": "boolean"
+        },
+        "restart_recovery": {
+          "type": "boolean"
+        },
+        "artifact_delivery": {
+          "type": "boolean"
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "prepared",
+        "submitted",
+        "acknowledged",
+        "working",
+        "input_required",
+        "completed",
+        "failed",
+        "cancelled",
+        "expired",
+        "unknown"
+      ]
+    },
+    "remote_task_id": {
+      "type": "string"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "event_id",
+          "event_type",
+          "occurred_at"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "event_type": {
+            "enum": [
+              "prepared",
+              "submitted",
+              "acknowledged",
+              "working",
+              "progress",
+              "input_required",
+              "input_supplied",
+              "completed",
+              "failed",
+              "cancel_requested",
+              "cancelled",
+              "expired",
+              "reconciled",
+              "artifact_received"
+            ]
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actor_id": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "previous_event_sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "event_sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          }
+        }
+      }
+    },
+    "lease": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "worker_id": {
+          "type": "string"
+        },
+        "lease_expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "heartbeat_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifactRef"
+      }
+    },
+    "execution_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "result"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "partial",
+              "inconclusive",
+              "not_run"
+            ]
+          },
+          "tool": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "command": {
+            "type": "string"
+          },
+          "exit_code": {
+            "type": "integer"
+          },
+          "log_artifact_ref": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "engineering_disposition": {
+      "enum": [
+        "submitted_for_review",
+        "accepted",
+        "rejected",
+        "inconclusive",
+        "blocked",
+        "human_review_required"
+      ]
+    },
+    "validation_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "artifactRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_id",
+        "media_type",
+        "sha256"
+      ],
+      "properties": {
+        "artifact_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "media_type": {
+          "type": "string"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "uri": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "schema_uri": {
+          "type": "string",
+          "format": "uri-reference"
+        },
+        "source_commit": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
