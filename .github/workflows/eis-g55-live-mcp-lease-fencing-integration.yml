@@ -1,0 +1,55 @@
+name: EIS G5.5 live MCP lease and fencing integration
+on:
+  pull_request:
+    paths:
+      - "conductor_wood/g55_bridge.py"
+      - "conductor_wood/leases.py"
+      - "conductor_wood/recovery.py"
+      - "conductor_wood/ledger.py"
+      - "tests/mcp-conductor-g55/**"
+      - ".github/workflows/eis-g55-live-mcp-lease-fencing-integration.yml"
+  push:
+    branches:
+      - "research/eis-g55-live-mcp-lease-fencing-integration-001"
+    paths:
+      - "conductor_wood/g55_bridge.py"
+      - "conductor_wood/leases.py"
+      - "conductor_wood/recovery.py"
+      - "conductor_wood/ledger.py"
+      - "tests/mcp-conductor-g55/**"
+      - ".github/workflows/eis-g55-live-mcp-lease-fencing-integration.yml"
+permissions:
+  contents: read
+jobs:
+  live-mcp-fencing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24.22.1"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned G4 validator
+        run: python -m pip install jsonschema==4.25.1
+      - name: Run G5.5 live MCP transport and fencing race
+        run: node tests/mcp-conductor-g55/scenario.mjs
+      - name: Run G5.4 regression
+        working-directory: conductor_wood
+        run: python run_g54_tests.py
+      - name: Run G4 regression
+        working-directory: conductor_wood
+        run: python run_g4_tests.py
+      - name: Preserve G5.5 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-g55-live-mcp-lease-fencing-${{ github.sha }}
+          path: |
+            g55-evidence/
+            conductor_wood/g54-evidence/
+            conductor_wood/g4-evidence/
+          if-no-files-found: warn
+          retention-days: 90
