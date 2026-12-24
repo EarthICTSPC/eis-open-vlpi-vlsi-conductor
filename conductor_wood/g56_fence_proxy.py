@@ -45,8 +45,20 @@ class Handler(BaseHTTPRequestHandler):
             ledger.append("EIS_FENCE_PROXY_REJECTED",TASK,{"task_id":TASK,"request_id":rid,"decision":"REJECT","reason":"FENCE_METADATA_INVALID","fence":fence})
             self.send_json(403,rpc_error(rid,-32003,"EIS_FENCE_METADATA_INVALID")); return
         if fence["workerId"]=="worker-A":
-            with open(LOG_PATH,"a",encoding="utf-8") as log: log.write(json.dumps({"event":"REQUEST_HELD_BEFORE_AUTHORIZATION","worker":fence["workerId"],"token":fence["token"]})+"\n")
-            time.sleep(DELAY_MS/1000)
+            with open(LOG_PATH,"a",encoding="utf-8") as log: log.write(json.dumps({"event":"REQUEST_HELD_BEFORE_AUTHORIZATION","worker":fence["workerId"],"token":fence["token"]})+"\\n")
+            # Wait for a newer fencing token to be durably installed before revalidating A.
+            deadline=time.monotonic()+DELAY_MS/1000
+            takeover=False
+            while time.monotonic()<deadline:
+                check=sqlite3.connect(DB,timeout=5)
+                try:
+                    row=check.execute("SELECT fencing_token FROM lease_state WHERE task_id=?",(TASK,)).fetchone()
+                    takeover=bool(row and row[0]>fence["token"])
+                finally: check.close()
+                if takeover: break
+                time.sleep(0.05)
+            if not takeover:
+                self.send_json(504,rpc_error(rid,-32005,"FENCE_TAKEOVER_NOT_OBSERVED")); return
         def upstream():
             headers={k:v for k,v in self.headers.items() if k.lower() not in {"host","content-length","connection"}}
             req=urllib.request.Request(UPSTREAM,data=raw,headers=headers,method="POST")
