@@ -84,6 +84,8 @@ class TaskStore:
         with self.connection() as con:
             existing = con.execute("SELECT * FROM tasks WHERE idempotency_key=?", (key,)).fetchone()
             if existing:
+                if existing['operation'] != operation or existing['input_text'] != input_text:
+                    raise ValueError('idempotency_key_conflict')
                 return dict(existing), False
             task_id = 'EIS-' + uuid.uuid4().hex
             stamp = now()
