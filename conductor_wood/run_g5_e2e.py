@@ -30,22 +30,9 @@ def records_from_receipt(task, receipt, artifact):
     remote_id = receipt["service_task_id"]
     attempt_id = "g5-attempt-001"
     input_bindings = [{"artifact_id": INPUT["uri"], "sha256": INPUT["sha256"]}]
-    polls = receipt["polls"]
-    events = [{
-        "sequence": i + 1,
-        "event_id": f"mcp-task-poll-{i + 1}",
-        "event_type": "task.status",
-        "occurred_at": NOW,
-        "source": "service",
-        "detail": poll["status"],
-    } for i, poll in enumerate(polls)]
-    events.append({
-        "sequence": len(events) + 1,
-        "event_id": "mcp-task-completed",
-        "event_type": "task.completed",
-        "occurred_at": NOW,
-        "source": "service",
-    })
+    # The fixture exposes task state through polling, not a remote event log.
+    # Keep poll observations in the MCP receipt; do not fabricate service event IDs.
+    events = []
     binding = {
         "binding_id": "g5-binding-001",
         "version": "0.2.0",
