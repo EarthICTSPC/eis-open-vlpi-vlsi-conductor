@@ -1,6 +1,6 @@
 # EIS-VLPI-ATTENTION-BOUNDARY-MATRIX-001 v0.2.0
 
-Evidence-aware boundary matrix for conventional electronic attention versus the Tian PTC KKA prototype.
+Evidence-aware boundary matrix for conventional self-attention versus the Tian PTC KKA prototype.
 
 ## Source-pinned first fixture
 
@@ -14,7 +14,7 @@ Primary source: Tian et al., *Photonic transformer chip: interference is all you
 - UNKNOWN values must be null. A numeric zero is not a substitute for missing evidence.
 - The single-block KKA `n_mid_oe_eo=0` is a scope-limited DERIVED topology count: no intermediate O/E-to-E/O hop is described within the single KKA block. It does not generalize to cascaded blocks.
 - Final balanced detection remains an O/E output. Detector/TIA/ADC energy remains UNKNOWN.
-- The conventional electronic reference is deliberately unmapped until an identical workload and system boundary are frozen.
+- The conventional self-attention reference is deliberately unmapped until an identical workload and system boundary are frozen.
 - Both graphs contain the same power categories: electronic, E/O, optical, O/E, control, thermal hold, lock loop, calibration, and data movement. Unknown power remains null.
 - Energy per accepted result is emitted only when all power terms are known, the measurement window is pinned, accepted-results count is known, and the quality gate is PASS.
 - A matched boundary scope is mandatory. IO symmetry checks category presence, not equality of architecture-specific counts.
