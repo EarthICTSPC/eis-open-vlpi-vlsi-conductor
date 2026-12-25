@@ -1,0 +1,271 @@
+{
+  "provenance": {
+    "params_source": "source_pinned_plus_unknown",
+    "refinement_evidence_package": false,
+    "source_register": "research/vlpi-attention-boundary/tian-ptc-source-register.json",
+    "review_status": "PENDING_INDEPENDENT_GRAPH_REVIEW"
+  },
+  "measurement_window_s": {
+    "value": null,
+    "unit": "s",
+    "evidence_status": "UNKNOWN",
+    "source_pin": "",
+    "derivation": "No EIS workload measurement window pinned."
+  },
+  "conventional_reference": {
+    "name": "Conventional electronic self-attention reference",
+    "architecture": "ELECTRONIC_SELF_ATTENTION",
+    "boundary_scope": "one_attention_block_from_electrical_input_to_electrical_output_including_control_and_data_movement",
+    "n_eo_input": {
+      "value": null,
+      "unit": "channels",
+      "evidence_status": "UNKNOWN",
+      "source_pin": "",
+      "derivation": "Not pinned."
+    },
+    "n_oe_output": {
+      "value": null,
+      "unit": "channels",
+      "evidence_status": "UNKNOWN",
+      "source_pin": "",
+      "derivation": "Not pinned."
+    },
+    "n_mid_oe_eo": {
+      "value": null,
+      "unit": "events",
+      "evidence_status": "UNKNOWN",
+      "source_pin": "",
+      "derivation": "Not pinned."
+    },
+    "n_electronic_ops": {
+      "value": null,
+      "unit": "operations",
+      "evidence_status": "UNKNOWN",
+      "source_pin": "",
+      "derivation": "Not pinned."
+    },
+    "n_softmax_ops": {
+      "value": null,
+      "unit": "operations",
+      "evidence_status": "UNKNOWN",
+      "source_pin": "",
+      "derivation": "Not pinned."
+    },
+    "n_optical_interference_units": {
+      "value": null,
+      "unit": "units",
+      "evidence_status": "UNKNOWN",
+      "source_pin": "",
+      "derivation": "Not pinned."
+    },
+    "data_movement_bytes": {
+      "value": null,
+      "unit": "bytes",
+      "evidence_status": "UNKNOWN",
+      "source_pin": "",
+      "derivation": "Not pinned."
+    },
+    "accepted_results": {
+      "value": null,
+      "unit": "results",
+      "evidence_status": "UNKNOWN",
+      "source_pin": "",
+      "derivation": "No accepted-result count pinned."
+    },
+    "quality_gate_status": "NOT_ASSESSED",
+    "quality_gate_note": "Need same task, same inputs, same output contract and declared tolerance before comparing.",
+    "energy_components": {
+      "p_electronic_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_eo_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_optical_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_oe_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_control_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_thermal_hold_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_lock_loop_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_calibration_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_data_movement_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      }
+    }
+  },
+  "tian_kka_prototype": {
+    "name": "Tian PTC 10x1 KKA prototype",
+    "architecture": "SILICON_PHOTONIC_KKA_SINGLE_BLOCK",
+    "boundary_scope": "one_attention_block_from_electrical_input_to_electrical_output_including_control_and_data_movement",
+    "n_eo_input": {
+      "value": 11,
+      "unit": "modulated optical input streams",
+      "evidence_status": "DERIVED",
+      "source_pin": "DOI:10.1186/s43074-025-00182-7; PhotoniX 6, article 45 (2025); Fig. 1d; Principle and hardware architecture; Experimental measurements; version of record 2025-10-31; https://doi.org/10.1186/s43074-025-00182-7",
+      "derivation": "Figure 1d architecture describes M separately modulated A_i signals plus one separately modulated B signal; M=10 for the 10x1 prototype."
+    },
+    "n_oe_output": {
+      "value": 10,
+      "unit": "detected output channels",
+      "evidence_status": "DERIVED",
+      "source_pin": "DOI:10.1186/s43074-025-00182-7; PhotoniX 6, article 45 (2025); Fig. 1d; Principle and hardware architecture; Experimental measurements; version of record 2025-10-31; https://doi.org/10.1186/s43074-025-00182-7",
+      "derivation": "The 10x1 interference array produces M output signals; experimental section describes balanced detection of output optical signals."
+    },
+    "n_mid_oe_eo": {
+      "value": 0,
+      "unit": "intermediate O/E-to-E/O events",
+      "evidence_status": "DERIVED",
+      "source_pin": "DOI:10.1186/s43074-025-00182-7; PhotoniX 6, article 45 (2025); Fig. 1d; Principle and hardware architecture; Experimental measurements; version of record 2025-10-31; https://doi.org/10.1186/s43074-025-00182-7",
+      "derivation": "Scoped to the single described KKA block: no intermediate O/E-to-E/O hop is described between A_i/B interference and final output detection. Not a claim about cascaded multi-block systems."
+    },
+    "n_electronic_ops": {
+      "value": null,
+      "unit": "operations",
+      "evidence_status": "UNKNOWN",
+      "source_pin": "",
+      "derivation": "Not pinned."
+    },
+    "n_softmax_ops": {
+      "value": 0,
+      "unit": "operations",
+      "evidence_status": "SOURCE_REPORTED",
+      "source_pin": "DOI:10.1186/s43074-025-00182-7; PhotoniX 6, article 45 (2025); Fig. 1d; Principle and hardware architecture; Experimental measurements; version of record 2025-10-31; https://doi.org/10.1186/s43074-025-00182-7",
+      "derivation": "Paper states KKA omits the explicit SoftMax activation."
+    },
+    "n_optical_interference_units": {
+      "value": 10,
+      "unit": "physical interference units",
+      "evidence_status": "SOURCE_REPORTED",
+      "source_pin": "DOI:10.1186/s43074-025-00182-7; PhotoniX 6, article 45 (2025); Fig. 1d; Principle and hardware architecture; Experimental measurements; version of record 2025-10-31; https://doi.org/10.1186/s43074-025-00182-7",
+      "derivation": "Reported 10x1 optical interference unit array; not a workload operation count."
+    },
+    "data_movement_bytes": {
+      "value": null,
+      "unit": "bytes",
+      "evidence_status": "UNKNOWN",
+      "source_pin": "",
+      "derivation": "Not pinned."
+    },
+    "accepted_results": {
+      "value": null,
+      "unit": "results",
+      "evidence_status": "UNKNOWN",
+      "source_pin": "",
+      "derivation": "No accepted-result count pinned."
+    },
+    "quality_gate_status": "NOT_ASSESSED",
+    "quality_gate_note": "Paper reports 94% MNIST inference accuracy for its KKA-ViT demonstration and compares against an ideal KKA model; this is not a matched EIS baseline equivalence gate.",
+    "energy_components": {
+      "p_electronic_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_eo_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_optical_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_oe_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_control_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_thermal_hold_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_lock_loop_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_calibration_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      },
+      "p_data_movement_w": {
+        "value": null,
+        "unit": "W",
+        "evidence_status": "UNKNOWN",
+        "source_pin": "",
+        "derivation": "Not reported or pinned."
+      }
+    }
+  }
+}
