@@ -1,0 +1,41 @@
+name: EIS VLPI feasible-volume sweep
+
+on:
+  pull_request:
+    paths:
+      - "research/vlpi-feasible-volume/**"
+      - ".github/workflows/eis-vlpi-feasible-volume-sweep.yml"
+  push:
+    branches: [main]
+    paths:
+      - "research/vlpi-feasible-volume/**"
+      - ".github/workflows/eis-vlpi-feasible-volume-sweep.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Unit tests
+        working-directory: research/vlpi-feasible-volume
+        run: python -m unittest -v
+      - name: Execute explicit sensitivity scenario
+        working-directory: research/vlpi-feasible-volume
+        run: |
+          python eis_vlpi_sweep.py \
+            --kka-lock-loop-w 0.0 \
+            --lock-loop-evidence ASSUMPTION_PLACEHOLDER_NOT_MEASURED \
+            --output sweep-sidecar.json
+      - name: Upload sidecar
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-vlpi-feasible-volume-sweep
+          path: research/vlpi-feasible-volume/sweep-sidecar.json
+          if-no-files-found: error

@@ -9,6 +9,8 @@ on:
       - ".github/workflows/deploy-harness.yml"
       - ".github/workflows/execution-boundary-001.yml"
       - "docs/experiments/OPENLLM-GITHUB2VLPI-002-EXECUTION-BOUNDARY-001.md"
+      - "research/vlpi-feasible-volume/**"
+      - ".github/workflows/eis-vlpi-feasible-volume-sweep.yml"
 
 permissions:
   contents: read
@@ -67,3 +69,29 @@ jobs:
           grep -q 'FLY_API_TOKEN' .github/workflows/deploy-harness.yml
           grep -q 'FLY_APP_NAME' .github/workflows/deploy-harness.yml
           grep -q 'FLY_REGION' .github/workflows/deploy-harness.yml
+
+
+  vlpi-feasible-volume:
+    name: EIS VLPI feasible-volume Python tests and sensitivity sweep
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Run VLPI sweep unit tests
+        working-directory: research/vlpi-feasible-volume
+        run: python -m unittest -v
+      - name: Run explicit zero-lock-loop sensitivity scenario
+        working-directory: research/vlpi-feasible-volume
+        run: |
+          python eis_vlpi_sweep.py \
+            --kka-lock-loop-w 0.0 \
+            --lock-loop-evidence ASSUMPTION_PLACEHOLDER_NOT_MEASURED \
+            --output sweep-sidecar.json
+      - name: Upload VLPI sweep sidecar
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-vlpi-feasible-volume-sweep
+          path: research/vlpi-feasible-volume/sweep-sidecar.json
+          if-no-files-found: error
