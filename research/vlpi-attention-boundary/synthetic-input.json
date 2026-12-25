@@ -1,0 +1,19 @@
+{
+  "workload_id": "SYNTHETIC_FIXTURE_NOT_TIAN_MEASUREMENT",
+  "batch_items": 1,
+  "input_electrical_channels": 10,
+  "output_electrical_channels": 10,
+  "intermediate_optical_stages": 2,
+  "intermediate_detected_channels_per_stage": 8,
+  "softmax_elements": 64,
+  "softmax_ops_per_element": 5,
+  "electronic_softmax_energy_j_per_op": null,
+  "eo_energy_j_per_channel": null,
+  "oe_energy_j_per_channel": null,
+  "intermediate_remodulations": 4,
+  "remodulation_energy_j_per_channel": null,
+  "optical_compute_energy_j": null,
+  "electronic_control_energy_j": null,
+  "calibration_energy_j": null,
+  "evidence_label": "SYNTHETIC_FIXTURE_NOT_TIAN_MEASUREMENT"
+}

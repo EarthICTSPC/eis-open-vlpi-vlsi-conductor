@@ -1,0 +1,89 @@
+{
+  "artifact": "EIS-TIAN-PTC-TOPOLOGY-SOURCE-REGISTER-001",
+  "version": "0.1.0",
+  "primary_source": {
+    "title": "Photonic transformer chip: interference is all you need",
+    "authors": "Ye Tian et al.",
+    "journal": "PhotoniX 6, article 45 (2025)",
+    "published": "2025-10-31",
+    "doi": "10.1186/s43074-025-00182-7",
+    "url": "https://doi.org/10.1186/s43074-025-00182-7"
+  },
+  "source_pins": [
+    {
+      "claim": "KKA uses runtime-programmable optical interference and amplitude-phase coupling; explicit SoftMax activation is omitted.",
+      "location": "Principle and hardware architecture; discussion around Eqs. 1-2; Fig. 1c",
+      "status": "SOURCE_REPORTED"
+    },
+    {
+      "claim": "Prototype uses a 10x1 optical interference unit array.",
+      "location": "Abstract; Fig. 1d; experimental prototype description",
+      "status": "SOURCE_REPORTED"
+    },
+    {
+      "claim": "M separately modulated A_i signals and one modulated B(t) signal broadcast to M ports.",
+      "location": "Principle and hardware architecture; Fig. 1d",
+      "status": "SOURCE_REPORTED"
+    },
+    {
+      "claim": "Output optical signals are balanced-detected.",
+      "location": "Experimental measurements",
+      "status": "SOURCE_REPORTED"
+    },
+    {
+      "claim": "94% MNIST inference accuracy on 100 test samples; 10,000 attention matrix elements; mean experiment-predicted error 8.923e-4, SD 0.00613.",
+      "location": "Experimental results",
+      "status": "SOURCE_REPORTED",
+      "qualification": "Not an EIS workload or energy-per-accepted-result metric."
+    },
+    {
+      "claim": "Prototype energy efficiency reported as 7 TOPS/W at 5 GHz.",
+      "location": "Experimental results and public research release",
+      "status": "SOURCE_REPORTED",
+      "qualification": "Do not equate to complete system energy; exact numerator/denominator boundary must be confirmed before using as system power."
+    },
+    {
+      "claim": "Projected 512x512 scaling above 500 TOPS/W.",
+      "location": "Scaling discussion / theoretical projection",
+      "status": "PROJECTED_NOT_MEASURED",
+      "qualification": "Not a prototype measurement."
+    }
+  ],
+  "derived_counts": [
+    {
+      "name": "n_eo_input",
+      "value": 11,
+      "unit": "modulated optical input streams",
+      "derivation": "10 A_i streams plus one B(t) stream; M=10 for prototype."
+    },
+    {
+      "name": "n_oe_output",
+      "value": 10,
+      "unit": "detected output channels",
+      "derivation": "M output channels from 10x1 array; balanced detection described."
+    },
+    {
+      "name": "n_mid_oe_eo",
+      "value": 0,
+      "unit": "events",
+      "derivation": "Single-block graph has no described intermediate O/E-to-E/O hop; scope-limited derivation."
+    }
+  ],
+  "unknowns": [
+    "input driver/DAC/modulator energy",
+    "balanced detector/TIA/ADC energy",
+    "laser and coupling power at common system boundary",
+    "TEC/thermal hold power",
+    "lock-loop power",
+    "calibration energy",
+    "data movement",
+    "matched electronic baseline graph",
+    "EIS workload equivalence threshold",
+    "energy per accepted useful result"
+  ],
+  "warnings": [
+    "Do not infer zero total KKA energy from omission of SoftMax.",
+    "Do not infer zero conversion energy from optical-domain processing.",
+    "Do not apply prototype MNIST accuracy or TOPS/W directly to an EIS workload without a matched graph and boundary."
+  ]
+}

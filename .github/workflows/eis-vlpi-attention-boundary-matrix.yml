@@ -1,0 +1,39 @@
+name: EIS VLPI attention boundary matrix
+on:
+  pull_request:
+    paths:
+      - 'research/vlpi-feasible-volume/**'
+      - 'research/vlpi-attention-boundary/**'
+      - '.github/workflows/eis-vlpi-attention-boundary-matrix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  boundary-and-sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Existing sweep regression
+        working-directory: research/vlpi-feasible-volume
+        run: python -m unittest -v
+      - name: Boundary matrix tests
+        working-directory: research/vlpi-attention-boundary
+        run: python -m unittest -v
+      - name: Execute source-pinned boundary matrix
+        working-directory: research/vlpi-attention-boundary
+        run: python eis_attention_boundary.py --input-json tian-ptc-source-pinned.json --output boundary-sidecar.json --executed-in-ci
+      - name: Execute combined sweep and boundary sidecar
+        working-directory: research/vlpi-attention-boundary
+        run: |
+          PYTHONPATH=../vlpi-feasible-volume python sweep_bridge.py --kka-lock-loop-w 0.0 --boundary-input-json tian-ptc-source-pinned.json --output combined-sidecar.json
+      - name: Upload boundary and combined sidecars
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-vlpi-attention-boundary-matrix
+          path: |
+            research/vlpi-attention-boundary/boundary-sidecar.json
+            research/vlpi-attention-boundary/combined-sidecar.json
+          if-no-files-found: error
