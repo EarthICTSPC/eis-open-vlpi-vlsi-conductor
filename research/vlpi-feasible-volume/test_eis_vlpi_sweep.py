@@ -4,7 +4,7 @@ from eis_vlpi_sweep import Params, ClaimGuard, assert_no_claim_drift, run_matrix
 
 class SweepTests(unittest.TestCase):
     def test_missing_lock_loop_fails_closed(self):
-        with self.assertRaisesRegex(ValueError, "lock-loop"):
+        with self.assertRaisesRegex(ValueError, "lock_loop"):
             run_matrix(Params(), [])
 
     def test_explicit_zero_is_sensitivity_input(self):
