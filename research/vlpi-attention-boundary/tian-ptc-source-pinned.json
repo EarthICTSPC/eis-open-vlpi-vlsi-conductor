@@ -13,8 +13,8 @@
     "derivation": "No EIS workload measurement window pinned."
   },
   "conventional_reference": {
-    "name": "Conventional electronic self-attention reference",
-    "architecture": "ELECTRONIC_SELF_ATTENTION",
+    "name": "Conventional self-attention reference (graph not yet frozen)",
+    "architecture": "CONVENTIONAL_SELF_ATTENTION_REFERENCE_UNMAPPED",
     "boundary_scope": "one_attention_block_from_electrical_input_to_electrical_output_including_control_and_data_movement",
     "n_eo_input": {
       "value": null,
