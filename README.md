@@ -23,6 +23,10 @@ The chapters are:
 - [Tian 451 — Interference Is All You Need](docs/learning-path/tian/TIAN-451-INTERFERENCE-IS-ALL-YOU-NEED.md)
 - [Tian 501 — Postgraduate VLPI–VLSI Co-design](docs/learning-path/tian/TIAN-501-VLPI-VLSI-CODESIGN.md)
 
+## EIS Open Photonics Learning Path
+
+The [EIS Open Photonics Learning Path](docs/learning-path/eis-photonics/README.md) provides a GitHub-native 101/201/301/401 curriculum built around one continuous Mach–Zehnder interferometer project. It complements, rather than replaces, the Tian research-lineage learning path below.
+
 ## What is being disclosed?
 
 EIS is developing an open framework for physical computation in which the primary object is a **Replicable Unit (RU)**: a bounded, composable physical transformation with an explicit state model, contract, physical realization, verification path, and replication evidence.
