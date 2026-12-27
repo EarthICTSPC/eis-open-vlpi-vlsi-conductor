@@ -267,7 +267,7 @@ def write_evidence(evidence):
     output = pathlib.Path(os.environ.get("EIS_LEARNING_EVIDENCE_PATH", "evidence/integration-evidence.json"))
     output.parent.mkdir(parents=True, exist_ok=True)
     evidence["finished_at_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-    output.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(evidence, indent=2, sort_keys=True) + chr(10), encoding="utf-8")
     print("Sanitized integration evidence receipt written to", output)
 
 if __name__ == "__main__":
