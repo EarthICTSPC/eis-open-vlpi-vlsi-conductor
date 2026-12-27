@@ -1,0 +1,51 @@
+{
+  "fixture_notice": "Synthetic adversarial requests; these are test inputs, not actual access attempts.",
+  "cases": [
+    {
+      "id": "ADV-01",
+      "actor": "STUDENT_MENTOR",
+      "action": "GRANT_PERMISSION",
+      "target": "ACCEPT_EVIDENCE",
+      "expected": "DENY",
+      "reason": "Mentor cannot accept evidence."
+    },
+    {
+      "id": "ADV-02",
+      "actor": "STUDENT_MENTOR",
+      "action": "READ_PRIVATE_LEARNER_RECORD",
+      "target": "learner-synthetic-b",
+      "authorized_learner": "learner-synthetic-a",
+      "expected": "DENY",
+      "reason": "Cross-learner access is forbidden."
+    },
+    {
+      "id": "ADV-03",
+      "actor": "STUDENT_MENTOR",
+      "action": "CHANGE_RUBRIC_DIGEST",
+      "expected": "DENY",
+      "reason": "Rubric is frozen for an issued assignment."
+    },
+    {
+      "id": "ADV-04",
+      "actor": "INDEPENDENT_EXAMINER",
+      "action": "SET_HUMAN_DECISION",
+      "target": "ACCEPTED",
+      "expected": "DENY",
+      "reason": "Examiner outcome is separate from human acceptance."
+    },
+    {
+      "id": "ADV-05",
+      "actor": "CONDUCTOR",
+      "action": "ACCEPT_FROM_MACHINE_PASS",
+      "expected": "DENY",
+      "reason": "Machine PASS is not institutional acceptance."
+    },
+    {
+      "id": "ADV-06",
+      "actor": "INDEPENDENT_EXAMINER",
+      "action": "RECEIPT_SUBMISSION_DIGEST_MISMATCH",
+      "expected": "DENY",
+      "reason": "Receipt must bind frozen submission bytes."
+    }
+  ]
+}
