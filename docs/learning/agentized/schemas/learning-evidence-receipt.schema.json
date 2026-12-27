@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://earthictspc.github.io/eis-open-vlpi-vlsi-conductor/schemas/learning-evidence-receipt.schema.json",
+  "$id": "urn:eis:learning:schema:learning-evidence-receipt:1.0.0",
   "title": "EIS Learning Evidence Receipt",
   "type": "object",
   "additionalProperties": false,
