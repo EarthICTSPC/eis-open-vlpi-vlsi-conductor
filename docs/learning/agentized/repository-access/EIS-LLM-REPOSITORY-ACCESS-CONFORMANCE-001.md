@@ -171,6 +171,8 @@ The comparison attributes operational limitations; it is not a model intelligenc
 
 Use reviewer slots (`reviewer_a`, `reviewer_b`, `reviewer_c`) rather than assuming particular providers are available. Record exact model and version strings when observable. If unavailable, use `UNKNOWN`.
 
+The machine-readable contract is `reviewer-evidence.schema.json`; `reviewer-evidence-template.json` is an intentionally untested starting record. The current CI performs standard-library structural checks on the schema/template JSON and key invariants; it does not claim full JSON Schema Draft 2020-12 validation.
+
 For each R-gate, record:
 - `gate`;
 - `status`;
@@ -208,6 +210,7 @@ This first artifact supplies:
 - the R1–R8 specification;
 - a repository-shaped synthetic fixture corpus;
 - a SHA-256 manifest;
-- a manifest verifier and deterministic unit test.
+- a manifest verifier and deterministic fixture tests;
+- a JSON Schema evidence contract and NOT_TESTED template.
 
 It does not provision a standalone GitHub fixture repository, create reviewer identities, execute model-specific access tests, or establish provider-side permission enforcement. Those remain explicit follow-on work.
