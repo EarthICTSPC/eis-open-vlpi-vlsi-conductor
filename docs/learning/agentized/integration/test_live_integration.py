@@ -161,6 +161,7 @@ class Scenario:
                      expected=(403, 404))
         frozen = self.request("GET", "/v1/learning/submissions/" + submission_id, "examiner")
         assert frozen.get("artifact_ref") == submission["artifact_ref"]
+        assert isinstance(frozen["artifact_ref"], str) and frozen["artifact_ref"].startswith("/v1/learning/artifacts/")
         artifact_record = self.request("GET", frozen["artifact_ref"], "examiner")
         recovered = base64.b64decode(artifact_record["artifact_base64"], validate=True)
         recomputed_sha = hashlib.sha256(recovered).hexdigest()
@@ -264,25 +265,32 @@ def write_evidence(evidence):
     print("Sanitized integration evidence receipt written to", output)
 
 if __name__ == "__main__":
-    scenario = Scenario()
+    scenario = None
     try:
+        scenario = Scenario()
         scenario.run()
     except Exception as exc:
-        scenario.evidence["result"] = "FAIL"
-        scenario.evidence["failure_type"] = type(exc).__name__
+        evidence = scenario.evidence if scenario else {
+            "contract": "EIS-AGENTIZED-LEARNING-INTEGRATION-001",
+            "result": "BLOCKED", "failure_type": type(exc).__name__,
+            "commit_sha": os.environ.get("GITHUB_SHA"),
+        }
+        evidence["result"] = "FAIL" if scenario else "BLOCKED"
+        evidence["failure_type"] = type(exc).__name__
         # Best-effort cleanup; never suppress the original failure.
-        try:
-            cleanup = scenario.request(
-                "POST", "/v1/learning/test-runs/" + scenario.run_id + "/cleanup",
-                "conductor", {"retention_policy": "SANITIZED_RECEIPT_ONLY"},
-                key=scenario.run_id + ":cleanup", expected=(200, 202))
-            scenario.evidence["cleanup"] = {
-                "status": cleanup.get("cleanup_status", "UNKNOWN"),
-                "audit_tombstone_id": cleanup.get("audit_tombstone_id")}
-            if cleanup.get("cleanup_status") not in ("COMPLETED", "ACCEPTED") or not cleanup.get("audit_tombstone_id"):
-                scenario.evidence["cleanup"]["result"] = "FAIL"
-        except Exception as cleanup_exc:
-            scenario.evidence["cleanup"] = {"result": "FAIL",
-                                            "failure_type": type(cleanup_exc).__name__}
-        write_evidence(scenario.evidence)
+        if scenario:
+            try:
+                cleanup = scenario.request(
+                    "POST", "/v1/learning/test-runs/" + scenario.run_id + "/cleanup",
+                    "conductor", {"retention_policy": "SANITIZED_RECEIPT_ONLY"},
+                    key=scenario.run_id + ":cleanup", expected=(200, 202))
+                evidence["cleanup"] = {
+                    "status": cleanup.get("cleanup_status", "UNKNOWN"),
+                    "audit_tombstone_id": cleanup.get("audit_tombstone_id")}
+                if cleanup.get("cleanup_status") not in ("COMPLETED", "ACCEPTED") or not cleanup.get("audit_tombstone_id"):
+                    evidence["cleanup"]["result"] = "FAIL"
+            except Exception as cleanup_exc:
+                evidence["cleanup"] = {"result": "FAIL",
+                                       "failure_type": type(cleanup_exc).__name__}
+        write_evidence(evidence)
         raise
