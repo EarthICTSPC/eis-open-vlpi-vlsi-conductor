@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eis:learning:schema:mentor-assignment:1.0.0",
+  "title": "EIS Mentor Assignment Envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "assignment_id",
+    "task_id",
+    "curriculum_ref",
+    "rubric_ref",
+    "mentor_role",
+    "permissions",
+    "issued_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "assignment_id": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "curriculum_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "path",
+        "git_commit"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "git_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40,64}$"
+        }
+      }
+    },
+    "rubric_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rubric_id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "rubric_id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "objective_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "mentor_role": {
+      "const": "STUDENT_MENTOR"
+    },
+    "provider": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "model_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "READ_APPROVED_CURRICULUM",
+          "READ_THIS_ASSIGNMENT",
+          "WRITE_PRIVATE_FORMATIVE_NOTES",
+          "REQUEST_APPROVED_PRACTICE_TASK"
+        ]
+      }
+    },
+    "prohibited_actions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "CHANGE_CURRICULUM",
+          "CHANGE_RUBRIC",
+          "READ_OTHER_LEARNER_DATA",
+          "PUBLISH_LEARNER_WORK",
+          "ACCEPT_EVIDENCE",
+          "ISSUE_CREDENTIAL"
+        ]
+      }
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "learner_notice": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Must disclose AI identity, data use, human support and appeal route."
+    }
+  }
+}
