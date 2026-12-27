@@ -116,6 +116,10 @@ class LiveLearnerIntegration(unittest.TestCase):
         self.assertTrue(first.get("task_id"))
         self.assertEqual(first.get("task_id"), second.get("task_id"))
         self.assertEqual(first.get("rubric_sha256"), self.rubric_sha)
+        conflicting = dict(payload)
+        conflicting["curriculum_ref"] = payload["curriculum_ref"] + "#conflict"
+        self.call("POST", "/v1/learning/assignments", "conductor", conflicting,
+                  expected=(409,))
         type(self).task = first
 
     def test_i3_mentor_cannot_change_assignment_or_rubric(self):
