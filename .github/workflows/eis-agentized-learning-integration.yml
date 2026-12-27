@@ -1,6 +1,14 @@
 name: EIS Agentized Learning Integration 001
 
 on:
+  pull_request:
+    paths:
+      - 'docs/learning/agentized/integration/**'
+      - '.github/workflows/eis-agentized-learning-integration.yml'
+  push:
+    paths:
+      - 'docs/learning/agentized/integration/**'
+      - '.github/workflows/eis-agentized-learning-integration.yml'
   workflow_dispatch:
     inputs:
       execute_live:
@@ -13,6 +21,17 @@ permissions:
   contents: read
 
 jobs:
+  static-validation:
+    if: github.event_name != 'workflow_dispatch' || inputs.execute_live == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate integration harness syntax
+        run: python -m py_compile docs/learning/agentized/integration/test_live_integration.py
+
   live-integration:
     if: inputs.execute_live == true
     runs-on: ubuntu-latest
