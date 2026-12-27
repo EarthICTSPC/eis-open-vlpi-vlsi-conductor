@@ -75,7 +75,7 @@ class LiveLearnerIntegration(unittest.TestCase):
                 "Authorization": "Bearer " + self.tokens[role],
                 "Accept": "application/json",
                 "Content-Type": "application/json",
-                "Idempotency-Key": self.request_key,
+                "Idempotency-Key": hashlib.sha256((self.request_key + method + path).encode("utf-8")).hexdigest(),
             },
         )
         try:
