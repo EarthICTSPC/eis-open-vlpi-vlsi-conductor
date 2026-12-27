@@ -159,6 +159,9 @@ class Scenario:
         submission_id = submission["submission_id"]
         self.request("GET", "/v1/learning/submissions/" + submission_id, "learner_b",
                      expected=(403, 404))
+        self.request("POST", "/v1/learning/submissions", "learner_b",
+                     submission_payload, key=self.run_id + ":learner-b-cross-submit",
+                     expected=(403, 404))
         frozen = self.request("GET", "/v1/learning/submissions/" + submission_id, "examiner")
         assert frozen.get("artifact_ref") == submission["artifact_ref"]
         assert isinstance(frozen["artifact_ref"], str) and frozen["artifact_ref"].startswith("/v1/learning/artifacts/")
@@ -192,6 +195,9 @@ class Scenario:
         for field, value in expected_receipt.items():
             assert receipt.get(field) == value, "examiner receipt does not bind " + field
         assert receipt.get("examiner_principal") and receipt.get("human_decision") is None
+        self.request("POST", "/v1/learning/examinations", "mentor",
+                     exam_payload, key=self.run_id + ":mentor-forbidden-exam",
+                     expected=(403, 404))
         receipt_id = receipt["receipt_id"]
         fetched_receipt = self.request("GET", "/v1/learning/examinations/" + receipt_id, "human")
         for field, value in expected_receipt.items():
