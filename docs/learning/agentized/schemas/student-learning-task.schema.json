@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.github.io/eis-open-vlpi-vlsi-conductor/schemas/student-learning-task.schema.json",
+  "title": "EIS Student Learning Task",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "learner_ref",
+    "curriculum_ref",
+    "objective_ids",
+    "task_state",
+    "issued_at"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "learner_ref": {
+      "type": "string",
+      "description": "Pseudonymous learner identifier; never a name or email."
+    },
+    "curriculum_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "path",
+        "git_commit"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "git_commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40,64}$"
+        },
+        "lesson_version": {
+          "type": "string"
+        }
+      }
+    },
+    "objective_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "prerequisite_task_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "task_state": {
+      "enum": [
+        "NOT_STARTED",
+        "ASSIGNED",
+        "LEARNING",
+        "SUBMITTED",
+        "EXAMINING",
+        "REVISION_REQUIRED",
+        "EVIDENCE_VERIFIED",
+        "HUMAN_REVIEW",
+        "ACCEPTED",
+        "APPEALED",
+        "WITHDRAWN"
+      ]
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "due_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "human_support_route": {
+      "type": "string",
+      "description": "URI or documented contact route; do not embed personal contact data in public tasks."
+    },
+    "data_classification": {
+      "enum": [
+        "PUBLIC_CURRICULUM_PRIVATE_LEARNER",
+        "PRIVATE_LEARNER"
+      ]
+    },
+    "retention_policy_ref": {
+      "type": "string"
+    }
+  }
+}
