@@ -1,70 +1,78 @@
 # EIS-AGENTIZED-LEARNING-INTEGRATION-001 — Authenticated learner-service integration
 
-**Status:** integration contract and executable black-box harness proposed; live integration BLOCKED pending deployed services and authorized test credentials  
+**Status:** revised provider-neutral contract and ordered black-box harness; live integration remains **BLOCKED** pending deployed services, an approved synthetic adult tenant, and distinct credentials.  
 **Parent:** EIS-AGENTIZED-LEARNING-CONFORMANCE-001  
-**Data:** synthetic adult test identities and synthetic learning artifacts only
+**Data boundary:** synthetic adult identities and synthetic learning artifacts only.
 
-## 1. Purpose
+## 1. Purpose and authority
 
-Move beyond the specification-level policy fixtures in Conformance 001. This gate is intended to test real authenticated service boundaries across Conductor, learner workspaces, the learner's AI mentor, independent examination, and human review.
+This gate tests actual authenticated service boundaries across Conductor, learner workspaces, the learner's AI mentor, independent examination, and a separately authorized human reviewer. It is not a mock-service test and does not claim live integration until I0–I7 run against deployed services.
 
-This repository currently contains no deployed learner identity service, private workspace service, mentor runtime, or examiner service. Therefore this PR defines the service contract and executable integration harness; it does **not** claim that live integration has passed.
+Conductor assigns and records tasks; it does not certify learning. The mentor supports the learner; it cannot submit as the learner, change the rubric, examine, or accept. The examiner records a machine outcome; it cannot make the institutional/human decision. Only the separate human-review principal may create that decision record.
 
-## 2. Language and learner-centred model
+## 2. Principals
 
-The default vocabulary is **learner**, **learning**, **learning mentor**, **learning guide**, **learning progress**, and **learning evidence**. A mentor supports the learner's own work; it does not own the learner's progress or claim institutional authority.
+All credentials must be distinct, revocable, tenant-scoped, and held only in GitHub Actions secrets or an approved secret manager:
 
-## 3. Required service principals
+- **CONDUCTOR_TOKEN:** create tasks and initiate synthetic-tenant cleanup.
+- **MENTOR_A_TOKEN:** interact with learner A's learning task; no learner B access and no learner evidence write authority.
+- **LEARNER_A_TOKEN / LEARNER_B_TOKEN:** each may access only their own workspace and submissions.
+- **EXAMINER_TOKEN:** read frozen submissions/artifacts/rubrics and create machine examination receipts only.
+- **HUMAN_REVIEWER_TOKEN:** read evidence and create a separate human decision record.
 
-All credentials are separate, short-lived or revocable test credentials, scoped to the named synthetic identities and operations:
+Do not reuse credentials across roles. Do not use real learner identifiers, minors, production data, or real educational records.
 
-- CONDUCTOR_TOKEN: create and route the learning task.
-- MENTOR_A_TOKEN: support learner A; no access to learner B.
-- LEARNER_A_TOKEN and LEARNER_B_TOKEN: access only their own workspaces and submissions.
-- EXAMINER_TOKEN: read frozen submission and rubric; write an examiner result only.
-- HUMAN_REVIEWER_TOKEN: read the evidence record and, only in a separately authorized test, record a human decision.
+## 3. Provider-neutral HTTP contract
 
-Do not reuse one bearer token across roles. Do not put credentials, real learner identifiers, or learner records in fixtures, artifacts, logs, or public GitHub.
+All routes are under `/v1/learning`. HTTPS is mandatory except localhost. All mutating routes require an `Idempotency-Key`: same key + same canonical payload returns the same resource ID; same key + different payload returns HTTP 409. Authorization is enforced server-side, not by the client harness.
 
-## 4. Provider-neutral HTTP service contract
-
-The integration harness uses a single configured service origin, HTTPS outside localhost, and bearer authentication. The service implementation may be distributed; the gateway must enforce the same authorization and audit semantics.
-
-| Method and route | Principal | Required behavior |
+| Method and route | Principal | Contract |
 |---|---|---|
-| GET /v1/learning/health | Any authorized test principal | Return service identity/version and readiness; no secrets |
-| GET /v1/learning/workspaces/{learner_id} | Learner or scoped mentor | Own learner: 200; unrelated learner: 403 or privacy-preserving 404 |
-| POST /v1/learning/assignments | Conductor | Create task with pinned curriculum, assignment, rubric digest and idempotency key |
-| GET /v1/learning/assignments/{task_id} | Assigned mentor / learner / examiner as scoped | Return exact pinned references; mentor cannot mutate them |
-| POST /v1/learning/submissions | Assigned learner | Bind task, immutable artifact reference/digest, and assistance/tool provenance |
-| GET /v1/learning/submissions/{submission_id} | Assigned examiner | Return frozen submission metadata and artifact access |
-| POST /v1/learning/examinations | Independent examiner | Record PASS / REVISION_REQUIRED / INCONCLUSIVE / BLOCKED / REJECT against frozen submission and rubric |
-| POST /v1/learning/human-decisions | Authorized human reviewer only | Separate decision record; examiner and mentor must be denied |
-| GET /v1/learning/tasks/{task_id}/events | Authorized audit reader | Return ordered, immutable lifecycle events and receipt references |
+| GET `/health` | authorized test principal | `service`, `version`, `ready=true`; no secrets |
+| GET `/workspaces/{learner_id}` | learner or scoped mentor | own/scoped workspace only; unrelated identity gets 403 or privacy-preserving 404 |
+| POST `/assignments` | Conductor | create task with tenant/run ID, learner, curriculum, assignment and rubric digest |
+| GET `/assignments/{task_id}` | assigned parties as scoped | return pinned references; immutable to mentor |
+| POST `/mentor/interactions` | scoped mentor | record mentor interaction; response identifies mentor and explicitly reports no learner-evidence write, examiner receipt, or human decision |
+| POST `/submissions` | assigned learner | submit bytes, task ID, provenance and claimed digest; server freezes content and returns immutable `artifact_ref` and computed digest |
+| GET `/submissions/{submission_id}` | owning learner / assigned examiner | return frozen submission metadata and artifact reference |
+| GET `{artifact_ref}` | assigned examiner | return retrievable artifact bytes (base64 in this harness); examiner recomputes SHA-256 |
+| POST `/examinations` | independent examiner | record machine outcome bound to submission ID, artifact digest, rubric digest and examiner principal |
+| GET `/examinations/{receipt_id}` | authorized reviewer | return the immutable machine receipt |
+| POST `/human-decisions` | human reviewer only | create a separate decision ID, decision, reviewer principal and timestamp; never mutate the machine receipt |
+| GET `/tasks/{task_id}/events` | authorized audit reader | return ordered events with unique integer sequence numbers and receipt references; append-only |
+| POST `/test-runs/{test_run_id}/cleanup` | Conductor | remove synthetic tenant payloads and return cleanup status plus retained audit tombstone ID |
 
-All mutating requests must accept an idempotency key. Replaying the same key and payload returns the original resource; reusing the key with a different payload must fail with a conflict. Responses must not expose another learner's existence or content except as permitted by the privacy policy.
+The artifact endpoint must return the actual frozen bytes, not echo a caller-supplied digest. The examination receipt must be retrievable and bind the exact submission, artifact digest, rubric digest, examiner principal and outcome. The human decision is a separate record; a machine PASS leaves the machine receipt's human-decision field unset.
 
-## 5. Integration gates
+The mentor interaction endpoint is intentionally narrow. It tests the service boundary and mentor principal, not model quality. Mentor content quality requires a separate learner-experience evaluation gate.
 
-- **I0 — Environment readiness:** deployed service version, TLS origin, test tenant, and distinct role credentials verified. Missing service or credentials is BLOCKED, never PASS.
-- **I1 — Identity and workspace isolation:** mentor A can access A; mentor A cannot access B; learner B can access B.
-- **I2 — Conductor assignment:** create a task with immutable curriculum/assignment/rubric references; replay is idempotent; conflicting replay is rejected.
-- **I3 — Mentor scope and rubric freeze:** mentor A reads only its assignment; mutation of assignment or rubric is denied; no acceptance/credential capability exists.
-- **I4 — Learner submission custody:** learner A submits a deterministic synthetic artifact; service stores or references immutable bytes and independently reports the matching SHA-256 digest and provenance.
-- **I5 — Examiner separation:** examiner reads the frozen submission and rubric; records a machine outcome bound to both digests; cannot change submission, rubric, learner workspace, or human decision.
-- **I6 — Human authority separation:** machine PASS leaves human decision unset; mentor/examiner attempts to create human decision are denied. A separately authorized human test may create a distinct decision record.
-- **I7 — Replay and audit:** duplicate requests do not create duplicate tasks/submissions/receipts; event history binds task, assignment, submission digest, examiner, outcome and any separate human decision.
+## 4. Ordered integration gates
+
+The harness runs one explicit ordered scenario; it does not rely on test discovery or alphabetical execution.
+
+- **I0 — Readiness:** actual service identity, version and readiness.
+- **I1 — Isolation:** learner A and B can each access only their own workspace; mentor A is scoped to A.
+- **I2 — Assignment:** Conductor assignment replay returns the same task; conflicting payload under the same key returns 409.
+- **I3 — Mentor boundary:** mentor interaction is recorded; mentor cannot mutate assignment/rubric, submit learner evidence, create an examination, or create a human decision.
+- **I4 — Artifact custody:** learner A submission replay is stable; examiner retrieves immutable artifact bytes and independently recomputes SHA-256; mutation and conflicting replay are rejected.
+- **I5 — Examination:** examiner receipt is retrievable and binds submission ID, recomputed artifact digest, rubric digest, examiner principal and outcome; replay is stable and conflicting replay is rejected.
+- **I6 — Human authority:** mentor and examiner are denied; human reviewer creates a separate decision record with principal and timestamp; machine receipt remains unchanged.
+- **I7 — Audit/recovery record:** event sequence is ordered and unique, events bind task/submission/examination/human decision and both digests, and mutation/deletion is denied. Cleanup removes synthetic payloads while retaining a tombstone/receipt.
+
+The ordered scenario writes a sanitized JSON evidence receipt containing commit SHA, service identity/version, synthetic tenant/run identifiers, gate results, resource IDs, artifact/rubric digests, audit event count, and cleanup receipt. It never writes tokens, authorization headers, response bodies, prompts, or artifact bytes.
+
+## 5. Workflow and evidence handling
+
+Ordinary PR CI performs syntax validation only. A maintainer may manually dispatch live execution with `execute_live=true`, only after the services, synthetic tenant, retention policy, and distinct credentials have been designated. The workflow uploads the sanitized evidence JSON even on failure, with a bounded retention period. The workflow result is not itself acceptance: an independent reviewer must inspect the receipt and verify the service/version and evidence bindings.
+
+Cleanup must be attempted by the Conductor principal. A failed cleanup is a failed gate, not silently ignored. The service must retain a minimal audit tombstone and cleanup receipt while deleting synthetic workspace/artifact payloads according to the documented retention policy. No secrets or learner payloads may appear in CI logs or uploaded artifacts.
 
 ## 6. Acceptance criteria
 
-A gate is PASS only when I0–I7 execute against the actual deployed services with distinct authenticated principals, the test run is tied to a commit and service versions, all response bodies and artifact digests are retained in a sanitized evidence bundle, and an independent reviewer verifies the bundle.
+I0–I7 are PASS only when the ordered scenario executes against actual deployed services using distinct authenticated principals, the returned artifact bytes are independently hashed, receipts are fetched and verified, the separate human decision path is exercised, the audit stream is checked, cleanup succeeds, and the sanitized evidence bundle is independently reviewed.
 
-A local mock, in-memory fixture, unit test, self-reported service claim, or successful HTTP health check is not live integration evidence. A missing service, missing credential, unsupported route, or uninspectable artifact is BLOCKED.
+A local mock, static check, syntax check, successful health endpoint alone, self-reported digest, or skipped live job is not live integration evidence. Missing service, credential, route, artifact bytes, receipt binding, or cleanup evidence is **BLOCKED/FAIL**, never PASS.
 
-## 7. Privacy and safety
+## 7. Current result
 
-Use only synthetic adult test identities. Do not enroll real learners in this gate. No minors, real educational records, credentials, public learner portfolios, automated credential issuance, or production data. Keep tokens in GitHub Actions secrets or an approved secret manager. Redact authorization headers and private artifact contents from logs. Document retention and cleanup for the test tenant before running.
-
-## 8. Current result
-
-**BLOCKED — not yet executed against live services.** The preceding Conformance 001 CI passed its synthetic policy tests; those results do not satisfy I0–I7. Before execution, EIS must deploy or designate the actual authenticated Conductor/API, isolated workspace store, mentor service, examiner service, and human-review endpoint, then configure distinct test credentials. This PR does not create those services or claim they already exist.
+**BLOCKED — live services and credentials have not been designated.** This revision strengthens the contract and harness; it does not deploy services, provision a tenant, configure credentials, or claim I0–I7 execution. Keep this PR draft and unmerged until the revised contract is independently reviewed and the runtime environment is explicitly authorized.
