@@ -23,9 +23,12 @@ The chapters are:
 - [Tian 451 — Interference Is All You Need](docs/learning-path/tian/TIAN-451-INTERFERENCE-IS-ALL-YOU-NEED.md)
 - [Tian 501 — Postgraduate VLPI–VLSI Co-design](docs/learning-path/tian/TIAN-501-VLPI-VLSI-CODESIGN.md)
 
-## EIS Open Photonics Learning Path
+## EIS Open Learning Paths
 
-The [EIS Open Photonics Learning Path](docs/learning-path/eis-photonics/README.md) provides a GitHub-native 101/201/301/401 curriculum built around one continuous Mach–Zehnder interferometer project. It complements, rather than replaces, the Tian research-lineage learning path below.
+- [EIS Open Photonics Learning Path](docs/learning-path/eis-photonics/README.md): a GitHub-native 101/201/301/401 path built around one continuous Mach–Zehnder interferometer project.
+- [EIS Conductor Makers Learning Path](docs/learning-path/eis-makers/README.md): a parallel Maker 101/201/301/401 path for GitHub, engineering tools, Python, CI, MCP, Conductor workflows, artifact custody, and evidence.
+
+The paths meet in a common MZI maker project. Photonics specialists establish the physical meaning and constraints; makers turn approved intent into reproducible engineering artifacts. Both paths complement, rather than replace, the Tian research-lineage learning path below.
 
 ## What is being disclosed?
 
