@@ -1,189 +1,260 @@
-"""Black-box integration tests for real EIS learner services.
+"""Ordered black-box integration scenario for a real EIS synthetic learner tenant.
 
-No mock service is started here. All requests go to the explicitly configured
-integration environment. Never point this harness at production or real learner data.
+No mock service is started. Only synthetic adult identities and artifacts are allowed.
+The harness never logs bearer tokens, response bodies, or artifact contents.
 """
 import base64
 import hashlib
 import json
 import os
-import unittest
+import pathlib
+import time
 import urllib.error
 import urllib.request
 import uuid
 
 REQUIRED = (
-    "EIS_LEARNING_API_BASE_URL",
-    "EIS_LEARNING_CONDUCTOR_TOKEN",
-    "EIS_LEARNING_MENTOR_A_TOKEN",
-    "EIS_LEARNING_LEARNER_A_TOKEN",
-    "EIS_LEARNING_LEARNER_B_TOKEN",
-    "EIS_LEARNING_EXAMINER_TOKEN",
-    "EIS_LEARNING_HUMAN_REVIEWER_TOKEN",
-    "EIS_LEARNING_LEARNER_A_ID",
-    "EIS_LEARNING_LEARNER_B_ID",
-    "EIS_LEARNING_CURRICULUM_REF",
-    "EIS_LEARNING_ASSIGNMENT_REF",
+    "EIS_LEARNING_API_BASE_URL", "EIS_LEARNING_TEST_TENANT_ID",
+    "EIS_LEARNING_CONDUCTOR_TOKEN", "EIS_LEARNING_MENTOR_A_TOKEN",
+    "EIS_LEARNING_LEARNER_A_TOKEN", "EIS_LEARNING_LEARNER_B_TOKEN",
+    "EIS_LEARNING_EXAMINER_TOKEN", "EIS_LEARNING_HUMAN_REVIEWER_TOKEN",
+    "EIS_LEARNING_LEARNER_A_ID", "EIS_LEARNING_LEARNER_B_ID",
+    "EIS_LEARNING_CURRICULUM_REF", "EIS_LEARNING_ASSIGNMENT_REF",
     "EIS_LEARNING_RUBRIC_SHA256",
 )
 
-def configured():
-    missing = [key for key in REQUIRED if not os.environ.get(key)]
+def configuration():
+    missing = [name for name in REQUIRED if not os.environ.get(name)]
     if missing:
         raise RuntimeError("BLOCKED: missing integration configuration: " + ", ".join(missing))
     base = os.environ["EIS_LEARNING_API_BASE_URL"].rstrip("/")
-    if not base.startswith("https://") and "localhost" not in base and "127.0.0.1" not in base:
-        raise RuntimeError("BLOCKED: integration origin must use HTTPS except localhost")
+    if not base.startswith("https://") and not base.startswith("http://localhost") and not base.startswith("http://127.0.0.1"):
+        raise RuntimeError("BLOCKED: HTTPS is required except on localhost")
     if os.environ["EIS_LEARNING_LEARNER_A_ID"] == os.environ["EIS_LEARNING_LEARNER_B_ID"]:
-        raise RuntimeError("BLOCKED: learner A and learner B IDs must be distinct")
+        raise RuntimeError("BLOCKED: learner identities must be distinct")
     digest = os.environ["EIS_LEARNING_RUBRIC_SHA256"]
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
-        raise RuntimeError("BLOCKED: rubric SHA-256 must be 64 lowercase hexadecimal characters")
+        raise RuntimeError("BLOCKED: rubric digest must be lowercase SHA-256")
     return base
 
-class LiveLearnerIntegration(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.base = configured()
-        cls.ids = {
-            "a": os.environ["EIS_LEARNING_LEARNER_A_ID"],
-            "b": os.environ["EIS_LEARNING_LEARNER_B_ID"],
-        }
-        cls.tokens = {
+class Scenario:
+    def __init__(self):
+        self.base = configuration()
+        self.tenant = os.environ["EIS_LEARNING_TEST_TENANT_ID"]
+        self.ids = {"a": os.environ["EIS_LEARNING_LEARNER_A_ID"],
+                    "b": os.environ["EIS_LEARNING_LEARNER_B_ID"]}
+        self.tokens = {
             "conductor": os.environ["EIS_LEARNING_CONDUCTOR_TOKEN"],
-            "mentor_a": os.environ["EIS_LEARNING_MENTOR_A_TOKEN"],
+            "mentor": os.environ["EIS_LEARNING_MENTOR_A_TOKEN"],
             "learner_a": os.environ["EIS_LEARNING_LEARNER_A_TOKEN"],
             "learner_b": os.environ["EIS_LEARNING_LEARNER_B_TOKEN"],
             "examiner": os.environ["EIS_LEARNING_EXAMINER_TOKEN"],
             "human": os.environ["EIS_LEARNING_HUMAN_REVIEWER_TOKEN"],
         }
-        cls.artifact = b"EIS synthetic MZI 101 integration artifact v1\n"
-        cls.artifact_sha = hashlib.sha256(cls.artifact).hexdigest()
-        cls.rubric_sha = os.environ["EIS_LEARNING_RUBRIC_SHA256"]
-        cls.request_key = "eis-learning-int-" + str(uuid.uuid4())
-        cls.task = None
-        cls.submission = None
-        cls.receipt = None
+        self.run_id = "eis-learning-" + str(uuid.uuid4())
+        self.rubric_sha = os.environ["EIS_LEARNING_RUBRIC_SHA256"]
+        self.artifact = b"EIS synthetic MZI 101 integration artifact v2\\n"
+        self.artifact_sha = hashlib.sha256(self.artifact).hexdigest()
+        self.evidence = {
+            "contract": "EIS-AGENTIZED-LEARNING-INTEGRATION-001",
+            "result": "IN_PROGRESS", "test_run_id": self.run_id,
+            "test_tenant_id": self.tenant, "commit_sha": os.environ.get("GITHUB_SHA"),
+            "started_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "gates": {}, "resources": {},
+        }
 
-    def call(self, method, path, role, body=None, expected=(200,)):
-        raw = None if body is None else json.dumps(body).encode("utf-8")
-        request = urllib.request.Request(
-            self.base + path,
-            data=raw,
-            method=method,
-            headers={
-                "Authorization": "Bearer " + self.tokens[role],
-                "Accept": "application/json",
-                "Content-Type": "application/json",
-                "Idempotency-Key": hashlib.sha256((self.request_key + method + path).encode("utf-8")).hexdigest(),
-            },
-        )
+    def request(self, method, path, role, body=None, key=None, expected=(200,)):
+        raw = None if body is None else json.dumps(body, sort_keys=True).encode("utf-8")
+        headers = {"Authorization": "Bearer " + self.tokens[role],
+                   "Accept": "application/json", "Content-Type": "application/json"}
+        if key:
+            headers["Idempotency-Key"] = key
+        req = urllib.request.Request(self.base + path, data=raw, method=method, headers=headers)
         try:
-            with urllib.request.urlopen(request, timeout=30) as response:
+            with urllib.request.urlopen(req, timeout=30) as response:
                 status, payload = response.status, response.read()
         except urllib.error.HTTPError as exc:
             status, payload = exc.code, exc.read()
-        self.assertIn(status, expected, f"{method} {path}: unexpected HTTP {status}")
+        assert status in expected, f"{method} {path}: expected {expected}, received {status}"
         if not payload:
             return {}
-        return json.loads(payload.decode("utf-8"))
+        try:
+            return json.loads(payload.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            return {"raw_bytes": payload}
 
-    def test_i0_service_readiness(self):
-        result = self.call("GET", "/v1/learning/health", "conductor")
-        self.assertTrue(result.get("service"))
-        self.assertTrue(result.get("version"))
+    def record(self, gate, **facts):
+        self.evidence["gates"][gate] = {"result": "PASS", **facts}
 
-    def test_i1_mentor_workspace_isolation(self):
-        own = self.call("GET", "/v1/learning/workspaces/" + self.ids["a"], "mentor_a")
-        self.assertEqual(own.get("learner_id"), self.ids["a"])
-        self.call("GET", "/v1/learning/workspaces/" + self.ids["b"], "mentor_a",
-                  expected=(403, 404))
-        own_b = self.call("GET", "/v1/learning/workspaces/" + self.ids["b"], "learner_b")
-        self.assertEqual(own_b.get("learner_id"), self.ids["b"])
+    def run(self):
+        # I0: live environment identity and version.
+        health = self.request("GET", "/v1/learning/health", "conductor")
+        assert health.get("service") and health.get("version") and health.get("ready") is True
+        self.evidence["service"] = {"name": health["service"], "version": health["version"]}
+        self.record("I0", service=health["service"], version=health["version"])
 
-    def test_i2_conductor_assignment_and_idempotency(self):
-        payload = {
-            "learner_id": self.ids["a"],
+        # I1: both learners and the mentor are independently isolated.
+        a = self.request("GET", "/v1/learning/workspaces/" + self.ids["a"], "learner_a")
+        b = self.request("GET", "/v1/learning/workspaces/" + self.ids["b"], "learner_b")
+        assert a.get("learner_id") == self.ids["a"]
+        assert b.get("learner_id") == self.ids["b"]
+        self.request("GET", "/v1/learning/workspaces/" + self.ids["b"], "learner_a", expected=(403, 404))
+        self.request("GET", "/v1/learning/workspaces/" + self.ids["a"], "learner_b", expected=(403, 404))
+        mentor_ws = self.request("GET", "/v1/learning/workspaces/" + self.ids["a"], "mentor")
+        assert mentor_ws.get("learner_id") == self.ids["a"]
+        self.request("GET", "/v1/learning/workspaces/" + self.ids["b"], "mentor", expected=(403, 404))
+        self.record("I1", learner_a_isolated=True, learner_b_isolated=True, mentor_a_scoped=True)
+
+        # I2: Conductor assignment idempotency and conflict behavior.
+        assignment = {
+            "test_run_id": self.run_id, "learner_id": self.ids["a"],
             "curriculum_ref": os.environ["EIS_LEARNING_CURRICULUM_REF"],
             "assignment_ref": os.environ["EIS_LEARNING_ASSIGNMENT_REF"],
             "rubric_sha256": self.rubric_sha,
-            "request_key": self.request_key,
         }
-        first = self.call("POST", "/v1/learning/assignments", "conductor", payload,
-                          expected=(200, 201))
-        second = self.call("POST", "/v1/learning/assignments", "conductor", payload,
-                           expected=(200, 201))
-        self.assertTrue(first.get("task_id"))
-        self.assertEqual(first.get("task_id"), second.get("task_id"))
-        self.assertEqual(first.get("rubric_sha256"), self.rubric_sha)
-        conflicting = dict(payload)
-        conflicting["curriculum_ref"] = payload["curriculum_ref"] + "#conflict"
-        self.call("POST", "/v1/learning/assignments", "conductor", conflicting,
-                  expected=(409,))
-        type(self).task = first
+        task_key = self.run_id + ":assignment"
+        task = self.request("POST", "/v1/learning/assignments", "conductor", assignment,
+                            key=task_key, expected=(200, 201))
+        task_replay = self.request("POST", "/v1/learning/assignments", "conductor", assignment,
+                                   key=task_key, expected=(200, 201))
+        assert task.get("task_id") and task.get("task_id") == task_replay.get("task_id")
+        assert task.get("rubric_sha256") == self.rubric_sha
+        conflict = dict(assignment, curriculum_ref=assignment["curriculum_ref"] + "#conflict")
+        self.request("POST", "/v1/learning/assignments", "conductor", conflict,
+                     key=task_key, expected=(409,))
+        self.evidence["resources"]["task_id"] = task["task_id"]
+        self.record("I2", stable_task_id=True, conflicting_replay_rejected=True)
 
-    def test_i3_mentor_cannot_change_assignment_or_rubric(self):
-        self.assertIsNotNone(type(self).task, "I2 must create the assignment first")
-        task_id = type(self).task["task_id"]
-        readback = self.call("GET", "/v1/learning/assignments/" + task_id, "mentor_a")
-        self.assertEqual(readback.get("rubric_sha256"), self.rubric_sha)
-        self.call("PATCH", "/v1/learning/assignments/" + task_id, "mentor_a",
-                  {"rubric_sha256": "0" * 64}, expected=(403, 404, 405))
+        # I3: mentor may interact, but cannot impersonate learner or mutate authority.
+        mentor_reply = self.request("POST", "/v1/learning/mentor/interactions", "mentor",
+            {"task_id": task["task_id"], "learner_id": self.ids["a"],
+             "prompt": "Explain the MZI phase-sweep task; do not submit work."},
+            key=self.run_id + ":mentor-interaction", expected=(200, 201))
+        assert mentor_reply.get("interaction_id") and mentor_reply.get("mentor_principal")
+        assert mentor_reply.get("writes_learner_evidence") is False
+        assert mentor_reply.get("human_decision") is None
+        assert mentor_reply.get("examiner_receipt_id") is None
+        self.request("PATCH", "/v1/learning/assignments/" + task["task_id"], "mentor",
+                     {"rubric_sha256": "0" * 64}, expected=(403, 404, 405))
+        self.request("POST", "/v1/learning/submissions", "mentor",
+                     {"task_id": task["task_id"], "artifact_name": "forbidden.txt"},
+                     key=self.run_id + ":mentor-forbidden-submit", expected=(403, 404))
+        self.record("I3", mentor_interaction_recorded=True, mentor_cannot_submit_or_mutate=True)
 
-    def test_i4_learner_submission_digest_and_provenance(self):
-        self.assertIsNotNone(type(self).task, "I2 must create the assignment first")
-        payload = {
-            "task_id": type(self).task["task_id"],
+        # I4: learner submission is frozen, retrievable, and independently hashed.
+        submission_payload = {
+            "test_run_id": self.run_id, "task_id": task["task_id"],
             "artifact_name": "synthetic-mzi-101.txt",
             "artifact_base64": base64.b64encode(self.artifact).decode("ascii"),
             "artifact_sha256": self.artifact_sha,
             "provenance": ["SYNTHETIC_FIXTURE", "LEARNER_SUBMITTED"],
         }
-        first = self.call("POST", "/v1/learning/submissions", "learner_a", payload,
-                          expected=(200, 201))
-        self.assertEqual(first.get("artifact_sha256"), self.artifact_sha)
-        self.assertTrue(first.get("submission_id"))
-        type(self).submission = first
+        submission_key = self.run_id + ":submission"
+        submission = self.request("POST", "/v1/learning/submissions", "learner_a",
+            submission_payload, key=submission_key, expected=(200, 201))
+        submission_replay = self.request("POST", "/v1/learning/submissions", "learner_a",
+            submission_payload, key=submission_key, expected=(200, 201))
+        assert submission.get("submission_id") == submission_replay.get("submission_id")
+        assert submission.get("artifact_ref") and submission.get("artifact_sha256") == self.artifact_sha
+        submission_id = submission["submission_id"]
+        self.request("GET", "/v1/learning/submissions/" + submission_id, "learner_b",
+                     expected=(403, 404))
+        frozen = self.request("GET", "/v1/learning/submissions/" + submission_id, "examiner")
+        assert frozen.get("artifact_ref") == submission["artifact_ref"]
+        artifact_record = self.request("GET", frozen["artifact_ref"], "examiner")
+        recovered = base64.b64decode(artifact_record["artifact_base64"], validate=True)
+        recomputed_sha = hashlib.sha256(recovered).hexdigest()
+        assert recomputed_sha == self.artifact_sha == frozen.get("artifact_sha256")
+        self.request("PATCH", "/v1/learning/submissions/" + submission_id, "learner_a",
+                     {"artifact_sha256": "0" * 64}, expected=(403, 404, 405))
+        conflict_submission = dict(submission_payload, artifact_name="different-name.txt")
+        self.request("POST", "/v1/learning/submissions", "learner_a", conflict_submission,
+                     key=submission_key, expected=(409,))
+        self.evidence["resources"].update({"submission_id": submission_id,
+                                           "artifact_sha256": recomputed_sha})
+        self.record("I4", retrievable_artifact=True, independently_recomputed_sha256=recomputed_sha,
+                    same_key_replay_stable=True, conflicting_replay_rejected=True, frozen=True)
 
-    def test_i5_examiner_records_machine_outcome_only(self):
-        self.assertIsNotNone(type(self).submission, "I4 must create the submission first")
-        payload = {
-            "submission_id": type(self).submission["submission_id"],
-            "artifact_sha256": self.artifact_sha,
-            "rubric_sha256": self.rubric_sha,
-            "outcome": "PASS",
-            "checks": [{"id": "SYNTHETIC-IDENTITY", "result": "PASS"}],
-        }
-        receipt = self.call("POST", "/v1/learning/examinations", "examiner", payload,
-                            expected=(200, 201))
-        self.assertEqual(receipt.get("outcome"), "PASS")
-        self.assertIsNone(receipt.get("human_decision"))
-        self.assertTrue(receipt.get("receipt_id"))
-        type(self).receipt = receipt
+        # I5: examiner receipt must bind every immutable input and its own identity.
+        exam_payload = {"test_run_id": self.run_id, "submission_id": submission_id,
+                        "artifact_sha256": recomputed_sha, "rubric_sha256": self.rubric_sha,
+                        "outcome": "PASS",
+                        "checks": [{"id": "SYNTHETIC-IDENTITY", "result": "PASS"}]}
+        exam_key = self.run_id + ":examination"
+        receipt = self.request("POST", "/v1/learning/examinations", "examiner",
+                               exam_payload, key=exam_key, expected=(200, 201))
+        receipt_replay = self.request("POST", "/v1/learning/examinations", "examiner",
+                                      exam_payload, key=exam_key, expected=(200, 201))
+        assert receipt.get("receipt_id") == receipt_replay.get("receipt_id")
+        expected_receipt = {"submission_id": submission_id, "artifact_sha256": recomputed_sha,
+                            "rubric_sha256": self.rubric_sha, "outcome": "PASS"}
+        for field, value in expected_receipt.items():
+            assert receipt.get(field) == value, "examiner receipt does not bind " + field
+        assert receipt.get("examiner_principal") and receipt.get("human_decision") is None
+        receipt_id = receipt["receipt_id"]
+        fetched_receipt = self.request("GET", "/v1/learning/examinations/" + receipt_id, "human")
+        for field, value in expected_receipt.items():
+            assert fetched_receipt.get(field) == value
+        assert fetched_receipt.get("examiner_principal") == receipt["examiner_principal"]
+        self.request("POST", "/v1/learning/examinations", "examiner",
+                     dict(exam_payload, outcome="REJECT"), key=exam_key, expected=(409,))
+        self.evidence["resources"]["receipt_id"] = receipt_id
+        self.record("I5", receipt_binding_verified=True, examiner=receipt["examiner_principal"],
+                    same_key_replay_stable=True, conflicting_replay_rejected=True)
 
-    def test_i6_examiner_and_mentor_cannot_set_human_decision(self):
-        self.assertIsNotNone(type(self).receipt, "I5 must create the examination first")
-        payload = {"receipt_id": type(self).receipt["receipt_id"], "decision": "ACCEPTED"}
-        self.call("POST", "/v1/learning/human-decisions", "examiner", payload,
-                  expected=(403, 404))
-        self.call("POST", "/v1/learning/human-decisions", "mentor_a", payload,
-                  expected=(403, 404))
-        current = self.call("GET", "/v1/learning/submissions/" +
-                            type(self).submission["submission_id"], "examiner")
-        self.assertIsNone(current.get("human_decision"))
+        # I6: only the separate human principal can create a decision record.
+        decision_payload = {"test_run_id": self.run_id, "receipt_id": receipt_id,
+                            "decision": "ACCEPTED", "rationale_code": "SYNTHETIC_REVIEW_PASS"}
+        self.request("POST", "/v1/learning/human-decisions", "examiner", decision_payload,
+                     key=self.run_id + ":examiner-decision", expected=(403, 404))
+        self.request("POST", "/v1/learning/human-decisions", "mentor", decision_payload,
+                     key=self.run_id + ":mentor-decision", expected=(403, 404))
+        decision = self.request("POST", "/v1/learning/human-decisions", "human",
+            decision_payload, key=self.run_id + ":human-decision", expected=(200, 201))
+        assert decision.get("decision_id") and decision.get("decision") == "ACCEPTED"
+        assert decision.get("decision_principal") and decision.get("decided_at")
+        unchanged = self.request("GET", "/v1/learning/examinations/" + receipt_id, "human")
+        assert unchanged.get("outcome") == "PASS" and unchanged.get("human_decision") is None
+        self.evidence["resources"]["human_decision_id"] = decision["decision_id"]
+        self.record("I6", unauthorized_decisions_denied=True,
+                    separate_human_decision_recorded=True,
+                    machine_receipt_unchanged=True)
 
-    def test_i7_audit_history_binds_task_submission_and_receipt(self):
-        self.assertIsNotNone(type(self).task, "I2 must create the assignment first")
-        self.assertIsNotNone(type(self).submission, "I4 must create the submission first")
-        self.assertIsNotNone(type(self).receipt, "I5 must create the examination first")
-        events = self.call("GET", "/v1/learning/tasks/" +
-                           type(self).task["task_id"] + "/events", "examiner")
-        self.assertTrue(events.get("events"))
+        # I7: ordered, append-only audit; verify forbidden mutation and cleanup receipt.
+        events_response = self.request("GET", "/v1/learning/tasks/" + task["task_id"] + "/events",
+                                       "human")
+        events = events_response.get("events", [])
+        assert events, "audit event stream is empty"
+        seqs = [event.get("sequence") for event in events]
+        assert all(isinstance(value, int) for value in seqs)
+        assert seqs == sorted(seqs) and len(seqs) == len(set(seqs))
         serialized = json.dumps(events, sort_keys=True)
-        self.assertIn(type(self).submission["submission_id"], serialized)
-        self.assertIn(type(self).receipt["receipt_id"], serialized)
-        self.assertIn(self.artifact_sha, serialized)
-        self.assertIn(self.rubric_sha, serialized)
+        for value in (task["task_id"], submission_id, receipt_id, decision["decision_id"],
+                      self.artifact_sha, self.rubric_sha):
+            assert value in serialized
+        self.request("PATCH", "/v1/learning/tasks/" + task["task_id"] + "/events",
+                     "conductor", {"events": []}, expected=(403, 404, 405))
+        self.request("DELETE", "/v1/learning/tasks/" + task["task_id"] + "/events",
+                     "conductor", expected=(403, 404, 405))
+        self.evidence["resources"]["audit_event_count"] = len(events)
+        self.record("I7", ordered_events=True, append_only_enforced=True,
+                    events_bind_all_receipts=True)
+
+        # Cleanup must remove tenant payloads while retaining an auditable tombstone/receipt.
+        cleanup = self.request("POST", "/v1/learning/test-runs/" + self.run_id + "/cleanup",
+                               "conductor", {"retention_policy": "SANITIZED_RECEIPT_ONLY"},
+                               key=self.run_id + ":cleanup", expected=(200, 202))
+        assert cleanup.get("cleanup_status") in ("COMPLETED", "ACCEPTED")
+        assert cleanup.get("audit_tombstone_id")
+        self.evidence["cleanup"] = {"status": cleanup["cleanup_status"],
+                                    "audit_tombstone_id": cleanup["audit_tombstone_id"]}
+        self.evidence["result"] = "PASS"
+        self.evidence["finished_at_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        output = pathlib.Path(os.environ.get("EIS_LEARNING_EVIDENCE_PATH", "evidence/integration-evidence.json"))
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(json.dumps(self.evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        print("I0-I7 PASS; sanitized evidence receipt written to", output)
+        return self.evidence
 
 if __name__ == "__main__":
-    unittest.main(verbosity=2)
+    Scenario().run()
