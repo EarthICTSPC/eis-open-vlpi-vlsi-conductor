@@ -1,0 +1,31 @@
+name: EIS Agentized Learning Conformance
+
+on:
+  pull_request:
+    paths:
+      - "docs/learning/agentized/**"
+      - ".github/workflows/eis-agentized-learning-conformance.yml"
+  push:
+    branches:
+      - "research/eis-agentized-learning-conformance-001"
+    paths:
+      - "docs/learning/agentized/**"
+      - ".github/workflows/eis-agentized-learning-conformance.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-contract-tests:
+    name: Synthetic contract and boundary tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run standard-library conformance tests
+        run: python -m unittest discover -s docs/learning/agentized/conformance/tests -v
