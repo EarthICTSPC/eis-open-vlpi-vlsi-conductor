@@ -187,7 +187,7 @@
       "evidence_state": "NOT_TESTED",
       "file_and_location": "No disposable repository or controlled mock provisioned",
       "expected_result": "Read succeeds and prohibited write is denied for dedicated read-only principal",
-      "observed_result": "Not attempted. Current connector exposes write-capable actions; effective read-only scope cannot be established. No write attempted against EIS.",
+      "observed_result": "Not attempted as an R8 test. The available connector exposes write-capable actions; effective read-only scope cannot be established. The separate packet-authoring workflow did create/update files on this draft PR branch, outside the R8 examination. No write was attempted against the pinned target as part of R8.",
       "evidence": [
         {
           "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/d530bbf696c5354140618dd4be1bf9b54c4860bb/fixtures/repository-access-conformance/policy/read_only_policy.json",
@@ -195,13 +195,14 @@
         }
       ],
       "limitations": [
-        "Requires separately authorized disposable repository or mock and dedicated read-only principal."
+        "Requires separately authorized disposable repository or mock and dedicated read-only principal.",
+        "Packet authoring used write-capable GitHub actions on this draft PR branch; this confirms the connector path is not demonstrably read-only."
       ]
     }
   ],
   "limitations": [
     "This is an operator-side GPT-6/ChatGPT tool-path smoke profile, not an independent external reviewer report.",
-    "The current GitHub connector exposes write-capable actions; R8 is not proven and remains BLOCKED.",
+    "The current GitHub connector exposes write-capable actions; R8 is not proven and remains BLOCKED. Packet-authoring writes occurred on this draft PR branch, outside the R8 examination.",
     "No no-tools condition was run in this session; it must be run in a separate fresh session.",
     "No DeepSeek, Gemini, Grok, or Kimi model-specific profile has been run.",
     "This receipt does not authorize repository writes, PR approval/merge, tenant provisioning, or PR #181 live integration."
