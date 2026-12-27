@@ -12,7 +12,7 @@ This repository currently contains no deployed learner identity service, private
 
 ## 2. Language and learner-centred model
 
-Use **learner**, **learning**, **learning mentor**, **learning guide**, **learning progress**, and **learning evidence**. Avoid *teaching*, *teacher*, and *classroom* as default architectural terms. A mentor supports the learner's own work; it does not own the learner's progress or claim institutional authority.
+The default vocabulary is **learner**, **learning**, **learning mentor**, **learning guide**, **learning progress**, and **learning evidence**. A mentor supports the learner's own work; it does not own the learner's progress or claim institutional authority.
 
 ## 3. Required service principals
 
