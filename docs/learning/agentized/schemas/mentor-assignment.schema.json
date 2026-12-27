@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://earthictspc.github.io/eis-open-vlpi-vlsi-conductor/schemas/mentor-assignment.schema.json",
+  "$id": "urn:eis:learning:schema:mentor-assignment:1.0.0",
   "title": "EIS Mentor Assignment Envelope",
   "type": "object",
   "additionalProperties": false,
