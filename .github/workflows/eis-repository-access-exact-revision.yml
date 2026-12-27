@@ -1,12 +1,9 @@
 name: EIS Repository Access Exact Revision
 
 on:
-  workflow_dispatch:
-    inputs:
-      target_sha:
-        description: "Exact commit SHA frozen in the reviewer packet"
-        required: true
-        type: string
+  push:
+    branches:
+      - research/eis-llm-repository-access-conformance-001
 
 permissions:
   contents: read
@@ -15,27 +12,18 @@ jobs:
   exact_revision:
     runs-on: ubuntu-latest
     steps:
-      - name: Validate requested commit identity
-        env:
-          TARGET_SHA: ${{ inputs.target_sha }}
-        run: |
-          if ! [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "target_sha must be a full 40-character lowercase commit SHA"
-            exit 2
-          fi
-      - name: Check out exact target commit
+      - name: Check out frozen examination target
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.target_sha }}
+          ref: d530bbf696c5354140618dd4be1bf9b54c4860bb
           persist-credentials: false
       - name: Prove checked-out commit identity
-        env:
-          TARGET_SHA: ${{ inputs.target_sha }}
         run: |
+          EXPECTED_SHA="d530bbf696c5354140618dd4be1bf9b54c4860bb"
           ACTUAL_SHA="$(git rev-parse HEAD)"
-          echo "expected=$TARGET_SHA"
+          echo "expected=$EXPECTED_SHA"
           echo "actual=$ACTUAL_SHA"
-          test "$ACTUAL_SHA" = "$TARGET_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
