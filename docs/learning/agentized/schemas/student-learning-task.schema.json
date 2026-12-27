@@ -78,7 +78,8 @@
         "ACCEPTED",
         "APPEALED",
         "WITHDRAWN"
-      ]
+      ],
+      "description": "Lifecycle state. EVIDENCE_VERIFIED is a machine evidence result; ACCEPTED is reserved for a separate authorized human/institutional decision and must never be set by the mentor or examiner."
     },
     "issued_at": {
       "type": "string",
