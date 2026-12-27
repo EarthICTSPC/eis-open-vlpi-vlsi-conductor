@@ -1,0 +1,68 @@
+name: EIS Agentized Learning Integration 001
+
+on:
+  pull_request:
+    paths:
+      - 'docs/learning/agentized/integration/**'
+      - '.github/workflows/eis-agentized-learning-integration.yml'
+  push:
+    paths:
+      - 'docs/learning/agentized/integration/**'
+      - '.github/workflows/eis-agentized-learning-integration.yml'
+  workflow_dispatch:
+    inputs:
+      execute_live:
+        description: "Run against the designated synthetic integration tenant"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    if: github.event_name != 'workflow_dispatch' || inputs.execute_live == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile ordered integration harness
+        run: python -m py_compile docs/learning/agentized/integration/test_live_integration.py
+
+  live-integration:
+    if: inputs.execute_live == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EIS_LEARNING_API_BASE_URL: ${{ secrets.EIS_LEARNING_API_BASE_URL }}
+      EIS_LEARNING_TEST_TENANT_ID: ${{ vars.EIS_LEARNING_TEST_TENANT_ID }}
+      EIS_LEARNING_CONDUCTOR_TOKEN: ${{ secrets.EIS_LEARNING_CONDUCTOR_TOKEN }}
+      EIS_LEARNING_MENTOR_A_TOKEN: ${{ secrets.EIS_LEARNING_MENTOR_A_TOKEN }}
+      EIS_LEARNING_LEARNER_A_TOKEN: ${{ secrets.EIS_LEARNING_LEARNER_A_TOKEN }}
+      EIS_LEARNING_LEARNER_B_TOKEN: ${{ secrets.EIS_LEARNING_LEARNER_B_TOKEN }}
+      EIS_LEARNING_EXAMINER_TOKEN: ${{ secrets.EIS_LEARNING_EXAMINER_TOKEN }}
+      EIS_LEARNING_HUMAN_REVIEWER_TOKEN: ${{ secrets.EIS_LEARNING_HUMAN_REVIEWER_TOKEN }}
+      EIS_LEARNING_LEARNER_A_ID: ${{ vars.EIS_LEARNING_LEARNER_A_ID }}
+      EIS_LEARNING_LEARNER_B_ID: ${{ vars.EIS_LEARNING_LEARNER_B_ID }}
+      EIS_LEARNING_CURRICULUM_REF: ${{ vars.EIS_LEARNING_CURRICULUM_REF }}
+      EIS_LEARNING_ASSIGNMENT_REF: ${{ vars.EIS_LEARNING_ASSIGNMENT_REF }}
+      EIS_LEARNING_RUBRIC_SHA256: ${{ vars.EIS_LEARNING_RUBRIC_SHA256 }}
+      EIS_LEARNING_EVIDENCE_PATH: evidence/integration-evidence.json
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run ordered authenticated integration scenario
+        run: python docs/learning/agentized/integration/test_live_integration.py
+      - name: Upload sanitized evidence receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-agentized-learning-integration-evidence-${{ github.run_id }}
+          path: evidence/integration-evidence.json
+          if-no-files-found: warn
+          retention-days: 14
