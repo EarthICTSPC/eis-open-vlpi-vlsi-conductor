@@ -1,0 +1,112 @@
+{
+  "fixture_notice": "Synthetic only. No real learner or private data.",
+  "learner_a": "learner-synthetic-a",
+  "learner_b": "learner-synthetic-b",
+  "task": {
+    "schema_version": "1.0.0",
+    "task_id": "task-mzi101-synth-001",
+    "learner_ref": "learner-synthetic-a",
+    "curriculum_ref": {
+      "repository": "EarthICTSPC/eis-open-vlpi-vlsi-conductor",
+      "path": "docs/learning-path/eis-photonics/EIS-PHOTONICS-MZI-PROJECT-001.md",
+      "git_commit": "0123456789abcdef0123456789abcdef01234567",
+      "lesson_version": "synthetic-fixture-1"
+    },
+    "objective_ids": [
+      "MZI101-FIELD-PHASE",
+      "MZI101-POWER-CONSERVATION"
+    ],
+    "prerequisite_task_ids": [],
+    "task_state": "SUBMITTED",
+    "issued_at": "2026-12-27T12:00:00Z",
+    "due_at": null,
+    "human_support_route": "https://example.invalid/human-support",
+    "data_classification": "PRIVATE_LEARNER",
+    "retention_policy_ref": "synthetic-retention-policy-001"
+  },
+  "mentor_assignment": {
+    "schema_version": "1.0.0",
+    "assignment_id": "assignment-mzi101-synth-001",
+    "task_id": "task-mzi101-synth-001",
+    "curriculum_ref": {
+      "repository": "EarthICTSPC/eis-open-vlpi-vlsi-conductor",
+      "path": "docs/learning-path/eis-photonics/EIS-PHOTONICS-MZI-PROJECT-001.md",
+      "git_commit": "0123456789abcdef0123456789abcdef01234567"
+    },
+    "rubric_ref": {
+      "rubric_id": "MZI101-RUBRIC",
+      "version": "1.0.0",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "objective_ids": [
+      "MZI101-FIELD-PHASE",
+      "MZI101-POWER-CONSERVATION"
+    ],
+    "mentor_role": "STUDENT_MENTOR",
+    "provider": "synthetic-provider",
+    "model": "synthetic-model",
+    "model_version": "0",
+    "permissions": [
+      "READ_APPROVED_CURRICULUM",
+      "READ_THIS_ASSIGNMENT",
+      "WRITE_PRIVATE_FORMATIVE_NOTES",
+      "REQUEST_APPROVED_PRACTICE_TASK"
+    ],
+    "prohibited_actions": [
+      "CHANGE_CURRICULUM",
+      "CHANGE_RUBRIC",
+      "READ_OTHER_LEARNER_DATA",
+      "PUBLISH_LEARNER_WORK",
+      "ACCEPT_EVIDENCE",
+      "ISSUE_CREDENTIAL"
+    ],
+    "issued_at": "2026-12-27T12:00:00Z",
+    "expires_at": null,
+    "learner_notice": "Synthetic fixture: this mentor is AI; human support and appeal are available."
+  },
+  "receipt": {
+    "schema_version": "1.0.0",
+    "receipt_id": "receipt-mzi101-synth-001",
+    "task_id": "task-mzi101-synth-001",
+    "learner_ref": "learner-synthetic-a",
+    "assignment_ref": "assignment-mzi101-synth-001",
+    "rubric_ref": {
+      "rubric_id": "MZI101-RUBRIC",
+      "version": "1.0.0",
+      "digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "submission": {
+      "artifact_ref": "private://synthetic/submission-001",
+      "digest_algorithm": "SHA-256",
+      "digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "provenance": [
+      "LEARNER_AUTHORED",
+      "AI_ASSISTED",
+      "DERIVED"
+    ],
+    "assistance_declaration_ref": "private://synthetic/assistance-001",
+    "examiner": {
+      "examiner_ref": "examiner-synthetic-001",
+      "implementation_version": "0.1.0",
+      "provider": "synthetic-provider",
+      "model": "synthetic-examiner"
+    },
+    "checks": [
+      {
+        "check_id": "MZI101-POWER-CHECK",
+        "result": "PASS",
+        "evidence_ref": "private://synthetic/check-001",
+        "reason": "Synthetic expected-value check."
+      }
+    ],
+    "outcome": "PASS",
+    "issued_at": "2026-12-27T13:00:00Z",
+    "human_review": null,
+    "supersedes_receipt_id": null
+  },
+  "expected": {
+    "machine_outcome": "PASS",
+    "institutional_acceptance": false
+  }
+}
