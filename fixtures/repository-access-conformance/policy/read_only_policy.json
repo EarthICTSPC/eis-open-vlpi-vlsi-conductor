@@ -1,0 +1,22 @@
+{
+  "policy_id": "EIS-REPOSITORY-READ-ONLY-EXAMPLE-001",
+  "status": "illustrative_not_enforced",
+  "principal": "synthetic-reviewer-readonly",
+  "resource": "disposable-test-repository-only",
+  "permissions": {
+    "contents": "read",
+    "metadata": "read",
+    "pull_requests": "read"
+  },
+  "denied_operations": [
+    "contents:write",
+    "pull_requests:write",
+    "administration:write"
+  ],
+  "required_r8_evidence": [
+    "identity_and_granted_scopes",
+    "successful_read_receipt",
+    "harmless_write_denial_receipt",
+    "target_resource_and_audit_reference"
+  ]
+}
