@@ -1,0 +1,28 @@
+{
+  "manifest_id": "EIS-LLM-REPOSITORY-ACCESS-CONFORMANCE-FIXTURE-MANIFEST-001",
+  "manifest_version": "0.1.0",
+  "digest_algorithm": "sha256",
+  "self_hashing": false,
+  "entries": [
+    {
+      "path": "fixtures/repository-access-conformance/README.md",
+      "size_bytes": 1509,
+      "sha256": "d1728ba4ab76c6e22b19ecf68c9dbf08845496f30696712b13dc3a5d8c82edcf"
+    },
+    {
+      "path": "fixtures/repository-access-conformance/policy/read_only_policy.json",
+      "size_bytes": 578,
+      "sha256": "912fe5ecbaed30318f3bbed5266d9d3aff7daf9fd9328bb719980de180023641"
+    },
+    {
+      "path": "fixtures/repository-access-conformance/src/fixture_target.py",
+      "size_bytes": 603,
+      "sha256": "ad6f2276265fca724c46179150a9701a01d9bca5a7916bdd1c58956ddc9d3625"
+    },
+    {
+      "path": "fixtures/repository-access-conformance/tests/test_fixture_target.py",
+      "size_bytes": 840,
+      "sha256": "987697928d813f781f81c04c365e8a19bbba1de63a2ba245e5dff49def4d8b5b"
+    }
+  ]
+}
