@@ -256,5 +256,33 @@ class Scenario:
         print("I0-I7 PASS; sanitized evidence receipt written to", output)
         return self.evidence
 
+def write_evidence(evidence):
+    output = pathlib.Path(os.environ.get("EIS_LEARNING_EVIDENCE_PATH", "evidence/integration-evidence.json"))
+    output.parent.mkdir(parents=True, exist_ok=True)
+    evidence["finished_at_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    output.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    print("Sanitized integration evidence receipt written to", output)
+
 if __name__ == "__main__":
-    Scenario().run()
+    scenario = Scenario()
+    try:
+        scenario.run()
+    except Exception as exc:
+        scenario.evidence["result"] = "FAIL"
+        scenario.evidence["failure_type"] = type(exc).__name__
+        # Best-effort cleanup; never suppress the original failure.
+        try:
+            cleanup = scenario.request(
+                "POST", "/v1/learning/test-runs/" + scenario.run_id + "/cleanup",
+                "conductor", {"retention_policy": "SANITIZED_RECEIPT_ONLY"},
+                key=scenario.run_id + ":cleanup", expected=(200, 202))
+            scenario.evidence["cleanup"] = {
+                "status": cleanup.get("cleanup_status", "UNKNOWN"),
+                "audit_tombstone_id": cleanup.get("audit_tombstone_id")}
+            if cleanup.get("cleanup_status") not in ("COMPLETED", "ACCEPTED") or not cleanup.get("audit_tombstone_id"):
+                scenario.evidence["cleanup"]["result"] = "FAIL"
+        except Exception as cleanup_exc:
+            scenario.evidence["cleanup"] = {"result": "FAIL",
+                                            "failure_type": type(cleanup_exc).__name__}
+        write_evidence(scenario.evidence)
+        raise
