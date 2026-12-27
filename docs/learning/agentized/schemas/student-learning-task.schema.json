@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://earthictspc.github.io/eis-open-vlpi-vlsi-conductor/schemas/student-learning-task.schema.json",
+  "$id": "urn:eis:learning:schema:student-learning-task:1.0.0",
   "title": "EIS Student Learning Task",
   "type": "object",
   "additionalProperties": false,
