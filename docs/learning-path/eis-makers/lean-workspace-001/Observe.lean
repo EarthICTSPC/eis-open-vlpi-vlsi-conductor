@@ -1,3 +1,4 @@
 import Test
 
-#eval addOne 41
+def main : IO Unit := do
+  IO.println (addOne 41)
