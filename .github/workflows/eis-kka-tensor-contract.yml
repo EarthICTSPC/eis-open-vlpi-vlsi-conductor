@@ -1,0 +1,40 @@
+name: EIS KKA tensor operator isolated check
+
+on:
+  pull_request:
+    paths:
+      - "EISKKA/Scalar.lean"
+      - "EISKKA/TensorContract.lean"
+      - "docs/02-architecture/EIS-KKA-TENSOR-OPERATOR-CONTRACT-001.md"
+      - ".github/workflows/eis-kka-tensor-contract.yml"
+      - "lakefile.lean"
+      - "lake-manifest.json"
+      - "lean-toolchain"
+
+permissions:
+  contents: read
+
+jobs:
+  tensor-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Lean without building the default library
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+      - name: Build only the scalar dependency
+        run: lake build EISKKA.Scalar --wfail
+      - name: Typecheck tensor contract directly
+        run: lake env lean EISKKA/TensorContract.lean
+      - name: Reject unfinished proofs in the isolated contract
+        shell: bash
+        run: |
+          if grep -n -E '\\b(sorry|admit)\\b|^[[:space:]]*axiom[[:space:]]' EISKKA/TensorContract.lean; then
+            echo "Unfinished proof placeholder found."
+            exit 1
+          fi
