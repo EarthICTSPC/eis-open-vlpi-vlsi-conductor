@@ -3,7 +3,7 @@ import json
 import pathlib
 import unittest
 
-ROOT = pathlib.Path(__file__).resolve().parents[4]
+ROOT = pathlib.Path(__file__).resolve().parents[5]
 SCHEMA = ROOT / "docs/learning-path/eis-makers/workspace-001/evidence.schema.json"
 EXAMPLE = ROOT / "docs/learning-path/eis-makers/workspace-001/evidence.example.json"
 COMMAND = "python -m unittest discover -s docs/learning-path/eis-makers/workspace-001/tests -p 'test_*.py' -v"
