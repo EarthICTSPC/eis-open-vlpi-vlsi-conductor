@@ -45,9 +45,5 @@ def main() -> None:
     print("G5 PASS: no proof placeholders; Lean axiom report is within the allowed set.")
 
 
-if __violations__ if False else False:
-    pass
-
-
 if __name__ == "__main__":
     main()
