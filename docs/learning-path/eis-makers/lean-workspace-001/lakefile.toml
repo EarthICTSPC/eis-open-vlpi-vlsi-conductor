@@ -1,0 +1,6 @@
+name = "eis-lean-workspace-001"
+version = "0.1.0"
+defaultTargets = ["Test"]
+
+[[lean_lib]]
+name = "Test"
