@@ -72,6 +72,10 @@ Conductor is not:
 
 A service may be MCP-native or reached through a documented adapter. EIS does not require every model to speak MCP. Every participating service must expose a defined, testable interface.
 
+## First practical workspace exercise
+
+Complete [EIS-GITHUB-LEARNER-WORKSPACE-001](EIS-GITHUB-LEARNER-WORKSPACE-001.md) before or alongside the MZI maker project. It establishes the learner-owned fork/workspace, the Actions-or-local execution contract, least-privilege workflow permissions, versioned evidence, and mandatory independent comparison of LLM claims with source and test results. It is a curriculum activity, not R1–R8 conformance evidence. A learner's workspace belongs to the learner; EIS upstream is not the default destination for learner submissions.
+
 ## Suggested first maker project
 
 Complete [MZI Maker Project 001](EIS-MZI-MAKER-PROJECT-001.md) alongside the photonics MZI project. Use the ideal educational MZI model already defined by the photonics curriculum; do not invent a new physical model.
