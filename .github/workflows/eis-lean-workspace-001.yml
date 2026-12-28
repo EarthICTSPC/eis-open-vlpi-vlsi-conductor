@@ -21,9 +21,16 @@ jobs:
       - name: Check out source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
+      - name: Bootstrap pinned Lean and generate Lake manifest
+        env:
+          LEAN_TOOLCHAIN: leanprover/lean4:v4.36.0
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          lake update
+
       - name: Build with official Lean action
         id: lean
-        continue-on-error: true
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
         with:
           auto-config: false
@@ -45,7 +52,7 @@ jobs:
           LINT_STATUS: ${{ steps.lean.outputs.lint-status }}
           OBSERVATION_OUTCOME: ${{ steps.observe.outcome }}
           SOURCE_COMMIT: ${{ github.sha }}
-          RUNNER_NAME: ${{ runner.os }}-${{ runner.arch }}
+          EIS_RUNNER: ${{ runner.os }}-${{ runner.arch }}
         run: |
           mkdir -p evidence
           python - <<'PY'
@@ -54,7 +61,7 @@ jobs:
               "schema_version": "1.0.0",
               "exercise_id": "EIS-LEAN-WORKSPACE-001",
               "source_commit": os.environ["SOURCE_COMMIT"],
-              "runner": os.environ["RUNNER_NAME"],
+              "runner": os.environ["EIS_RUNNER"],
               "toolchain": pathlib.Path("lean-toolchain").read_text().strip(),
               "action": "leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee",
               "build_status": os.environ.get("BUILD_STATUS", ""),
