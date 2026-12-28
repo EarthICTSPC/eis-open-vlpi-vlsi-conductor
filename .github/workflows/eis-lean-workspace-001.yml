@@ -30,6 +30,7 @@ jobs:
           build: true
           test: false
           lint: false
+          lake-package-directory: docs/learning-path/eis-makers/lean-workspace-001
 
       - name: Explicit evaluation (separate from proof build)
         id: observe
