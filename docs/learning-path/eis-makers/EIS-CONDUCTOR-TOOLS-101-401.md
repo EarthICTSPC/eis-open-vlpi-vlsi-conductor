@@ -2,6 +2,8 @@
 
 ## Maker 101 — Work in the open repository
 
+**First practical activity:** [EIS-GITHUB-LEARNER-WORKSPACE-001](EIS-GITHUB-LEARNER-WORKSPACE-001.md). Learners use a fork/workspace they control, run the exact prescribed test through GitHub Actions or the equivalent local command, and compare an LLM's claims with source and execution evidence. Forks of public repositories are public by default; private learner work belongs in an appropriately private workspace. No pull request to EIS upstream is required.
+
 **Goal:** become comfortable making a small, reviewable contribution.
 
 - GitHub concepts: repository, fork, branch, commit, issue, pull request, review.
