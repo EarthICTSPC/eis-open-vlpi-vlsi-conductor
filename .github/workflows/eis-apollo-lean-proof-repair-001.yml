@@ -1,0 +1,178 @@
+name: EIS APOLLO Lean proof-repair experiment 001
+
+on:
+  pull_request:
+    paths:
+      - "docs/experiments/apollo-lean-proof-repair-001/**"
+      - ".github/workflows/eis-apollo-lean-proof-repair-001.yml"
+  push:
+    branches:
+      - "research/eis-apollo-lean-proof-repair-001"
+  workflow_dispatch:
+    inputs:
+      run_g4_model:
+        description: "Run the optional APOLLO/Kimina model repair on a pre-provisioned self-hosted GPU runner"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  g1_g2_g3_g5:
+    name: G1–G3 and G5 (no model credentials or GPU)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out EIS source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install pinned Lean toolchain
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none --no-modify-path
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install leanprover/lean4:v4.17.0
+
+      - name: G1 — fetch exact APOLLO source and pinned REPL submodule
+        env:
+          APOLLO_REVISION: b6d94e872d3efbeba321ac82d36ca330af5ebfe7
+        run: |
+          git clone https://github.com/aziksh-ospanov/APOLLO.git apollo-upstream
+          git -C apollo-upstream checkout "$APOLLO_REVISION"
+          git -C apollo-upstream submodule update --init --recursive
+          test "$(git -C apollo-upstream rev-parse HEAD)" = "$APOLLO_REVISION"
+          test -f apollo-upstream/LICENSE
+          grep -qi "MIT License" apollo-upstream/LICENSE
+          echo "APOLLO_REVISION=$APOLLO_REVISION" >> "$GITHUB_ENV"
+          echo "APOLLO_REPL_REVISION=$(git -C apollo-upstream/repl rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: G1 — build APOLLO's own Lean REPL
+        run: lake build
+        working-directory: apollo-upstream/repl
+
+      - name: G1 — complete-proof and sorry-detection controls
+        run: python docs/experiments/apollo-lean-proof-repair-001/scripts/apollo_repl_smoke.py --repl-dir apollo-upstream/repl
+
+      - name: G2 — build EIS baseline Lean package
+        run: |
+          lake update
+          lake build
+        working-directory: docs/experiments/apollo-lean-proof-repair-001
+
+      - name: G3 — prove the negative control is rejected
+        shell: bash
+        run: |
+          set +e
+          lake env lean FalseClaim.lean > false-claim.log 2>&1
+          status=$?
+          set -e
+          if [ "$status" -eq 0 ]; then
+            echo "G3 FAIL: Lean accepted a deliberately false theorem."
+            cat false-claim.log
+            exit 1
+          fi
+          if ! grep -Eqi "rfl|type mismatch|does not hold|expected" false-claim.log; then
+            echo "G3 BLOCKED: nonzero exit did not contain an expected theorem/proof rejection."
+            cat false-claim.log
+            exit 1
+          fi
+          echo "G3 PASS: Lean rejected the deliberately false theorem."
+          cat false-claim.log
+        working-directory: docs/experiments/apollo-lean-proof-repair-001
+
+      - name: G5 — emit Lean axiom report
+        run: lake env lean AxiomAudit.lean > axiom-report.txt
+        working-directory: docs/experiments/apollo-lean-proof-repair-001
+
+      - name: G5 — enforce proof hygiene and axiom policy
+        run: |
+          python scripts/check_proof_hygiene.py --source-dir . --axiom-report axiom-report.txt
+        working-directory: docs/experiments/apollo-lean-proof-repair-001
+
+      - name: Preserve G1–G3/G5 evidence
+        if: always()
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          APOLLO_REVISION: ${{ env.APOLLO_REVISION }}
+          APOLLO_REPL_REVISION: ${{ env.APOLLO_REPL_REVISION }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          mkdir -p docs/experiments/apollo-lean-proof-repair-001/evidence
+          python - <<'PY'
+          import json, os, pathlib
+          p = pathlib.Path("docs/experiments/apollo-lean-proof-repair-001/evidence/g1-g5-status.json")
+          record = {
+              "schema_version": "1.0.0",
+              "experiment_id": "EIS-APOLLO-LEAN-PROOF-REPAIR-001",
+              "source_commit": os.environ.get("SOURCE_COMMIT"),
+              "apollo_revision": os.environ.get("APOLLO_REVISION"),
+              "apollo_repl_revision": os.environ.get("APOLLO_REPL_REVISION"),
+              "lean_toolchain": "leanprover/lean4:v4.17.0",
+              "default_job_status": os.environ.get("JOB_STATUS"),
+              "gate_statuses": {
+                  "G1": "see workflow steps; upstream REPL smoke",
+                  "G2": "see workflow steps; EIS baseline build",
+                  "G3": "see workflow steps; false theorem rejection",
+                  "G4": "NOT_RUN unless manual self-hosted GPU dispatch",
+                  "G5": "see workflow steps; no sorry/admit and axiom audit"
+              },
+              "limitations": ["no APOLLO model run in default CI", "no Lean 4.36 compatibility test"]
+          }
+          p.write_text(json.dumps(record, indent=2) + "\n")
+          print(p.read_text())
+          PY
+
+      - name: Upload G1–G3/G5 evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: eis-apollo-g1-g3-g5-evidence
+          path: |
+            docs/experiments/apollo-lean-proof-repair-001/evidence/
+            docs/experiments/apollo-lean-proof-repair-001/axiom-report.txt
+            docs/experiments/apollo-lean-proof-repair-001/false-claim.log
+          if-no-files-found: warn
+          retention-days: 30
+
+  g4_model_repair:
+    name: G4 — APOLLO model-assisted repair (manual GPU gate)
+    if: github.event_name == 'workflow_dispatch' && inputs.run_g4_model == true
+    runs-on: [self-hosted, linux, apollo-gpu]
+    permissions:
+      contents: read
+    steps:
+      - name: Check out EIS source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Install pinned Lean toolchain
+        run: |
+          elan toolchain install leanprover/lean4:v4.17.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch pinned APOLLO source and REPL
+        env:
+          APOLLO_REVISION: b6d94e872d3efbeba321ac82d36ca330af5ebfe7
+        run: |
+          git clone https://github.com/aziksh-ospanov/APOLLO.git apollo-upstream
+          git -C apollo-upstream checkout "$APOLLO_REVISION"
+          git -C apollo-upstream submodule update --init --recursive
+          test "$(git -C apollo-upstream rev-parse HEAD)" = "$APOLLO_REVISION"
+          echo "APOLLO_REVISION=$APOLLO_REVISION" >> "$GITHUB_ENV"
+
+      - name: G4 — run APOLLO repair and independently recheck final proof
+        run: |
+          python docs/experiments/apollo-lean-proof-repair-001/scripts/run_apollo_repair.py --apollo-dir apollo-upstream --output-dir apollo-g4-output
+        env:
+          APOLLO_REVISION: ${{ env.APOLLO_REVISION }}
+
+      - name: Preserve G4 result
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: eis-apollo-g4-model-repair-evidence
+          path: apollo-g4-output/
+          if-no-files-found: warn
+          retention-days: 30
