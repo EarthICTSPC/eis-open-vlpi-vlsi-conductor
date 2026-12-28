@@ -1,0 +1,167 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://earthictspc.github.io/eis-open-vlpi-vlsi-conductor/workspace-001/evidence.schema.json",
+  "title": "EIS GitHub Learner Workspace Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "exercise_id",
+    "repository",
+    "source_commit",
+    "learner_branch",
+    "execution",
+    "test",
+    "fixture_scope",
+    "llm_comparison"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "exercise_id": {
+      "const": "EIS-GITHUB-LEARNER-WORKSPACE-001"
+    },
+    "repository": {
+      "type": "string",
+      "format": "uri"
+    },
+    "source_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "learner_branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "os",
+        "python_version",
+        "command",
+        "workflow_ref",
+        "action_refs"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "github_actions",
+            "local"
+          ]
+        },
+        "os": {
+          "type": "string",
+          "minLength": 1
+        },
+        "python_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "command": {
+          "const": "python -m unittest discover -s docs/learning-path/eis-makers/workspace-001/tests -p 'test_*.py' -v"
+        },
+        "workflow_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "action_refs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "uses",
+              "commit_sha"
+            ],
+            "properties": {
+              "uses": {
+                "type": "string"
+              },
+              "commit_sha": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{40}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "exit_code",
+        "log_sha256"
+      ],
+      "properties": {
+        "outcome": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "BLOCKED",
+            "NOT_RUN"
+          ]
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "log_sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^([0-9a-f]{64})?$"
+        }
+      }
+    },
+    "fixture_scope": {
+      "const": "SYNTHETIC_OR_PUBLIC_ONLY"
+    },
+    "llm_comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "llm_configuration",
+        "claim",
+        "independent_comparison"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "COMPLETE",
+            "NOT_USED",
+            "PENDING"
+          ]
+        },
+        "llm_configuration": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claim": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "independent_comparison": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

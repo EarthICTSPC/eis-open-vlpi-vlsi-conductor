@@ -1,12 +1,12 @@
 # EIS Open Photonics Learning Path
 
-**Earth ICT, SPC (EIS) — open, asynchronous photonics education**
+**Earth ICT, SPC (EIS) — open, asynchronous photonics learning**
 
 > Learn the physics. Model the device. Build the circuit. Verify the computation.
 
 GitHub is the canonical curriculum, exercise, submission, and evidence record. Learners can fork this repository and work asynchronously; no cohort schedule or particular LLM is required.
 
-The first continuous teaching project is a **Mach–Zehnder interferometer (MZI)**. The same physical concept is revisited at increasing levels:
+The first continuous learning project is a **Mach–Zehnder interferometer (MZI)**. The same physical concept is revisited at increasing levels:
 
 | Level | Course | Central question | Learner deliverable |
 |---|---|---|---|
@@ -36,9 +36,9 @@ The [EIS MZI Project 001](EIS-PHOTONICS-MZI-PROJECT-001.md) is the common thread
 
 A mathematical model is not a PDK-qualified design; a layout is not extracted connectivity; DRC is not functional correctness; simulation is not measurement.
 
-## Teaching and assessment
+## Learning and assessment
 
-Every module should include objectives, prerequisites, a concept lesson, worked example, exercise, expected artifacts, reproducibility instructions, acceptance criteria, and known limitations. Assessment is based on artifacts and evidence, not the identity or confidence of the learner, agent, or LLM. EIS acceptance remains a separate human-governed decision.
+Every module should include learning objectives, prerequisites, explanations, worked examples, exercises, expected artifacts, reproducibility instructions, acceptance criteria, and known limitations. Assessment is based on artifacts and evidence, not the identity or confidence of the learner, agent, or LLM. EIS acceptance remains a separate human-governed decision.
 
 ## GitHub workflow
 
@@ -49,7 +49,7 @@ Every module should include objectives, prerequisites, a concept lesson, worked 
 5. Invite independent review and address findings with changes and new evidence.
 6. Preserve failures and unresolved questions.
 
-The Conductor may eventually automate assignment, execution, notification, evidence checking, and preservation. The curriculum remains usable without Conductor or MCP access.
+The companion [EIS Conductor Makers Learning Path](../eis-makers/README.md) develops the GitHub, engineering-tool, agent, MCP, workflow, and evidence skills needed to make reproducible contributions. Photonics learners and makers can follow the two paths in parallel. Conductor may eventually automate assignment, execution, notification, evidence checking, and preservation. This curriculum remains usable without Conductor or MCP access.
 
 ## Open and controlled boundary
 
