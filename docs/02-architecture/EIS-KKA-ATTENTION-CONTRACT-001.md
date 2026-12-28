@@ -1,68 +1,73 @@
 # EIS-KKA-ATTENTION-CONTRACT-001 — first attention-level Lean increment
 
-**Status:** Draft formal interface; source-to-equation mapping NOT YET ACCEPTED  
+**Status:** Draft first-stage candidate; full source-to-equation mapping NOT YET ACCEPTED  
 **Parent:** PR #84 (eis-kka-physlean-formal-001), stacked on PR #65  
 **Lean:** inherits Lean 4.35.0 and the pinned Mathlib / Physlib dependencies  
-**Scope:** device-independent candidate score and explicit score-normalization interface
+**Scope:** candidate first-stage interference score only
 
-## 1. Why this increment exists
+## 1. Existing formal authority
 
 PR #65 already formalizes the scalar Cartesian field and interference contract. It reports proofs for the signed factor-of-two cross term, symmetry, conjugation invariance, zero operands, intensity expansion, Cauchy–Schwarz bounds, and polar phase-difference form. PR #84 adds phase-reference, detector-polarity, normalization and Physlib-backed two-port conventions.
 
-This increment does not duplicate those results. It introduces the first attention-shaped composition boundary while keeping the unresolved physical and algorithmic choices explicit.
+This increment does not duplicate those results.
 
-## 2. Candidate pairwise score
+## 2. What the published KKA paper says
 
-For query row i, key row j, and feature index k, the Lean candidate is
+Tian et al., “Photonic transformer chip: interference is all you need,” PhotoniX 6, 45 (2025), DOI: 10.1186/s43074-025-00182-7, defines the scalar interference operation in Eq. 1 using the intensity superposition and the cross term. It explains that balanced photon detection can eliminate the constant intensity terms, leaving the interference cross term.
+
+The paper's Eq. 2 presents the KKA attention replacement as:
 
 \[
-s_{ij}=\sum_{k\in\mathrm{Fin}(d)}
-  X(Q_{ik},K_{jk}),\qquad
+\operatorname{SoftMax}(Q^T K/\sqrt d)V
+\sim
+(Q_{\mathrm{KKA}}^T\square K_{\mathrm{KKA}})
+\square V_{\mathrm{KKA}}.
+\]
+
+The paper describes the KKA path as bypassing the explicit SoftMax activation. It attributes the approximation to the nonlinear behavior of amplitude–phase-coupled interference and discusses an RFF-theory connection. Therefore, a conventional row-stochastic attention-weight layer is **not** assumed by this contract and must not be inserted as if it were the published KKA computation.
+
+## 3. Lean increment
+
+The module introduces **pairwiseInterferenceScoreCandidate**:
+
+\[
+s_{ij}^{\mathrm{candidate}}
+=
+\sum_{k\in\mathrm{Fin}(d)}
+X(Q_{ik},K_{jk}),\qquad
 X(a,b)=2\operatorname{Re}(a\overline b).
 \]
 
-The code names this **pairwiseInterferenceScore**. Query and key rows are distinct, and the feature reduction is explicit. A transpose-symmetry theorem follows from the scalar cross-term symmetry already established in PR #65.
+It keeps query row, key row and feature index distinct, and proves transpose symmetry using the scalar theorem from PR #65.
 
-**Important:** this is a candidate algebraic lifting of the scalar primitive, not yet an accepted transcription of Tian et al.'s complete KKA PTC equations. The exact paper equation, encoding, port mapping, and correspondence between logical features and physical interference operations still require a source-located review.
+This is only a candidate interpretation of one score-like stage. The published Eq. 2 uses the operator \(\square\) at the attention/tensor level. The exact tensor dimensions, summation order, head layout, physical encoding and meaning of each \(\square\) operation must be source-located before this candidate can be accepted as the implementation of \(Q_{\mathrm{KKA}}^T\square K_{\mathrm{KKA}}\).
 
-## 3. Normalization is an interface, not an invented algorithm
+## 4. Deliberately not formalized yet
 
-The proposal deliberately does not implement SoftMax, nor does it quietly replace SoftMax with another formula.
+- No SoftMax implementation.
+- No substitute row-stochastic normalization or probability-weight matrix.
+- No claim that the KKA interference operator is ordinary matrix multiplication or a conventional dot product.
+- No complete second-stage composition with V until the source-defined tensor shapes and operation are resolved.
+- No assumption that the physical Kramers–Kronig response follows from complex-field algebra.
 
-**ScoreNormalizer** is a parameterized interface. Its result must provide:
-- nonnegative weights;
-- row sum equal to one.
-
-The implementation of the score-to-weight map is intentionally absent. The row-stochastic condition is a **candidate weighted-aggregation profile**, not a claim that the Tian prototype uses this exact normalization. If source review establishes a different KKA operation, this interface must be revised rather than forcing the source into it.
-
-## 4. Value aggregation
-
-**weightedFieldValue** combines complex-valued value fields in Cartesian coordinates using the supplied real weights. **scoreDrivenAttentionCandidate** composes the score, the supplied normalizer and the weighted value aggregation.
-
-The code proves only the typed construction and the two normalizer obligations. It does not prove that the candidate equals the published PTC, that the physical chip computes it, or that the Kramers–Kronig modulator realizes the required nonlinear map.
+The next formal artifact should define a typed tensor-level interference operator that matches the paper's Eq. 2 and its detailed calculation flow, not a conventional attention implementation chosen for convenience.
 
 ## 5. Open lifting obligations
 
 | ID | Obligation | Status |
 |---|---|---|
-| A1 | Source-locate the exact Tian KKA score equation and identify every index/feature axis | OPEN |
-| A2 | Reconcile the score equation with the 10×1 prototype topology, controls and port map | OPEN |
-| A3 | Establish the exact score-to-weight / activation / normalization operation; do not assume SoftMax or row-stochasticity without source evidence | OPEN |
+| A1 | Source-locate Eq. 1, Eq. 2, SI-2 and the detailed tensor calculation flow | PARTIAL — main article located; SI-2 / exact operator mapping open |
+| A2 | Resolve the shapes, index order and reduction semantics of each \(\square\) operation | OPEN |
+| A3 | Reconcile the 10×1 prototype, 10×10 Q/K/V arrays, two 10×5 heads, controls and port map | OPEN |
 | A4 | Define value encoding and the actual optical/electrical boundary | OPEN |
 | A5 | State the device amplitude–phase coupling as a calibrated model hypothesis with reference plane and operating range | OPEN |
 | A6 | Define finite precision, loss, crosstalk, calibration and error budgets | OPEN |
 | A7 | Prove end-to-end attention equivalence under A1–A6 | NOT STARTED |
 
-## 6. Next lowering obligations — deliberately not started
+## 6. Lowering is not started
 
-No netlist, PDK mapping, voltage table, layout, GDS/OASIS, DRC/LVS, optical simulation or tape-out artifact is generated by this increment. Those steps depend on an accepted attention contract and a typed topology contract.
+No netlist, PDK mapping, voltage table, layout, GDS/OASIS, DRC/LVS, optical simulation or tape-out artifact is generated by this increment. Those steps depend on an accepted tensor-level attention contract and typed topology contract.
 
-The later lowering chain must preserve a source contract hash and emit independently checkable evidence at every transformation. DRC/LVS and optical simulation remain physical evidence, not Lean theorems.
+A successful Lean build would establish only that the candidate first-stage definition and symmetry theorem typecheck. It would not establish Tian equivalence, device behavior, topology correctness, energy performance or tape-out readiness.
 
-## 7. Acceptance boundary
-
-A successful Lean build would establish only that this candidate interface is well-typed and its stated algebraic obligations are proved. It would not establish A1–A7, Tian equivalence, device behavior, or tape-out readiness.
-
-No sorry or admit is intended. CI must build the new module with warnings as errors and run the inherited unfinished-proof scan.
-
-**Decision requested from review:** is the candidate pairwise score equation a faithful source-located lift, and what exact normalization/value semantics should replace the deliberately open interface?
+**Review focus:** confirm the exact source-defined tensor-level meaning of \(\square\), including dimensions and head composition, before the next Lean module is authored.
