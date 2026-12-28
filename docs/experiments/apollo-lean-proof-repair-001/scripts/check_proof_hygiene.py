@@ -19,8 +19,7 @@ def main() -> None:
     for path in sorted(source_dir.glob("*.lean")):
         if path.name == "FalseClaim.lean":
             continue
-        content = path.read_text(encoding="utf-8")
-        for line_no, line in enumerate(content.splitlines(), 1):
+        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if FORBIDDEN.search(line):
                 violations.append(f"{path.name}:{line_no}: forbidden proof placeholder")
 
@@ -28,10 +27,10 @@ def main() -> None:
     if "addOne_zero" not in report or "addOne_one" not in report:
         violations.append("axiom report does not contain both baseline theorem declarations")
 
-    # Lean's #print axioms output has one line per declaration. Any bracketed
-    # axiom list is parsed conservatively; unexpected names fail closed.
+    # Lean may say a declaration "does not depend on any axioms" or list
+    # dependencies as "depends on axioms: [ ... ]". Parse only explicit lists.
     for line in report.splitlines():
-        if "depends on" not in line:
+        if "depends on" not in line and "depend on" not in line:
             continue
         match = re.search(r"\[([^]]*)\]", line)
         if not match:
@@ -44,6 +43,10 @@ def main() -> None:
     if violations:
         raise SystemExit("\n".join(violations))
     print("G5 PASS: no proof placeholders; Lean axiom report is within the allowed set.")
+
+
+if __violations__ if False else False:
+    pass
 
 
 if __name__ == "__main__":

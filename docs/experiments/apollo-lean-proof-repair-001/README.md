@@ -11,6 +11,7 @@ Evaluate the upstream APOLLO proof-repair framework as an optional, replaceable 
 Upstream:
 - Repository: https://github.com/aziksh-ospanov/APOLLO
 - Frozen revision: `b6d94e872d3efbeba321ac82d36ca330af5ebfe7`
+- Frozen REPL submodule revision: `0d0e88de2e5d5bebe311d5009f9f4c0b53d4377d`
 - Upstream license: MIT (license file is checked in G1)
 - Upstream README specifies Linux, Python 3.10 and Lean 4.17.0; it uses a Git submodule for its Lean REPL.
 
@@ -20,10 +21,10 @@ The upstream `requirements.txt` is a Conda-export-style environment listing with
 
 | Gate | Experiment | Default CI behavior | Acceptance |
 |---|---|---|---|
-| G1 | Reproduce APOLLO's pinned Lean REPL | Runs | Upstream revision and submodule are exact; REPL builds; valid proof has no errors/sorries; incomplete proof is detected as incomplete |
+| G1 | Reproduce APOLLO's pinned Lean REPL | Runs | Upstream and REPL revisions are exact; REPL builds; valid proof has no errors/sorries; incomplete proof is detected as incomplete |
 | G2 | EIS baseline proof | Runs | Pinned Lean 4.17.0 package builds and the two baseline theorems compile |
 | G3 | Deliberately false theorem | Runs | Lean rejects `(0 : Nat) = 1`; a compiler failure is the expected result, not a workflow failure |
-| G4 | APOLLO model-assisted repair | Manual, isolated self-hosted GPU runner only | APOLLO repairs a deliberately broken proof; final proof independently rechecked by APOLLO's Lean verifier; no sorry; receipt preserved |
+| G4 | APOLLO model-assisted repair | Manual, isolated self-hosted GPU runner only | APOLLO repairs a deliberately broken proof; final proof independently rechecked by Lean; no sorry; receipt preserved |
 | G5 | Proof hygiene and axiom audit | Runs | No `sorry`/`admit` in EIS proof sources; Lean axiom output for baseline theorems contains no non-standard axioms |
 
 ## G1 details and an important distinction
@@ -32,7 +33,7 @@ APOLLO's published REPL smoke example intentionally sends a theorem containing `
 
 This experiment tests both:
 1. a complete, valid theorem: no errors and no remaining sorries;
-2. an intentionally incomplete theorem: Lean REPL reports a remaining sorry and the completeness check is false.
+2. an intentionally incomplete theorem: Lean REPL reports a remaining sorry.
 
 A REPL transport/elaboration pass is not accepted as a completed proof.
 
@@ -52,7 +53,7 @@ The deliberate false theorem is a negative control and is excluded from the sour
 
 ## Evidence and limits
 
-The default workflow emits logs and a machine-readable evidence record containing the source revision, frozen APOLLO revision, toolchain, and gate outcomes. G4 emits a separate repair artifact only when manually enabled.
+The default workflow emits logs and a machine-readable evidence record containing the source revision, frozen APOLLO revision, REPL submodule revision, toolchain, and gate outcomes. G4 emits a separate repair artifact only when manually enabled.
 
 This experiment does not establish:
 - compatibility with EIS Lean 4.36.0;

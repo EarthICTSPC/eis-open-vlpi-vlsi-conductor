@@ -41,16 +41,15 @@ def main() -> None:
 
     complete = ask(
         repl_dir,
-        "theorem eis_repl_complete : (2 : Nat) + 2 = 4 := by omega",
+        "import Mathlib\ntheorem eis_repl_complete : (2 : Nat) + 2 = 4 := by rfl",
     )
-    errors = complete.get("messages", [])
-    errors = [m for m in errors if m.get("severity") == "error"]
+    errors = [m for m in complete.get("messages", []) if m.get("severity") == "error"]
     if errors or complete.get("sorries"):
         raise SystemExit(f"G1 complete proof failed: {complete}")
 
     incomplete = ask(
         repl_dir,
-        "theorem eis_repl_incomplete : (2 : Nat) + 2 = 4 := by sorry",
+        "import Mathlib\ntheorem eis_repl_incomplete : (2 : Nat) + 2 = 4 := by sorry",
     )
     messages = incomplete.get("messages", [])
     has_sorry = bool(incomplete.get("sorries")) or any(
