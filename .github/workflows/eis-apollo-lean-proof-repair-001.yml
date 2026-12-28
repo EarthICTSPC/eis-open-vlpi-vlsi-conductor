@@ -172,20 +172,39 @@ jobs:
       - name: Check out EIS source
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - name: Check pre-provisioned APOLLO model environment
+      - name: Check pre-provisioned APOLLO model environment (no downloads)
+        env:
+          HF_HUB_OFFLINE: "1"
+          TRANSFORMERS_OFFLINE: "1"
+          HF_HUB_DISABLE_TELEMETRY: "1"
         run: |
           python - <<'PY'
-          import sys
+          import os, sys
           if sys.version_info[:2] != (3, 10):
               raise SystemExit("G4 requires the upstream-documented Python 3.10 environment")
+          model = os.environ.get("APOLLO_MODEL_PATH")
+          if not model or not os.path.isdir(os.path.expanduser(model)):
+              raise SystemExit("G4 BLOCKED: set APOLLO_MODEL_PATH to an existing local model directory on this runner")
           import torch
           import vllm
+          if not torch.cuda.is_available() or torch.cuda.device_count() < 1:
+              raise SystemExit("G4 BLOCKED: APOLLO launcher requires CUDA GPU access")
           print("Python", sys.version)
           print("Torch", torch.__version__)
           print("vLLM", vllm.__version__)
+          print("CUDA devices", torch.cuda.device_count())
+          for i in range(torch.cuda.device_count()):
+              print("GPU", i, torch.cuda.get_device_name(i))
+          print("Local model directory", os.path.realpath(model))
           PY
-          elan toolchain install leanprover/lean4:v4.17.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          elan toolchain install leanprover/lean4:v4.17.0
+
+      - name: Build pinned APOLLO Lean REPL and Mathlib cache
+        run: |
+          lake exe cache get
+          lake build
+        working-directory: apollo-upstream/repl
 
       - name: Fetch pinned APOLLO source and REPL
         env:
