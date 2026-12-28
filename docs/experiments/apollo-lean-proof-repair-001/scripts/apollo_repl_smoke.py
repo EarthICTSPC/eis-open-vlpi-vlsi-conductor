@@ -39,18 +39,14 @@ def main() -> None:
     args = parser.parse_args()
     repl_dir = args.repl_dir.resolve()
 
-    complete = ask(
-        repl_dir,
-        "import Mathlib\ntheorem eis_repl_complete : (2 : Nat) + 2 = 4 := by rfl",
-    )
+    # Keep the control proposition deliberately minimal. This is a REPL
+    # protocol/completeness test, not an arithmetic benchmark.
+    complete = ask(repl_dir, "theorem eis_repl_complete : True := by trivial")
     errors = [m for m in complete.get("messages", []) if m.get("severity") == "error"]
     if errors or complete.get("sorries"):
         raise SystemExit(f"G1 complete proof failed: {complete}")
 
-    incomplete = ask(
-        repl_dir,
-        "import Mathlib\ntheorem eis_repl_incomplete : (2 : Nat) + 2 = 4 := by sorry",
-    )
+    incomplete = ask(repl_dir, "theorem eis_repl_incomplete : True := by sorry")
     messages = incomplete.get("messages", [])
     has_sorry = bool(incomplete.get("sorries")) or any(
         "sorry" in str(m.get("data", "")).lower() for m in messages

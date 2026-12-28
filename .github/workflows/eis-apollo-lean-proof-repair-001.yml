@@ -37,6 +37,7 @@ jobs:
           elan toolchain install leanprover/lean4:v4.17.0
 
       - name: G1 — fetch exact APOLLO source and pinned REPL submodule
+        id: g1_pin
         env:
           APOLLO_REVISION: b6d94e872d3efbeba321ac82d36ca330af5ebfe7
           APOLLO_REPL_REVISION: 0d0e88de2e5d5bebe311d5009f9f4c0b53d4377d
@@ -52,19 +53,23 @@ jobs:
           echo "APOLLO_REPL_REVISION=$APOLLO_REPL_REVISION" >> "$GITHUB_ENV"
 
       - name: G1 — build APOLLO's own Lean REPL
+        id: g1_build
         run: lake build
         working-directory: apollo-upstream/repl
 
       - name: G1 — complete-proof and sorry-detection controls
+        id: g1_smoke
         run: python docs/experiments/apollo-lean-proof-repair-001/scripts/apollo_repl_smoke.py --repl-dir apollo-upstream/repl
 
       - name: G2 — build EIS baseline Lean package
+        id: g2
         run: |
           lake update
           lake build
         working-directory: docs/experiments/apollo-lean-proof-repair-001
 
       - name: G3 — prove the negative control is rejected
+        id: g3
         shell: bash
         run: |
           set +e
@@ -86,10 +91,12 @@ jobs:
         working-directory: docs/experiments/apollo-lean-proof-repair-001
 
       - name: G5 — emit Lean axiom report
+        id: g5_axioms
         run: lake env lean AxiomAudit.lean > axiom-report.txt
         working-directory: docs/experiments/apollo-lean-proof-repair-001
 
       - name: G5 — enforce proof hygiene and axiom policy
+        id: g5_hygiene
         run: |
           python scripts/check_proof_hygiene.py --source-dir . --axiom-report axiom-report.txt
         working-directory: docs/experiments/apollo-lean-proof-repair-001
@@ -101,11 +108,24 @@ jobs:
           APOLLO_REVISION: ${{ env.APOLLO_REVISION }}
           APOLLO_REPL_REVISION: ${{ env.APOLLO_REPL_REVISION }}
           JOB_STATUS: ${{ job.status }}
+          G1_PIN: ${{ steps.g1_pin.outcome }}
+          G1_BUILD: ${{ steps.g1_build.outcome }}
+          G1_SMOKE: ${{ steps.g1_smoke.outcome }}
+          G2_OUTCOME: ${{ steps.g2.outcome }}
+          G3_OUTCOME: ${{ steps.g3.outcome }}
+          G5_AXIOMS: ${{ steps.g5_axioms.outcome }}
+          G5_HYGIENE: ${{ steps.g5_hygiene.outcome }}
         run: |
           mkdir -p docs/experiments/apollo-lean-proof-repair-001/evidence
           python - <<'PY'
           import json, os, pathlib
-          p = pathlib.Path("docs/experiments/apollo-lean-proof-repair-001/evidence/g1-g5-status.json")
+          def status(*keys):
+              values = [os.environ.get(k, "skipped") for k in keys]
+              if all(v == "success" for v in values):
+                  return "PASS"
+              if any(v == "failure" for v in values):
+                  return "FAIL"
+              return "NOT_RUN_OR_BLOCKED"
           record = {
               "schema_version": "1.0.0",
               "experiment_id": "EIS-APOLLO-LEAN-PROOF-REPAIR-001",
@@ -115,14 +135,17 @@ jobs:
               "lean_toolchain": "leanprover/lean4:v4.17.0",
               "default_job_status": os.environ.get("JOB_STATUS"),
               "gate_statuses": {
-                  "G1": "see workflow steps; upstream REPL smoke",
-                  "G2": "see workflow steps; EIS baseline build",
-                  "G3": "see workflow steps; false theorem rejection",
-                  "G4": "NOT_RUN unless manual self-hosted GPU dispatch",
-                  "G5": "see workflow steps; no sorry/admit and axiom audit"
+                  "G1": status("G1_PIN", "G1_BUILD", "G1_SMOKE"),
+                  "G2": status("G2_OUTCOME"),
+                  "G3": status("G3_OUTCOME"),
+                  "G4": "NOT_RUN_UNLESS_MANUAL_GPU_DISPATCH",
+                  "G5": status("G5_AXIOMS", "G5_HYGIENE")
               },
+              "step_outcomes": {k: os.environ.get(k, "skipped") for k in
+                  ["G1_PIN", "G1_BUILD", "G1_SMOKE", "G2_OUTCOME", "G3_OUTCOME", "G5_AXIOMS", "G5_HYGIENE"]},
               "limitations": ["no APOLLO model run in default CI", "no Lean 4.36 compatibility test"]
           }
+          p = pathlib.Path("docs/experiments/apollo-lean-proof-repair-001/evidence/g1-g5-status.json")
           p.write_text(json.dumps(record, indent=2) + "\n")
           print(p.read_text())
           PY
