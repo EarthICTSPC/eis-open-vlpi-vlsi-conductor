@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - "learn/**"
+      - "research/eis-open-conductor-makers-curriculum-001"
 
 permissions:
   contents: read
