@@ -2,7 +2,7 @@
 
 **Contract:** EIS-OPTICAL-NONLINEARITY-CONTRACTS-001  
 **Revision:** G0 supplement 0.1  
-**Status:** Source transcriptions prepared; independent review pending.  
+**Status:** Source transcriptions prepared; partial independent LLM review recorded; G0 remains INCOMPLETE.  
 **No Lean implementation or legal conclusion is made by this document.**
 
 ## 1. Source register and identity
@@ -40,7 +40,9 @@ The input vector is:
 \begin{bmatrix}E_{\rm sig}\\E_{\rm ref}e^{i\varphi_0}\end{bmatrix},
 \]
 
-where \(E_{\rm sig}\) is the signal field, \(E_{\rm ref}\) is the coherent reference-field amplitude, and \(\varphi_0\) is the relative signal/reference phase parameter in the patent's expression. The two output fields are:
+where \(E_{\rm sig}\) is the signal field, \(E_{\rm ref}\) is the coherent reference-field amplitude, and \(\varphi_0\) is the relative signal/reference phase parameter in the patent's expression.
+
+**Amplitude/phase convention for the compact intensity form:** for the compact cosine expression transcribed below, \(E_{\rm sig}\) and \(E_{\rm ref}\) are taken as real, nonnegative amplitudes; relative phases are carried in \(\varphi\) and \(\varphi_0\). For general complex phasors, use the explicit conjugate-safe expression in the independent-review reconciliation addendum; that is the preferred Lean-safe formulation. The two output fields are:
 
 \[
 E_{\rm out1}
@@ -277,12 +279,17 @@ Reviewer instructions:
 ## 7. G0 status
 
 - Source identities and family separation: **recorded and cross-checked against the publication records**.
-- S1 transfer matrix and output intensity: **transcribed from the primary patent PDF; independent recomputation pending**.
+- S1 transfer matrix and output intensity: **transcribed from the primary patent PDF; independent model recomputation PASS for internal algebra; reviewer exact formula-image comparison INCONCLUSIVE**.
 - S2 Eqs. (4)–(9), parameters and simplifications: **transcribed from the primary US application PDF; independent symbol review pending**.
 - S1/S2 claim-feature distinction: **mapped from published claims; independent review pending**.
 - S3 Eq. (1)/(2) and KKA/RFF framing: **transcribed from the main paper; SI-2 not retrieved**.
-- Independent reviewer: **PENDING**.
+- Independent reviewer: **DeepSeek independent model review received; partial scope only; exact source-access limits recorded in `g0-deepseek-independent-review-record-002.md`**.
 - Lean namespaces/typechecking: **NOT STARTED**.
 - Physical refinement, PDK mapping, layout, GDS/OASIS, measurement and tape-out: **NOT STARTED / NOT AUTHORIZED**.
 
 G0 is **INCOMPLETE** until an independent reviewer checks the transcriptions and the KKA SI-2 dependency is either retrieved or explicitly accepted as an open item for a narrower G0 scope.
+
+
+## 8. Independent model review record
+
+DeepSeek independently reviewed the G0 source transcription and reconciliation addendum at commit `ce5dce19e7b29c0931dee2bab62f46effb0ab1cb`. Its report is preserved in `g0-deepseek-independent-review-record-002.md`. The review confirms S1 internal matrix algebra and the general complex-phasor intensity expansion, but did not independently retrieve the WO formula images or the published claims text. Its inability to retrieve those items is not a negation of the earlier EIS source inspection; it is an explicit limit on the independent review. G0 remains INCOMPLETE.
