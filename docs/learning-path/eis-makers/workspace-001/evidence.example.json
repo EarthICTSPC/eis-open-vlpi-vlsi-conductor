@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "exercise_id": "EIS-GITHUB-LEARNER-WORKSPACE-001",
+  "repository": "https://github.com/LEARNER/REPOSITORY",
+  "source_commit": "0000000000000000000000000000000000000000",
+  "learner_branch": "learn/github-workspace-001",
+  "execution": {
+    "mode": "local",
+    "os": "RECORD_ACTUAL_OS",
+    "python_version": "3.12.x",
+    "command": "python -m unittest discover -s docs/learning-path/eis-makers/workspace-001/tests -p 'test_*.py' -v",
+    "workflow_ref": null,
+    "action_refs": []
+  },
+  "test": {
+    "outcome": "NOT_RUN",
+    "exit_code": null,
+    "log_sha256": null
+  },
+  "fixture_scope": "SYNTHETIC_OR_PUBLIC_ONLY",
+  "llm_comparison": {
+    "status": "PENDING",
+    "llm_configuration": null,
+    "claim": null,
+    "independent_comparison": null
+  }
+}\n
