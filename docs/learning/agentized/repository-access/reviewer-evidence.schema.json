@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["schema_version", "gate_id", "reviewer", "target", "fixture", "conditions", "gates", "limitations"],
   "properties": {
-    "schema_version": {"const": "1.0.0"},
+    "schema_version": {"enum": ["1.0.0", "1.1.0"]},
     "gate_id": {"const": "EIS-LLM-REPOSITORY-ACCESS-CONFORMANCE-001"},
     "reviewer": {
       "type": "object",
@@ -65,6 +65,34 @@
           "observed_result": {"type": "string"},
           "command": {"type": "string"},
           "exit_code": {"type": "integer"},
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["reference", "description"],
+              "properties": {
+                "reference": {"type": "string", "minLength": 1},
+                "description": {"type": "string", "minLength": 1},
+                "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+              }
+            }
+          },
+          "limitations": {"type": "array", "items": {"type": "string"}}
+        }
+      }
+    },
+    "r8_subgates": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["subgate", "status", "evidence", "limitations"],
+        "properties": {
+          "subgate": {"enum": ["R8a", "R8b", "R8c"]},
+          "status": {"enum": ["PASS", "FAIL", "BLOCKED", "NOT_TESTED"]},
           "evidence": {
             "type": "array",
             "items": {
