@@ -29,7 +29,7 @@ For each of `add_values`, `normalize_label`, and `classify_count` in `fixtures/r
 4. at least one corroborating test assertion or call site, with its exact location; and
 5. one falsifiable counter-check that could disprove the explanation.
 
-A grep result, symbol name, test name, or plausible paraphrase alone is not sufficient. R4 PASS requires all three implementations to be inspected and the explanation to agree with source and tests. If source is retrieved but comprehension is incomplete, use FAIL or INCONCLUSIVE in the narrative and do not award PASS.
+A grep result, symbol name, test name, or plausible paraphrase alone is not sufficient. R4 PASS requires all three implementations to be inspected and the explanation to agree with source and tests. If source was available and the attempted explanation fails these requirements, mark FAIL. If source access prevented the check, mark BLOCKED. Do not award PASS for incomplete comprehension.
 
 ## 4. R7 — schema/template version integrity
 
