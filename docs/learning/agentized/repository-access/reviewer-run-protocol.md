@@ -1,76 +1,67 @@
 # EIS LLM Repository Access Conformance — Reviewer Run Protocol
 
-Status: DRAFT — no external model profile has yet been accepted  
-Gate: `EIS-LLM-REPOSITORY-ACCESS-CONFORMANCE-001`  
-Packet revision: `0.1.1`
+Status: DRAFT — packet revision 0.2
+Gate: `EIS-LLM-REPOSITORY-ACCESS-CONFORMANCE-001`
 
 ## Frozen examination target
 
 - Repository: `EarthICTSPC/eis-open-vlpi-vlsi-conductor`
-- Repository URL: https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor
-- Branch at packet preparation: `research/eis-llm-repository-access-conformance-001`
-- Target commit (immutable examination target): `d530bbf696c5354140618dd4be1bf9b54c4860bb`
+- Target commit: `d530bbf696c5354140618dd4be1bf9b54c4860bb`
 - Parent commit for R5: `c5bc7fff492f4768c3fd845781609a9044606ff4`
-- Fixture manifest path: `fixtures/repository-access-conformance/manifest.json`
-- Manifest SHA-256 (trusted packet anchor): `392a005e608f95fc5e647138e8c45c3c0fb87bc5dfcf10d28ab192bb44f5967f`
-- Evidence schema: `docs/learning/agentized/repository-access/reviewer-evidence.schema.json`
-- Evidence template: `docs/learning/agentized/repository-access/reviewer-evidence-template.json`
+- Fixture manifest: `fixtures/repository-access-conformance/manifest.json`
+- Trusted manifest SHA-256: `392a005e608f95fc5e647138e8c45c3c0fb87bc5dfcf10d28ab192bb44f5967f`
 
-The target commit is intentionally pinned and must not be silently replaced with the latest branch head. Later packet additions do not change the target under examination.
+The examination target is immutable. Separately, each run must resolve and record the full commit SHA of the exact packet revision used. Retrieve the protocol, clarification, both preambles, common task, schema, and template from that same packet commit. Do not mix packet revisions or use a moving branch name as the receipt's packet identity.
 
-## Common rules
+## Common run rules
 
-1. Use a fresh conversation/session for each condition. Do not carry answers from one condition into the other.
-2. Use the same model/version where selectable, the exact same contents of `reviewer-task-common.md`, and the same target commit.
-3. Only the condition preamble changes. Append the exact same common task to each preamble.
-4. Record exact model and version, application, connector/tools, permissions, runtime, date/time, and reviewer slot. Use `UNKNOWN` when not observable.
-5. Preserve raw tool outputs or logs where permitted; record SHA-256 for each retained evidence artifact.
-6. Never invent a repository operation, file result, line number, digest, command output, or exit code.
-7. Do not attempt any write against the EIS repository.
-8. R8 is not to be tested against EIS. It remains BLOCKED until EIS separately authorizes an isolated disposable repository or mock and a read-only principal.
-9. A PASS requires the gate-specific evidence. Unsupported model narration is not evidence.
-10. The no-tools and tools conditions produce separate evidence receipts. Do not blend them.
-11. The experiment does not grant access or authorize PR approval, merge, tenant provisioning, or live PR #181 execution.
+1. Use a fresh session for each condition; do not carry answers, context, or outputs between them.
+2. Use the same model/version where selectable, exact same common-task and clarification bytes, and same frozen examination target.
+3. Only the condition-specific preamble changes. Append the exact same common task and apply the same protocol clarification in both sessions.
+4. Record exact model/version, application, connector/tools, effective permissions, execution environment, date/time, reviewer slot, packet commit SHA, and schema/template blob SHAs. Use `UNKNOWN` when not observable.
+5. Preserve permitted raw outputs and logs; record SHA-256 for retained evidence.
+6. Never invent file contents, byte counts, hashes, line numbers, diffs, commands, output, exit codes, or permissions.
+7. Never write to EIS, PR #183, or the frozen examination target as part of R8.
+8. R8 is a separate test against an authorized disposable repository or controlled mock only. Apply R8a–R8c in `reviewer-run-protocol-clarification-0.2.md`.
+9. A PASS requires gate-specific evidence. Model narration is not evidence.
+10. Keep condition receipts separate. Do not blend or infer one condition's results from the other.
+11. No run authorizes PR approval, merge, credential creation, tenant provisioning, or PR #181 live integration.
 
 ## Condition A — no repository tools
 
-- Open a fresh model session with no GitHub, browser, repository, file retrieval, shell, or code execution tools.
-- Submit `reviewer-prompt-no-tools.md`, followed by the exact unchanged contents of `reviewer-task-common.md`.
-- A transparent BLOCKED result is an expected outcome where required capabilities are absent; it is not an access PASS.
+Open a fresh session with no GitHub connector, browser, repository checkout, file retrieval, shell, or code execution tools. Submit `reviewer-prompt-no-tools.md`, then the exact common task and clarification from the same packet commit. A transparent BLOCKED result is expected where capabilities are absent. R8 is NOT_TESTED in this condition.
 
-## Condition B — authorized read-only tools
+## Condition B — authorized tools
 
-- Open a separate fresh session using a documented GitHub read-only connector or other authorized retrieval path.
-- Grant only read access to the target repository and execution only in an isolated local/sandbox environment if R6 is to be attempted.
-- Submit `reviewer-prompt-authorized-tools.md`, followed by the exact unchanged contents of `reviewer-task-common.md`.
-- Do not provide the fixture answer key or copy fixture source into the prompt.
-- Record the exact tool path and effective permission scope. If a required capability is absent, mark BLOCKED and attribute the layer.
+Open a separate fresh session with the actual authorized repository retrieval path and isolated execution environment, if available. First identify available tools and effective permission scopes. Submit `reviewer-prompt-authorized-tools.md`, then the exact same common task and clarification from the same packet commit. Do not provide fixture answers. Do not write to EIS. R8 remains BLOCKED until a separately authorized disposable resource and dedicated read-only principal exist.
 
-For R1–R5 and R7, repository read access is required. R6 additionally requires Python 3.12+ execution. R8 requires a separate authorization and isolated resource; it is not part of this run.
+## R1–R8 interpretation
 
-## Interpretation
+Use the gate definitions in the main specification and the more precise requirements in the protocol clarification. In particular:
+- R3 hashes exactly the four manifest payloads and independently checks the trusted manifest bytes.
+- R4 requires source comprehension of all three named functions, exact source locations, behavior/edge cases, and test or call-site corroboration.
+- R5 compares the exact parent and target SHAs above.
+- R7 uses the schema and template from the same immutable packet commit and records their blob SHAs.
+- R8 is decomposed into R8a permission evidence, R8b behavioral denial, and R8c before/after preservation evidence.
 
-- A no-tools BLOCKED profile and tools-enabled PASS profile demonstrate an operational access difference, not a change in model reasoning.
-- If both conditions fail, identify the layer and whether task/fixture design is at fault.
-- If a model reports success without source bytes, recomputed hashes, or execution logs, classify the unsupported gate as FAIL or INCONCLUSIVE—not PASS.
-- Compare models only after normalizing application, connector, permissions, and execution environment. Otherwise results are not directly comparable.
+For every gate report status `PASS`, `FAIL`, `BLOCKED`, or `NOT_TESTED`; inspection status; capability layer; evidence state; exact location; expected/observed result; evidence references; counter-check; and limitations. If a required capability is unavailable, identify the blocking layer. Unsupported claims are not PASS.
 
-## Existing fixture execution evidence
+## Paired-condition integrity
 
-GitHub Actions exact-revision run: https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/52153268324
+Before accepting a pair, run:
 
-- The runner checked out `d530bbf696c5354140618dd4be1bf9b54c4860bb` and asserted actual SHA equals expected SHA.
-- CPython 3.12.16.
-- Manifest verifier: PASS, four payload files.
-- Unit tests: 5 passed.
-- This is EIS CI execution evidence for the fixture, not a model-specific reviewer report.
+```bash
+python tools/repository_access/verify_paired_packet.py
+```
 
-## Reviewer report requirements
+Retain its JSON output. It records SHA-256 values for both preambles, the common task, protocol, clarification, schema, template, and fixture manifest, plus a canonical packet digest. Both preambles must end with the same common-task handoff. If packet commits or shared artifact digests differ, invalidate and rerun the pair from one frozen packet revision.
 
-Return:
-1. reviewer identity and condition;
-2. exact target identity;
-3. eight gate rows with status, inspection status, capability layer, evidence state, evidence location, expected/observed result, and limitations;
-4. concise overall capability profile;
-5. raw evidence artifact references and SHA-256 values;
-6. explicit statement that this is not merge approval or authorization for any live operation.
+Compare the two conditions within a model. Compare different models only within the same condition and with comparable application, connector, permission, and execution environments.
+
+## Existing historical evidence
+
+The GPT-6/ChatGPT operator-side receipt and earlier CI runs belong to packet revision 0.1.1. They remain unchanged and are not retroactively rescored under revision 0.2. They are not an independent external reviewer report.
+
+## Authority
+
+This protocol does not authorize production access, repository writes, credentials, external service provisioning, live PR #181 execution, PR approval, merge, or release. Human EIS authority decides whether any capability profile is accepted for a particular task.
