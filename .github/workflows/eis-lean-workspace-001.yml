@@ -1,0 +1,74 @@
+name: EIS Lean workspace 001
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "research/eis-lean-action-maker-001"
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: docs/learning-path/eis-makers/lean-workspace-001
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Build with official Lean action
+        id: lean
+        continue-on-error: true
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: false
+          build: true
+          test: false
+          lint: false
+
+      - name: Explicit evaluation (separate from proof build)
+        id: observe
+        if: steps.lean.outputs.build-status == 'SUCCESS'
+        run: lake env lean --run Observe.lean
+
+      - name: Record machine-readable status
+        if: always()
+        env:
+          BUILD_STATUS: ${{ steps.lean.outputs.build-status }}
+          TEST_STATUS: ${{ steps.lean.outputs.test-status }}
+          LINT_STATUS: ${{ steps.lean.outputs.lint-status }}
+          OBSERVATION_OUTCOME: ${{ steps.observe.outcome }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          RUNNER_NAME: ${{ runner.os }}-${{ runner.arch }}
+        run: |
+          mkdir -p evidence
+          python - <<'PY'
+          import json, os, pathlib
+          record = {
+              "schema_version": "1.0.0",
+              "exercise_id": "EIS-LEAN-WORKSPACE-001",
+              "source_commit": os.environ["SOURCE_COMMIT"],
+              "runner": os.environ["RUNNER_NAME"],
+              "toolchain": pathlib.Path("lean-toolchain").read_text().strip(),
+              "action": "leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee",
+              "build_status": os.environ.get("BUILD_STATUS", ""),
+              "test_status": os.environ.get("TEST_STATUS", ""),
+              "lint_status": os.environ.get("LINT_STATUS", ""),
+              "observation_outcome": os.environ.get("OBSERVATION_OUTCOME", ""),
+          }
+          pathlib.Path("evidence/lean-status.json").write_text(json.dumps(record, indent=2) + "\\n")
+          print(pathlib.Path("evidence/lean-status.json").read_text())
+          PY
+
+      - name: Preserve status artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: eis-lean-workspace-001-status
+          path: docs/learning-path/eis-makers/lean-workspace-001/evidence/lean-status.json
+          if-no-files-found: error
