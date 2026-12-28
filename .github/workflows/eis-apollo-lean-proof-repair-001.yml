@@ -200,12 +200,6 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           elan toolchain install leanprover/lean4:v4.17.0
 
-      - name: Build pinned APOLLO Lean REPL and Mathlib cache
-        run: |
-          lake exe cache get
-          lake build
-        working-directory: apollo-upstream/repl
-
       - name: Fetch pinned APOLLO source and REPL
         env:
           APOLLO_REVISION: b6d94e872d3efbeba321ac82d36ca330af5ebfe7
@@ -217,6 +211,12 @@ jobs:
           test "$(git -C apollo-upstream rev-parse HEAD)" = "$APOLLO_REVISION"
           test "$(git -C apollo-upstream/repl rev-parse HEAD)" = "$APOLLO_REPL_REVISION"
           echo "APOLLO_REVISION=$APOLLO_REVISION" >> "$GITHUB_ENV"
+
+      - name: Build pinned APOLLO Lean REPL and Mathlib cache
+        run: |
+          lake exe cache get
+          lake build
+        working-directory: apollo-upstream/repl
 
       - name: G4 — run APOLLO repair and independently recheck final proof
         run: |
