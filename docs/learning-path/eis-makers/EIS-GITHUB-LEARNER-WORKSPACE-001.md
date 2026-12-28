@@ -59,7 +59,7 @@ The same command is used locally and by the supplied GitHub Actions workflow. It
 1. Open the **Actions** tab in your fork.
 2. If GitHub asks, enable workflows for the fork. Fork workflows may be disabled until the owner enables them.
 3. Run the **EIS learner workspace exercise** workflow using the workflow-dispatch control, or push a branch change if the workflow trigger is enabled.
-4. Open the run and inspect the test output and uploaded evidence artifact.
+4. Open the run and inspect the test output. Complete the evidence record using the versioned example; do not treat the workflow log alone as the full learner submission.
 
 The workflow declares `permissions: contents: read`. Its third-party actions are pinned to full commit SHAs. It does not need repository write permission, secrets or external services.
 
