@@ -67,3 +67,17 @@ No provider is qualified by this card set. No model/provider is assumed better t
 - Use provider-managed secret storage or environment injection.
 - Start with public source packet and read-only EIS repository access.
 - No repository writes, PR mutations, merge, deployment, billing or external side effects during first qualification.
+
+
+## 8. One shared read-only service binding
+
+All four cards are now bound to the same logical service and endpoint identity:
+
+- Service: `eis.service.tian.readonly`
+- Endpoint ID: `EIS-TIAN-READONLY-MCP-ENDPOINT-001`
+- Contract: `docs/architecture/EIS-TIAN-READONLY-MCP-SERVICE-001.md`
+- Machine-readable inventory: `examples/mcp/eis-tian-readonly-mcp-tool-inventory.example.json`
+
+The endpoint is **NOT_DEPLOYED**; no URL, TLS identity or provider connection is claimed. The common tool surface contains six read-only research-context tools. Provider outputs remain separate and are returned to Conductor outside this read-only service. All four cards must pass the same inventory, assignment-digest, source-manifest-digest and read-only enforcement tests before dispatch.
+
+The source packet remains `PARTIAL_METADATA_ONLY_BYTES_NOT_ACQUIRED`; therefore the first Tian physics assignment remains blocked. Shared endpoint identity does not bypass source custody.
