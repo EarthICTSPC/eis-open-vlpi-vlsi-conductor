@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/mcp/tools/eis_tian_get_operator_boundary.output.schema.json",
+  "title": "eis_tian_get_operator_boundary output schema",
+  "type": "object",
+  "required": [
+    "artifact_id",
+    "path",
+    "media_type",
+    "byte_count",
+    "sha256",
+    "content"
+  ],
+  "properties": {
+    "artifact_id": {
+      "const": "EIS-KKA-OPERATOR-BOUNDARY-001"
+    },
+    "path": {
+      "type": "string"
+    },
+    "media_type": {
+      "const": "text/markdown"
+    },
+    "byte_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "content": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
