@@ -51,3 +51,18 @@ All operation states remain `UNKNOWN` until observed against a deployed endpoint
 The service must identify exact provider/model/model-version, adapter version, protocol revision, tool inventory, timestamps, source hashes, execution transcript and artifact hashes. Conductor must independently verify artifact bytes and provenance. The independent examiner must receive the same source packet and task but not the producer's conclusions.
 
 **Current card disposition:** `AVAILABLE_NOT_TESTED` for provider-documented MCP client/tool integration only; EIS task operations and qualification remain `UNKNOWN`.
+
+## Shared read-only MCP endpoint binding (EIS-TIAN-READONLY-MCP-SERVICE-001)
+
+This provider card is bound to the one common EIS Tian research-context service:
+
+- **Service ID:** `eis.service.tian.readonly`
+- **Endpoint ID:** `EIS-TIAN-READONLY-MCP-ENDPOINT-001`
+- **Contract:** `docs/architecture/EIS-TIAN-READONLY-MCP-SERVICE-001.md` version `0.1.0`
+- **Tool inventory fixture:** `examples/mcp/eis-tian-readonly-mcp-tool-inventory.example.json`
+
+The endpoint is currently **NOT_DEPLOYED**. Its URL, TLS identity and deployment revision are UNKNOWN. This card does not invent or imply a connection URL. When deployed, this provider MUST connect to the same endpoint ID and observe the same six read-only tools, assignment digest, source-manifest digest and operator-boundary digest as the other three providers.
+
+The six tools are `eis_tian_describe_service`, `eis_tian_get_assignment`, `eis_tian_get_source_manifest`, `eis_tian_get_source_document`, `eis_tian_get_operator_boundary` and `eis_tian_get_output_contract`. They provide read-only context only. Provider results are returned separately to Conductor; the shared service accepts no provider writes and exposes no repository mutation or EIS acceptance capability.
+
+**Connection status:** `NOT_CONNECTED`. **Qualification:** NONE. Source PDF/SI bytes and hashes remain unacquired, so the first physics assignment remains blocked.
