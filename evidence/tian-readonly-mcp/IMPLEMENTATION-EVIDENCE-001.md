@@ -34,14 +34,21 @@ The tests validate tool discovery, all six calls, exact content SHA-256 and byte
 
 ## 4. CI evidence and its limit
 
-GitHub Actions run [52584238642](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/52584238642), workflow `EIS Tian read-only MCP server`, completed SUCCESS on PR head commit `04a0937af8337e9124960c09355566f3fd701671`.
+Two GitHub Actions runs are preserved:
 
-Inspection of the job log confirms the run executed **one test only**:
-- `test_streamable_http_endpoint_lists_and_calls_tools` — PASS.
+- **Run #12** [52584238642](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/52584238642), on earlier PR head `04a0937af8337e9124960c09355566f3fd701671`, completed SUCCESS but executed only one Streamable HTTP smoke test. The in-memory test module was incomplete at that commit. This is historical partial evidence only.
+- **Run #18** [52584687559](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/52584687559), on PR head `1cd0e4048c9a213d4bcb4b3e01a9b0056fb0953b`, completed SUCCESS. The job log confirms **10 tests passed, 0 failures** under CPython 3.13.18 with official MCP SDK 2.4.0 and jsonschema 4.25.1.
 
-At that commit, `test_server.py` contained only its import/setup portion, so the full in-memory six-tool/schema test class was not executed. The complete test class has since been restored and expanded on the current PR head. No fresh CI run for that expanded suite is yet available.
+Run #18 exercised:
+- Streamable HTTP subprocess startup, MCP client connection, six-tool discovery and a service tool call;
+- all six tools through the official in-memory MCP client;
+- output-schema validation, inventory and all tool-schema references;
+- exact byte counts and SHA-256 recomputation for assignment, operator boundary, source manifest and output contract;
+- four allowlisted source IDs returning explicit blocked metadata;
+- rejection of an arbitrary URL supplied as a source ID;
+- read-only authority and absence of mutation/acceptance tools.
 
-Therefore the CI result is a **Streamable HTTP transport smoke PASS**, not a full six-tool conformance PASS.
+**CI verdict:** `LOCAL_MCP_SERVER_CONFORMANCE_TESTS_PASS` for the tested implementation revision. This is server-side MCP/tool conformance evidence, not remote deployment, provider interoperability, source custody or physics qualification.
 
 ## 5. Deployment and provider status
 
@@ -49,7 +56,7 @@ Therefore the CI result is a **Streamable HTTP transport smoke PASS**, not a ful
 |---|---|
 | MCP server implementation | IMPLEMENTED |
 | Streamable HTTP local smoke | PASS |
-| Full in-memory six-tool/schema suite | COMMITTED; CI NOT YET EXECUTED |
+| Full in-memory six-tool/schema suite | PASS — 9 in-memory tests; 10 total including HTTP smoke |
 | Container packaging | IMPLEMENTED |
 | Public/shared endpoint | NOT_DEPLOYED |
 | TLS and authentication | NOT_CONFIGURED |
