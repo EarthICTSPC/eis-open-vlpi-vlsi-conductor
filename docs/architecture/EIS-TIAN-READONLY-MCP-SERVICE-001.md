@@ -133,12 +133,12 @@ Each provider's eventual physics result must have a unique producer and attempt 
 | Machine-readable tool inventory | SPECIFIED in companion JSON |
 | Shared endpoint deployment | NOT_DEPLOYED — hosting, TLS and authentication authority not provisioned |
 | Endpoint URL / TLS identity | UNKNOWN — no public endpoint is configured |
-| Read-only server implementation | IMPLEMENTED — official MCP SDK 2.x, six tools, local stdio and Streamable HTTP entrypoints; automated tests added |
+| Read-only server implementation | IMPLEMENTED — official MCP SDK 2.4.0, six tools, local stdio and Streamable HTTP entrypoints |\n| Local MCP server conformance CI | PASS — run #18, 10 tests (9 in-memory + 1 Streamable HTTP smoke) |
 | Four provider connections | NOT_CONNECTED — common endpoint is not deployed |
 | Source PDF/SI bytes and hashes | BLOCKED / NOT_ACQUIRED |
 | Tian assignment dispatch | NOT_AUTHORIZED — source custody gate open |
 | Specialist qualification | NONE |
 
-**Implementation update:** the six-tool server is now implemented under `services/tian-readonly-mcp/`, with an official MCP SDK dependency, Streamable HTTP/stdio entrypoints, container recipe and automated client/server tests. CI evidence is pending. No public endpoint, TLS/authentication deployment, provider connection, source-byte custody or physics qualification is claimed.
+**Implementation update:** the six-tool server is now implemented under `services/tian-readonly-mcp/`, with an official MCP SDK dependency, Streamable HTTP/stdio entrypoints, container recipe and automated client/server tests. CI evidence: run #18 passed all 10 local server conformance tests; remote deployment and provider conformance remain untested. No public endpoint, TLS/authentication deployment, provider connection, source-byte custody or physics qualification is claimed.
 
 **EIS owns the architecture. The community supplies the expertise. Agents deliver the work. Evidence establishes the truth.**
