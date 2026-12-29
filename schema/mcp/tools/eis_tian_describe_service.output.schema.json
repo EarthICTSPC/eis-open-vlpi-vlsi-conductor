@@ -63,6 +63,12 @@
         }
       },
       "additionalProperties": false
+    },
+    "mcp_sdk": {
+      "const": "official-python-sdk"
+    },
+    "mcp_sdk_version": {
+      "type": "string"
     }
   },
   "additionalProperties": true
