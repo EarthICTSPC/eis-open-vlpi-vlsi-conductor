@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 from mcp import Client
+from jsonschema import Draft202012Validator, validate
 
 from services.tian_readonly_mcp.server import (
     ASSIGNMENT_PATH,
@@ -18,6 +19,13 @@ from services.tian_readonly_mcp.server import (
     TOOLS,
     mcp,
 )
+
+
+def validate_output(tool_name, data):
+    schema_path = ROOT / "schema/mcp/tools" / f"{tool_name}.output.schema.json"
+    schema = json.loads(schema_path.read_text(encoding="utf-8"))
+    Draft202012Validator.check_schema(schema)
+    validate(instance=data, schema=schema)
 
 
 def payload(result):
@@ -48,6 +56,7 @@ class TianReadOnlyMcpServerTests(unittest.TestCase):
                 result = await client.call_tool("eis_tian_describe_service", {})
                 self.assertFalse(result.is_error)
                 data = payload(result)
+                validate_output("eis_tian_describe_service", data)
                 self.assertEqual(data["service_id"], "eis.service.tian.readonly")
                 self.assertEqual(data["endpoint_id"], "EIS-TIAN-READONLY-MCP-ENDPOINT-001")
                 self.assertEqual(data["tools"], TOOLS)
@@ -66,6 +75,7 @@ class TianReadOnlyMcpServerTests(unittest.TestCase):
                     result = await client.call_tool(name, {})
                     self.assertFalse(result.is_error)
                     data = payload(result)
+                    validate_output(name, data)
                     raw = (ROOT / path).read_bytes()
                     self.assertEqual(data["artifact_id"], artifact_id)
                     self.assertEqual(data["byte_count"], len(raw))
@@ -79,6 +89,7 @@ class TianReadOnlyMcpServerTests(unittest.TestCase):
                 result = await client.call_tool("eis_tian_get_source_manifest", {})
                 self.assertFalse(result.is_error)
                 data = payload(result)
+                validate_output("eis_tian_get_source_manifest", data)
                 raw = (ROOT / MANIFEST_PATH).read_bytes()
                 self.assertEqual(data["sha256"], hashlib.sha256(raw).hexdigest())
                 self.assertEqual(data["byte_count"], len(raw))
@@ -95,6 +106,7 @@ class TianReadOnlyMcpServerTests(unittest.TestCase):
                     )
                     self.assertFalse(result.is_error)
                     data = payload(result)
+                    validate_output("eis_tian_get_source_document", data)
                     self.assertEqual(data["source_id"], source_id)
                     self.assertEqual(data["status"], "BLOCKED_BYTES_NOT_ACQUIRED")
                     self.assertIsNone(data["content"])
@@ -117,6 +129,7 @@ class TianReadOnlyMcpServerTests(unittest.TestCase):
                 result = await client.call_tool("eis_tian_get_output_contract", {})
                 self.assertFalse(result.is_error)
                 data = payload(result)
+                validate_output("eis_tian_get_output_contract", data)
                 raw = (ROOT / OUTPUT_CONTRACT_PATH).read_bytes()
                 self.assertEqual(data["sha256"], hashlib.sha256(raw).hexdigest())
                 self.assertEqual(data["byte_count"], len(raw))
