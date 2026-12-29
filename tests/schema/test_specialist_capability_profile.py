@@ -1,0 +1,52 @@
+import copy
+import json
+import unittest
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parents[2]
+SCHEMA_PATH = ROOT / "schema/service/eis-specialist-capability-profile.schema.json"
+EXAMPLE_PATH = ROOT / "examples/mcp/synthetic-specialist-capability-profile.example.json"
+
+
+class SpecialistCapabilityProfileTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+        cls.example = json.loads(EXAMPLE_PATH.read_text(encoding="utf-8"))
+        Draft202012Validator.check_schema(cls.schema)
+        cls.validator = Draft202012Validator(cls.schema)
+
+    def test_schema_is_valid_draft_2020_12(self):
+        self.assertEqual(
+            self.schema["$schema"],
+            "https://json-schema.org/draft/2020-12/schema",
+        )
+
+    def test_synthetic_example_is_valid(self):
+        self.assertEqual(list(self.validator.iter_errors(self.example)), [])
+
+    def test_missing_required_service_identity_is_rejected(self):
+        candidate = copy.deepcopy(self.example)
+        del candidate["service_id"]
+        self.assertTrue(list(self.validator.iter_errors(candidate)))
+
+    def test_unknown_capability_state_is_rejected(self):
+        candidate = copy.deepcopy(self.example)
+        candidate["capability_status"]["mcp_server"]["status"] = "PASS"
+        self.assertTrue(list(self.validator.iter_errors(candidate)))
+
+    def test_unrecognized_top_level_field_is_rejected(self):
+        candidate = copy.deepcopy(self.example)
+        candidate["eis_acceptance"] = "accepted"
+        self.assertTrue(list(self.validator.iter_errors(candidate)))
+
+    def test_credential_material_field_is_rejected(self):
+        candidate = copy.deepcopy(self.example)
+        candidate["token"] = "must-never-be-present"
+        self.assertTrue(list(self.validator.iter_errors(candidate)))
+
+
+if __name__ == "__main__":
+    unittest.main()
