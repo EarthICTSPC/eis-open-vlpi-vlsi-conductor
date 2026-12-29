@@ -1,0 +1,166 @@
+schema: eis.tian.ptc.reconstruction_manifest
+schema_version: "1.0.0"
+snapshot_date: "2026-12-28"
+repository:
+  full_name: EarthICTSPC/eis-open-vlpi-vlsi-conductor
+  visibility: public
+  default_branch: main
+  default_branch_sha: 42b4ecde33a69b108b6277923554624f828a9add
+  default_branch_sha_verified_via: "GitHub commits listing for main"
+index:
+  path: docs/02-architecture/EIS-TIAN-PTC-RECONSTRUCTION-INDEX-001.md
+  status: partial
+issue:
+  number: 189
+  url: https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/issues/189
+workstreams:
+  - id: tian-kka-source-freeze
+    branch: eis-tian-kka-lift-001a-source-freeze
+    head_sha: 75a5a0a9650e6ebb2699af08db15728ee97e2866
+    pr: 98
+    pr_state: open_draft_unmerged
+    base_branch: main
+    base_sha: 42b4ecde33a69b108b6277923554624f828a9add
+    validation:
+      status: not_tested_in_this_snapshot
+      check_runs: []
+    blockers:
+      - "Table S1 units are unspecified in the source."
+      - "Table S1 row-to-A_i/B_i mapping is non-binding."
+      - "SI-3 0.0295 variance-versus-standard-deviation interpretation remains unresolved."
+      - "Article/SI source bytes, SI hash and redistribution permission not verified here."
+  - id: ptc-10x1-reconstruction
+    branch: eis-ptc-10x1-reconstruction-001
+    head_sha: c691a0ac6a380a8144bbb35412a7bb07106e2b2e
+    pr: 78
+    pr_state: open_draft_unmerged
+    base_branch: eis-kka-lean4-formal-001
+    base_sha: 86011c5798431e4c7693dc39924ce03ae674aed5
+    validation:
+      status: mixed
+      check_runs:
+        - name: lean-build
+          run_id: 42834210212
+          conclusion: failure
+        - name: topology-conformance
+          run_id: 42834226107
+          conclusion: success
+        - name: lean-build
+          run_id: 42834226094
+          conclusion: failure
+    blockers:
+      - "Two Lean checks failed; exact diagnostics not yet inspected."
+      - "Physical geometry, port map, PDK mapping and fabrication validation are out of scope/open."
+  - id: ptc-pcell-scaffold
+    branch: feat/eis-tian-ptc-pcell-001
+    head_sha: 4081c948b4fa9d7ae99235832dc355292ddacb65
+    pr: null
+    pr_state: no_matching_pr_found_in_bounded_search
+    base_branch: null
+    base_sha: null
+    artifact_paths:
+      - experiments/EIS-TIAN-PTC-PCELL-001/README.md
+      - experiments/EIS-TIAN-PTC-PCELL-001/SOURCE_AUDIT.md
+      - experiments/EIS-TIAN-PTC-PCELL-001/logical_topology.yaml
+      - experiments/EIS-TIAN-PTC-PCELL-001/parameters.yaml
+      - experiments/EIS-TIAN-PTC-PCELL-001/test_pcell.py
+      - experiments/EIS-TIAN-PTC-PCELL-001/test_topology.py
+      - .github/workflows/eis-tian-ptc-pcell.yml
+    validation:
+      status: partial_pass
+      check_runs:
+        - name: pcell-gds-roundtrip
+          run_id: 48369610881
+          conclusion: success
+          head_sha: 4081c948b4fa9d7ae99235832dc355292ddacb65
+      scope: "Generic reference scaffold GDS round-trip and port presence only; not Tian geometry, PDK qualification, or physical validation."
+    blockers:
+      - "No matching PR found in bounded search."
+      - "Exact Tian MMI geometry, routes, heater placement, electrical layers and port coordinates remain unknown."
+  - id: kka-attention-contract
+    branch: research/eis-kka-attention-contract-001
+    head_sha: 707d6585253f5c150fdb0bd8b91d9ae09d9b5c61
+    pr: 186
+    pr_state: open_draft_unmerged
+    base_branch: eis-kka-physlean-formal-001
+    base_sha: 34878217cab7e7c4404c7af1f8874d059f68e8c0
+    validation:
+      status: failure
+      check_runs:
+        - name: lean-build
+          run_id: 52318417325
+          conclusion: failure
+        - name: lean-build
+          run_id: 52318417187
+          conclusion: failure
+    blockers:
+      - "Exact meaning and composition of the paper's tensor operator remain open."
+      - "No successful typecheck/CI evidence on the current head in this snapshot."
+  - id: kka-tensor-operator
+    branch: research/eis-kka-tensor-operator-contract-001
+    head_sha: 935adf8a74838acde5c3b568480d9d7e4b86f780
+    pr: 187
+    pr_state: open_draft_unmerged
+    base_branch: research/eis-kka-attention-contract-001
+    base_sha: 707d6585253f5c150fdb0bd8b91d9ae09d9b5c61
+    validation:
+      status: failure
+      check_runs:
+        - name: tensor-contract
+          run_id: 52319882789
+          conclusion: failure
+        - name: lean-build
+          run_id: 52319882573
+          conclusion: failure
+      note: "A third check run was returned and requires full workflow review."
+    blockers:
+      - "Candidate contraction is not source-verified as Tian's exact operator."
+      - "Current-head tensor-contract and Lean-build checks failed."
+  - id: soi-reproducibility-inventory
+    branch: eis-ptc-soi-001-reproducibility-inventory
+    head_sha: 1848fa25cb35b3bd42f5208a3b72d3d8afb85805
+    pr: 38
+    pr_state: open_draft_unmerged
+    base_branch: main
+    base_sha: 42b4ecde33a69b108b6277923554624f828a9add
+    validation:
+      status: not_tested_in_this_snapshot
+      check_runs: []
+    blockers:
+      - "Desk inventory only; no foundry access or physical reproduction established."
+sources:
+  primary_article:
+    citation: "Tian et al., PhotoniX 6, 45 (2025), DOI 10.1186/s43074-025-00182-7"
+    url: https://doi.org/10.1186/s43074-025-00182-7
+    local_bytes_in_inspected_pcell_branch: false
+    sha256: null
+    license_status: not_reverified_in_this_snapshot
+  supporting_information:
+    citation: "Supporting Information, 38 pages, linked by PCell SOURCE_AUDIT.md"
+    url: "https://static-content.springer.com/esm/art%3A10.1186%2Fs43074-025-00182-7/MediaObjects/43074_2025_182_MOESM1_ESM.pdf"
+    local_bytes_in_inspected_pcell_branch: false
+    sha256: null
+    license_status: not_verified
+    redistribution: not_authorized_by_this_manifest
+  notebook_artifact:
+    sha256: a9c5db4b31405e2e0d3e78d9e75b79e9a1d08b36a5342fb7e42c3b59661d39f5
+    meaning: "Hash reported in PR #98 body for the frozen notebook artifact; not a paper/SI hash."
+    local_bytes_verified_here: false
+pr175_review:
+  pr: 175
+  head_sha: 691e5d2a68e6f398c280b7be00682cd30b18a3ec
+  independent_review_pr: 176
+  disposition: changes_required
+  unresolved:
+    - "11 optical streams are not proven to be 11 independent E/O conversion channels."
+    - "Full-flow intermediate O/E-to-E/O count remains unknown."
+    - "10 logical output channels do not prove physical photodiode/receiver/ADC multiplicity."
+    - "Boundary scope and io_symmetry_checked semantics need correction."
+    - "--executed-in-ci is caller asserted, not authenticated CI provenance."
+acceptance:
+  g0_status: partial
+  human_acceptance: pending
+  index_linked_from_primary_readme: false
+  independent_review_completed: false
+  negative_control_executed: false
+  manifest_schema_validation: not_run
