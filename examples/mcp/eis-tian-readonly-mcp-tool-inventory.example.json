@@ -90,8 +90,8 @@
   ],
   "source_packet_status": "PARTIAL_METADATA_ONLY_BYTES_NOT_ACQUIRED",
   "notes": [
-    "Illustrative registration fixture; not a deployed endpoint.",
-    "The six tool input/output schema paths are contract identifiers to be materialized with the server implementation.",
+    "Illustrative registration fixture; the server is implemented, but this is not a deployed endpoint.",
+    "The six tool input/output schema paths resolve to the published schemas under schema/mcp/tools/.",
     "All provider bindings refer to the same endpoint ID; no endpoint URL or credentials are assigned.",
     "Tian assignment dispatch remains blocked until source bytes are lawfully acquired, hashed and licence-reviewed."
   ]
