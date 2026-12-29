@@ -15,7 +15,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schemas" / "eis.tian.ptc.reconstruction_manifest.schema.json"
 DEFAULT_MANIFEST = (
-    Path(__file__).resolve().parents[1]
+    Path(__file__).resolve().parents[2]
+    / "docs"
     / "02-architecture"
     / "EIS-TIAN-PTC-RECONSTRUCTION-MANIFEST-001.yaml"
 )
