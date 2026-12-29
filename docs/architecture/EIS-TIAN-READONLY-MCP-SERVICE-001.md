@@ -131,14 +131,14 @@ Each provider's eventual physics result must have a unique producer and attempt 
 |---|---|
 | Common logical contract | SPECIFIED in this document |
 | Machine-readable tool inventory | SPECIFIED in companion JSON |
-| Shared endpoint deployment | NOT_DEPLOYED |
-| Endpoint URL / TLS identity | UNKNOWN |
-| Read-only server implementation | NOT_IMPLEMENTED |
-| Four provider connections | NOT_CONNECTED |
+| Shared endpoint deployment | NOT_DEPLOYED — hosting, TLS and authentication authority not provisioned |
+| Endpoint URL / TLS identity | UNKNOWN — no public endpoint is configured |
+| Read-only server implementation | IMPLEMENTED — official MCP SDK 2.x, six tools, local stdio and Streamable HTTP entrypoints; automated tests added |
+| Four provider connections | NOT_CONNECTED — common endpoint is not deployed |
 | Source PDF/SI bytes and hashes | BLOCKED / NOT_ACQUIRED |
 | Tian assignment dispatch | NOT_AUTHORIZED — source custody gate open |
 | Specialist qualification | NONE |
 
-**No endpoint, provider connection, source custody or physics qualification is claimed by committing this specification.**
+**Implementation update:** the six-tool server is now implemented under `services/tian-readonly-mcp/`, with an official MCP SDK dependency, Streamable HTTP/stdio entrypoints, container recipe and automated client/server tests. CI evidence is pending. No public endpoint, TLS/authentication deployment, provider connection, source-byte custody or physics qualification is claimed.
 
 **EIS owns the architecture. The community supplies the expertise. Agents deliver the work. Evidence establishes the truth.**
