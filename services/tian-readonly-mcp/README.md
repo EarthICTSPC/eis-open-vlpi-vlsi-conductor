@@ -1,6 +1,6 @@
 # EIS-TIAN-READONLY-MCP-IMPLEMENTATION-001
 
-**Status:** IMPLEMENTED LOCALLY / CI PENDING / NOT DEPLOYED  
+**Status:** IMPLEMENTED LOCALLY / HTTP SMOKE CI PASS / FULL SUITE PENDING / NOT DEPLOYED  
 **Service:** `eis.service.tian.readonly`  
 **Endpoint ID:** `EIS-TIAN-READONLY-MCP-ENDPOINT-001`
 
@@ -69,4 +69,4 @@ The service reads only fixed repository-relative paths and has no caller-supplie
 
 ## Conformance scope
 
-Local SDK tests establish server-side MCP tool discovery/call behavior for this implementation. They do not establish remote TLS/authentication, provider interoperability, public availability, or specialist physics qualification.
+The recorded GitHub Actions run passed the local Streamable HTTP smoke test only. The expanded in-memory six-tool/schema suite has since been restored and is pending a fresh CI execution. Neither test scope establishes remote TLS/authentication, provider interoperability, public availability, or specialist physics qualification.
