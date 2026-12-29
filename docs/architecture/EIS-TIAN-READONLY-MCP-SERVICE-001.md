@@ -133,7 +133,8 @@ Each provider's eventual physics result must have a unique producer and attempt 
 | Machine-readable tool inventory | SPECIFIED in companion JSON |
 | Shared endpoint deployment | NOT_DEPLOYED — hosting, TLS and authentication authority not provisioned |
 | Endpoint URL / TLS identity | UNKNOWN — no public endpoint is configured |
-| Read-only server implementation | IMPLEMENTED — official MCP SDK 2.4.0, six tools, local stdio and Streamable HTTP entrypoints |\n| Local MCP server conformance CI | PASS — run #18, 10 tests (9 in-memory + 1 Streamable HTTP smoke) |
+| Read-only server implementation | IMPLEMENTED — official MCP SDK 2.4.0, six tools, local stdio and Streamable HTTP entrypoints |
+| Local MCP server conformance CI | PASS — run #18, 10 tests (9 in-memory + 1 Streamable HTTP smoke) |
 | Four provider connections | NOT_CONNECTED — common endpoint is not deployed |
 | Source PDF/SI bytes and hashes | BLOCKED / NOT_ACQUIRED |
 | Tian assignment dispatch | NOT_AUTHORIZED — source custody gate open |
