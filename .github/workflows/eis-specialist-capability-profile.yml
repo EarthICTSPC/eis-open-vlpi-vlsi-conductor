@@ -18,6 +18,9 @@ on:
       - "examples/mcp/eis-tian-specialist-capability-template.example.json"
       - "examples/mcp/eis-tian-specialist-*-capability-profile.example.json"
       - "tests/schema/test_specialist_capability_profile.py"
+      - "schema/mcp/eis-tian-readonly-mcp-tool-inventory.schema.json"
+      - "examples/mcp/eis-tian-readonly-mcp-tool-inventory.example.json"
+      - "tests/schema/test_tian_readonly_mcp_inventory.py"
       - ".github/workflows/eis-specialist-capability-profile.yml"
 
 permissions:
