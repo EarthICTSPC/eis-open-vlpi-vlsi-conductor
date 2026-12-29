@@ -1,6 +1,6 @@
 # EIS-TIAN-READONLY-MCP-IMPLEMENTATION-001
 
-**Status:** IMPLEMENTED LOCALLY / HTTP SMOKE CI PASS / FULL SUITE PENDING / NOT DEPLOYED  
+**Status:** IMPLEMENTED LOCALLY / 10-TEST CI PASS / NOT DEPLOYED  
 **Service:** `eis.service.tian.readonly`  
 **Endpoint ID:** `EIS-TIAN-READONLY-MCP-ENDPOINT-001`
 
@@ -69,4 +69,4 @@ The service reads only fixed repository-relative paths and has no caller-supplie
 
 ## Conformance scope
 
-The recorded GitHub Actions run passed the local Streamable HTTP smoke test only. The expanded in-memory six-tool/schema suite has since been restored and is pending a fresh CI execution. Neither test scope establishes remote TLS/authentication, provider interoperability, public availability, or specialist physics qualification.
+GitHub Actions run [52584687559](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/52584687559) passed all 10 tests: nine in-memory MCP/tool/schema tests plus one local Streamable HTTP subprocess smoke test. This establishes local server conformance for the tested commit, not remote TLS/authentication, provider interoperability, public availability, or specialist physics qualification.
