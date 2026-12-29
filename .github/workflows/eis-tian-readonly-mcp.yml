@@ -7,9 +7,6 @@ on:
       - "schema/mcp/tools/**"
       - "schema/mcp/eis-tian-readonly-mcp-tool-inventory.schema.json"
       - "examples/mcp/eis-tian-readonly-mcp-tool-inventory.example.json"
-      - "schema/mcp/tools/**"
-      - "schema/mcp/eis-tian-readonly-mcp-tool-inventory.schema.json"
-      - "examples/mcp/eis-tian-readonly-mcp-tool-inventory.example.json"
       - "docs/specialists/EIS-TIAN-PHYSICS-TRANSCRIPTION-OUTPUT-CONTRACT-001.json"
       - "docs/specialists/assignments/EIS-TIAN-PHYSICS-TRANSCRIPTION-001.md"
       - "docs/architecture/EIS-KKA-OPERATOR-BOUNDARY-001.md"
@@ -21,6 +18,9 @@ on:
       - main
     paths:
       - "services/tian-readonly-mcp/**"
+      - "schema/mcp/tools/**"
+      - "schema/mcp/eis-tian-readonly-mcp-tool-inventory.schema.json"
+      - "examples/mcp/eis-tian-readonly-mcp-tool-inventory.example.json"
       - "docs/specialists/EIS-TIAN-PHYSICS-TRANSCRIPTION-OUTPUT-CONTRACT-001.json"
       - "docs/specialists/assignments/EIS-TIAN-PHYSICS-TRANSCRIPTION-001.md"
       - "docs/architecture/EIS-KKA-OPERATOR-BOUNDARY-001.md"
