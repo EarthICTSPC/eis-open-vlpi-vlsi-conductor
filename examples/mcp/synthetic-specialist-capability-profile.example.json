@@ -1,0 +1,43 @@
+{
+  "profile_id": "EIS-SYNTHETIC-LOCAL-DOCUMENT-READER-EXAMPLE",
+  "profile_version": "0.1.0",
+  "service_id": "example.local.document-reader",
+  "service_name": "Synthetic local document reader example",
+  "interface_type": "mcp_native",
+  "provider": "EIS example fixture; not a deployed service",
+  "protocols": [],
+  "capability_status": {
+    "mcp_client": { "status": "UNKNOWN" },
+    "mcp_server": { "status": "AVAILABLE_NOT_TESTED" },
+    "tools": { "status": "AVAILABLE_NOT_TESTED" },
+    "resources": { "status": "UNKNOWN" },
+    "prompts": { "status": "UNKNOWN" },
+    "tasks_extension": { "status": "UNKNOWN" },
+    "polling": { "status": "UNKNOWN" },
+    "notifications": { "status": "UNKNOWN" },
+    "subscriptions": { "status": "UNKNOWN" },
+    "cancellation": { "status": "UNKNOWN" },
+    "durable_service_state": { "status": "UNKNOWN" },
+    "restart_recovery": { "status": "UNKNOWN" },
+    "artifact_production": { "status": "AVAILABLE_NOT_TESTED" }
+  },
+  "operations": {
+    "describe_capabilities": { "status": "AVAILABLE_NOT_TESTED" },
+    "submit_task": { "status": "UNKNOWN" },
+    "get_task_status": { "status": "UNKNOWN" },
+    "get_task_result": { "status": "UNKNOWN" },
+    "cancel_task": { "status": "UNKNOWN" },
+    "get_artifact": { "status": "UNKNOWN" }
+  },
+  "security_profile": {
+    "authentication_category": "none",
+    "read_only_default": true,
+    "scope_description": "Illustrative local fixture only; no remote access.",
+    "logging_disclosure": "not_applicable"
+  },
+  "limitations": [
+    "Illustrative schema example only.",
+    "Not a registered, deployed, or tested EIS service.",
+    "No provider or model capability is asserted."
+  ]
+}
