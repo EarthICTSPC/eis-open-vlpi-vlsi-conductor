@@ -9,6 +9,12 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_PATH = ROOT / "schema/service/eis-specialist-capability-profile.schema.json"
 EXAMPLE_PATH = ROOT / "examples/mcp/synthetic-specialist-capability-profile.example.json"
 TIAN_TEMPLATE_PATH = ROOT / "examples/mcp/eis-tian-specialist-capability-template.example.json"
+PROVIDER_PROFILE_PATHS = {
+    "claude": ROOT / "examples/mcp/eis-tian-specialist-claude-capability-profile.example.json",
+    "grok": ROOT / "examples/mcp/eis-tian-specialist-grok-capability-profile.example.json",
+    "kimi": ROOT / "examples/mcp/eis-tian-specialist-kimi-capability-profile.example.json",
+    "gemini": ROOT / "examples/mcp/eis-tian-specialist-gemini-capability-profile.example.json",
+}
 
 
 class SpecialistCapabilityProfileTests(unittest.TestCase):
@@ -17,6 +23,10 @@ class SpecialistCapabilityProfileTests(unittest.TestCase):
         cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
         cls.example = json.loads(EXAMPLE_PATH.read_text(encoding="utf-8"))
         cls.tian_template = json.loads(TIAN_TEMPLATE_PATH.read_text(encoding="utf-8"))
+        cls.provider_profiles = {
+            name: json.loads(path.read_text(encoding="utf-8"))
+            for name, path in PROVIDER_PROFILE_PATHS.items()
+        }
         Draft202012Validator.check_schema(cls.schema)
         cls.validator = Draft202012Validator(cls.schema)
 
@@ -37,6 +47,24 @@ class SpecialistCapabilityProfileTests(unittest.TestCase):
             item["status"] == "UNKNOWN"
             for item in self.tian_template["operations"].values()
         ))
+
+    def test_all_provider_cards_validate_and_remain_unqualified(self):
+        expected = {
+            "claude": "eis.specialist.tian.claude",
+            "grok": "eis.specialist.tian.grok",
+            "kimi": "eis.specialist.tian.kimi",
+            "gemini": "eis.specialist.tian.gemini",
+        }
+        for provider, profile in self.provider_profiles.items():
+            with self.subTest(provider=provider):
+                self.assertEqual(list(self.validator.iter_errors(profile)), [])
+                self.assertEqual(profile["service_id"], expected[provider])
+                self.assertEqual(profile["capability_status"]["mcp_server"]["status"], "UNKNOWN")
+                self.assertTrue(all(
+                    item["status"] == "UNKNOWN"
+                    for item in profile["operations"].values()
+                ))
+                self.assertEqual(profile["model"], "UNASSIGNED")
 
     def test_missing_required_service_identity_is_rejected(self):
         candidate = copy.deepcopy(self.example)
