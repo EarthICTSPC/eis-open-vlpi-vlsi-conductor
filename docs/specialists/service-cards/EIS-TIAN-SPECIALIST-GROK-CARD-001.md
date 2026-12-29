@@ -1,0 +1,53 @@
+# EIS Tian-specialist provider card — Grok
+
+**Service ID:** `eis.specialist.tian.grok`  
+**Provider:** xAI  
+**Status:** PROVIDER INTEGRATION DOCUMENTED; EIS SERVICE NOT REGISTERED / NOT TESTED  
+**Capability profile:** `examples/mcp/eis-tian-specialist-grok-capability-profile.example.json`
+
+## Intended integration path
+
+Grok Build MCP client and/or xAI API remote MCP tools.
+
+Provider reference: https://docs.grok.com/developers/tools/remote-mcp
+
+Use the documented remote MCP tools interface or Grok Build. The EIS service URL and credentials are not assigned.
+
+## EIS role
+
+This card implements the common role `eis.specialist.tian`; it does not create a provider-specific physics definition. It must follow:
+
+- `docs/specialists/EIS-TIAN-SPECIALIST-001.md`
+- `docs/specialists/assignments/EIS-TIAN-PHYSICS-TRANSCRIPTION-001.md`
+- `docs/architecture/EIS-KKA-OPERATOR-BOUNDARY-001.md`
+
+## Initial permitted task scope
+
+- Read the pinned, publisher-sourced Tian 2025 and Tian 2023 packet.
+- Transcribe the specified equations and cite exact source locations.
+- Classify established physics, known device principles and architectural combinations.
+- Return explicit assumptions, UNKNOWNs, limitations and reproducible artifacts.
+- Read only the allowlisted EIS assignment/contract/source-manifest paths.
+
+## Prohibited actions
+
+- No repository writes or pull-request changes during qualification.
+- No self-acceptance, self-qualification or verdict override.
+- No invented supplementary content, equations, port mappings, device parameters or measurements.
+- No exact SoftMax-equivalence claim absent a separately supported contract.
+- No Lean, PTC graph, KKA tensor or layout work in this first assignment.
+- No credentials in prompts, source files, output artifacts or logs.
+
+## Required tool/service surface
+
+The eventual EIS adapter must expose the common operations from the specialist capability-profile schema:
+
+`describe_capabilities`, `submit_task`, `get_task_status`, `get_task_result`, `cancel_task`, `get_artifact`.
+
+All operation states remain `UNKNOWN` until observed against a deployed endpoint. Provider MCP support is not proof that the EIS service operations exist.
+
+## Qualification and evidence
+
+The service must identify exact provider/model/model-version, adapter version, protocol revision, tool inventory, timestamps, source hashes, execution transcript and artifact hashes. Conductor must independently verify artifact bytes and provenance. The independent examiner must receive the same source packet and task but not the producer's conclusions.
+
+**Current card disposition:** `AVAILABLE_NOT_TESTED` for provider-documented MCP client/tool integration only; EIS task operations and qualification remain `UNKNOWN`.
