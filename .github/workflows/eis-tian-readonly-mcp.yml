@@ -1,0 +1,39 @@
+name: EIS Tian read-only MCP server
+
+on:
+  pull_request:
+    paths:
+      - "services/tian-readonly-mcp/**"
+      - "docs/specialists/EIS-TIAN-PHYSICS-TRANSCRIPTION-OUTPUT-CONTRACT-001.json"
+      - "docs/specialists/assignments/EIS-TIAN-PHYSICS-TRANSCRIPTION-001.md"
+      - "docs/architecture/EIS-KKA-OPERATOR-BOUNDARY-001.md"
+      - "research/sources/EIS-TIAN-SOURCE-PACKET-001.json"
+      - "tests/tian_readonly_mcp/**"
+      - ".github/workflows/eis-tian-readonly-mcp.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "services/tian-readonly-mcp/**"
+      - "docs/specialists/EIS-TIAN-PHYSICS-TRANSCRIPTION-OUTPUT-CONTRACT-001.json"
+      - "docs/specialists/assignments/EIS-TIAN-PHYSICS-TRANSCRIPTION-001.md"
+      - "docs/architecture/EIS-KKA-OPERATOR-BOUNDARY-001.md"
+      - "research/sources/EIS-TIAN-SOURCE-PACKET-001.json"
+      - "tests/tian_readonly_mcp/**"
+      - ".github/workflows/eis-tian-readonly-mcp.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  mcp-server-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned official MCP SDK
+        run: python -m pip install -r services/tian-readonly-mcp/requirements.txt
+      - name: Exercise six tools through the official MCP client/server
+        run: python -m unittest discover -s tests/tian_readonly_mcp -v
