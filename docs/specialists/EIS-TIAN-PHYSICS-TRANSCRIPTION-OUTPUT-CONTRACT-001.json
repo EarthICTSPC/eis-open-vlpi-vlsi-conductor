@@ -1,0 +1,44 @@
+{
+  "contract_id": "EIS-TIAN-PHYSICS-TRANSCRIPTION-OUTPUT-CONTRACT-001",
+  "version": "0.1.0",
+  "status": "DRAFT",
+  "purpose": "Require comparable but independently attributable Tian physics transcription outputs from each specialist provider.",
+  "required_sections": [
+    "producer_identity",
+    "assignment_binding",
+    "source_custody_acknowledgement",
+    "equation_transcription",
+    "normalization_and_assumptions",
+    "device_physics_classification",
+    "2023_to_2025_comparison",
+    "unknowns_and_limitations",
+    "claims_not_supported",
+    "artifact_manifest"
+  ],
+  "rules": [
+    "Preserve original equation notation, subscripts, superscripts, conjugation, approximation symbols and source locations.",
+    "Separate source-reported statements, derivations, assumptions and unknowns.",
+    "State detector and optical-port normalization before deriving balanced-detector identities.",
+    "Do not claim exact conventional SoftMax equivalence.",
+    "Do not infer missing supplementary information or missing source bytes.",
+    "Do not combine this producer result with another provider result.",
+    "A provider cannot self-qualify, self-accept or issue an EIS verdict."
+  ],
+  "producer_identity": {
+    "provider": "REQUIRED",
+    "model_id": "REQUIRED",
+    "model_version": "REQUIRED",
+    "adapter_version": "REQUIRED",
+    "execution_id": "REQUIRED"
+  },
+  "assignment_binding": {
+    "assignment_id": "EIS-TIAN-PHYSICS-TRANSCRIPTION-001",
+    "assignment_sha256": "REQUIRED"
+  },
+  "source_custody_acknowledgement": {
+    "manifest_id": "EIS-TIAN-SOURCE-PACKET-001",
+    "manifest_sha256": "REQUIRED",
+    "per_source_sha256": "REQUIRED_OR_EXPLICITLY_BLOCKED"
+  },
+  "status_values": ["COMPLETE", "PARTIAL", "BLOCKED", "INCONCLUSIVE"]
+}
