@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import os
+from importlib.metadata import PackageNotFoundError, version as package_version
 from pathlib import Path
 from typing import Literal
 
@@ -33,7 +34,6 @@ ASSIGNMENT_PATH = "docs/specialists/assignments/EIS-TIAN-PHYSICS-TRANSCRIPTION-0
 MANIFEST_PATH = "research/sources/EIS-TIAN-SOURCE-PACKET-001.json"
 BOUNDARY_PATH = "docs/architecture/EIS-KKA-OPERATOR-BOUNDARY-001.md"
 OUTPUT_CONTRACT_PATH = "docs/specialists/EIS-TIAN-PHYSICS-TRANSCRIPTION-OUTPUT-CONTRACT-001.json"
-INVENTORY_PATH = "examples/mcp/eis-tian-readonly-mcp-tool-inventory.example.json"
 SOURCE_IDS = {
     "TIAN-SRC-2025-MAIN",
     "TIAN-SRC-2025-SI",
@@ -52,6 +52,13 @@ def _read_allowlisted(relative_path: str) -> bytes:
 
 def _digest(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def _mcp_sdk_version() -> str:
+    try:
+        return package_version("mcp")
+    except PackageNotFoundError:
+        return "UNKNOWN"
 
 
 def _text_artifact(relative_path: str, artifact_id: str) -> dict:
@@ -92,6 +99,7 @@ def eis_tian_describe_service() -> dict:
         "deployment_revision": os.environ.get("EIS_DEPLOYMENT_REVISION", "LOCAL_UNPINNED"),
         "deployment_status": os.environ.get("EIS_DEPLOYMENT_STATUS", "LOCAL_NOT_DEPLOYED"),
         "mcp_sdk": "official-python-sdk",
+        "mcp_sdk_version": _mcp_sdk_version(),
         "tools": TOOLS,
         "authority": {
             "read_only": True,
