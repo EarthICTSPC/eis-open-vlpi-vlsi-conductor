@@ -29,16 +29,16 @@ structure MZIControls where
 Signed field-amplitude transfer for the MZI, from SI-1 Eq. (S2)/(S3).
 The signed cosine is retained; it is not replaced by an absolute value.
 -/
-noncomputable def mziFieldAmplitude (inputAmplitude : ℝ) (c : MZIControls) : ℝ :=
+noncomputable noncomputable def mziFieldAmplitude (inputAmplitude : ℝ) (c : MZIControls) : ℝ :=
   inputAmplitude / Real.sqrt 2 *
     Real.cos ((c.internalB - c.internalA) / 2 + Real.pi / 4)
 
 /-- Output phase of the MZI, from SI-1 Eq. (S2)/(S3). -/
-def mziFieldPhase (c : MZIControls) : ℝ :=
+noncomputable def mziFieldPhase (c : MZIControls) : ℝ :=
   c.external + (c.internalA + c.internalB) / 2 + Real.pi / 4
 
 /-- Complex-envelope representation of the ideal MZI output field. -/
-noncomputable def mziField (inputAmplitude : ℝ) (c : MZIControls) : Field :=
+noncomputable def mziField (inputAmplitude : ℝ) (c : MZIControls) : EISKKA.Field :=
   Field.polar (mziFieldAmplitude inputAmplitude c) (mziFieldPhase c)
 
 /--
