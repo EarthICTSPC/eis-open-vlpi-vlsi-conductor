@@ -39,11 +39,11 @@ python services/tian-readonly-mcp/server.py
 ## Test
 
 ```bash
-python -m pip install -r services/tian-readonly-mcp/requirements.txt
+python -m pip install -r services/tian-readonly-mcp/requirements-dev.txt
 python -m unittest discover -s tests/tian_readonly_mcp -v
 ```
 
-Tests use the official SDK's in-memory MCP client/server transport and exercise tool discovery and all six tool calls. They also verify no write tools are advertised, the source manifest remains fail-closed, arbitrary source IDs are rejected, and content hashes are independently recomputed.
+Tests use the official SDK's in-memory MCP client/server transport and a separate Streamable HTTP subprocess smoke test. They exercise discovery and all six tools, validate responses against the published JSON schemas, verify the six inventory references resolve, check that no write tools are advertised, confirm source custody remains fail-closed, reject arbitrary source IDs, and independently recompute content hashes.
 
 ## Container build
 
