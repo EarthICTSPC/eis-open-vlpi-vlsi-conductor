@@ -7,7 +7,7 @@ on:
       - "examples/mcp/synthetic-specialist-capability-profile.example.json"
       - "examples/mcp/eis-tian-specialist-capability-template.example.json"
       - "examples/mcp/eis-tian-specialist-*-capability-profile.example.json"
-      - "tests/schema/test_specialist_capability_profile.py"
+      - "tests/schema/test_specialist_capability_profile.py"\n      - "schema/mcp/eis-tian-readonly-mcp-tool-inventory.schema.json"\n      - "examples/mcp/eis-tian-readonly-mcp-tool-inventory.example.json"\n      - "tests/schema/test_tian_readonly_mcp_inventory.py"
       - ".github/workflows/eis-specialist-capability-profile.yml"
   push:
     branches:
@@ -34,4 +34,4 @@ jobs:
       - name: Install pinned validator
         run: python -m pip install jsonschema==4.25.1
       - name: Validate schema and positive/negative fixtures
-        run: python -m unittest discover -s tests/schema -p "test_specialist_capability_profile.py" -v
+        run: python -m unittest discover -s tests/schema -p "test_*.py" -v
