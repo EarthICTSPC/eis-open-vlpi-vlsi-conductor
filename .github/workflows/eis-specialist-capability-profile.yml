@@ -5,6 +5,7 @@ on:
     paths:
       - "schema/service/eis-specialist-capability-profile.schema.json"
       - "examples/mcp/synthetic-specialist-capability-profile.example.json"
+      - "examples/mcp/eis-tian-specialist-capability-template.example.json"
       - "tests/schema/test_specialist_capability_profile.py"
       - ".github/workflows/eis-specialist-capability-profile.yml"
   push:
@@ -13,6 +14,7 @@ on:
     paths:
       - "schema/service/eis-specialist-capability-profile.schema.json"
       - "examples/mcp/synthetic-specialist-capability-profile.example.json"
+      - "examples/mcp/eis-tian-specialist-capability-template.example.json"
       - "tests/schema/test_specialist_capability_profile.py"
       - ".github/workflows/eis-specialist-capability-profile.yml"
 

@@ -8,6 +8,7 @@ from jsonschema import Draft202012Validator
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_PATH = ROOT / "schema/service/eis-specialist-capability-profile.schema.json"
 EXAMPLE_PATH = ROOT / "examples/mcp/synthetic-specialist-capability-profile.example.json"
+TIAN_TEMPLATE_PATH = ROOT / "examples/mcp/eis-tian-specialist-capability-template.example.json"
 
 
 class SpecialistCapabilityProfileTests(unittest.TestCase):
@@ -15,6 +16,7 @@ class SpecialistCapabilityProfileTests(unittest.TestCase):
     def setUpClass(cls):
         cls.schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
         cls.example = json.loads(EXAMPLE_PATH.read_text(encoding="utf-8"))
+        cls.tian_template = json.loads(TIAN_TEMPLATE_PATH.read_text(encoding="utf-8"))
         Draft202012Validator.check_schema(cls.schema)
         cls.validator = Draft202012Validator(cls.schema)
 
@@ -26,6 +28,15 @@ class SpecialistCapabilityProfileTests(unittest.TestCase):
 
     def test_synthetic_example_is_valid(self):
         self.assertEqual(list(self.validator.iter_errors(self.example)), [])
+
+    def test_tian_specialist_template_is_valid_and_unqualified(self):
+        self.assertEqual(list(self.validator.iter_errors(self.tian_template)), [])
+        self.assertEqual(self.tian_template["service_id"], "eis.specialist.tian")
+        self.assertEqual(self.tian_template["capability_status"]["mcp_server"]["status"], "UNKNOWN")
+        self.assertTrue(all(
+            item["status"] == "UNKNOWN"
+            for item in self.tian_template["operations"].values()
+        ))
 
     def test_missing_required_service_identity_is_rejected(self):
         candidate = copy.deepcopy(self.example)
