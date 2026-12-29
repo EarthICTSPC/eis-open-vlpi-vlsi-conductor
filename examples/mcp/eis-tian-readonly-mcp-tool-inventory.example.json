@@ -1,0 +1,98 @@
+{
+  "contract_id": "EIS-TIAN-READONLY-MCP-SERVICE-001",
+  "contract_version": "0.1.0",
+  "service_id": "eis.service.tian.readonly",
+  "endpoint_id": "EIS-TIAN-READONLY-MCP-ENDPOINT-001",
+  "deployment_status": "NOT_DEPLOYED",
+  "endpoint_url": null,
+  "deployment_revision": null,
+  "authority": {
+    "read_only": true,
+    "may_accept_results": false,
+    "may_mutate_repository": false,
+    "may_issue_eis_acceptance": false
+  },
+  "tools": [
+    {
+      "name": "eis_tian_describe_service",
+      "effect": "READ_ONLY",
+      "input_schema_ref": "schema/mcp/tools/eis_tian_describe_service.input.schema.json",
+      "output_schema_ref": "schema/mcp/tools/eis_tian_describe_service.output.schema.json"
+    },
+    {
+      "name": "eis_tian_get_assignment",
+      "effect": "READ_ONLY",
+      "input_schema_ref": "schema/mcp/tools/eis_tian_get_assignment.input.schema.json",
+      "output_schema_ref": "schema/mcp/tools/eis_tian_get_assignment.output.schema.json"
+    },
+    {
+      "name": "eis_tian_get_source_manifest",
+      "effect": "READ_ONLY",
+      "input_schema_ref": "schema/mcp/tools/eis_tian_get_source_manifest.input.schema.json",
+      "output_schema_ref": "schema/mcp/tools/eis_tian_get_source_manifest.output.schema.json"
+    },
+    {
+      "name": "eis_tian_get_source_document",
+      "effect": "READ_ONLY",
+      "input_schema_ref": "schema/mcp/tools/eis_tian_get_source_document.input.schema.json",
+      "output_schema_ref": "schema/mcp/tools/eis_tian_get_source_document.output.schema.json"
+    },
+    {
+      "name": "eis_tian_get_operator_boundary",
+      "effect": "READ_ONLY",
+      "input_schema_ref": "schema/mcp/tools/eis_tian_get_operator_boundary.input.schema.json",
+      "output_schema_ref": "schema/mcp/tools/eis_tian_get_operator_boundary.output.schema.json"
+    },
+    {
+      "name": "eis_tian_get_output_contract",
+      "effect": "READ_ONLY",
+      "input_schema_ref": "schema/mcp/tools/eis_tian_get_output_contract.input.schema.json",
+      "output_schema_ref": "schema/mcp/tools/eis_tian_get_output_contract.output.schema.json"
+    }
+  ],
+  "provider_bindings": [
+    {
+      "provider": "claude",
+      "service_id": "eis.service.tian.readonly",
+      "endpoint_id": "EIS-TIAN-READONLY-MCP-ENDPOINT-001",
+      "connection_status": "NOT_CONNECTED",
+      "adapter_version": null,
+      "model_id": null,
+      "evidence_ref": null
+    },
+    {
+      "provider": "grok",
+      "service_id": "eis.service.tian.readonly",
+      "endpoint_id": "EIS-TIAN-READONLY-MCP-ENDPOINT-001",
+      "connection_status": "NOT_CONNECTED",
+      "adapter_version": null,
+      "model_id": null,
+      "evidence_ref": null
+    },
+    {
+      "provider": "kimi",
+      "service_id": "eis.service.tian.readonly",
+      "endpoint_id": "EIS-TIAN-READONLY-MCP-ENDPOINT-001",
+      "connection_status": "NOT_CONNECTED",
+      "adapter_version": null,
+      "model_id": null,
+      "evidence_ref": null
+    },
+    {
+      "provider": "gemini",
+      "service_id": "eis.service.tian.readonly",
+      "endpoint_id": "EIS-TIAN-READONLY-MCP-ENDPOINT-001",
+      "connection_status": "NOT_CONNECTED",
+      "adapter_version": null,
+      "model_id": null,
+      "evidence_ref": null
+    }
+  ],
+  "source_packet_status": "PARTIAL_METADATA_ONLY_BYTES_NOT_ACQUIRED",
+  "notes": [
+    "Illustrative registration fixture; not a deployed endpoint.",
+    "The six tool input/output schema paths are contract identifiers to be materialized with the server implementation.",
+    "All provider bindings refer to the same endpoint ID; no endpoint URL or credentials are assigned.",
+    "Tian assignment dispatch remains blocked until source bytes are lawfully acquired, hashed and licence-reviewed."
+  ]
+}
