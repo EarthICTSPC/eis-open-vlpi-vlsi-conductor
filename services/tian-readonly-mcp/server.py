@@ -97,7 +97,7 @@ def eis_tian_describe_service() -> dict:
         "contract_id": CONTRACT_ID,
         "contract_version": CONTRACT_VERSION,
         "deployment_revision": os.environ.get("EIS_DEPLOYMENT_REVISION", "LOCAL_UNPINNED"),
-        "deployment_status": os.environ.get("EIS_DEPLOYMENT_STATUS", "LOCAL_NOT_DEPLOYED"),
+        "deployment_status": os.environ.get("EIS_DEPLOYMENT_STATUS", "NOT_DEPLOYED"),
         "mcp_sdk": "official-python-sdk",
         "mcp_sdk_version": _mcp_sdk_version(),
         "tools": TOOLS,
