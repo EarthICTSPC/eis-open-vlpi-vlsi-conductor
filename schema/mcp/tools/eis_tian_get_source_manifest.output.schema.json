@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/mcp/tools/eis_tian_get_source_manifest.output.schema.json",
+  "title": "eis_tian_get_source_manifest output schema",
+  "type": "object",
+  "required": [
+    "manifest_id",
+    "version",
+    "status",
+    "byte_count",
+    "sha256",
+    "manifest",
+    "dispatch_allowed"
+  ],
+  "properties": {
+    "manifest_id": {
+      "const": "EIS-TIAN-SOURCE-PACKET-001"
+    },
+    "version": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "byte_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "manifest": {
+      "type": "object"
+    },
+    "dispatch_allowed": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}
