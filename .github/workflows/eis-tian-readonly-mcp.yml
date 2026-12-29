@@ -3,7 +3,7 @@ name: EIS Tian read-only MCP server
 on:
   pull_request:
     paths:
-      - "services/tian-readonly-mcp/**"
+      - "services/tian-readonly-mcp/**"\n      - "schema/mcp/tools/**"\n      - "schema/mcp/eis-tian-readonly-mcp-tool-inventory.schema.json"\n      - "examples/mcp/eis-tian-readonly-mcp-tool-inventory.example.json"
       - "docs/specialists/EIS-TIAN-PHYSICS-TRANSCRIPTION-OUTPUT-CONTRACT-001.json"
       - "docs/specialists/assignments/EIS-TIAN-PHYSICS-TRANSCRIPTION-001.md"
       - "docs/architecture/EIS-KKA-OPERATOR-BOUNDARY-001.md"
