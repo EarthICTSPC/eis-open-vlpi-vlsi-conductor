@@ -1,0 +1,35 @@
+{
+  "record_type": "examination",
+  "record_id": "EXAMINATION-EXAMPLE-001",
+  "created_at": "2026-12-30T15:20:00Z",
+  "assignment_id": "EIS-DEMO-REPRODUCE-001",
+  "submission_record_id": "SUBMISSION-EXAMPLE-001",
+  "examiner": {
+    "identity_id": "demo-independent-examiner",
+    "role": "examiner",
+    "organization": "Separate Example Review Group",
+    "independence_statement": "Separate example identity; real deployments must document access and organizational independence."
+  },
+  "reproduction": {
+    "status": "NOT_ATTEMPTED",
+    "worker": {"identity_id": "demo-reproduction-worker", "role": "reproduction_worker", "organization": "Example Engineering Group"},
+    "method": ["No execution performed; this is a schema illustration."],
+    "results": ["No reproduction result is available."],
+    "environment": "Not run"
+  },
+  "findings": [
+    "The submission record is structurally illustrative.",
+    "Placeholder digests are not evidence and must be replaced in a real exercise.",
+    "A real examiner must recompute SHA-256 from the preserved artifact bytes."
+  ],
+  "unresolved_questions": [
+    "Can an independent worker retrieve the exact artifact bytes?",
+    "Does the recomputed digest match the manifest?"
+  ],
+  "recommendation": "INCONCLUSIVE",
+  "acceptance_decision": {
+    "status": "NOT_DECIDED",
+    "authority": {"identity_id": "demo-human-acceptance-authority", "role": "acceptance_authority", "organization": "Example Engineering Group"},
+    "reason": "No reproduction was attempted; no acceptance decision is made."
+  }
+}
