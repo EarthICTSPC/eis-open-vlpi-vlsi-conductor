@@ -3,21 +3,37 @@
   "record_id": "SUBMISSION-EXAMPLE-001",
   "created_at": "2026-12-30T15:10:00Z",
   "assignment_id": "EIS-DEMO-REPRODUCE-001",
-  "submitter": {"identity_id": "demo-submitting-worker", "role": "submitter", "organization": "Example Engineering Group"},
-  "artifacts": [{
-    "artifact_id": "fixture-copy-001",
-    "path_or_uri": "artifacts/demo-fixture.txt",
-    "media_type": "text/plain",
-    "byte_count": 18,
-    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-    "description": "Synthetic example; digest is illustrative, not a measured value."
-  }],
-  "sources": [{"uri": "https://example.invalid/eis-demo-fixture.txt", "revision": "fixture-rev-1", "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}],
+  "submitter": {
+    "identity_id": "demo-submitting-worker",
+    "role": "submitter",
+    "organization": "Example Engineering Group"
+  },
+  "artifacts": [
+    {
+      "artifact_id": "fixture-copy-001",
+      "path_or_uri": "artifacts/demo-fixture.txt",
+      "media_type": "text/plain",
+      "byte_count": 18,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "description": "Synthetic example; digest is illustrative, not a measured value."
+    }
+  ],
+  "sources": [
+    {
+      "uri": "https://example.invalid/eis-demo-fixture.txt",
+      "revision": "fixture-rev-1",
+      "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  ],
   "execution_environment": {
     "runtime": "Python 3.x",
     "operating_system": "Linux (illustrative)",
-    "dependencies": ["Python standard library"],
-    "tool_versions": {"sha256": "stdlib hashlib"}
+    "dependencies": [
+      "Python standard library"
+    ],
+    "tool_versions": {
+      "sha256": "stdlib hashlib"
+    }
   },
   "method": [
     "Read the exact fixture bytes without normalization.",
@@ -25,12 +41,23 @@
     "Record byte count and digest.",
     "Preserve command and runtime details in the execution log."
   ],
-  "claims": [{
-    "claim_id": "CLAIM-001",
-    "statement": "The submitted fixture bytes match the assignment's recorded digest.",
-    "classification": "SOURCE_REPORTED",
-    "evidence_artifact_ids": ["fixture-copy-001"],
-    "limitations": ["Synthetic example only; digest values are placeholders.", "No independent reproduction is included in this submission."]
-  }],
-  "limitations": ["All identifiers and digests are illustrative.", "This record is not a real execution or engineering qualification."]
+  "claims": [
+    {
+      "claim_id": "CLAIM-001",
+      "statement": "The submitted fixture bytes match the assignment's recorded digest.",
+      "classification": "SOURCE_REPORTED",
+      "evidence_artifact_ids": [
+        "fixture-copy-001"
+      ],
+      "limitations": [
+        "Synthetic example only; digest values are placeholders.",
+        "No independent reproduction is included in this submission."
+      ]
+    }
+  ],
+  "limitations": [
+    "All identifiers and digests are illustrative.",
+    "This record is not a real execution or engineering qualification."
+  ],
+  "execution_status": "NOT_TESTED"
 }
