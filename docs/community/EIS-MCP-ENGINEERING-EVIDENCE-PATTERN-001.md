@@ -5,7 +5,7 @@
 **Origin:** Earth ICT, SPC (EIS)  
 **Contribution type:** Informational engineering practice  
 **Protocol changes:** None proposed  
-**Version:** 0.1.0
+**Version:** 0.2.0
 
 ## Abstract
 
@@ -121,11 +121,43 @@ The accompanying examples are illustrative synthetic records, not evidence of a 
 
 Schema validation alone does not establish artifact integrity, worker independence, authorization enforcement or engineering correctness. Those require runtime and process tests.
 
-## 10. Non-goals
+## 10. Validation status and status vocabulary
+
+The record separates three different concepts:
+
+- **Execution status** on a submission: `PASS`, `FAIL`, `BLOCKED`, `NOT_TESTED`. This reports whether a defined execution gate ran and its result.
+- **Evidence classification** on an individual claim: `SOURCE_REPORTED`, `ASSUMED`, `DERIVED`, `SIMULATED`, `MEASURED`, `PROVED_KERNEL`, `UNKNOWN`. This describes the epistemic basis of a claim.
+- **Examination recommendation**: `ACCEPT`, `REJECT`, `INCONCLUSIVE`. This is the examiner's recommendation, not the acceptance authority's final decision.
+- **Acceptance decision**: `ACCEPTED`, `REJECTED`, `RETURNED_FOR_FURTHER_WORK`, `NOT_DECIDED`.
+
+These vocabularies are not interchangeable. In particular, `MEASURED` is not an execution result, and `NOT_TESTED` does not mean a measured claim is false.
+
+The reference validator checks record structure and selected cross-record semantics. Its checks include identity distinctness across assigner, submitter, reproduction worker, examiner and acceptance authority; role alignment; record chronology; assignment/submission linkage; claim-to-artifact references; and consistency between reproduction and acceptance recommendation. These checks do not establish real-world identity independence or enforce permissions.
+
+### Correction and withdrawal history
+
+Issued records are append-only. A correction or withdrawal creates a new record with `supersedes_record_id` or `withdraws_record_id` pointing to the prior record. The original record is retained. A repository or Conductor ledger must verify that the referenced record exists, belongs to the same assignment and has not already been superseded in a conflicting chain. The current schema permits the references; this repository validator does not yet implement a full immutable-ledger or conflict-resolution service.
+
+### Seven corrective validation cases
+
+The reference validator contains one positive record-set test and seven negative mutations: missing submitter identity; malformed digest; invalid disposition; assignment-link mismatch; submission-link mismatch; submitter/examiner collision; and submitter/acceptance-authority collision. Each must be rejected at the schema or semantic layer. These tests do not replace runtime authorization tests.
+
+## 11. Relationship to existing EIS work
+
+This package is a cross-cutting evidence-record proposal, not a replacement for existing EIS gates:
+
+- [PR #181 — Agentized Learning Integration](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/pull/181): authenticated service boundaries and learning integration. The evidence records can describe assigned work and preserved outputs; PR #181 remains authoritative for its own service-boundary requirements.
+- [PR #183 — LLM Repository Access Conformance](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/pull/183): capability profiles and frozen access fixtures. Repository access conformance is an input/permission boundary, not proof of engineering competence.
+- [PR #188 — Optical Nonlinearity Contracts](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/pull/188): domain-specific source separation and physics claims. Evidence classifications can label claims but cannot replace its physics contracts or source examination.
+- [PR #190 — Tian PTC Reconstruction Index](https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/pull/190): discovery and independent review packet. This pattern can preserve assignment/submission/examination linkage for reconstruction work without claiming the reconstruction is correct.
+
+The architecture split remains: CONDUCTOR owns task identity, authority, custody, semantic checks and acceptance workflow; LOWERER/CONCRETIZER/CONSTRAINER produce domain artifacts and evidence. JSON fields describe roles; Conductor and underlying systems must enforce actual permissions. No existing PR is superseded by this package.
+
+## 12. Non-goals
 
 This proposal does not change MCP core protocol behavior, define a universal engineering correctness standard, claim that an LLM can prove physical correctness, require all MCP servers to implement evidence custody, require a single orchestration framework, replace human engineering judgment, or treat hashes and successful tool calls as proof of scientific correctness.
 
-## 11. Community questions
+## 13. Community questions
 
 1. Is this useful as a cross-domain practice for MCP-connected engineering agents?
 2. Which parts should remain implementation guidance rather than protocol requirements?
