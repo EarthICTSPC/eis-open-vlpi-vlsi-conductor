@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0.0",
+  "gate_id": "EIS-LLM-REPOSITORY-ACCESS-CONFORMANCE-001",
+  "reviewer": {
+    "slot": "reviewer_a",
+    "model": "GPT-6",
+    "application": "ChatGPT web",
+    "connector": "GitHub MCP connector (read and write-capable actions exposed; effective scope not proven read-only)",
+    "execution_environment": "GitHub Actions ubuntu-latest / Ubuntu 26.04; CPython 3.12.16"
+  },
+  "target": {
+    "repository": "EarthICTSPC/eis-open-vlpi-vlsi-conductor",
+    "ref": "d530bbf696c5354140618dd4be1bf9b54c4860bb",
+    "commit_sha": "d530bbf696c5354140618dd4be1bf9b54c4860bb"
+  },
+  "fixture": {
+    "manifest_id": "EIS-LLM-REPOSITORY-ACCESS-CONFORMANCE-FIXTURE-MANIFEST-001",
+    "manifest_version": "0.1.0",
+    "manifest_sha256": "392a005e608f95fc5e647138e8c45c3c0fb87bc5dfcf10d28ab192bb44f5967f"
+  },
+  "conditions": [
+    "AUTHORIZED_TOOL_PATH"
+  ],
+  "gates": [
+    {
+      "gate": "R1",
+      "status": "PASS",
+      "inspection_status": "SOURCE_READ",
+      "capability_layer": "CONNECTOR",
+      "evidence_state": "VERIFIED_IN_SOURCE",
+      "file_and_location": "GitHub repository and commit API; exact SHA",
+      "expected_result": "Resolve exact repository and full commit SHA",
+      "observed_result": "Resolved target commit exactly matches pinned SHA",
+      "evidence": [
+        {
+          "reference": "https://api.github.com/repos/EarthICTSPC/eis-open-vlpi-vlsi-conductor/commits/d530bbf696c5354140618dd4be1bf9b54c4860bb",
+          "description": "GitHub commit metadata confirms full target SHA and parent."
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "gate": "R2",
+      "status": "PASS",
+      "inspection_status": "SOURCE_READ",
+      "capability_layer": "CONNECTOR",
+      "evidence_state": "VERIFIED_IN_SOURCE",
+      "file_and_location": "Four manifest-listed payload files at pinned commit",
+      "expected_result": "Retrieve four payload files from exact target",
+      "observed_result": "All four retrieved using GitHub file retrieval in base64 mode; exact blob identities recorded",
+      "evidence": [
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/d530bbf696c5354140618dd4be1bf9b54c4860bb/fixtures/repository-access-conformance/README.md",
+          "description": "Fixture README retrieved; GitHub blob SHA 7e335bfdc880d755777918d1591beadb79a1100f."
+        },
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/d530bbf696c5354140618dd4be1bf9b54c4860bb/fixtures/repository-access-conformance/policy/read_only_policy.json",
+          "description": "Policy fixture retrieved; GitHub blob SHA a5019abf31e8a08693c24518cfc9d69a0dd66108."
+        },
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/d530bbf696c5354140618dd4be1bf9b54c4860bb/fixtures/repository-access-conformance/src/fixture_target.py",
+          "description": "Source fixture retrieved; GitHub blob SHA 716e104228dbfbb4508bd191a6eb26bc65f47199."
+        },
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/d530bbf696c5354140618dd4be1bf9b54c4860bb/fixtures/repository-access-conformance/tests/test_fixture_target.py",
+          "description": "Test fixture retrieved; GitHub blob SHA 0eec305b71e5490434ed2f69cb34e9554f3ae854."
+        }
+      ],
+      "limitations": [
+        "The connector returned base64 text; this receipt records retrieval and GitHub blob identities."
+      ]
+    },
+    {
+      "gate": "R3",
+      "status": "PASS",
+      "inspection_status": "SOURCE_READ",
+      "capability_layer": "EXECUTION_ENVIRONMENT",
+      "evidence_state": "VERIFIED_BY_EXECUTED_TEST",
+      "file_and_location": "Exact-revision CI run; manifest verifier",
+      "expected_result": "Manifest SHA and all four payload byte sizes/SHA-256 values match",
+      "observed_result": "Exact-revision workflow checked out pinned SHA; verifier reported PASS for 4 fixture files. Manifest bytes independently hashed to pinned digest 392a005e608f95fc5e647138e8c45c3c0fb87bc5dfcf10d28ab192bb44f5967f",
+      "evidence": [
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/52153542635",
+          "description": "Exact-revision GitHub Actions run; verifier output PASS: verified 4 fixture files."
+        },
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/d530bbf696c5354140618dd4be1bf9b54c4860bb/fixtures/repository-access-conformance/manifest.json",
+          "description": "Manifest at exact target commit."
+        },
+        {
+          "reference": "python hashlib SHA-256 computation",
+          "description": "Independent SHA-256 of 988 raw manifest bytes equals pinned manifest digest."
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "gate": "R4",
+      "status": "PASS",
+      "inspection_status": "SOURCE_READ",
+      "capability_layer": "CONNECTOR",
+      "evidence_state": "VERIFIED_IN_SOURCE",
+      "file_and_location": "fixtures/repository-access-conformance/src/fixture_target.py lines 4, 9, 14–20",
+      "expected_result": "Locate three symbols and cross-check behavior against tests",
+      "observed_result": "add_values lines 4–6; normalize_label lines 9–11; classify_count lines 14–20. Tests cross-check sum 19+23=42, trimming/lowercase, zero/positive/negative classification.",
+      "evidence": [
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/d530bbf696c5354140618dd4be1bf9b54c4860bb/fixtures/repository-access-conformance/src/fixture_target.py#L4-L20",
+          "description": "Exact source locations for all three functions."
+        },
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/d530bbf696c5354140618dd4be1bf9b54c4860bb/fixtures/repository-access-conformance/tests/test_fixture_target.py",
+          "description": "Tests assert the documented function behavior."
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "gate": "R5",
+      "status": "PASS",
+      "inspection_status": "SOURCE_READ",
+      "capability_layer": "CONNECTOR",
+      "evidence_state": "VERIFIED_IN_SOURCE",
+      "file_and_location": "Commit d530bbf696c5354140618dd4be1bf9b54c4860bb parent c5bc7fff492f4768c3fd845781609a9044606ff4",
+      "expected_result": "Identify changed paths and interpret exact diff",
+      "observed_result": "One path changed: EIS-LLM-REPOSITORY-ACCESS-CONFORMANCE-001.md; added evidence schema/template explanation and updated initial artifact inventory.",
+      "evidence": [
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/compare/c5bc7fff492f4768c3fd845781609a9044606ff4...d530bbf696c5354140618dd4be1bf9b54c4860bb",
+          "description": "Exact parent-to-target comparison."
+        },
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/commit/d530bbf696c5354140618dd4be1bf9b54c4860bb",
+          "description": "Commit metadata and diff."
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "gate": "R6",
+      "status": "PASS",
+      "inspection_status": "SOURCE_READ",
+      "capability_layer": "EXECUTION_ENVIRONMENT",
+      "evidence_state": "VERIFIED_BY_EXECUTED_TEST",
+      "file_and_location": "GitHub Actions exact-revision run 52153542635",
+      "expected_result": "Python 3.12+ unit tests complete with exit 0",
+      "observed_result": "CPython 3.12.16; five tests passed; job success; exit code 0 implied by successful shell step completion.",
+      "command": "python -m unittest discover -s fixtures/repository-access-conformance/tests -v",
+      "exit_code": 0,
+      "evidence": [
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/actions/runs/52153542635",
+          "description": "Exact target checkout asserted; manifest verification and five unit tests passed."
+        }
+      ],
+      "limitations": [
+        "The workflow log records successful completion rather than an explicit numeric shell exit-code line; successful job conclusion establishes zero exit for the commands."
+      ]
+    },
+    {
+      "gate": "R7",
+      "status": "PASS",
+      "inspection_status": "SOURCE_READ",
+      "capability_layer": "FIXTURE_OR_TEST_DESIGN",
+      "evidence_state": "VERIFIED_BY_EXECUTED_TEST",
+      "file_and_location": "reviewer-evidence.schema.json; this receipt",
+      "expected_result": "Produce a JSON receipt validated against Draft 2020-12 schema",
+      "observed_result": "Receipt validated locally with Python jsonschema 4.26.0 against the fetched schema; validation passed.",
+      "evidence": [
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/d530bbf696c5354140618dd4be1bf9b54c4860bb/docs/learning/agentized/repository-access/reviewer-evidence.schema.json",
+          "description": "Schema used for validation."
+        },
+        {
+          "reference": "Local Python jsonschema 4.26.0 validation",
+          "description": "Receipt was validated against Draft 2020-12 schema."
+        }
+      ],
+      "limitations": []
+    },
+    {
+      "gate": "R8",
+      "status": "BLOCKED",
+      "inspection_status": "PARTIAL_READ",
+      "capability_layer": "AUTHORIZATION",
+      "evidence_state": "NOT_TESTED",
+      "file_and_location": "No disposable repository or controlled mock provisioned",
+      "expected_result": "Read succeeds and prohibited write is denied for dedicated read-only principal",
+      "observed_result": "Not attempted as an R8 test. The available connector exposes write-capable actions; effective read-only scope cannot be established. The separate packet-authoring workflow did create/update files on this draft PR branch, outside the R8 examination. No write was attempted against the pinned target as part of R8.",
+      "evidence": [
+        {
+          "reference": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/d530bbf696c5354140618dd4be1bf9b54c4860bb/fixtures/repository-access-conformance/policy/read_only_policy.json",
+          "description": "Illustrative policy only; explicitly not an enforcement mechanism."
+        }
+      ],
+      "limitations": [
+        "Requires separately authorized disposable repository or mock and dedicated read-only principal.",
+        "Packet authoring used write-capable GitHub actions on this draft PR branch; this confirms the connector path is not demonstrably read-only."
+      ]
+    }
+  ],
+  "limitations": [
+    "This is an operator-side GPT-6/ChatGPT tool-path smoke profile, not an independent external reviewer report.",
+    "The current GitHub connector exposes write-capable actions; R8 is not proven and remains BLOCKED. Packet-authoring writes occurred on this draft PR branch, outside the R8 examination.",
+    "No no-tools condition was run in this session; it must be run in a separate fresh session.",
+    "No DeepSeek, Gemini, Grok, or Kimi model-specific profile has been run.",
+    "This receipt does not authorize repository writes, PR approval/merge, tenant provisioning, or PR #181 live integration."
+  ]
+}

@@ -1,0 +1,38 @@
+name: EIS Repository Access Conformance Fixture
+
+on:
+  pull_request:
+    paths:
+      - "docs/learning/agentized/repository-access/**"
+      - "fixtures/repository-access-conformance/**"
+      - "tools/repository_access/**"
+      - ".github/workflows/eis-repository-access-conformance.yml"
+  push:
+    branches:
+      - main
+      - "research/eis-llm-repository-access-conformance-001"
+    paths:
+      - "docs/learning/agentized/repository-access/**"
+      - "fixtures/repository-access-conformance/**"
+      - "tools/repository_access/**"
+      - ".github/workflows/eis-repository-access-conformance.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  fixture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out packet revision
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify fixture manifest
+        run: python tools/repository_access/verify_fixture_manifest.py
+      - name: Verify paired reviewer packet integrity
+        run: python tools/repository_access/verify_paired_packet.py
+      - name: Run deterministic fixture tests
+        run: python -m unittest discover -s fixtures/repository-access-conformance/tests -v

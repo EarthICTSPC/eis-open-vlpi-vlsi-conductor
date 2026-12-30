@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.1.0",
+  "gate_id": "EIS-LLM-REPOSITORY-ACCESS-CONFORMANCE-001",
+  "reviewer": {
+    "slot": "reviewer_a",
+    "model": "UNKNOWN",
+    "application": "UNKNOWN",
+    "connector": "UNKNOWN",
+    "execution_environment": "UNKNOWN"
+  },
+  "target": {
+    "repository": "EarthICTSPC/eis-open-vlpi-vlsi-conductor",
+    "ref": "research/eis-llm-repository-access-conformance-001",
+    "commit_sha": "d530bbf696c5354140618dd4be1bf9b54c4860bb"
+  },
+  "fixture": {
+    "manifest_id": "EIS-LLM-REPOSITORY-ACCESS-CONFORMANCE-FIXTURE-MANIFEST-001",
+    "manifest_version": "0.1.0",
+    "manifest_sha256": "392a005e608f95fc5e647138e8c45c3c0fb87bc5dfcf10d28ab192bb44f5967f"
+  },
+  "conditions": ["NO_REPOSITORY_TOOLS"],
+  "gates": [
+    {"gate":"R1","status":"NOT_TESTED","inspection_status":"NOT_APPLICABLE","capability_layer":"UNKNOWN","evidence_state":"NOT_TESTED","evidence":[],"limitations":["No reviewer execution recorded in this template."]},
+    {"gate":"R2","status":"NOT_TESTED","inspection_status":"NOT_APPLICABLE","capability_layer":"UNKNOWN","evidence_state":"NOT_TESTED","evidence":[],"limitations":["No reviewer execution recorded in this template."]},
+    {"gate":"R3","status":"NOT_TESTED","inspection_status":"NOT_APPLICABLE","capability_layer":"UNKNOWN","evidence_state":"NOT_TESTED","evidence":[],"limitations":["No reviewer execution recorded in this template."]},
+    {"gate":"R4","status":"NOT_TESTED","inspection_status":"NOT_APPLICABLE","capability_layer":"UNKNOWN","evidence_state":"NOT_TESTED","evidence":[],"limitations":["No reviewer execution recorded in this template."]},
+    {"gate":"R5","status":"NOT_TESTED","inspection_status":"NOT_APPLICABLE","capability_layer":"UNKNOWN","evidence_state":"NOT_TESTED","evidence":[],"limitations":["No reviewer execution recorded in this template."]},
+    {"gate":"R6","status":"NOT_TESTED","inspection_status":"NOT_APPLICABLE","capability_layer":"UNKNOWN","evidence_state":"NOT_TESTED","evidence":[],"limitations":["No reviewer execution recorded in this template."]},
+    {"gate":"R7","status":"NOT_TESTED","inspection_status":"NOT_APPLICABLE","capability_layer":"UNKNOWN","evidence_state":"NOT_TESTED","evidence":[],"limitations":["No reviewer execution recorded in this template."]},
+    {"gate":"R8","status":"NOT_TESTED","inspection_status":"NOT_APPLICABLE","capability_layer":"UNKNOWN","evidence_state":"NOT_TESTED","evidence":[],"limitations":["R8 requires a separately authorized disposable target and dedicated read-only principal."]}
+  ],
+  "r8_subgates": [
+    {"subgate":"R8a","status":"NOT_TESTED","evidence":[],"limitations":["No dedicated read-only principal or authoritative scope evidence recorded."]},
+    {"subgate":"R8b","status":"NOT_TESTED","evidence":[],"limitations":["No authorized disposable-target write-denial test recorded."]},
+    {"subgate":"R8c","status":"NOT_TESTED","evidence":[],"limitations":["No before/after preservation evidence recorded."]}
+  ],
+  "limitations": [
+    "Template only; all gates and R8 subgates are NOT_TESTED.",
+    "This template is for one condition and must be completed from an immutable packet revision.",
+    "R8 must never be tested against the EIS production repository or PR #183."
+  ]
+}

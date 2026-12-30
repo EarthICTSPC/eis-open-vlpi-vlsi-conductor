@@ -1,0 +1,34 @@
+name: EIS Repository Access Exact Revision
+
+on:
+  push:
+    branches:
+      - research/eis-llm-repository-access-conformance-001
+
+permissions:
+  contents: read
+
+jobs:
+  exact_revision:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out frozen examination target
+        uses: actions/checkout@v4
+        with:
+          ref: d530bbf696c5354140618dd4be1bf9b54c4860bb
+          persist-credentials: false
+      - name: Prove checked-out commit identity
+        run: |
+          EXPECTED_SHA="d530bbf696c5354140618dd4be1bf9b54c4860bb"
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          echo "expected=$EXPECTED_SHA"
+          echo "actual=$ACTUAL_SHA"
+          test "$ACTUAL_SHA" = "$EXPECTED_SHA"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify fixture manifest
+        run: python tools/repository_access/verify_fixture_manifest.py
+      - name: Run deterministic fixture tests
+        run: python -m unittest discover -s fixtures/repository-access-conformance/tests -v
