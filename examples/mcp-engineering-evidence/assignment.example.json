@@ -1,0 +1,23 @@
+{
+  "record_type": "assignment",
+  "record_id": "ASSIGNMENT-EXAMPLE-001",
+  "created_at": "2026-12-30T15:00:00Z",
+  "assignment_id": "EIS-DEMO-REPRODUCE-001",
+  "assigner": {"identity_id": "demo-assignment-authority", "role": "assigner", "organization": "Example Engineering Group"},
+  "objective": "Reproduce the deterministic checksum and byte count of the supplied text fixture, then report the exact input revision and execution environment.",
+  "constraints": [
+    "Use only the supplied fixture and standard-library SHA-256 implementation.",
+    "Do not modify the source fixture.",
+    "Do not claim that checksum reproduction establishes engineering correctness."
+  ],
+  "permitted_capabilities": ["read:assignment", "read:fixture", "execute:local-hash-check"],
+  "prohibited_actions": ["write:source-repository", "modify:assignment", "self-approve", "change-permissions"],
+  "required_outputs": ["submission record", "artifact manifest", "reproduction instructions", "limitations"],
+  "acceptance_criteria": [
+    "Fixture byte count matches the recorded byte count.",
+    "Recomputed SHA-256 matches the recorded digest.",
+    "Source revision and method are recorded.",
+    "No engineering-correctness claim is inferred from hash agreement."
+  ],
+  "sources": [{"uri": "https://example.invalid/eis-demo-fixture.txt", "revision": "fixture-rev-1", "content_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}]
+}
