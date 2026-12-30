@@ -1,138 +1,17 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/main/schema/community/eis-mcp-engineering-evidence-record.schema.json",
-  "title": "EIS MCP Engineering Evidence Record",
-  "description": "Implementation-independent record schema for assignment, submission and independent examination. Schema validation does not establish truth, authorization or artifact integrity.",
-  "oneOf": [
-    {"$ref": "#/$defs/assignment"},
-    {"$ref": "#/$defs/submission"},
-    {"$ref": "#/$defs/examination"}
-  ],
-  "$defs": {
-    "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
-    "identity": {
-      "type": "object", "additionalProperties": false,
-      "required": ["identity_id", "role"],
-      "properties": {
-        "identity_id": {"type": "string", "minLength": 1},
-        "role": {"type": "string", "enum": ["assigner", "submitter", "reproduction_worker", "examiner", "acceptance_authority"]},
-        "organization": {"type": "string"},
-        "independence_statement": {"type": "string"}
-      }
-    },
-    "source": {
-      "type": "object", "additionalProperties": false,
-      "required": ["uri", "revision"],
-      "properties": {
-        "uri": {"type": "string", "minLength": 1},
-        "revision": {"type": "string", "minLength": 1},
-        "path": {"type": "string"},
-        "content_sha256": {"$ref": "#/$defs/sha256"}
-      }
-    },
-    "artifact": {
-      "type": "object", "additionalProperties": false,
-      "required": ["artifact_id", "path_or_uri", "media_type", "byte_count", "sha256"],
-      "properties": {
-        "artifact_id": {"type": "string", "minLength": 1},
-        "path_or_uri": {"type": "string", "minLength": 1},
-        "media_type": {"type": "string", "minLength": 1},
-        "byte_count": {"type": "integer", "minimum": 0},
-        "sha256": {"$ref": "#/$defs/sha256"},
-        "description": {"type": "string"}
-      }
-    },
-    "claim": {
-      "type": "object", "additionalProperties": false,
-      "required": ["claim_id", "statement", "classification"],
-      "properties": {
-        "claim_id": {"type": "string", "minLength": 1},
-        "statement": {"type": "string", "minLength": 1},
-        "classification": {"type": "string", "enum": ["SOURCE_REPORTED", "ASSUMED", "DERIVED", "SIMULATED", "MEASURED", "PROVED_KERNEL", "UNKNOWN"]},
-        "evidence_artifact_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
-        "limitations": {"type": "array", "items": {"type": "string"}}
-      }
-    },
-    "assignment": {
-      "type": "object", "additionalProperties": false,
-      "required": ["record_type", "record_id", "created_at", "assignment_id", "assigner", "objective", "constraints", "permitted_capabilities", "required_outputs", "acceptance_criteria"],
-      "properties": {
-        "record_type": {"const": "assignment"},
-        "record_id": {"type": "string", "minLength": 1},
-        "created_at": {"type": "string", "format": "date-time"},
-        "assignment_id": {"type": "string", "minLength": 1},
-        "assigner": {"$ref": "#/$defs/identity"},
-        "objective": {"type": "string", "minLength": 1},
-        "constraints": {"type": "array", "items": {"type": "string"}},
-        "permitted_capabilities": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
-        "prohibited_actions": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
-        "required_outputs": {"type": "array", "items": {"type": "string"}, "minItems": 1},
-        "acceptance_criteria": {"type": "array", "items": {"type": "string"}, "minItems": 1},
-        "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}}
-      }
-    },
-    "submission": {
-      "type": "object", "additionalProperties": false,
-      "required": ["record_type", "record_id", "created_at", "assignment_id", "submitter", "artifacts", "execution_environment", "method", "claims", "limitations"],
-      "properties": {
-        "record_type": {"const": "submission"},
-        "record_id": {"type": "string", "minLength": 1},
-        "created_at": {"type": "string", "format": "date-time"},
-        "assignment_id": {"type": "string", "minLength": 1},
-        "submitter": {"$ref": "#/$defs/identity"},
-        "artifacts": {"type": "array", "items": {"$ref": "#/$defs/artifact"}, "minItems": 1},
-        "sources": {"type": "array", "items": {"$ref": "#/$defs/source"}},
-        "execution_environment": {
-          "type": "object", "required": ["runtime"],
-          "properties": {
-            "runtime": {"type": "string"},
-            "operating_system": {"type": "string"},
-            "dependencies": {"type": "array", "items": {"type": "string"}},
-            "tool_versions": {"type": "object", "additionalProperties": {"type": "string"}}
-          },
-          "additionalProperties": true
-        },
-        "method": {"type": "array", "items": {"type": "string"}, "minItems": 1},
-        "claims": {"type": "array", "items": {"$ref": "#/$defs/claim"}},
-        "limitations": {"type": "array", "items": {"type": "string"}},
-        "supersedes_record_id": {"type": "string"}
-      }
-    },
-    "examination": {
-      "type": "object", "additionalProperties": false,
-      "required": ["record_type", "record_id", "created_at", "assignment_id", "submission_record_id", "examiner", "reproduction", "findings", "recommendation", "acceptance_decision"],
-      "properties": {
-        "record_type": {"const": "examination"},
-        "record_id": {"type": "string", "minLength": 1},
-        "created_at": {"type": "string", "format": "date-time"},
-        "assignment_id": {"type": "string", "minLength": 1},
-        "submission_record_id": {"type": "string", "minLength": 1},
-        "examiner": {"$ref": "#/$defs/identity"},
-        "reproduction": {
-          "type": "object", "additionalProperties": false,
-          "required": ["status", "worker", "method", "results"],
-          "properties": {
-            "status": {"type": "string", "enum": ["REPRODUCED", "PARTIALLY_REPRODUCED", "NOT_REPRODUCED", "NOT_ATTEMPTED"]},
-            "worker": {"$ref": "#/$defs/identity"},
-            "method": {"type": "array", "items": {"type": "string"}},
-            "results": {"type": "array", "items": {"type": "string"}},
-            "environment": {"type": "string"}
-          }
-        },
-        "findings": {"type": "array", "items": {"type": "string"}},
-        "unresolved_questions": {"type": "array", "items": {"type": "string"}},
-        "recommendation": {"type": "string", "enum": ["ACCEPT", "REJECT", "INCONCLUSIVE"]},
-        "acceptance_decision": {
-          "type": "object", "additionalProperties": false,
-          "required": ["status", "authority"],
-          "properties": {
-            "status": {"type": "string", "enum": ["NOT_DECIDED", "ACCEPTED", "REJECTED", "RETURNED_FOR_FURTHER_WORK"]},
-            "authority": {"$ref": "#/$defs/identity"},
-            "decision_reference": {"type": "string"},
-            "reason": {"type": "string"}
-          }
-        }
-      }
-    }
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/blob/main/schema/community/eis-mcp-engineering-evidence-record.schema.json",
+  "title":"EIS MCP Engineering Evidence Record",
+  "description":"Structural record schema. Semantic and runtime authorization checks are separate requirements.",
+  "oneOf":[{"$ref":"#/$defs/assignment"},{"$ref":"#/$defs/submission"},{"$ref":"#/$defs/examination"}],
+  "$defs":{
+    "sha256":{"type":"string","pattern":"^[a-fA-F0-9]{64}$"},
+    "identity":{"type":"object","additionalProperties":false,"required":["identity_id","role"],"properties":{"identity_id":{"type":"string","minLength":1},"role":{"enum":["assigner","submitter","reproduction_worker","examiner","acceptance_authority"]},"organization":{"type":"string"},"independence_statement":{"type":"string"}}},
+    "source":{"type":"object","additionalProperties":false,"required":["uri","revision"],"properties":{"uri":{"type":"string","minLength":1},"revision":{"type":"string","minLength":1},"path":{"type":"string"},"content_sha256":{"$ref":"#/$defs/sha256"}}},
+    "artifact":{"type":"object","additionalProperties":false,"required":["artifact_id","path_or_uri","media_type","byte_count","sha256"],"properties":{"artifact_id":{"type":"string","minLength":1},"path_or_uri":{"type":"string","minLength":1},"media_type":{"type":"string","minLength":1},"byte_count":{"type":"integer","minimum":0},"sha256":{"$ref":"#/$defs/sha256"},"description":{"type":"string"}}},
+    "claim":{"type":"object","additionalProperties":false,"required":["claim_id","statement","classification"],"properties":{"claim_id":{"type":"string","minLength":1},"statement":{"type":"string","minLength":1},"classification":{"enum":["SOURCE_REPORTED","ASSUMED","DERIVED","SIMULATED","MEASURED","PROVED_KERNEL","UNKNOWN"]},"evidence_artifact_ids":{"type":"array","items":{"type":"string"},"uniqueItems":true},"limitations":{"type":"array","items":{"type":"string"}}}},
+    "assignment":{"type":"object","additionalProperties":false,"required":["record_type","record_id","created_at","assignment_id","assigner","objective","constraints","permitted_capabilities","required_outputs","acceptance_criteria"],"properties":{"record_type":{"const":"assignment"},"record_id":{"type":"string","minLength":1},"created_at":{"type":"string","format":"date-time"},"assignment_id":{"type":"string","minLength":1},"assigner":{"$ref":"#/$defs/identity"},"objective":{"type":"string","minLength":1},"constraints":{"type":"array","items":{"type":"string"}},"permitted_capabilities":{"type":"array","items":{"type":"string"},"uniqueItems":true},"prohibited_actions":{"type":"array","items":{"type":"string"},"uniqueItems":true},"required_outputs":{"type":"array","items":{"type":"string"},"minItems":1},"acceptance_criteria":{"type":"array","items":{"type":"string"},"minItems":1},"sources":{"type":"array","items":{"$ref":"#/$defs/source"}}}},
+    "submission":{"type":"object","additionalProperties":false,"required":["record_type","record_id","created_at","assignment_id","submitter","execution_status","artifacts","execution_environment","method","claims","limitations"],"properties":{"record_type":{"const":"submission"},"record_id":{"type":"string","minLength":1},"created_at":{"type":"string","format":"date-time"},"assignment_id":{"type":"string","minLength":1},"submitter":{"$ref":"#/$defs/identity"},"execution_status":{"enum":["PASS","FAIL","BLOCKED","NOT_TESTED"]},"artifacts":{"type":"array","items":{"$ref":"#/$defs/artifact"},"minItems":1},"sources":{"type":"array","items":{"$ref":"#/$defs/source"}},"execution_environment":{"type":"object","required":["runtime"],"properties":{"runtime":{"type":"string"},"operating_system":{"type":"string"},"dependencies":{"type":"array","items":{"type":"string"}},"tool_versions":{"type":"object","additionalProperties":{"type":"string"}}},"additionalProperties":true},"method":{"type":"array","items":{"type":"string"},"minItems":1},"claims":{"type":"array","items":{"$ref":"#/$defs/claim"}},"limitations":{"type":"array","items":{"type":"string"}},"supersedes_record_id":{"type":"string","minLength":1},"withdraws_record_id":{"type":"string","minLength":1}}},
+    "examination":{"type":"object","additionalProperties":false,"required":["record_type","record_id","created_at","assignment_id","submission_record_id","examiner","reproduction","findings","recommendation","acceptance_decision"],"properties":{"record_type":{"const":"examination"},"record_id":{"type":"string","minLength":1},"created_at":{"type":"string","format":"date-time"},"assignment_id":{"type":"string","minLength":1},"submission_record_id":{"type":"string","minLength":1},"examiner":{"$ref":"#/$defs/identity"},"reproduction":{"type":"object","additionalProperties":false,"required":["status","worker","method","results"],"properties":{"status":{"enum":["REPRODUCED","PARTIALLY_REPRODUCED","NOT_REPRODUCED","NOT_ATTEMPTED"]},"worker":{"$ref":"#/$defs/identity"},"method":{"type":"array","items":{"type":"string"}},"results":{"type":"array","items":{"type":"string"}},"environment":{"type":"string"}}},"findings":{"type":"array","items":{"type":"string"}},"unresolved_questions":{"type":"array","items":{"type":"string"}},"recommendation":{"enum":["ACCEPT","REJECT","INCONCLUSIVE"]},"acceptance_decision":{"type":"object","additionalProperties":false,"required":["status","authority"],"properties":{"status":{"enum":["NOT_DECIDED","ACCEPTED","REJECTED","RETURNED_FOR_FURTHER_WORK"]},"authority":{"$ref":"#/$defs/identity"},"decision_reference":{"type":"string"},"reason":{"type":"string"}}}}}
   }
 }
