@@ -16,6 +16,10 @@ This series moves from photonic integrated-circuit foundations to photonic tenso
 
 The numerical levels are learning-path labels, not academic credit, accreditation, or claims of equivalence to a university course. Chapter 451 is intentionally a bridge topic rather than a prerequisite in a strict linear sequence.
 
+## PTC / KKA reconstruction evidence index
+
+For the current SHA-pinned reconstruction inventory, open the [EIS-TIAN-PTC-RECONSTRUCTION-INDEX-001](../../02-architecture/EIS-TIAN-PTC-RECONSTRUCTION-INDEX-001.md), its [machine-readable manifest](../../02-architecture/EIS-TIAN-PTC-RECONSTRUCTION-MANIFEST-001.yaml), and the [G0 independent-review packet](../../reproduction/EIS-TIAN-PTC-G0-INDEPENDENT-REVIEW-PACKET-001.md). The index distinguishes published-source claims, EIS reconstructions, candidate tensor contracts, PCell scaffolds, and open evidence gaps. It does not imply acceptance or tape-out readiness.
+
 ## How to read the evidence
 
 Every chapter should distinguish these categories:
