@@ -1,0 +1,46 @@
+name: EIS MCP evidence record validation
+on:
+  push:
+    branches:
+      - community/eis-mcp-engineering-evidence-pattern-001
+  pull_request:
+    branches: [main]
+    paths:
+      - 'schema/community/eis-mcp-engineering-evidence-record.schema.json'
+      - 'examples/mcp-engineering-evidence/**'
+      - 'tools/validate_mcp_engineering_evidence.py'
+      - 'requirements-mcp-evidence-validation.txt'
+      - '.github/workflows/eis-mcp-evidence-validation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned validator
+        run: python -m pip install -r requirements-mcp-evidence-validation.txt
+      - name: Validate schema, semantics and seven negative cases
+        run: |
+          python --version | tee validation-environment.txt
+          python -m pip freeze | tee -a validation-environment.txt
+          python tools/validate_mcp_engineering_evidence.py | tee validation-transcript.txt
+      - name: Create SHA-256 manifest for reviewed package files
+        run: |
+          sha256sum             docs/community/EIS-MCP-ENGINEERING-EVIDENCE-PATTERN-001.md             schema/community/eis-mcp-engineering-evidence-record.schema.json             examples/mcp-engineering-evidence/README.md             examples/mcp-engineering-evidence/assignment.example.json             examples/mcp-engineering-evidence/submission.example.json             examples/mcp-engineering-evidence/examination.example.json             tools/validate_mcp_engineering_evidence.py             requirements-mcp-evidence-validation.txt             tests/mcp-engineering-evidence/NEGATIVE-FIXTURES.md             > MANIFEST.sha256
+          sha256sum -c MANIFEST.sha256
+      - name: Preserve validation transcript, environment and manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: eis-mcp-evidence-validation-${{ github.sha }}
+          path: |
+            validation-environment.txt
+            validation-transcript.txt
+            MANIFEST.sha256
+          if-no-files-found: error
