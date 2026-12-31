@@ -1,0 +1,27 @@
+name: EIS VLPI material transition Lean prototype
+
+on:
+  push:
+    branches:
+      - research/eis-vlpi-material-transition-001
+  pull_request:
+    paths:
+      - "formal/vlpi-material-transition-001/**"
+      - ".github/workflows/eis-vlpi-material-transition.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lean-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: formal/vlpi-material-transition-001
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Build with pinned Lean toolchain
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+      - name: Explicit Lake build
+        run: lake build
