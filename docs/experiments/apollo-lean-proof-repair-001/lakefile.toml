@@ -1,0 +1,6 @@
+name = "eis-apollo-lean-proof-repair-001"
+version = "0.1.0"
+defaultTargets = ["EISProofs"]
+
+[[lean_lib]]
+name = "EISProofs"
