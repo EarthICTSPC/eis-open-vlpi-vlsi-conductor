@@ -1,0 +1,6 @@
+name = "eisVlpiMaterialTransition"
+version = "0.1.0"
+defaultTargets = ["EIS"]
+
+[[lean_lib]]
+name = "EIS"
