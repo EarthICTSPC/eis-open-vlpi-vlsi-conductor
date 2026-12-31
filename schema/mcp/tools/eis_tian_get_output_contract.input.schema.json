@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/mcp/tools/eis_tian_get_output_contract.input.schema.json",
+  "title": "eis_tian_get_output_contract input schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

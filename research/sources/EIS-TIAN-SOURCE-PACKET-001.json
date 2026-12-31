@@ -1,0 +1,65 @@
+{
+  "manifest_id": "EIS-TIAN-SOURCE-PACKET-001",
+  "version": "0.1.0",
+  "status": "PARTIAL_METADATA_ONLY_BYTES_NOT_ACQUIRED",
+  "retrieved_on": "2026-12-29",
+  "sources": [
+    {
+      "source_id": "TIAN-SRC-2025-MAIN",
+      "title": "Photonic transformer chip: interference is all you need",
+      "authors": "Ye Tian et al.",
+      "publication": "PhotoniX 6, article 45 (2025)",
+      "doi": "10.1186/s43074-025-00182-7",
+      "version_of_record_date": "2025-10-31",
+      "publisher_landing_page": "https://link.springer.com/article/10.1186/s43074-025-00182-7",
+      "publisher_pdf_url": "https://link.springer.com/content/pdf/10.1186/s43074-025-00182-7.pdf",
+      "access_status": "PUBLISHER_FULL_TEXT_READABLE; PDF_BYTES_NOT_ACQUIRED_IN_THIS_EXECUTION",
+      "sha256": null,
+      "license_review": "NOT_RECORDED; inspect article licence before copying/redistributing bytes",
+      "notes": "Publisher page confirms version of record and provides PDF link. Web reading was possible; container download attempt failed. No local byte hash is claimed."
+    },
+    {
+      "source_id": "TIAN-SRC-2025-SI",
+      "title": "Supplementary material 1",
+      "publisher_filename": "43074_2025_182_MOESM1_ESM.pdf",
+      "publisher_landing_page": "https://link.springer.com/article/10.1186/s43074-025-00182-7",
+      "publisher_download_url": "https://static-content.springer.com/esm/art%3A10.1186%2Fs43074-025-00182-7/MediaObjects/43074_2025_182_MOESM1_ESM.pdf",
+      "access_status": "PUBLISHER_LINK_CONFIRMED; DOWNLOAD_BLOCKED_IN_THIS_EXECUTION",
+      "sha256": null,
+      "license_review": "NOT_RECORDED; do not redistribute until terms are checked",
+      "notes": "The publisher landing page links Supplementary material 1. Browser and direct-download attempts did not return file bytes. No substitute copy used."
+    },
+    {
+      "source_id": "TIAN-SRC-2023-MAIN",
+      "title": "Photonic Neural Networks with Kramers-Kronig Activation",
+      "authors": "Ye Tian, Yanan Han, Siting Zhao, Xingxing Guo, Yahui Zhang and Shuiying Xiang",
+      "publication": "Advanced Photonics Research 4, 2300062 (2023)",
+      "doi": "10.1002/adpr.202300062",
+      "version_of_record_date": "2023-06-28",
+      "publisher_landing_page": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adpr.202300062",
+      "publisher_full_text_url": "https://advanced.onlinelibrary.wiley.com/doi/full/10.1002/adpr.202300062",
+      "access_status": "PUBLISHER_FULL_TEXT_READABLE; PDF_BYTES_NOT_ACQUIRED_IN_THIS_EXECUTION",
+      "sha256": null,
+      "license_review": "NOT_RECORDED; inspect article licence before copying/redistributing bytes",
+      "notes": "Publisher full text is readable and lists the supplementary PDF. Direct PDF download attempt failed. No local byte hash is claimed."
+    },
+    {
+      "source_id": "TIAN-SRC-2023-SI",
+      "title": "Supplementary Material",
+      "publisher_filename": "adpr202300062-sup-0001-SuppData-S1.pdf",
+      "publisher_landing_page": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/adpr.202300062",
+      "publisher_download_url": "https://advanced.onlinelibrary.wiley.com/action/downloadSupplement?doi=10.1002%2Fadpr.202300062&file=adpr202300062-sup-0001-SuppData-S1.pdf",
+      "access_status": "PUBLISHER_LINK_CONFIRMED; DOWNLOAD_BLOCKED_IN_THIS_EXECUTION",
+      "sha256": null,
+      "license_review": "NOT_RECORDED; do not redistribute until terms are checked",
+      "notes": "Publisher page lists a 1.7 MB supplementary PDF. Browser and direct-download attempts did not return file bytes. No third-party copy used."
+    }
+  ],
+  "custody_rules": [
+    "Do not set a SHA-256 until the exact bytes are obtained and hashed.",
+    "Keep publisher URLs, retrieved bytes, hashes and licence/permission review as separate fields.",
+    "Do not reconstruct missing supplementary material from article text or secondary sources.",
+    "Do not redistribute publisher supplementary files without checking the applicable licence or permission."
+  ],
+  "next_action": "Retry publisher-hosted PDF and SI acquisition from an authorized network/runtime; hash exact bytes; record byte count and licence review; only then dispatch the first specialist task."
+}

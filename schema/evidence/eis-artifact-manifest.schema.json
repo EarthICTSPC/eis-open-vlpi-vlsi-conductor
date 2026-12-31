@@ -1,0 +1,216 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/evidence/eis-artifact-manifest.schema.json",
+  "title": "EIS Specialist Artifact Manifest",
+  "description": "Transport/custody manifest for artifacts submitted by a specialist service. It supplements, and does not replace, the EIS evidence schema or Conductor result/acceptance record. Producer hashes must be independently recomputed before acceptance. Producer manifests are bound to one EIS attempt. EIS acceptance is deliberately absent and is recorded only by a Conductor-owned decision record. Examiner assessments and EIS acceptance are prohibited producer fields; they belong to independent examiner and Conductor records.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifest_id",
+    "version",
+    "created_at",
+    "eis_task_id",
+    "service_task_id",
+    "producer",
+    "artifacts",
+    "attempt_id",
+    "input_bindings"
+  ],
+  "properties": {
+    "manifest_id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_id"
+      ],
+      "properties": {
+        "service_id": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "model_version": {
+          "type": "string"
+        },
+        "operator_id": {
+          "type": "string"
+        }
+      }
+    },
+    "input_bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_id",
+          "sha256"
+        ],
+        "properties": {
+          "artifact_id": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "source_ref": {
+            "type": "string"
+          }
+        }
+      },
+      "minItems": 0
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifact_id",
+          "name",
+          "media_type",
+          "size_bytes",
+          "sha256"
+        ],
+        "properties": {
+          "artifact_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "uri": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "schema_uri": {
+            "type": "string",
+            "format": "uri-reference"
+          },
+          "source_commit": {
+            "type": "string"
+          },
+          "toolchain": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "version"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "invocation": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "role": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "started_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "exit_status": {
+          "type": "integer"
+        },
+        "logs_artifact_id": {
+          "type": "string"
+        },
+        "environment_ref": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "attempt_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "worker_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "worker_version": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "attempt_id",
+        "worker_id",
+        "worker_version"
+      ]
+    },
+    "producer_assessment": {
+      "enum": [
+        "pass",
+        "fail",
+        "partial",
+        "inconclusive",
+        "not_tested"
+      ]
+    },
+    "eis_task_id": {
+      "type": "string"
+    },
+    "service_task_id": {
+      "type": "string"
+    },
+    "attempt_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

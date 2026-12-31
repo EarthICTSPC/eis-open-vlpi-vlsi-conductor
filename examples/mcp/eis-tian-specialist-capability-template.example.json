@@ -1,0 +1,54 @@
+{
+  "profile_id": "EIS-TIAN-SPECIALIST-CAPABILITY-TEMPLATE-001",
+  "profile_version": "0.1.0",
+  "service_id": "eis.specialist.tian",
+  "service_name": "EIS Tian-specialist role template (not a deployed service)",
+  "interface_type": "other",
+  "provider": "Not assigned",
+  "model": "Not assigned",
+  "model_version": "Not assigned",
+  "adapter_version": "Not assigned",
+  "protocols": [],
+  "capability_status": {
+    "mcp_client": { "status": "UNKNOWN", "notes": "No implementation selected or tested." },
+    "mcp_server": { "status": "UNKNOWN", "notes": "No implementation selected or tested." },
+    "tools": { "status": "UNKNOWN" },
+    "resources": { "status": "UNKNOWN" },
+    "prompts": { "status": "UNKNOWN" },
+    "tasks_extension": { "status": "UNKNOWN" },
+    "polling": { "status": "UNKNOWN" },
+    "notifications": { "status": "UNKNOWN" },
+    "subscriptions": { "status": "UNKNOWN" },
+    "cancellation": { "status": "UNKNOWN" },
+    "durable_service_state": { "status": "UNKNOWN" },
+    "restart_recovery": { "status": "UNKNOWN" },
+    "artifact_production": { "status": "UNKNOWN" }
+  },
+  "operations": {
+    "describe_capabilities": { "status": "UNKNOWN" },
+    "submit_task": { "status": "UNKNOWN" },
+    "get_task_status": { "status": "UNKNOWN" },
+    "get_task_result": { "status": "UNKNOWN" },
+    "cancel_task": { "status": "UNKNOWN" },
+    "get_artifact": { "status": "UNKNOWN" }
+  },
+  "input_schema_refs": [
+    "canonical EIS task/result envelope (existing contract; exact revision to be pinned at registration)"
+  ],
+  "output_schema_refs": [
+    "EIS specialist-service execution sidecar (existing contract; exact revision to be pinned at registration)",
+    "EIS artifact manifest (existing contract; exact revision to be pinned at registration)"
+  ],
+  "security_profile": {
+    "authentication_category": "unknown",
+    "read_only_default": true,
+    "scope_description": "Role template only. No provider endpoint or credential has been selected. Initial qualification uses public, non-sensitive, pinned source material and read-only repository access.",
+    "logging_disclosure": "unknown"
+  },
+  "limitations": [
+    "Template only; not a deployed service or service registration.",
+    "No model, provider, MCP host, client, server or adapter has been selected or tested.",
+    "No Tian-specialist qualification gate has passed.",
+    "No engineering, EIS acceptance, merge, release, foundry or fabrication authority is granted."
+  ]
+}

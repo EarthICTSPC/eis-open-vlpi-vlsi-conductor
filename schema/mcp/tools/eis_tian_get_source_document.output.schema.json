@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/mcp/tools/eis_tian_get_source_document.output.schema.json",
+  "title": "eis_tian_get_source_document output schema",
+  "type": "object",
+  "required": [
+    "source_id",
+    "status",
+    "media_type",
+    "byte_count",
+    "sha256",
+    "publisher_url",
+    "license_review",
+    "content",
+    "dispatch_allowed"
+  ],
+  "properties": {
+    "source_id": {
+      "enum": [
+        "TIAN-SRC-2025-MAIN",
+        "TIAN-SRC-2025-SI",
+        "TIAN-SRC-2023-MAIN",
+        "TIAN-SRC-2023-SI"
+      ]
+    },
+    "status": {
+      "type": "string"
+    },
+    "media_type": {
+      "const": "application/pdf"
+    },
+    "byte_count": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "publisher_url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "license_review": {
+      "type": "string"
+    },
+    "content": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dispatch_allowed": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

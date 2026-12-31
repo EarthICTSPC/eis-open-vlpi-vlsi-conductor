@@ -1,0 +1,125 @@
+{
+  "profile_id": "EIS-TIAN-SPECIALIST-GEMINI-CAPABILITY-PROFILE-001",
+  "profile_version": "0.1.0",
+  "service_id": "eis.specialist.tian.gemini",
+  "service_name": "EIS Tian-specialist — Gemini provider card (unregistered template)",
+  "interface_type": "other",
+  "provider": "Google",
+  "model": "UNASSIGNED",
+  "model_version": "UNASSIGNED",
+  "adapter_version": "UNASSIGNED",
+  "protocols": [
+    {
+      "name": "Model Context Protocol (MCP)",
+      "revision": "Provider documents remote MCP integration; exact negotiated protocol revision not tested",
+      "status": "AVAILABLE_NOT_TESTED",
+      "evidence_refs": [
+        "https://blog.google/innovation-and-ai/technology/developers-tools/expanding-managed-agents-gemini-api/"
+      ]
+    }
+  ],
+  "capability_status": {
+    "mcp_client": {
+      "status": "AVAILABLE_NOT_TESTED",
+      "notes": "Provider documentation describes MCP client/tool integration; this EIS provider card has not been connected or tested."
+    },
+    "mcp_server": {
+      "status": "UNKNOWN",
+      "notes": "No EIS service implementation evidence recorded."
+    },
+    "tools": {
+      "status": "AVAILABLE_NOT_TESTED",
+      "notes": "Provider documentation describes MCP client/tool integration; this EIS provider card has not been connected or tested."
+    },
+    "resources": {
+      "status": "UNKNOWN",
+      "notes": "No EIS service implementation evidence recorded."
+    },
+    "prompts": {
+      "status": "UNKNOWN",
+      "notes": "No EIS service implementation evidence recorded."
+    },
+    "tasks_extension": {
+      "status": "UNKNOWN",
+      "notes": "No EIS service implementation evidence recorded."
+    },
+    "polling": {
+      "status": "UNKNOWN",
+      "notes": "No EIS service implementation evidence recorded."
+    },
+    "notifications": {
+      "status": "UNKNOWN",
+      "notes": "No EIS service implementation evidence recorded."
+    },
+    "subscriptions": {
+      "status": "UNKNOWN",
+      "notes": "No EIS service implementation evidence recorded."
+    },
+    "cancellation": {
+      "status": "UNKNOWN",
+      "notes": "No EIS service implementation evidence recorded."
+    },
+    "durable_service_state": {
+      "status": "UNKNOWN",
+      "notes": "No EIS service implementation evidence recorded."
+    },
+    "restart_recovery": {
+      "status": "UNKNOWN",
+      "notes": "No EIS service implementation evidence recorded."
+    },
+    "artifact_production": {
+      "status": "UNKNOWN",
+      "notes": "No EIS service implementation evidence recorded."
+    }
+  },
+  "operations": {
+    "describe_capabilities": {
+      "status": "UNKNOWN",
+      "notes": "No deployed EIS Tian-specialist endpoint or adapter has been registered."
+    },
+    "submit_task": {
+      "status": "UNKNOWN",
+      "notes": "No deployed EIS Tian-specialist endpoint or adapter has been registered."
+    },
+    "get_task_status": {
+      "status": "UNKNOWN",
+      "notes": "No deployed EIS Tian-specialist endpoint or adapter has been registered."
+    },
+    "get_task_result": {
+      "status": "UNKNOWN",
+      "notes": "No deployed EIS Tian-specialist endpoint or adapter has been registered."
+    },
+    "cancel_task": {
+      "status": "UNKNOWN",
+      "notes": "No deployed EIS Tian-specialist endpoint or adapter has been registered."
+    },
+    "get_artifact": {
+      "status": "UNKNOWN",
+      "notes": "No deployed EIS Tian-specialist endpoint or adapter has been registered."
+    }
+  },
+  "input_schema_refs": [
+    "docs/specialists/assignments/EIS-TIAN-PHYSICS-TRANSCRIPTION-001.md",
+    "canonical EIS task/result envelope — exact revision to pin at deployment"
+  ],
+  "output_schema_refs": [
+    "EIS specialist-service execution sidecar — exact revision to pin at deployment",
+    "EIS artifact manifest — exact revision to pin at deployment"
+  ],
+  "security_profile": {
+    "authentication_category": "unknown",
+    "read_only_default": true,
+    "scope_description": "EIS policy for initial qualification: public pinned source packet and read-only access to explicitly allowlisted EIS repository paths only. Provider-specific authentication and endpoint scopes are not configured.",
+    "repository_allowlist": [],
+    "secret_handling_notes": "Never place API keys, OAuth tokens, cookies or credentials in Git, profile files, prompts, artifacts or logs. Use provider secret storage/environment injection after human authorization.",
+    "logging_disclosure": "unknown"
+  },
+  "limitations": [
+    "Provider-specific registration template only; no EIS service endpoint or adapter is deployed.",
+    "Model and model version are unassigned; provider documentation does not establish a particular model's reasoning or physics competence.",
+    "MCP connection, tool inventory, task submission, result retrieval, cancellation, artifact custody and restart recovery are not tested.",
+    "No Tian-specialist qualification gate has passed; connected MCP access is not specialist qualification.",
+    "No write, merge, release, PDK, foundry, layout or fabrication authority is granted."
+  ],
+  "profile_source_ref": "https://blog.google/innovation-and-ai/technology/developers-tools/expanding-managed-agents-gemini-api/"
+}

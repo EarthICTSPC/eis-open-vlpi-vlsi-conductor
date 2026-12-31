@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/mcp/tools/eis_tian_describe_service.output.schema.json",
+  "title": "eis_tian_describe_service output schema",
+  "type": "object",
+  "required": [
+    "service_id",
+    "endpoint_id",
+    "contract_id",
+    "contract_version",
+    "deployment_revision",
+    "deployment_status",
+    "tools",
+    "authority"
+  ],
+  "properties": {
+    "service_id": {
+      "const": "eis.service.tian.readonly"
+    },
+    "endpoint_id": {
+      "const": "EIS-TIAN-READONLY-MCP-ENDPOINT-001"
+    },
+    "contract_id": {
+      "const": "EIS-TIAN-READONLY-MCP-SERVICE-001"
+    },
+    "contract_version": {
+      "const": "0.1.0"
+    },
+    "deployment_revision": {
+      "type": "string"
+    },
+    "deployment_status": {
+      "type": "string"
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 6,
+      "maxItems": 6
+    },
+    "authority": {
+      "type": "object",
+      "required": [
+        "read_only",
+        "may_accept_results",
+        "may_mutate_repository",
+        "may_issue_eis_acceptance"
+      ],
+      "properties": {
+        "read_only": {
+          "const": true
+        },
+        "may_accept_results": {
+          "const": false
+        },
+        "may_mutate_repository": {
+          "const": false
+        },
+        "may_issue_eis_acceptance": {
+          "const": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "mcp_sdk": {
+      "const": "official-python-sdk"
+    },
+    "mcp_sdk_version": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": true
+}

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/EarthICTSPC/eis-open-vlpi-vlsi-conductor/schema/service/eis-specialist-capability-profile.schema.json",
+  "title": "EIS Specialist Capability Profile",
+  "description": "Versioned declaration of a specialist service's identity, interface, protocol and capabilities. A declaration is not execution evidence; each capability state distinguishes demonstrated, available but not tested, unavailable and unknown.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profile_id",
+    "profile_version",
+    "service_id",
+    "service_name",
+    "interface_type",
+    "capability_status",
+    "operations",
+    "security_profile",
+    "limitations"
+  ],
+  "properties": {
+    "profile_id": { "type": "string", "minLength": 1 },
+    "profile_version": { "type": "string", "minLength": 1 },
+    "service_id": { "type": "string", "minLength": 1 },
+    "service_name": { "type": "string", "minLength": 1 },
+    "interface_type": {
+      "enum": ["mcp_native", "adapter_mediated", "http_api", "queue_worker", "human_lab", "other"]
+    },
+    "provider": { "type": "string" },
+    "model": { "type": "string" },
+    "model_version": { "type": "string" },
+    "adapter_version": { "type": "string" },
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "revision", "status"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "revision": { "type": "string", "minLength": 1 },
+          "status": { "$ref": "#/$defs/capability_status" },
+          "evidence_refs": { "$ref": "#/$defs/evidence_refs" }
+        }
+      }
+    },
+    "capability_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mcp_client", "mcp_server", "tools", "resources", "prompts", "tasks_extension", "polling", "notifications", "subscriptions", "cancellation", "durable_service_state", "restart_recovery", "artifact_production"],
+      "properties": {
+        "mcp_client": { "$ref": "#/$defs/capability_record" },
+        "mcp_server": { "$ref": "#/$defs/capability_record" },
+        "tools": { "$ref": "#/$defs/capability_record" },
+        "resources": { "$ref": "#/$defs/capability_record" },
+        "prompts": { "$ref": "#/$defs/capability_record" },
+        "tasks_extension": { "$ref": "#/$defs/capability_record" },
+        "polling": { "$ref": "#/$defs/capability_record" },
+        "notifications": { "$ref": "#/$defs/capability_record" },
+        "subscriptions": { "$ref": "#/$defs/capability_record" },
+        "cancellation": { "$ref": "#/$defs/capability_record" },
+        "durable_service_state": { "$ref": "#/$defs/capability_record" },
+        "restart_recovery": { "$ref": "#/$defs/capability_record" },
+        "artifact_production": { "$ref": "#/$defs/capability_record" }
+      }
+    },
+    "operations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["describe_capabilities", "submit_task", "get_task_status", "get_task_result", "cancel_task", "get_artifact"],
+      "properties": {
+        "describe_capabilities": { "$ref": "#/$defs/capability_record" },
+        "submit_task": { "$ref": "#/$defs/capability_record" },
+        "get_task_status": { "$ref": "#/$defs/capability_record" },
+        "get_task_result": { "$ref": "#/$defs/capability_record" },
+        "cancel_task": { "$ref": "#/$defs/capability_record" },
+        "get_artifact": { "$ref": "#/$defs/capability_record" },
+        "health": { "$ref": "#/$defs/capability_record" }
+      }
+    },
+    "input_schema_refs": { "$ref": "#/$defs/string_refs" },
+    "output_schema_refs": { "$ref": "#/$defs/string_refs" },
+    "tool_inventory_ref": { "type": "string" },
+    "security_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authentication_category", "read_only_default", "scope_description"],
+      "properties": {
+        "authentication_category": {
+          "enum": ["oauth", "pat", "app_token", "service_identity", "none", "other", "unknown"]
+        },
+        "read_only_default": { "type": "boolean" },
+        "scope_description": { "type": "string" },
+        "repository_allowlist": { "$ref": "#/$defs/string_refs" },
+        "secret_handling_notes": { "type": "string" },
+        "logging_disclosure": { "enum": ["enabled", "disabled", "operator_controlled", "unknown", "not_applicable"] }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "evidence_refs": { "$ref": "#/$defs/evidence_refs" },
+    "observed_at": { "type": "string", "format": "date-time" },
+    "profile_source_ref": { "type": "string" }
+  },
+  "$defs": {
+    "capability_status": {
+      "enum": ["DEMONSTRATED", "AVAILABLE_NOT_TESTED", "NOT_AVAILABLE", "UNKNOWN"]
+    },
+    "string_refs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "capability_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "$ref": "#/$defs/capability_status" },
+        "notes": { "type": "string" },
+        "evidence_refs": { "$ref": "#/$defs/evidence_refs" }
+      }
+    }
+  }
+}
