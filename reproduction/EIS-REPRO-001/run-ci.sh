@@ -25,6 +25,10 @@ echo "Package: $PACKAGE_DIR"
 echo "Workspace: $WORKSPACE"
 echo "Lean executable: $(command -v lean || true)"
 echo "Cargo executable: $(command -v cargo || true)"
+echo "Python: $(python3 --version 2>&1 || true)"
+echo "Git: $(git --version 2>&1 || true)"
+echo "Rust: $(rustc --version 2>&1 || true)"
+echo "Cargo: $(cargo --version 2>&1 || true)"
 
 (
   cd "$PACKAGE_DIR"
