@@ -1,0 +1,51 @@
+name: EIS Tian Lean reproduction EIS-REPRO-001
+
+on:
+  pull_request:
+    paths:
+      - "reproduction/EIS-REPRO-001/repro-001.zip"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Verify exact reproduction archive
+        run: |
+          test -f reproduction/EIS-REPRO-001/repro-001.zip
+          echo "5aba6b486c008fb8f8f4e475b581841ec955339cc6491d2476565b05158a9f79  reproduction/EIS-REPRO-001/repro-001.zip" | sha256sum -c -
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Extract immutable reproduction package
+        run: |
+          mkdir -p "$RUNNER_TEMP/eis-repro-package"
+          unzip -q reproduction/EIS-REPRO-001/repro-001.zip -d "$RUNNER_TEMP/eis-repro-package"
+          test -f "$RUNNER_TEMP/eis-repro-package/setup.sh"
+          test -f "$RUNNER_TEMP/eis-repro-package/SHA256SUMS"
+
+      - name: Run Build A and Build B
+        run: |
+          bash reproduction/EIS-REPRO-001/run-ci.sh \
+            "$RUNNER_TEMP/eis-repro-package" \
+            "$RUNNER_TEMP/eis-repro-workspace" \
+            "$RUNNER_TEMP/eis-repro-results"
+
+      - name: Preserve logs and evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: EIS-REPRO-001-\${{ github.sha }}
+          path: \${{ runner.temp }}/eis-repro-results
+          if-no-files-found: warn
+          retention-days: 90
