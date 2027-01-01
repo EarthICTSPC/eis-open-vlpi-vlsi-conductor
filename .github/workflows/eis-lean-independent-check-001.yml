@@ -1,0 +1,52 @@
+name: EIS Lean Independent Check 001
+
+on:
+  pull_request:
+    paths:
+      - "docs/lean-prototype/**"
+      - ".github/workflows/eis-lean-independent-check-001.yml"
+  push:
+    paths:
+      - "docs/lean-prototype/**"
+      - ".github/workflows/eis-lean-independent-check-001.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean-436:
+    name: Lean 4.36.0 — KKA prototype
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs/lean-prototype
+    steps:
+      - name: Checkout exact submitted source
+        uses: actions/checkout@v4
+      - name: Set up Lean 4.36.0 and Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: docs/lean-prototype
+          use-mathlib-cache: false
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+      - name: Resolve exact pinned dependencies
+        run: lake update
+      - name: Retrieve Mathlib build cache
+        run: lake exe cache get
+      - name: Build prototype
+        run: lake build
+      - name: Reject unapproved proof holes or axioms
+        run: |
+          if grep -R -n -E '^[[:space:]]*(sorry|admit|axiom)([[:space:]]|$)' --include='*.lean' EIS.lean EIS; then
+            echo "Unapproved proof hole or axiom declaration found"
+            exit 1
+          fi
+      - name: Record theorem axiom dependencies
+        run: |
+          printf '%s\n' 'import EIS.Tian.KKA.Foundations' \
+            '#print axioms EIS.Tian.KKA.eisCrossTerm_eq_two_tianOperator' \
+            | lake env lean --stdin
