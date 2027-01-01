@@ -17,7 +17,7 @@ EIS is developing a Lean 4 formalization of the Kramers–Kronig attention opera
 
 The main-text Eq. (2) and Supplementary Information SI-13 Algorithm 3 currently provide two descriptions whose relationship requires clarification. In particular, the meaning and encoding of `α` in `Z = α × V` remain unresolved. Both candidate paths are being preserved; no equivalence is assumed.
 
-See the [KKA abstraction review specification](docs/architecture/EIS-TIAN-KKA-ABSTRACTION-REVIEW-001.md) and its [independent review assignment](docs/specialists/assignments/EIS-TIAN-KKA-ABSTRACTION-REVIEW-001.md).
+See the [KKA abstraction review specification](docs/architecture/EIS-TIAN-KKA-ABSTRACTION-REVIEW-001.md) and its [independent review assignment](docs/specialists/assignments/EIS-TIAN-KKA-ABSTRACTION-REVIEW-001.md). A [foundational Lean interface prototype](docs/lean-prototype/EIS/Tian/KKA/Foundations.lean) is available for review; it is not yet build-verified or integrated into the canonical Lean project.
 
 Author clarification and independent technical review are pending. No claim of complete reproduction of the published KKA implementation or physical chip is made.
 
