@@ -1,0 +1,62 @@
+name: EIS Pareto Alpha 0.042 Reproduction
+
+on:
+  pull_request:
+    paths:
+      - "research/pareto-alpha-0.042/**"
+      - ".github/workflows/eis-pareto-alpha-0042-repro.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out PR source
+        uses: actions/checkout@v4
+      - name: Set up clean Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: ""
+      - name: Run original unconstrained sweep
+        working-directory: research/pareto-alpha-0.042
+        run: python sweep.py
+      - name: Run constrained and sensitivity sweep
+        working-directory: research/pareto-alpha-0.042
+        run: python sweep_constrained.py
+      - name: Assert expected candidate and feasibility counts
+        working-directory: research/pareto-alpha-0.042
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+
+          root = Path(".")
+          def read(name):
+              with (root / name).open(newline="") as f:
+                  return list(csv.DictReader(f))
+
+          all_rows = read("sweep_all.csv")
+          unconstrained = read("pareto_frontier.csv")
+          constrained = read("constrained_sweep.csv")
+          frontier = read("constrained_frontier.csv")
+          sensitivity = read("constraint_sensitivity.csv")
+
+          assert len(all_rows) == 686, len(all_rows)
+          assert len(unconstrained) == 686, len(unconstrained)
+          assert len(constrained) == 686, len(constrained)
+          assert len(frontier) == 271, len(frontier)
+          counts = {}
+          for platform in ("MOCK-SOI-001", "MOCK-SIN-001"):
+              rows = [r for r in constrained if r["platform"] == platform]
+              feasible = sum(r["feasible"] == "YES" for r in rows)
+              counts[platform] = feasible
+          assert counts == {"MOCK-SOI-001": 262, "MOCK-SIN-001": 9}, counts
+          assert len(sensitivity) == 6, len(sensitivity)
+          print("PASS: 686 candidates; baseline feasible counts", counts)
+          print("PASS: 271 constrained frontier rows; 6 sensitivity rows")
+          print("All data remain ASSUMED_SYNTHETIC; this is algorithm reproduction only.")
+          PY
