@@ -1,0 +1,3 @@
+record_id,workflow,task_or_milestone,human_hours,llm_tool_cost_usd,eda_compute_cost_usd,elapsed_hours,iterations,rework_hours,deliverables_submitted,deliverables_accepted,independently_reproduced,baseline_definition,evidence_class,source_or_run_id,review_status,notes
+D-001,EIS_LLM_ASSISTED,design_to_reviewable_artifact,,,,,,,,,,,,UNKNOWN,,,Baseline and measured effort not yet instrumented
+D-002,CONVENTIONAL_COMPARATOR,matched_design_task,,,,,,,,,,,,UNKNOWN,,,Comparator required before attributing productivity gain to LLM assistance
