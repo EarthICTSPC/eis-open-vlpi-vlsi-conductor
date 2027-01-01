@@ -176,3 +176,50 @@ Do not assume A and B are equivalent. Do not infer α = SoftMax, a normalized at
 5. What minimal pair of Lean specifications preserves both candidates without assuming their equivalence?
 
 **Status update:** source discrepancy CONFIRMED from the publisher PDF page image; author intent UNRESOLVED; no Lean changes authorized.
+
+
+## 9. Existing Lean evidence inventory — prior report, not independently rerun
+
+A prior Claude-authored EIS Lean audit, dated 31 December 2026, is available in the Library as EIS-TIAN-LEAN-PARALLEL-SEMANTICS-AUDIT-001. It explicitly says it was not independently reviewed. The EIS-REPRO-001 README also records expected results from an author-run clean-room rehearsal. These are useful evidence leads, but they are not a substitute for examining the exact source bundles and independently reproducing the builds.
+
+### 9.1 Prior declaration map (SOURCE-REPORTED)
+
+| Source claim / formal obligation | Reported Lean declaration or module | Reported status | Traceability gap now exposed |
+|---|---|---|---|
+| Full field intensity expansion | PhysTianLib: interference_expansion; EISKKA: Scalar.lean / totalIntensity_eq_norms_add_cross | PROVED_KERNEL, per prior report | Need map exact statement to main Eq. (1) and distinguish total intensity from □ readout abstraction |
+| Symmetry, conjugation, phase cases, zero input, bound | EISKKA Scalar.lean | PROVED_KERNEL, per prior report | Need source mapping for each theorem; no source-specific claim unless directly supported |
+| Readout Y = 2R Re(A conj(B)) | PhysTianLib: tian_reads_re | PROVED_KERNEL in ideal model, per prior report | Must derive from actual coupler / port / detector convention and map to Eq. (1), not assume universal normalization |
+| Three ideal phase-shifter reachability | PhysTianLib MR1 | PROVED_KERNEL, per prior report | Ideal reachability only; separate from physical heater transfer law |
+| Conditional error bounds | PhysTianLib: accepted_meets | PROVED_KERNEL with limits as assumptions, per prior report | Source provenance of thresholds and exact measured-vs-assumed status required |
+| Score/value reassociation | TianKKA probe: plain_reassociates, reassociates_iff, one_arm_escapes | PROVED_KERNEL, per prior report | These are EIS mathematical results for named encodings; they do not settle whether source Eq. (2) or SI-13 is the intended second stage |
+| Scheduling / shared operand | TianKKA probe: conflictFree_iff, termBySlot_valid, shared_operand | PROVED_KERNEL, per prior report | Netlist and resource mapping remain separate obligations |
+| Full KKA attention | Prior audit | BLOCKED | Now explicitly blocked on source conflict: main-text Eq. (2) uses □ for second step; SI-13 Alg. 3 step 14 uses α × V |
+
+### 9.2 Reported source identities and build counts
+
+EIS-REPRO-001 README records these frozen local snapshot identities:
+
+- PhysTianLib: commit 2eda8972b5b06790202ff7e6e69b4ea1324df21e, 59 files.
+- TianKKA: commit 952c6e0d4ff8adb756dfb499f10307c1f8054a3b.
+- EISKKA repaired snapshot: commit 477e1c79bda984c3f5a3622a2dc6753124ae8639; upstream as-committed root 4b40046e011dad44a475b601d898f8df9d2de2bb; repair 95ec9d382ab5ebbe856b5dca0058ef26c705636a.
+
+The README reports expected clean-room results of:
+- PhysTianLib: 2,273 declarations, 1,201 theorems.
+- TianKKA: 557 declarations, 219 theorems.
+- EISKKA: 653 declarations, 199 theorems; 49 prior theorem statements, with three differences classified as renames only (undoubled crossTerm → reCross).
+
+The separate Claude audit reports a 245-declaration / 131-theorem Lean 4.36.0 no-Mathlib local audit for its Tian parallel-semantics probe, zero sorry, no new axioms, and acceptance by leanchecker and nanoda. These counts refer to different source packages / scopes and must not be merged.
+
+### 9.3 Material source / semantic risks to carry into the new audit
+
+- The prior audit reports a silent factor-of-two mismatch: EISKKA Bench001A used crossTerm = Re(ab*) while Scalar.lean used 2Re(ab*). This must be resolved by naming total intensity, unscaled cross term, and detector output separately.
+- The prior audit describes a “P” path from supplement Algorithm 3 using α × V and a “□” path from main Eq. (2). SI-13 page-image inspection now confirms the notation difference and shows α explicitly in step 14, but the semantics of α remain unresolved.
+- Prior proofs of one-arm encoding escape and reassociation are not source-fidelity proofs. They establish statements about EIS's formal encoding assumptions.
+- The older EISKKA branch audit reports multiple packaging/build failures as committed. Do not promote those files to a passing status merely because the repaired snapshot builds.
+
+### 9.4 Current audit disposition
+
+**SOURCE-REPORTED:** prior Lean theorem inventory, build counts, local proof statuses and package identities above.  
+**NOT INDEPENDENTLY REPRODUCED IN THIS execution:** exact source bundle checkout, declaration inventory, proof replay, axiom audit and nanoda replay.  
+**BLOCKED:** raw source bundles and EIS-REPRO-001 archive are not available in the current repository branch or Library retrieval result; the PR #196 workflow is still gated on adding the exact archive at reproduction/EIS-REPRO-001/repro-001.zip.  
+**No theorem semantics changed.** The source discrepancy requires the next Lean audit to map both candidate KKA paths separately.
