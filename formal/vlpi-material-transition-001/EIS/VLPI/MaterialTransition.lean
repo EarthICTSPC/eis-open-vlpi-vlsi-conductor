@@ -105,7 +105,9 @@ def siToSiN
       (siliconComputeRegion sourceId)
       (siliconNitrideInterconnectRegion targetId) where
   interface := .siliconToSiliconNitride
-  materialsDiffer := by decide
+  materialsDiffer := by
+    change Material.silicon ≠ Material.siliconNitride
+    decide
   specification := spec
 
 /-- The reverse SiN-to-Si direction is a distinct, explicit transition. -/
@@ -116,7 +118,9 @@ def siNToSi
       (siliconNitrideInterconnectRegion sourceId)
       (siliconComputeRegion targetId) where
   interface := .siliconNitrideToSilicon
-  materialsDiffer := by decide
+  materialsDiffer := by
+    change Material.siliconNitride ≠ Material.silicon
+    decide
   specification := spec
 
 /-- Every MaterialTransition proves that its endpoint materials differ. -/
