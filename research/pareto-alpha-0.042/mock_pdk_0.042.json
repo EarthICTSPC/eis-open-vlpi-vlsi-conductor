@@ -1,0 +1,78 @@
+{
+  "schema": "EIS-MOCK-PDK-0.042",
+  "status": "SYNTHETIC_LEARNING_FIXTURE_NOT_A_REAL_PDK",
+  "wavelength_m": 0.00000155,
+  "design_space": {
+    "length_mm": [
+      0.5,
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5
+    ],
+    "heater_waveguide_gap_um": [
+      1,
+      1.5,
+      2,
+      2.5,
+      3,
+      3.5,
+      4
+    ],
+    "heater_width_um": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  "platforms": [
+    {
+      "id": "MOCK-SOI-001",
+      "material": "silicon",
+      "dn_eff_dT": 0.00015,
+      "rth0": 22000,
+      "tau0_s": 0.000025,
+      "prop_loss_db_cm": 1.5,
+      "heater_excess_db": 0.12,
+      "crosstalk0": 0.18,
+      "provenance": "ASSUMED_SYNTHETIC",
+      "note": "Invented alpha values for algorithm and pedagogy testing only; not sourced from CORNERSTONE, SiEPIC, literature, or measurements."
+    },
+    {
+      "id": "MOCK-SIN-001",
+      "material": "silicon_nitride",
+      "dn_eff_dT": 0.000025,
+      "rth0": 30000,
+      "tau0_s": 0.000065,
+      "prop_loss_db_cm": 0.25,
+      "heater_excess_db": 0.08,
+      "crosstalk0": 0.12,
+      "provenance": "ASSUMED_SYNTHETIC",
+      "note": "Invented alpha values for algorithm and pedagogy testing only; not sourced from CORNERSTONE, SiEPIC, literature, or measurements."
+    }
+  ],
+  "model_equations": {
+    "thermal_resistance": "Rth = Rth0*(gap_um/2)^0.8*(4/width_um)^0.5",
+    "settling_time": "t_settle = 4.6*tau0*(gap_um/2)^1.3*(4/width_um)^0.25",
+    "p_pi": "P_pi = wavelength/(2*L*dn_eff_dT*Rth)",
+    "insertion_loss": "prop_loss_db_cm*(L_mm/10) + heater_excess_db*exp(-gap_um/2) + 0.002*(width_um-4)^2",
+    "crosstalk_proxy": "crosstalk0*exp(-gap_um/2.5)*(4/width_um)^0.2",
+    "area_proxy": "L_mm*(width_um+2*gap_um)"
+  },
+  "limitations": [
+    "No electromagnetic or finite-element solver",
+    "No validated thermal boundary conditions",
+    "No measured heater resistance or process distributions",
+    "No calibration/readout energy",
+    "No physical crosstalk derivation",
+    "Area is a simple geometric proxy",
+    "Ppi is a steady-state idealized estimate",
+    "Settling is 4.6 tau proxy, not measured settling"
+  ]
+}
