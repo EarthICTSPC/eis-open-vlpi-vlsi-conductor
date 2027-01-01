@@ -74,5 +74,42 @@
     "Area is a simple geometric proxy",
     "Ppi is a steady-state idealized estimate",
     "Settling is 4.6 tau proxy, not measured settling"
-  ]
+  ],
+  "synthetic_constraints": {
+    "evidence_class": "ASSUMED_SYNTHETIC",
+    "purpose": "Pedagogical feasibility envelope only; not product requirements, PDK limits, safety limits, or measured capability.",
+    "baseline": {
+      "max_Ppi_mW": 0.25,
+      "max_t_settle_us": 500,
+      "max_insertion_loss_dB": 0.6,
+      "max_area_um_mm": 55,
+      "max_crosstalk_proxy": 0.15
+    },
+    "sensitivity_scenarios": [
+      {
+        "id": "TIGHT",
+        "max_Ppi_mW": 0.2,
+        "max_t_settle_us": 400,
+        "max_insertion_loss_dB": 0.5,
+        "max_area_um_mm": 45,
+        "max_crosstalk_proxy": 0.12
+      },
+      {
+        "id": "BASELINE",
+        "max_Ppi_mW": 0.25,
+        "max_t_settle_us": 500,
+        "max_insertion_loss_dB": 0.6,
+        "max_area_um_mm": 55,
+        "max_crosstalk_proxy": 0.15
+      },
+      {
+        "id": "RELAXED",
+        "max_Ppi_mW": 0.3,
+        "max_t_settle_us": 600,
+        "max_insertion_loss_dB": 0.7,
+        "max_area_um_mm": 65,
+        "max_crosstalk_proxy": 0.18
+      }
+    ]
+  }
 }
