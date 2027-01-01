@@ -13,15 +13,16 @@ permissions:
   contents: read
 
 jobs:
-  lean-build:
+  lean-build-and-audit:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: formal/vlpi-material-transition-001
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Build with pinned Lean toolchain
+      - name: Build and audit the nested Lean project with its pinned toolchain
         uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
-      - name: Explicit Lake build
-        run: lake build
+        with:
+          lake-package-directory: formal/vlpi-material-transition-001
+          build: true
+          axiom-audit: true
+          axiom-audit-root: EIS
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
