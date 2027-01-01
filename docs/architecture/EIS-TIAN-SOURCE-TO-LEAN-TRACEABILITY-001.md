@@ -84,19 +84,26 @@ is an EIS mathematical definition whose relation to the paper's detector output 
 
 Do not state that a particular reference phase (including −90°) is universal unless the source and the declared field convention entail it. State the convention and prove the sign / quadrature result under that convention.
 
-### O3 — Operator separation: optical `□` and linear `×`
+### O3 — Preserve the two source-defined KKA forward-pass candidates
 
-Represent the paper's optical interference operator and conventional linear multiplication as distinct typed definitions. The source audit must not presume that the supplement defines a competing KKA operator named ×: the inspected publisher-hosted supplement uses ordinary multiplication in conventional self-attention (SI-1, S1), the RFF derivation (SI-2, S5–S7), and the PTC's element-wise product / dot-product path (SI-1). These are different mathematical roles and must be typed and labelled accordingly. Do not overload one symbol or Lean definition for both.
+The main paper and supplementary SI-13 contain a material discrepancy. Main-text Eq. (2) writes optical interference `□` at both attention stages: `(Q_kkaᵀ □ K_kka) □ V_kka`. Supplement SI-13, Algorithm 3, step 13 uses `□` to compute scores, but step 14 writes the weighted sum as `Z = α × V`. The algorithm does not visibly define `α` as a SoftMax output in that KKA forward path.
 
-For each operator, record:
+Preserve two source-faithful candidate specifications as distinct typed objects:
+
+- **Candidate A — main-text KKA:** interference at both stages, exactly as Eq. (2) states.
+- **Candidate B — SI-13 KKA pseudocode:** interference for score computation, then `α × V` for the weighted sum, with `α` and its semantics unresolved.
+
+Do not select, merge, or silently repair either candidate. The source authors' intended relationship is `UNKNOWN` until independently resolved. Also distinguish these from ordinary multiplication in SI-1 conventional self-attention and the SI-2 RFF derivation, and from the pure-amplitude MZI/BPD linear-product embodiment.
+
+For every candidate operator, record:
 - input types and tensor / vector shapes;
 - complex versus real domain;
 - summation and indexing convention;
 - phase and amplitude dependence;
 - scaling, masking, normalization, and output type;
-- whether it is source-stated, inferred, or EIS-introduced.
+- source locator and whether it is source-stated, inferred, or EIS-introduced.
 
-Any equivalence theorem must state sufficient conditions and prove them. If equivalence depends on proportional encoding, fixed phase, a restricted domain, or a particular modulation law, those conditions belong in the theorem statement. No unconditional equivalence is permitted.
+Any equivalence theorem must state sufficient conditions and prove them. In particular, do not assume `α` is SoftMax, a normalized attention map, or a detector reading that is re-encoded as light unless the source establishes that semantics. No unconditional equivalence is permitted.
 
 ### O4 — Encoding and modulation hierarchy
 
@@ -134,8 +141,8 @@ This is the required starting matrix. Exact source locators and digests must be 
 | `TIAN-SRC-001` | Complex-field superposition and intensity identity | Complex field / norm-square identity | SOURCE-REPORTED; formal audit required |
 | `TIAN-SRC-002` | Balanced detection and interference cross-term | Detector model with explicit responsivity, phase, and arm assumptions | EIS model; source mapping required |
 | `TIAN-SRC-003` | Main-text optical `□` operation | Distinct optical operator type and definition | SOURCE LOCATOR / exact semantics OPEN |
-| `TIAN-SRC-004` | Conventional multiplication in supplement SI-1 (S1), SI-2 (S5–S7), and PTC element-wise product / dot-product description (SI-1) | Separate conventional multiplication / tensor-contraction definitions, not presumed to be a second KKA operator | SOURCE LOCATORS IDENTIFIED; exact transcription / tensor typing OPEN |
-| `TIAN-SRC-005` | Relationship between optical interference `□` and conventional multiplication `×` | Prove only the exact reduction/approximation supported by stated encoding and readout assumptions; do not assert general operator equivalence | UNKNOWN; source audit required |
+| `TIAN-SRC-004` | SI-13 Algorithm 3, steps 13–14: `□` score computation followed by `α × V` weighted sum | Separate SI-13 KKA candidate; `α` unresolved | SOURCE CONFLICT IDENTIFIED; semantics OPEN |
+| `TIAN-SRC-005` | Relationship between main-text Eq. (2) two-`□` path and SI-13 Algorithm 3 `□`-then-`×` path | Preserve two candidate KKA specifications; reconcile only with source evidence | UNKNOWN; independent review required |
 | `TIAN-SRC-006` | Paper's pure-phase / coupled-modulation example | Explicit encoding functions and drive relation | Source transcription required |
 | `TIAN-SRC-007` | MZI phase-shifter count and modulation capabilities | Ideal component model, separate from physical drive model | SOURCE-REPORTED; physical mapping OPEN |
 | `TIAN-SRC-008` | Q/K/V projection location and optical computation path | Typed Q/K/V pipeline with embodiment annotations | SOURCE-REPORTED; exact path audit required |
@@ -172,7 +179,7 @@ The gate may be marked ACCEPT only when all of the following are satisfied:
 
 1. Paper and supplement artifacts are preserved with verified digests and exact source locators.
 2. Every in-scope source equation / claim is represented in the traceability matrix, including unresolved ambiguities.
-3. Optical `□` and linear `×` are distinct formal objects; any relationship is conditional and proved under explicit hypotheses.
+3. Main-text Eq. (2) and SI-13 Algorithm 3 are preserved as distinct KKA forward-pass candidates; the undefined `α` is not silently interpreted.
 4. Interference and balanced-detection results have explicit phase, responsivity, arm, and detector assumptions.
 5. Pure-phase, coupled amplitude/phase, ideal independent control, and physical drive models are not conflated.
 6. Every source-faithful Lean declaration maps to a claim record and pinned commit.
@@ -205,3 +212,8 @@ G0 remains **FAIL** for its predeclared software acceptance criteria. That verdi
 6. Only then authorize narrowly scoped Lean changes for missing definitions or proofs.
 
 **Current gate verdict: INCONCLUSIVE / NOT RUN.** This is a research specification, not evidence that the obligations have been completed.
+
+
+## Source-discrepancy update (2027-01-01)
+
+Publisher PDF page-image inspection confirms SI-13 Algorithm 3, step 14: `Z = α × V`, following step 13's `ComputeScores = Q □ Kᵀ`. Main-text Eq. (2) instead uses `□` for the second stage. This is a source conflict, not merely ordinary multiplication elsewhere in the supplement. Preserve both candidates. The meaning of `α` and the intended relationship between the two descriptions remain UNKNOWN. See `docs/research/EIS-TIAN-SOURCE-TRACEABILITY-INITIAL-REVIEW-001.md` and `docs/specialists/assignments/EIS-TIAN-OPTICAL-OPERATOR-INDEPENDENT-REVIEW-001.md`.
