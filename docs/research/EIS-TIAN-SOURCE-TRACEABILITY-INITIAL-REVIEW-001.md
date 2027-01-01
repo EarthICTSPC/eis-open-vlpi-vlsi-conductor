@@ -81,15 +81,16 @@ RoPE is presented as a proposed optical extension / suggested flow, not as the d
 
 ## 4. Critical notation correction: □ versus ×
 
-The source inspection so far does NOT establish a second KKA operator called × that competes with the paper's □.
+**Correction after inspecting SI-13, Algorithm 3, page 28 image:** there is a genuine source discrepancy in the KKA forward pass. The main paper's Eq. (2) writes both the score operation and the value-combination operation with optical interference symbol □: (Q_kkaᵀ □ K_kka) □ V_kka. The supplement's SI-13 Algorithm 3 uses □ to compute the scores at step 13, but at step 14 writes the weighted sum as Z = α × V. The KKA forward pseudocode does not define α as a SoftMax output in that step. This is materially different from the ordinary multiplication occurrences in SI-1 and SI-2.
 
-The source distinction is:
+The source distinction is therefore:
 
-1. □ is explicitly defined in main-text Eq. (1) as the optical interference expression and is used in Eqs. (2) and (3) to define KKA.
-2. Ordinary multiplication appears in the conventional attention equations, the RFF derivation, and the linear MZI/BPD multiplication embodiment.
-3. The PTC can implement a linear product under particular modulation settings. The main paper says that when both signals are purely amplitude-modulated, time-integrated interference corresponds to matrix-vector products. KKA intentionally uses amplitude–phase coupling to introduce a nonlinear response.
+1. □ is explicitly defined in main-text Eq. (1) as the optical interference expression and is used in main-text Eqs. (2) and (3).
+2. SI-13 Algorithm 3, step 14, specifies a × weighted-sum operation after the □ score computation. Its α input and semantics are not explained in that algorithm. This conflicts with the main-text Eq. (2) second □.
+3. Ordinary multiplication also appears independently in conventional self-attention, the RFF derivation, and the linear MZI/BPD multiplication embodiment. Those occurrences must not be conflated with the SI-13 second-step ×.
+4. The paper's PTC can implement a linear product under particular modulation settings. The main paper says that when both signals are purely amplitude-modulated, time-integrated interference corresponds to matrix-vector products. KKA intentionally uses amplitude–phase coupling to introduce a nonlinear response.
 
-Therefore EIS should formalize optical interference, balanced-detector readout, and conventional linear multiplication as separate typed mathematical objects. The bridge between them must be derived from explicit encoding, scattering/readout convention and modulation assumptions. Do not preserve a false “two source-defined KKA operators” narrative merely because earlier EIS shorthand used it.
+EIS must preserve at least two source-faithful candidate KKA forward-pass specifications: (A) main-text Eq. (2), with □ at both steps; (B) SI-13 Algorithm 3, with □ for scores and × for the weighted sum, including an explicit unresolved α. The authors' intended relation between these paths is UNKNOWN. Formalize both as distinct typed candidates; do not select, merge, or silently repair either. The independent reviewer must determine whether SI-13 is an algorithmic inconsistency, a distinct approximation / control path, or a notation / transcription issue.
 
 ## 5. Patent-family leads — relevance review pending
 
@@ -146,3 +147,32 @@ These are related prior patent disclosures, not proof that the patent families c
 | Gate verdict | INCONCLUSIVE / NOT RUN |
 
 No Lean theorem semantics have been changed. No independent reviewer has yet issued a review. No physical, energy, performance or fabrication claims are established by this source examination.
+
+
+## 8. Source conflict added after page-image inspection — SI-13 Algorithm 3
+
+The first text-only source review missed a material KKA pseudocode discrepancy. The publisher PDF page image for SI-13, Algorithm 3, page 28 (PDF page index 27), has now been inspected.
+
+- Main-paper Eq. (2): the KKA expression uses optical interference for both stages: (Qᵀ □ K) □ V.
+- Supplement SI-13 Algorithm 3, step 13: ComputeScores = Q □ Kᵀ.
+- Supplement SI-13 Algorithm 3, step 14: Z = α × V, with the stated batch-matrix shapes.
+- The SI-13 KKA forward algorithm does not define α as SoftMax or provide a clear definition for α in that step.
+
+This confirms the discrepancy reported in the earlier EIS Lean audit. The SI-13 second-step × is not merely a conventional multiplication symbol appearing in the standard-attention algorithm; it is used specifically in the KKA forward algorithm after □-based score computation.
+
+The correct EIS treatment is to preserve two source-faithful candidate specifications:
+
+A. **Main-text path:** interference at both stages, as written in Eq. (2).  
+B. **SI-13 path:** interference for score computation, then α × V for the weighted sum, with α unresolved.
+
+Do not assume A and B are equivalent. Do not infer α = SoftMax, a normalized attention map, or a detector-to-field conversion unless supported by an exact source statement. Do not infer that the SI-13 × is a typo. The source authors' intended semantics remain UNKNOWN.
+
+### Updated reviewer questions
+
+1. Compare main-text Eq. (2) against SI-13 Algorithm 3 steps 13–14. Are the operand orientations and shapes compatible?
+2. What is α in SI-13 step 14? Where is it defined in the supplement, training code, or elsewhere in the paper?
+3. Does the SI-13 path implement a distinct hybrid / linear weighted-sum path, or is it intended to describe the same KKA operation as Eq. (2)?
+4. If α is a detector score, what physical or mathematical map turns it into a multiplier? If it is already a weight matrix, what normalization and source evidence establish that?
+5. What minimal pair of Lean specifications preserves both candidates without assuming their equivalence?
+
+**Status update:** source discrepancy CONFIRMED from the publisher PDF page image; author intent UNRESOLVED; no Lean changes authorized.
