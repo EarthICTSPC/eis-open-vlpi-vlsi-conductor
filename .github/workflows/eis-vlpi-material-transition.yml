@@ -1,0 +1,35 @@
+name: EIS VLPI material transition Lean prototype
+
+on:
+  push:
+    branches:
+      - research/eis-vlpi-material-transition-001
+  pull_request:
+    paths:
+      - "formal/vlpi-material-transition-001/**"
+      - ".github/workflows/eis-vlpi-material-transition.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  lean-build-and-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install pinned Lean toolchain
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Generate dependency lock for the dependency-free package
+        working-directory: formal/vlpi-material-transition-001
+        run: lake update
+      - name: Build and audit the nested Lean project with its pinned toolchain
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee
+        with:
+          lake-package-directory: formal/vlpi-material-transition-001
+          build: true
+          axiom-audit: true
+          axiom-audit-root: EIS
+          axiom-audit-allow: propext,Classical.choice,Quot.sound
