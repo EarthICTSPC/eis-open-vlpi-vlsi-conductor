@@ -11,6 +11,16 @@ It is deliberately organized differently from a research article. The **Research
 It is not itself a patent and does not provide legal advice.
 
 
+## Tian KKA formalization — research in progress
+
+EIS is developing a Lean 4 formalization of the Kramers–Kronig attention operator described in Tian et al., *PhotoniX* (2025). Current work separates optical-field mathematics, interference operators, detector quantities, encoding, score semantics, and value operations.
+
+The main-text Eq. (2) and Supplementary Information SI-13 Algorithm 3 currently provide two descriptions whose relationship requires clarification. In particular, the meaning and encoding of `α` in `Z = α × V` remain unresolved. Both candidate paths are being preserved; no equivalence is assumed.
+
+See the [KKA abstraction review specification](docs/architecture/EIS-TIAN-KKA-ABSTRACTION-REVIEW-001.md) and its [independent review assignment](docs/specialists/assignments/EIS-TIAN-KKA-ABSTRACTION-REVIEW-001.md).
+
+Author clarification and independent technical review are pending. No claim of complete reproduction of the published KKA implementation or physical chip is made.
+
 ## Tian learning path: from PIC to VLPI–VLSI co-design
 
 The [Tian Learning Path](docs/learning-path/tian/README.md) is a staged technical introduction to the photonic-computing research lineage and the EIS programme built around it. It separates published source results, mathematical reconstruction, EIS hypotheses, computational evidence, and physical measurements.
