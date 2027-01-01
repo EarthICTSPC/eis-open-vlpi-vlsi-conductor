@@ -27,7 +27,7 @@ Expected baseline counts from the current fixture:
 - MOCK-SOI-001: 262 feasible / 81 infeasible;
 - MOCK-SIN-001: 9 feasible / 334 infeasible.
 
-The feasible candidates remain nondominated under the five objectives in this model. Therefore the constraints make the feasible set selective, but do not yet produce a short frontier. This is a meaningful diagnostic: do not hide it or manufacture a winner. The current objective set and proxy relationships still preserve broad trade-offs.
+The feasible candidates remain nondominated under the five objectives in this model. Therefore the constraints make the feasible set selective, but do not yet produce a short frontier. This is a meaningful diagnostic: do not hide it or manufacture a winner. The current objective set and proxy relationships still preserve broad trade-offs.\n\n## Constraint sensitivity\n\n| Scenario | Mock platform | Feasible | Infeasible | Nondominated feasible |\n|---|---|---:|---:|---:|\n| Tight | MOCK-SOI-001 | 168 | 175 | 168 |\n| Tight | MOCK-SIN-001 | 0 | 343 | 0 |\n| Baseline | MOCK-SOI-001 | 262 | 81 | 262 |\n| Baseline | MOCK-SIN-001 | 9 | 334 | 9 |\n| Relaxed | MOCK-SOI-001 | 286 | 57 | 286 |\n| Relaxed | MOCK-SIN-001 | 34 | 309 | 34 |\n\nThe sharp change in the mock SiN feasible count is a property of these invented coefficients and the selected limits. It is not a real material comparison. The scenario sweep demonstrates that conclusions can be dominated by the assumed acceptance envelope; community reviewers should challenge both the limits and the equations before any sourced model is introduced.
 
 ## How to read this
 
