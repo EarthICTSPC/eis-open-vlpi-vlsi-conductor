@@ -1,0 +1,9 @@
+record_id,platform_or_scenario,metric,value,unit,evidence_class,source_url,source_locator,version_or_date,conditions,uncertainty_low,uncertainty_high,review_status,notes
+E-001,ALL,upfront_customer_entry_cost,,USD,UNKNOWN,,,,,,,,Unknown until public price/NRE/access evidence is collected
+E-002,ALL,recurring_cost_per_good_packaged_pic,,USD_per_device,UNKNOWN,,,,,,,,Requires comparable wafer/die cost, yield, packaging and test
+E-003,ALL,lifecycle_opex_per_accepted_operation,,USD_per_operation,UNKNOWN,,,,,,,,Requires workload, power, utilization, lifetime and energy price
+E-004,ALL,fab_owner_process_capex_context,,USD,UNKNOWN,,,,,,,,Context only; not a customer quote or automatically an EIS objective
+E-005,ALL,packaging_and_test_cost,,USD_per_device,UNKNOWN,,,,,,,,Keep separate until boundary and quote are known
+E-006,ALL,process_yield,,fraction,UNKNOWN,,,,,,,,No assumed yield; distinguish die, package and test yield
+E-007,ALL,pdk_access_and_enablement_cost,,USD,UNKNOWN,,,,,,,,Record license/access terms separately from price
+E-008,ALL,mpw_or_mask_nre,,USD,UNKNOWN,,,,,,,,Record run size, schedule, included services and date
