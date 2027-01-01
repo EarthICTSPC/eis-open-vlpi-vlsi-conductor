@@ -40,20 +40,63 @@ def read_events(path):
 def validate(events):
     starts = {}
     stops = set()
-    for e in events:
+    event_ids = set()
+    deliverable_states = defaultdict(set)
+    allowed_types = {"task_start", "task_stop", "effort", "iteration", "rework", "cost", "deliverable"}
+    for index, e in enumerate(events, 1):
         sid = e["session_id"]
-        if e["event_type"] == "task_start":
+        event_id = e["event_id"]
+        if not isinstance(event_id, str) or not event_id:
+            raise ValueError(f"line {index}: event_id must be a non-empty string")
+        if event_id in event_ids:
+            raise ValueError(f"duplicate event_id: {event_id}")
+        event_ids.add(event_id)
+        try:
+            timestamp = datetime.fromisoformat(e["timestamp"].replace("Z", "+00:00"))
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise ValueError(f"invalid timestamp for event {event_id}") from exc
+        if timestamp.tzinfo is None:
+            raise ValueError(f"timestamp must include a timezone for event {event_id}")
+        kind = e["event_type"]
+        if kind not in allowed_types:
+            raise ValueError(f"unknown event_type: {kind}")
+        if kind == "task_start":
             if sid in starts:
                 raise ValueError(f"duplicate task_start for session {sid}")
             starts[sid] = e
-        elif e["event_type"] == "task_stop":
-            if sid not in starts:
-                raise ValueError(f"task_stop without task_start for session {sid}")
-            if sid in stops:
-                raise ValueError(f"duplicate task_stop for session {sid}")
-            stops.add(sid)
-        elif sid not in starts:
+            continue
+        if sid not in starts:
             raise ValueError(f"event before task_start for session {sid}")
+        if sid in stops:
+            raise ValueError(f"event after task_stop for session {sid}")
+        start_time = datetime.fromisoformat(starts[sid]["timestamp"].replace("Z", "+00:00"))
+        if timestamp < start_time:
+            raise ValueError(f"event precedes task_start for session {sid}")
+        if kind == "task_stop":
+            stops.add(sid)
+        elif kind == "effort":
+            if "minutes" not in e or float(e["minutes"]) < 0:
+                raise ValueError("effort minutes must be present and non-negative")
+        elif kind == "rework":
+            if "hours" not in e or float(e["hours"]) < 0:
+                raise ValueError("rework hours must be present and non-negative")
+        elif kind == "cost":
+            if not e.get("category") or not e.get("currency") or "amount" not in e or float(e["amount"]) < 0:
+                raise ValueError("cost requires category, currency, and non-negative amount")
+        elif kind == "deliverable":
+            artifact = e.get("artifact_ref")
+            status = e.get("status")
+            if not artifact or status not in {"submitted", "accepted", "independently_reproduced"}:
+                raise ValueError("deliverable requires artifact_ref and a recognized status")
+            states = deliverable_states[artifact]
+            expected = {
+                "submitted": set(),
+                "accepted": {"submitted"},
+                "independently_reproduced": {"submitted", "accepted"},
+            }[status]
+            if states != expected:
+                raise ValueError(f"invalid deliverable transition for {artifact}: {status} after {sorted(states)}")
+            states.add(status)
     return starts, stops
 
 
