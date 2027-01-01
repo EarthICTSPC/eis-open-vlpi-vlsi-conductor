@@ -86,7 +86,7 @@ Do not state that a particular reference phase (including −90°) is universal 
 
 ### O3 — Operator separation: optical `□` and linear `×`
 
-Represent the paper's optical operator and the supplement's linear operator as distinct typed definitions. Do not overload one symbol or Lean definition for both.
+Represent the paper's optical interference operator and conventional linear multiplication as distinct typed definitions. The source audit must not presume that the supplement defines a competing KKA operator named ×: the inspected publisher-hosted supplement uses ordinary multiplication in conventional self-attention (SI-1, S1), the RFF derivation (SI-2, S5–S7), and the PTC's element-wise product / dot-product path (SI-1). These are different mathematical roles and must be typed and labelled accordingly. Do not overload one symbol or Lean definition for both.
 
 For each operator, record:
 - input types and tensor / vector shapes;
@@ -134,8 +134,8 @@ This is the required starting matrix. Exact source locators and digests must be 
 | `TIAN-SRC-001` | Complex-field superposition and intensity identity | Complex field / norm-square identity | SOURCE-REPORTED; formal audit required |
 | `TIAN-SRC-002` | Balanced detection and interference cross-term | Detector model with explicit responsivity, phase, and arm assumptions | EIS model; source mapping required |
 | `TIAN-SRC-003` | Main-text optical `□` operation | Distinct optical operator type and definition | SOURCE LOCATOR / exact semantics OPEN |
-| `TIAN-SRC-004` | Supplement linear `×` operation | Distinct linear operator type and definition | SOURCE LOCATOR / exact semantics OPEN |
-| `TIAN-SRC-005` | Conditions, if any, relating `□` and `×` | Conditional equivalence theorem only | UNKNOWN until derived |
+| `TIAN-SRC-004` | Conventional multiplication in supplement SI-1 (S1), SI-2 (S5–S7), and PTC element-wise product / dot-product description (SI-1) | Separate conventional multiplication / tensor-contraction definitions, not presumed to be a second KKA operator | SOURCE LOCATORS IDENTIFIED; exact transcription / tensor typing OPEN |
+| `TIAN-SRC-005` | Relationship between optical interference `□` and conventional multiplication `×` | Prove only the exact reduction/approximation supported by stated encoding and readout assumptions; do not assert general operator equivalence | UNKNOWN; source audit required |
 | `TIAN-SRC-006` | Paper's pure-phase / coupled-modulation example | Explicit encoding functions and drive relation | Source transcription required |
 | `TIAN-SRC-007` | MZI phase-shifter count and modulation capabilities | Ideal component model, separate from physical drive model | SOURCE-REPORTED; physical mapping OPEN |
 | `TIAN-SRC-008` | Q/K/V projection location and optical computation path | Typed Q/K/V pipeline with embodiment annotations | SOURCE-REPORTED; exact path audit required |
