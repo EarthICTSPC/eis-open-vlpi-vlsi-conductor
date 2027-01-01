@@ -157,3 +157,9 @@ Accept the abstraction review only when independent reviewers agree that:
 - the proposal can be implemented without silently changing existing Lean semantics.
 
 **Current state: DRAFT / REVIEW NOT DISPATCHED.** Parent source gate remains INCONCLUSIVE / NOT RUN.
+
+## 10. Foundational Lean interface prototype
+
+A deliberately small, self-contained Lean prototype is provided at `docs/lean-prototype/EIS/Tian/KKA/Foundations.lean`. It introduces `OpticalField`, `totalIntensity`, `tianOperator`, `eisCrossTerm`, a parameterized `DetectorParameters`/`detectorReadout` boundary, `Encoding`, distinct `Score` and `EncodedScore` wrappers, a generic `ScoreValueOperation`, and explicit candidate/status tags.
+
+**Verification status: NOT BUILD-VERIFIED.** The current execution environment did not provide a Lean/Lake compiler, and the repository is not the canonical PhysTianLib Lean project. Treat this file as a reviewable interface prototype only. Before integration, confirm the target module and imports, compile it under the pinned Lean 4.36.0 toolchain, and add a reproducible CI build. No claim of compilation or theorem validation is made.
